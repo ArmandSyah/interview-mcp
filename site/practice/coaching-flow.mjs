@@ -28,3 +28,19 @@ export function coachingStep(problem, language, session) {
     }
   });
 }
+
+// Use the same public case as the coach. A candidate must still confirm sharing.
+export function interviewResult(problem, language, session) {
+  if (typeof session.code !== "string" || session.run?.code !== session.code) return;
+  const step = coachingStep(problem, language, session);
+  if (step.kind === "run") return;
+  const caseIndex = step.kind === "passed" ? 0 : step.index;
+  const row = session.report[caseIndex];
+  const example = problem.examples[caseIndex];
+  const actual = row.error || (row.actualText ?? JSON.stringify(row.actual));
+  if (!example || !actual || actual.length > 2048) return;
+  return {
+    caseIndex, input: example.input, expected: example.output, actual,
+    outcome: row.error ? "execution_error" : row.passed ? "passed" : "wrong_answer",
+  };
+}

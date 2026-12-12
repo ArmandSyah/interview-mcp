@@ -4,7 +4,7 @@ import { offerPreviewImport } from "./preview-import.mjs";
 import { mountCustomCase } from "./custom-case.mjs";
 import { questionIndex, searchTerm } from "./topics.mjs";
 import { renderHostedExample, stopHostedExample } from "./hosted-example.mjs";
-import { passingRuns, relatedQuestion, savePredictionOutcome, savePredictionRecord, coachingStep, predictionLimit } from "./coaching-flow.mjs";
+import { passingRuns, relatedQuestion, savePredictionOutcome, savePredictionRecord, coachingStep, interviewResult, predictionLimit } from "./coaching-flow.mjs";
 import { mixedPractice, previousTitles, variants } from "./coaching-flow.mjs";
 import { mountProviderChat } from "./provider-chat.mjs";
 import { parseExactJSON } from "./runner/exact-json.mjs";
@@ -674,8 +674,5 @@ if (document.querySelector('#online-interview:not([hidden])')) {
   void import(new URL('online-entry.mjs', onlineBase).href).then(module => module.enableOnlineInterview(
   onlineBase, () => active && draft ? { kind:'coding', questionId:active.id, title:active.title, language,
     code:draft.code, revealLine:editor?.reveal,
-    localResult: !draft.stale && draft.run?.revision===draft.revision && draft.report?.length ? {
-      caseIndex:0,actual:(draft.report[0].error || draft.report[0].actualText || print(draft.report[0].actual)).slice(0,2048),
-      outcome:draft.report[0].error?'execution_error':draft.report[0].passed?'passed':'wrong_answer'
-    } : undefined } : null)).catch(() => {});
+    localResult: interviewResult(active, language, draft) } : null)).catch(() => {});
 }

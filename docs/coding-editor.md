@@ -34,6 +34,19 @@ Editing the code clears these markers. The run still shows its original messages
 If the website cannot load Monaco, it shows a plain text field. You can still edit and save your code.
 Reload the page to try Monaco again.
 
+## Share an example with the interview coach
+
+Open **Online interview** for the question. Select **Share an example result**.
+Select **Use saved result** to fill in the first failed public example.
+If every public example passed, the form shows the first one.
+Check the input, expected value and your output. Select **Share example result** to send the report.
+
+The coach labels this result as your report. Only a run from the interview judge can supply a verified result.
+The form sends the example number, outcome, output and draft hash. It does not send the solution or private grading cases.
+
+If the draft or example has changed, run the current solution again.
+Older reports can lack the data for automatic selection. You can still enter the result yourself.
+
 ## Reproduce a failure
 
 1. Open a failed example or test.

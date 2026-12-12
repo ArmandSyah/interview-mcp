@@ -18,6 +18,7 @@ from server.db.base import Base
 from server.db.models import Event
 from server.db.write_types import ProblemWrite
 from server.sandbox.client import ExecutionResult
+from server.sandbox.result_models import PublicExampleResult
 
 SAMPLE_PROBLEM: ProblemWrite = {
     "id": "0001-pair",
@@ -341,3 +342,65 @@ def test_custom_case_rejects_invalid_arguments(
     with pytest.raises(ValueError):
         run_custom_case(attempt_id, "def pair_budget_match(p,b): pass", text)
     client.execute.assert_not_called()
+
+
+def test_share_only_current_public_examples(monkeypatch: pytest.MonkeyPatch) -> None:
+    question: ProblemWrite = {
+        **SAMPLE_PROBLEM,
+        "starter_code": {"python": "def value(x: int) -> int:\n    pass"},
+        "examples": [
+            {"input": "x=2", "output": "4", "explanation": ""},
+            {"input": "x=1", "output": "2", "explanation": ""},
+        ],
+        "test_cases": {
+            "python": [
+                {"input": [0], "expected": 0},
+                {"input": [1], "expected": 2},
+                {"input": [2], "expected": 4},
+            ]
+        },
+    }
+    monkeypatch.setattr(main, "PUBLIC_PROBLEMS", {question["id"]})
+    repo.upsert_problem(question)
+    attempt = repo.create_attempt(question["id"], "python")
+
+    def run(second: str, first: str) -> PublicExampleResult | None:
+        outputs = iter(['"private output"', second, first])
+        _install_fake_client(
+            monkeypatch,
+            lambda _: ExecutionResult(
+                stdout="__INTERVIEW_MCP_RESULT__\n" + next(outputs),
+                stderr="",
+                exit_code=0,
+                timed_out=False,
+                wall_time_ms=1,
+            ),
+        )
+        return main.run_tests(attempt.id, "def value(x): pass").public_example
+
+    failed = run("9007199254740993", "4")
+    assert failed and failed.model_dump() == {
+        "case_index": 1,
+        "input": "x=1",
+        "expected": "2",
+        "actual": "9007199254740993",
+        "outcome": "wrong_answer",
+    }
+    passed = run("2", "4")
+    assert passed and passed.case_index == 0 and passed.actual == "4" and passed.outcome == "passed"
+    both = run("3", "0")
+    assert both and both.case_index == 0 and both.actual == "0"
+    error = run("", "4")
+    assert error and error.case_index == 1 and error.outcome == "execution_error"
+    assert run(json.dumps("x" * 2048), "4") is None
+    question["examples"].reverse()
+    repo.upsert_problem(question)
+    reordered = run("3", "4")
+    assert reordered and reordered.case_index == 0 and reordered.input == "x=1"
+    question["examples"][0]["output"] = "3"
+    repo.upsert_problem(question)
+    assert run("3", "4") is None
+    question["examples"][0]["output"] = "2"
+    repo.upsert_problem(question)
+    monkeypatch.setattr(main, "PUBLIC_PROBLEMS", set())
+    assert run("3", "4") is None

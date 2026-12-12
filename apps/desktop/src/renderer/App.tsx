@@ -4,7 +4,7 @@ import { CasePrediction } from './CasePrediction';
 import { ProviderChat } from './ProviderChat';
 import figureIndex from '../../../../problems/figures/index.json';
 import { isLanguage, languages, sessionKey, solutionFile } from '../shared/languages';
-import { DISCUSS_FAILED_CASE, desktopCoachStep } from '../shared/coach';
+import { DISCUSS_FAILED_CASE, desktopCoachStep, latestPublicResult } from '../shared/coach';
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import {
   ArrowDownToLine,
@@ -646,18 +646,19 @@ function Workbench() {
             <OnlineInterview
               openQuestion={openBankQuestion}
               offline={offline}
-              context={() =>
-                active
-                  ? {
-                      kind: 'coding',
-                      questionId: active.problem.id,
-                      title: active.problem.title,
-                      language: active.language || 'python',
-                      code: drafts.current.get(sessionKey(active)) ?? active.code,
-                      revealLine: reveal,
-                    }
-                  : null
-              }
+              context={() => {
+                if (!active) return null;
+                const code = drafts.current.get(sessionKey(active)) ?? active.code;
+                return {
+                  kind: 'coding',
+                  questionId: active.problem.id,
+                  title: active.problem.title,
+                  language: activeLanguage,
+                  code,
+                  localResult: localEngine ? latestPublicResult(active, code) : undefined,
+                  revealLine: reveal,
+                };
+              }}
             />
           )}
           {connectionControl}

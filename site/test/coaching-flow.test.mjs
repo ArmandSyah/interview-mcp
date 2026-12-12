@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { readFileSync } from "node:fs";
-import { coachingStep, startPrediction, answerPrediction } from "../practice/coaching-flow.mjs";
+import { interviewResult, coachingStep, startPrediction, answerPrediction } from "../practice/coaching-flow.mjs";
 import { loadSession } from "../practice/state.mjs";
 
 const problem = JSON.parse(readFileSync(new URL("../practice/questions/0002-peak-signal-window.json", import.meta.url)));
@@ -162,4 +162,25 @@ test("passing prompts use the current case after the examples change", () => {
     ] };
     assert.match(coachingStep(current, "javascript", session).question, match);
   }
+});
+
+test("share the first failed public example only for the current draft", () => {
+  const code = "return 0";
+  const session = {
+    ...draft, code, run: {...run, code},
+    report: [{...row, passed: true, actual: 7}, {...otherRows[0], passed: false, actual: 0}, otherRows[1]],
+  };
+  const pick = overrides => interviewResult(problem, "javascript", {...session, ...overrides});
+  assert.deepEqual(pick(), {
+    caseIndex: 1, input: problem.examples[1].input, expected: problem.examples[1].output,
+    actual: "0", outcome: "wrong_answer",
+  });
+  const second = fields => pick({report: [session.report[0], {...session.report[1], ...fields}, session.report[2]]});
+  assert.equal(second({error: "TypeError"}).outcome, "execution_error");
+  assert.equal(second({actualText: "9007199254740993"}).actual, "9007199254740993");
+  assert.equal(second({passed: true, actual: -6}).caseIndex, 0);
+  assert.equal(second({expected: 21}), undefined);
+  assert.equal(second({error: "x".repeat(2049)}), undefined);
+  for (const change of [{code: "return 42"}, {revision: "edited"}, {stale: true}, {run: null},
+    {attemptId: "new"}, {report: null}, {report: [row]}]) assert.equal(pick(change), undefined);
 });

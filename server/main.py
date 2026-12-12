@@ -51,6 +51,7 @@ from server.practice.schemas import (
 from server.sandbox import bundled_python
 from server.sandbox.client import PistonClient
 from server.sandbox.diagnostics import source_line
+from server.sandbox.examples import public_example_result
 from server.sandbox.languages import (
     EXTENSIONS,
     PISTON_VERSIONS,
@@ -508,10 +509,8 @@ def get_problem_description(attempt_id: str) -> str:
     return _question_markdown(problem)
 
 
-def get_saved_question_display(attempt_id: str) -> SavedQuestionDisplay | None:
-    """Read current wording for a compatible built-in question in a local saved attempt."""
-    pinned = repo.get_attempt_problem(attempt_id)
-    if pinned is None or pinned.id not in PUBLIC_PROBLEMS:
+def _current_public_question(pinned: ProblemRead) -> ProblemRead | None:
+    if pinned.id not in PUBLIC_PROBLEMS:
         return None
     current = repo.get_problem(pinned.id, available_only=True)
     if (
@@ -519,6 +518,14 @@ def get_saved_question_display(attempt_id: str) -> SavedQuestionDisplay | None:
         or current.starter_code != pinned.starter_code
         or not same_json_result(current.test_cases, pinned.test_cases)
     ):
+        return None
+    return current
+
+
+def get_saved_question_display(attempt_id: str) -> SavedQuestionDisplay | None:
+    """Read current wording for a compatible built-in question in a local saved attempt."""
+    pinned = repo.get_attempt_problem(attempt_id)
+    if pinned is None or (current := _current_public_question(pinned)) is None:
         return None
     return SavedQuestionDisplay(
         problem_id=pinned.id,
@@ -686,12 +693,14 @@ def _execute_cases(
         )
 
     tests_passed = sum(1 for result in case_results if result.passed)
+    current = _current_public_question(problem) if custom_input is None else None
     run_result = TestRunResult(
         attempt_id=attempt.id,
         problem_id=problem.id,
         tests_total=len(case_results),
         tests_passed=tests_passed,
         tests=case_results,
+        public_example=public_example_result(current, case_results) if current else None,
         all_passed=tests_passed == len(case_results) and len(case_results) > 0,
     )
 

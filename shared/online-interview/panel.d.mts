@@ -10,6 +10,8 @@ export type InterviewContext = {
   answer?: string;
   localResult?: {
     caseIndex: number;
+    input: string;
+    expected: string;
     actual: string;
     outcome: "passed" | "wrong_answer" | "execution_error";
   };

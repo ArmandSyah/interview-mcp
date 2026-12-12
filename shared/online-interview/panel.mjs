@@ -60,7 +60,7 @@ const actionNames = {
   revisit: 'Stage reopened',
   requestReview: 'Review requested',
   reviewReady: 'Review ready',
-  shareRun: 'Shared local result',
+  shareRun: 'Shared example result',
   attachRun: 'Shared test result',
   consent: 'Sharing preferences updated',
   finish: 'Interview finished',
@@ -793,14 +793,18 @@ export function openInterview(account, getContext, openQuestion, initialMode = '
     if (!s.publicExamples?.length || context?.kind !== 'coding' || context.questionId !== s.questionId)
       return;
     const details = el('details');
-    details.append(el('summary', 'Share a local example result'));
+    details.append(el('summary', 'Share an example result'));
     const choices = select(s.publicExamples.map((_, i) => [String(i), 'Example ' + (i + 1)]));
     const preview = el('p');
     function showExample() {
       const example = s.publicExamples[Number(choices.value)];
       preview.textContent = 'Input ' + example.input + ' · Expected ' + example.output;
     }
-    choices.addEventListener('change', showExample);
+    choices.addEventListener('change', () => {
+      actual.value = '';
+      outcome.value = 'wrong_answer';
+      showExample();
+    });
     showExample();
     const actual = el('textarea');
     actual.maxLength = 2048;
@@ -813,17 +817,18 @@ export function openInterview(account, getContext, openQuestion, initialMode = '
     details.append(
       el(
         'p',
-        'Choose the public example you ran on this device. The interview saves this result as candidate-reported.',
+        'Choose a public example and check the output before you share it. The coach records this as your report.',
       ),
       field('Public example', choices),
       preview,
-      field('Output from your local run', actual),
-      field('Local outcome', outcome),
+      field('Your output or error', actual),
+      field('Test outcome', outcome),
     );
-    if (context.localResult)
+    const result = context.localResult;
+    const saved = result && s.publicExamples[result.caseIndex];
+    if (saved && saved.input === result.input && saved.output === result.expected)
       details.append(
-        button('Use latest local result', () => {
-          const result = context.localResult;
+        button('Use saved result', () => {
           choices.value = String(result.caseIndex);
           showExample();
           actual.value = result.actual;
@@ -831,12 +836,16 @@ export function openInterview(account, getContext, openQuestion, initialMode = '
         }),
       );
     details.append(
-      button('Share local result', () =>
+      button('Share example result', () =>
         perform(async () => {
           if (!actual.value.trim()) throw new Error('Enter the output or error from your local run.');
           const current = epoch;
           const revision = await sourceRevision(context.code);
           if (current !== epoch || !dialog.open) return;
+          const draft = getContext();
+          if (draft?.questionId !== context.questionId || draft.language !== context.language ||
+              draft.code !== context.code)
+            throw new Error('The draft changed. Reopen the interview and check the result before sharing it.');
           await mutate('shareRun', {
             caseIndex: Number(choices.value),
             actual: actual.value,

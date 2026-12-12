@@ -289,6 +289,7 @@ try {
   assert.equal(await page.getByLabel("Password").inputValue(), "");
   assert.equal(await page.getByLabel("Password").getAttribute("autocomplete"), "current-password");
   await click("Close");
+  await verifyExampleSharing(page, click);
   await verifyAccountContinuity(page, click);
   await verifyReviewAccess(page, click);
   await verifyDesignQuestions(page, click);
@@ -657,4 +658,57 @@ async function verifyPolling(page) {
   await page.clock.runFor(60000);
   assert.equal((await reads()).length,7,"Manual refresh must issue one read.");
   assert.equal(await page.getByText(/Select Refresh run to check/).count(),0);
+}
+
+
+async function verifyExampleSharing(page, click) {
+  await page.evaluate(async () => {
+    const {openInterview} = await import("./panel.mjs");
+    const examples = [{input: "values=[1]", output: "1"}, {input: "values=[-1]", output: "-1"}];
+    const session = {sessionId:"test", questionId:"question", kind:"coding", stage:"intake",
+      status:"active", consent:{storage:true}, publicExamples:examples, revision:1, events:[]};
+    const context = {kind:"coding", questionId:"question", language:"python", code:"return 0",
+      localResult: {caseIndex:1, input:examples[1].input, expected:examples[1].output, actual:"0", outcome:"wrong_answer"}};
+    window.shared = [];
+    window.changeExample = () => { examples[1].output = "5"; };
+    window.changeDraft = () => { context.code = "return 1"; };
+    openInterview({
+      identity: async () => "alice",
+      request: async (_, owner, payload) => {
+        if (payload.action === "list") return {sessions:[session]};
+        if (payload.action === "capabilities") return {languages:["python"], modes:["examples"]};
+        if (payload.action === "latest") return {run:null};
+        if (payload.action === "shareRun") window.shared.push(payload);
+        return structuredClone(session);
+      },
+    }, () => ({...context}));
+  });
+  await click("Resume question");
+  const toggle = page.getByText("Share an example result", {exact:true});
+  await toggle.click();
+  await click("Use saved result");
+  const choices = page.getByRole("combobox", {name: "Public example", exact: true});
+  const output = page.getByLabel("Your output or error");
+  assert.equal(await choices.inputValue(), "1");
+  assert.equal(await output.inputValue(), "0");
+  await choices.selectOption("0");
+  assert.equal(await output.inputValue(), "", "Do not attach Example 2 output to Example 1.");
+  await click("Use saved result");
+  assert.deepEqual(await page.evaluate(() => window.shared), []);
+  await click("Share example result");
+  await page.waitForFunction(() => window.shared.length === 1);
+  const [event] = await page.evaluate(() => window.shared);
+  assert.deepEqual([event.caseIndex, event.outcome, event.actual], [1, "wrong_answer", "0"]);
+  assert.match(event.draftRevision, /^[a-f0-9]{64}$/);
+  await toggle.click();
+  await click("Use saved result");
+  await page.evaluate(() => window.changeDraft());
+  await click("Share example result");
+  await page.getByText(/The draft changed/).waitFor();
+  assert.equal(await page.evaluate(() => window.shared.length), 1);
+  await page.evaluate(() => window.changeExample());
+  await click("Refresh interview");
+  await toggle.click();
+  assert.equal(await page.getByRole("button", {name:"Use saved result"}).count(), 0);
+  await click("Close");
 }
