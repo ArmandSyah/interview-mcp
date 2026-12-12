@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { LocalStore } from '../../src/main/storage';
 import type { ChatItem, Snapshot } from '../../src/shared/types';
-import { launchFullDesignWorkspace as launch } from './desktop';
+import { launch as reopen, launchFullDesignWorkspace as launch } from './desktop';
 import { controlledCoach, openCoach } from './chat-fixture';
 import { gateIpc } from './ipc-gate';
 
@@ -23,6 +23,9 @@ for (const mode of ['coding', 'design'] as const) {
     try {
       let page = await app.firstWindow();
       await openCoach(page, coach.url, mode);
+      // Stream in the guided view so each trace snapshot skips the canvas.
+      // The final restart checks the saved messages in the full workspace.
+      if (mode === 'design') await page.getByRole('button', { name: 'Guided steps' }).click();
       const before = await page.evaluate(() => window.interview.snapshot());
       await app.close();
       const store = new LocalStore(data);
@@ -45,7 +48,7 @@ for (const mode of ['coding', 'design'] as const) {
           : workspace.designSessions.find((item) => item.id === before.activeDesignSessionId)!;
       saved.chat = seeded;
       await store.persist();
-      app = await launch(data);
+      app = await reopen(data);
       page = await app.firstWindow();
       await expect(
         page.getByText(
@@ -54,7 +57,8 @@ for (const mode of ['coding', 'design'] as const) {
             : /^MCP connected · \d+ system design questions$/,
         ),
       ).toBeVisible({ timeout: 20_000 });
-      if (mode === 'design') await page.getByRole('button', { name: 'coach', exact: true }).click();
+      if (mode === 'design')
+        await page.getByRole('button', { name: 'Show coach', exact: true }).click();
       const history = page.locator('.chat-history');
       const records = history.locator(
         ':scope > .chat-message, :scope > .tool-activity, :scope > .system-message',
