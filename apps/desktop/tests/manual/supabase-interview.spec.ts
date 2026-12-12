@@ -9,6 +9,7 @@ import {
 import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
+import { setTimeout as delay } from 'node:timers/promises';
 import { desktopEnvironment } from '../desktop-environment';
 
 function setting(name: string): string {
@@ -29,7 +30,7 @@ async function signIn(panel: Locator) {
   await expect(panel.getByRole('button', { name: 'Refresh interviews' })).toBeVisible();
 }
 
-async function checkLocalLimits(panel: Locator, refresh = false) {
+async function checkLocalLimits(panel: Locator, refresh = false, remaining = 100) {
   if (process.env.IWB_E2E_LOCAL_LIMITS !== '1') return;
   const plan = panel.locator('[data-plan]');
   if (refresh) {
@@ -38,7 +39,7 @@ async function checkLocalLimits(panel: Locator, refresh = false) {
     await previous.waitForElementState('hidden');
   }
   await expect(plan.getByText('Free plan', { exact: true })).toBeVisible();
-  await expect(plan.getByText('Hosted runs remaining 100 of 100.')).toBeVisible();
+  await expect(plan.getByText(`Hosted runs remaining ${remaining} of 100.`)).toBeVisible();
   await expect(plan.getByText('Coach reviews are unavailable on this plan.')).toBeVisible();
 }
 
@@ -93,32 +94,89 @@ test.describe('Online interviews across devices', () => {
     website,
     desktop,
   }) => {
-    await page.goto(new URL('practice/#' + coding + '/python', website).href);
+    const language = process.env.IWB_E2E_LANGUAGE ?? 'python';
+    const supplied = process.env.IWB_E2E_DRAFTS;
+    const localJudge = process.env.IWB_E2E_LOCAL_LIMITS === '1' && supplied !== undefined;
+    if (localJudge) test.setTimeout(480_000);
+    // The local runner supplies the two drafts from services/code_judge/smoke.py.
+    if (!supplied && language !== 'python') throw new Error('Set IWB_E2E_DRAFTS for ' + language);
+    const drafts = supplied
+      ? JSON.parse(supplied)
+      : [
+          'def peak_signal_window(signals, size):\n    return 3\n',
+          'def peak_signal_window(signals, size):\n    total = best = sum(signals[:size])\n    for i in range(size, len(signals)):\n        total += signals[i] - signals[i-size]\n        best = max(best, total)\n    return best\n',
+        ];
+    expect(drafts, 'IWB_E2E_DRAFTS must contain the incorrect and correct drafts').toEqual([
+      expect.any(String),
+      expect.any(String),
+    ]);
+    const [wrong, correct] = drafts;
+    await page.goto(new URL(`practice/#${coding}/${language}`, website).href);
+    await expect(page.locator('#language')).toHaveValue(language);
     const editor = page.locator('#editor textarea.inputarea');
     const paste = async (code: string) => {
       await editor.press('ControlOrMeta+a');
-      await page.keyboard.insertText(code);
+      await editor.evaluate((element, text) => {
+        const data = new DataTransfer();
+        data.setData('text/plain', text);
+        element.dispatchEvent(
+          new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }),
+        );
+      }, code);
     };
-    await paste('def peak_signal_window(signals, size):\n    return 3\n');
+    await paste(wrong);
     let panel = await openInterview(page);
     await signIn(panel);
-    const standalone = panel.locator('[data-online-run]');
-    await standalone.getByRole('button', { name: 'Share code and run' }).click();
-    await expect(standalone.getByText(/Expected 7.*Returned 3/).first()).toBeVisible({
-      timeout: 60_000,
-    });
-    await expect(
-      standalone.getByRole('button', { name: 'Share verified result with coach' }),
-    ).toHaveCount(0);
+    await checkLocalLimits(panel);
+    const run = panel.locator('[data-online-run]');
+    let nextStart = 0;
+    const grade = async (mode: 'examples' | 'submit', source: string) => {
+      // Both the client and the database require five seconds between starts.
+      if (Date.now() < nextStart) await delay(nextStart - Date.now());
+      const [response] = await Promise.all([
+        page.waitForResponse(
+          (reply) =>
+            reply.url() === website.origin + '/api/code-runs' &&
+            reply.request().method() === 'POST',
+          { timeout: 55_000 },
+        ),
+        run.getByRole('button', { name: 'Share code and run' }).click(),
+      ]);
+      nextStart = Date.now() + 5000;
+      expect(response.request().postDataJSON()).toMatchObject({
+        action: 'create',
+        problemId: coding,
+        language,
+        source,
+        mode,
+      });
+      expect([200, 202], `POST /api/code-runs for ${language} ${mode}`).toContain(
+        response.status(),
+      );
+      // After 30 seconds the panel asks the candidate to refresh a pending run.
+      const timeout = localJudge ? (mode === 'submit' ? 200_000 : 120_000) : 60_000;
+      await expect
+        .poll(
+          async () => {
+            if (await panel.getByText(/The run has not finished/).isVisible()) {
+              await run.getByRole('button', { name: 'Refresh run' }).click();
+            }
+            return run.innerText();
+          },
+          { timeout, intervals: [500, 1000, 2000] },
+        )
+        .toMatch(mode === 'submit' ? /6 of 6 tests passed\./ : /Expected 7\s+Returned 3/);
+    };
+    await grade('examples', wrong);
+    await expect(run.getByRole('button', { name: 'Share verified result with coach' })).toHaveCount(
+      0,
+    );
     await panel.getByLabel('Store my shared answers', { exact: false }).check();
     await panel.getByLabel('Allow code execution').check();
     await panel.getByRole('button', { name: 'Start online interview' }).click();
     const prediction = 'I predict that my loop skipped the last adjacent pair.';
     await answer(panel, prediction);
-    await panel.getByRole('button', { name: 'Share code and run' }).click();
-    await expect(panel.getByText(/Expected 7.*Returned 3/).first()).toBeVisible({
-      timeout: 60_000,
-    });
+    await grade('examples', wrong);
     await panel.getByRole('button', { name: 'Share verified result with coach' }).click();
     await expect(
       panel
@@ -127,9 +185,7 @@ test.describe('Online interviews across devices', () => {
         .first(),
     ).toBeVisible();
     await panel.getByRole('button', { name: 'Close', exact: true }).click();
-    await paste(
-      'def peak_signal_window(signals, size):\n    total = best = sum(signals[:size])\n    for i in range(size, len(signals)):\n        total += signals[i] - signals[i-size]\n        best = max(total, best)\n    return best\n',
-    );
+    await paste(correct);
     panel = await openInterview(page);
     await panel
       .getByRole('button', { name: 'Resume Maximum Sum of Consecutive Readings', exact: true })
@@ -141,17 +197,8 @@ test.describe('Online interviews across devices', () => {
     ).toBeVisible();
     await panel.getByLabel('Run mode').selectOption('submit');
     await expect(panel.getByLabel('Run mode')).toHaveValue('submit');
-    const submission = page.waitForRequest(
-      (request) =>
-        request.url().endsWith('/functions/v1/code-runs') &&
-        request.method() === 'POST' &&
-        request.postDataJSON()?.action === 'create',
-    );
-    await panel.getByRole('button', { name: 'Share code and run' }).click();
-    expect((await submission).postDataJSON().mode).toBe('submit');
-    await expect(panel.locator('[data-online-run]').getByText('6 of 6 tests passed.')).toBeVisible({
-      timeout: 60_000,
-    });
+    await grade('submit', correct);
+    await checkLocalLimits(panel, true, 97);
     await panel.getByRole('button', { name: 'Share verified result with coach' }).click();
     await expect(
       panel
@@ -161,6 +208,7 @@ test.describe('Online interviews across devices', () => {
     const second = await desktop.firstWindow();
     const native = await openInterview(second);
     await signIn(native);
+    await checkLocalLimits(native, true, 97);
     await native
       .getByRole('button', { name: 'Resume Maximum Sum of Consecutive Readings', exact: true })
       .first()
