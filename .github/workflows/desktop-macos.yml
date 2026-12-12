@@ -82,13 +82,24 @@ jobs:
         with:
           name: desktop-ui-results-macos-${{ inputs.arch }}-source-${{ matrix.shard }}
           path: apps/desktop/test-results-source
-      - uses: actions/upload-artifact@v4
+      # GitHub can time out after it accepts a score. Replace only this shard on retry.
+      - id: score
+        uses: actions/upload-artifact@v4
+        continue-on-error: true
         with:
-          name: desktop-score-${{ inputs.arch }}-source-${{ matrix.shard }}
-          path: |
+          name: &source-name desktop-score-${{ inputs.arch }}-source-${{ matrix.shard }}
+          path: &source-files |
             apps/desktop/source-${{ matrix.shard }}.json
             apps/desktop/source-inventory.json
           if-no-files-found: error
+      - name: Retry the source score upload
+        if: steps.score.outcome == 'failure'
+        uses: actions/upload-artifact@v4
+        with:
+          name: *source-name
+          path: *source-files
+          if-no-files-found: error
+          overwrite: true
       # Run the other service tests once across the source jobs. A failed
       # UI test must not suppress service checks or lose the UI report.
       - name: Test services with one worker per source job
@@ -203,15 +214,25 @@ jobs:
             apps/desktop/test-results-source
             apps/desktop/test-results-diagnostics
             apps/desktop/test-results
-      - uses: actions/upload-artifact@v4
+      - id: score
+        uses: actions/upload-artifact@v4
+        continue-on-error: true
         with:
-          name: desktop-score-${{ inputs.arch }}-installed-${{ matrix.shard }}
-          path: |
+          name: &installed-name desktop-score-${{ inputs.arch }}-installed-${{ matrix.shard }}
+          path: &installed-files |
             apps/desktop/installed-${{ matrix.shard }}.json
             apps/desktop/installed-inventory.json
             apps/desktop/combined-${{ matrix.shard }}.json
             apps/desktop/combined-inventory.json
           if-no-files-found: error
+      - name: Retry the installed score upload
+        if: steps.score.outcome == 'failure'
+        uses: actions/upload-artifact@v4
+        with:
+          name: *installed-name
+          path: *installed-files
+          if-no-files-found: error
+          overwrite: true
 
   gate:
     name: Verify complete suites

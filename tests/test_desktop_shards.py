@@ -58,10 +58,38 @@ def test_aggregate_excludes_skips_and_displays_failures(tmp_path, monkeypatch, o
     assert "Failed test" in report
 
 
-def test_reject_missing_shard(tmp_path):
-    (tmp_path / "installed-1.json").write_text(json.dumps(score(1, 100, [])))
-    with pytest.raises(FileNotFoundError):
-        check(tmp_path, "installed", 2)
+@pytest.mark.parametrize(("suite", "total"), [("installed", 2), ("source", 3)])
+def test_reject_missing_shard(tmp_path, suite, total):
+    entries = [score(i, 100, []) for i in range(1, total + 1)]
+    for entry in entries:
+        entry.update(suite=suite, total=total)
+        (tmp_path / f"{suite}-{entry['current']}.json").write_text(json.dumps(entry))
+    write_inventory(tmp_path, *entries)
+    if suite == "source":
+        (tmp_path / "installed-inventory.json").rename(tmp_path / "source-inventory.json")
+    assert check(tmp_path, suite, total)
+    (tmp_path / f"{suite}-2.json").unlink()
+    with pytest.raises(FileNotFoundError, match=f"{suite}-2.json"):
+        check(tmp_path, suite, total)
+
+
+@pytest.mark.parametrize("suite", ["source", "installed"])
+def test_mac_retries_only_a_failed_score_upload(suite):
+    jobs = workflow_config("desktop-macos")["jobs"]
+    uploads = [
+        s
+        for s in jobs[suite]["steps"]
+        if s.get("with", {}).get("name", "").startswith("desktop-score-")
+    ]
+    first, retry = uploads
+    assert first["uses"] == retry["uses"] == "actions/upload-artifact@v4"
+    assert [s for s in jobs[suite]["steps"] if s.get("continue-on-error") == "true"] == [first]
+    assert retry["if"] == f"steps.{first['id']}.outcome == 'failure'"
+    assert "continue-on-error" not in retry
+    assert retry["with"] == {**first["with"], "overwrite": "true"}
+    assert first["with"]["if-no-files-found"] == "error"
+    assert "apps/desktop/" + suite + "-${{ matrix.shard }}.json" in first["with"]["path"]
+    assert jobs["gate"]["needs"] == ["source", "installed"]
 
 
 @pytest.mark.parametrize("field", ["tests", "suite", "total", "current", "passed"])
