@@ -224,9 +224,7 @@ jobs:
         if: always()
         with:
           name: desktop-ui-results-linux-${{ env.SUITE }}-${{ matrix.shard }}
-          path: |
-            apps/desktop/test-results
-            apps/desktop/test-results-offline
+          path: apps/desktop/test-results
       - &logs
         name: Sandbox logs on failure
         if: failure()
@@ -253,14 +251,17 @@ jobs:
       - *uv
       - *sync
       - *linux-windows
-      - run: npm ci
+      - &installed-deps
+        run: npm ci
         env:
           ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
-      - uses: actions/download-artifact@v4
+      - &linux-download
+        uses: actions/download-artifact@v4
         with:
           name: interview-workbench-linux
           path: ${{ runner.temp }}/linux-package
-      - name: Extract the same Debian package for both shards
+      - &linux-extract
+        name: Extract the shared Debian package
         run: |
           packages=("$RUNNER_TEMP"/linux-package/apps/desktop/release/*.deb)
           test "${#packages[@]}" = 1
@@ -268,9 +269,6 @@ jobs:
           app="$RUNNER_TEMP/installed/opt/Interview Workbench/interview-workbench"
           test -x "$app"
           echo "INTERVIEW_DESKTOP_EXECUTABLE=$app" >> "$GITHUB_ENV"
-      - name: Test offline practice with only loopback available
-        if: matrix.shard == 1
-        run: bash scripts/test-offline-linux.sh --workers=1 --output=test-results-offline
       - *sandbox
       - *python
       - *inventory
@@ -296,8 +294,30 @@ jobs:
       - *logs
       - *stop
 
+  # A failure in the network namespace must not skip the installed Piston suite.
+  linux-offline:
+    name: Linux offline practice
+    needs: linux-package
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults: *desktop-dir
+    steps:
+      - *checkout
+      - *node
+      - *linux-windows
+      - *installed-deps
+      - *linux-download
+      - *linux-extract
+      - name: Test offline practice with only loopback available
+        run: bash scripts/test-offline-linux.sh --workers=1 --output=test-results-offline
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: desktop-ui-results-linux-offline
+          path: apps/desktop/test-results-offline
+
   linux:
-    needs: [desktop-scope, linux-services, linux-source, linux-package, linux-installed]
+    needs: [desktop-scope, linux-services, linux-source, linux-package, linux-installed, linux-offline]
     if: >-
       !cancelled() && (github.event_name != 'workflow_dispatch' || !inputs.piston_languages) &&
       (needs.desktop-scope.result != 'success' || needs.desktop-scope.outputs.mode != 'docs')
@@ -313,6 +333,9 @@ jobs:
           path: scores
       - name: Verify discovery and apply the 99% gate separately to each suite
         run: python3 .github/scripts/check-desktop-shards.py scores --source 2 --installed 2
+      - name: Require the offline checks
+        if: "!cancelled()"
+        run: test "${{ needs.linux-offline.result }}" = success
 
   windows-source:
     name: Windows source tests (${{ matrix.shard }}/2)
@@ -337,7 +360,8 @@ jobs:
         run: uv run --frozen --no-sync python apps/desktop/scripts/check-source-startup.py
       - *dependencies
       - *electron
-      - run: npm run build
+      - id: build
+        run: npm run build
       - name: Verify the complete Windows source list before sharding
         if: matrix.shard == 1
         shell: pwsh
@@ -366,6 +390,13 @@ jobs:
         with:
           name: desktop-ui-results-windows-source-${{ matrix.shard }}
           path: apps/desktop/test-results-source-distribution
+      # Run the other service tests once across the source jobs. A failed
+      # UI test must not suppress service checks or lose the UI report.
+      - name: Test services with one worker per source job
+        if: "!cancelled() && steps.build.outcome == 'success'"
+        run: >-
+          npm test -- --maxWorkers=1 --shard=${{ matrix.shard }}/2
+          --exclude tests/bundled-python.test.ts --exclude tests/packaged-mcp.test.ts
 
   windows-build:
     name: Windows build and services
@@ -403,8 +434,8 @@ jobs:
       - run: npm run install:electron
       - run: npm run backend
       - run: npm run build
-      - name: Test Windows services without competing backend processes
-        run: npm test -- --maxWorkers=1
+      - name: Test the bundled backend
+        run: npm test -- --maxWorkers=1 tests/bundled-python.test.ts tests/packaged-mcp.test.ts
       - run: npx electron-builder --win --publish never
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'

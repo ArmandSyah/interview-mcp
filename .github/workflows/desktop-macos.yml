@@ -54,11 +54,13 @@ jobs:
         run: uv sync --frozen --dev --python 3.12 --compile-bytecode
         working-directory: .
       - name: Check first and repeated desktop connections
+        if: matrix.shard == 1
         working-directory: .
         run: uv run --frozen --no-sync python apps/desktop/scripts/check-source-startup.py
       - run: npm ci
       - run: npm run install:electron
-      - run: npm run build
+      - id: build
+        run: npm run build
       - name: List all source tests before sharding
         if: matrix.shard == 1
         run: npx playwright test --list --reporter=json > /dev/null
@@ -81,6 +83,13 @@ jobs:
             apps/desktop/source-${{ matrix.shard }}.json
             apps/desktop/source-inventory.json
           if-no-files-found: error
+      # Run the other service tests once across the source jobs. A failed
+      # UI test must not suppress service checks or lose the UI report.
+      - name: Test services with one worker per source job
+        if: "!cancelled() && steps.build.outcome == 'success'"
+        run: >-
+          npm test -- --maxWorkers=1 --shard=${{ matrix.shard }}/3
+          --exclude tests/bundled-python.test.ts --exclude tests/packaged-mcp.test.ts
 
   package:
     name: Services and disk image
@@ -95,8 +104,12 @@ jobs:
       - run: npm run install:electron
       - run: npm run backend
       - run: npm run build
-      - name: Test macOS services
+      - name: Test all services when there are no source jobs
+        if: inputs.mode == 'ordinary'
         run: npm test -- --maxWorkers=1
+      - name: Test the bundled backend
+        if: inputs.mode == 'full'
+        run: npm test -- --maxWorkers=1 tests/bundled-python.test.ts tests/packaged-mcp.test.ts
       - name: Build disk image
         run: npx electron-builder --mac dmg --"$MAC_ARCH" --publish never -c.mac.identity=- -c.mac.hardenedRuntime=false
         env:

@@ -143,3 +143,74 @@ def test_ordinary_mac_checks_installed_and_combined_coverage(tmp_path, other, ex
     (tmp_path / "combined-1.json").unlink()
     result = subprocess.run(cmd, capture_output=True, text=True, check=False)
     assert result.returncode and "combined-1.json" in result.stderr
+
+
+@pytest.mark.parametrize(
+    ("workflow", "source_job", "build_job"),
+    [
+        ("desktop.yml", "windows-source", "windows-build"),
+        ("desktop-macos.yml", "source", "package"),
+    ],
+)
+def test_service_shards_cover_every_file_except_the_two_package_checks(
+    workflow, source_job, build_job
+):
+    import shlex
+
+    import yaml
+
+    root = Path(__file__).resolve().parents[1]
+    jobs = yaml.load((root / ".github/workflows" / workflow).read_text(), Loader=yaml.BaseLoader)[
+        "jobs"
+    ]
+    source = jobs[source_job]
+    build = jobs[build_job]
+    shards = source["strategy"]["matrix"]["shard"]
+    assert shards == [str(i) for i in range(1, len(shards) + 1)]
+    assert source["strategy"]["fail-fast"] == "false"
+    source_tests = [s for s in source["steps"] if s.get("run", "").startswith("npm test ")]
+    assert len(source_tests) == 1
+    source_test = source_tests[0]
+    assert source_test["if"] == "!cancelled() && steps.build.outcome == 'success'"
+    assert any(s.get("id") == "build" for s in source["steps"])
+    assert "continue-on-error" not in source_test
+    command = source_test["run"].replace("${{ matrix.shard }}", "1")
+    args = shlex.split(command)
+    assert f"--shard=1/{len(shards)}" in args
+    assert "--maxWorkers=1" in args
+    excluded = {args[i + 1] for i, arg in enumerate(args) if arg == "--exclude"}
+    assert excluded == {"tests/bundled-python.test.ts", "tests/packaged-mcp.test.ts"}
+    assert all((root / "apps/desktop" / case).is_file() for case in excluded)
+
+    # Only the package jobs build the backend used by these two tests.
+    package_tests = [s for s in build["steps"] if s.get("run", "").startswith("npm test ")]
+    bundled = [s for s in package_tests if "tests/" in s["run"]]
+    assert len(bundled) == 1
+    packaged = shlex.split(bundled[0]["run"])
+    assert {arg for arg in packaged if arg.startswith("tests/")} == excluded
+    assert "--maxWorkers=1" in packaged
+    if workflow == "desktop-macos.yml":
+        # Ordinary Mac runs have no source jobs, so the build runs all service tests once.
+        assert source["if"] == "inputs.mode == 'full'"
+        assert bundled[0]["if"] == source["if"]
+        assert [s.get("if") for s in package_tests if s["run"] == "npm test -- --maxWorkers=1"] == [
+            "inputs.mode == 'ordinary'"
+        ]
+    else:
+        assert len(package_tests) == 1
+
+
+def test_linux_offline_failure_cannot_skip_installed_shards_or_pass_the_gate():
+    import yaml
+
+    workflow = Path(__file__).resolve().parents[1] / ".github/workflows/desktop.yml"
+    jobs = yaml.load(workflow.read_text(), Loader=yaml.BaseLoader)["jobs"]
+    offline = jobs["linux-offline"]
+    installed = jobs["linux-installed"]
+    assert offline["needs"] == installed["needs"] == "linux-package"
+    assert "linux-offline" in jobs["linux"]["needs"]
+    assert any("needs.linux-offline.result" in s.get("run", "") for s in jobs["linux"]["steps"])
+    assert any("test-offline-linux.sh" in s.get("run", "") for s in offline["steps"])
+    assert not any("test-offline-linux.sh" in s.get("run", "") for s in installed["steps"])
+    for job in (offline, installed):
+        assert any("dpkg-deb --extract" in s.get("run", "") for s in job["steps"])
