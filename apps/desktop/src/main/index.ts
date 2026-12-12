@@ -30,6 +30,12 @@ import { ReleaseUpdates } from './updates';
 import { ManagedSandbox } from './sandbox';
 import { writeExport } from './export-file';
 
+// Initialize Node's Fetch API in the main process before the first protocol callback.
+// Loading it inside that callback can fail when Undici reads performance.markResourceTiming.
+const documentHeaders = new Headers({
+  'Content-Type': 'text/html; charset=utf-8',
+  'Cache-Control': 'no-store',
+});
 protocol.registerSchemesAsPrivileged([
   {
     scheme: 'interview',
@@ -109,9 +115,7 @@ void app.whenReady().then(async () => {
     if (url.hostname !== 'workbench' || relative(renderer, path).startsWith('..'))
       return new Response('Not found', { status: 404 });
     if (url.pathname === '/index.html')
-      return new Response(await readFile(path, 'utf8'), {
-        headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' },
-      });
+      return new Response(await readFile(path, 'utf8'), { headers: documentHeaders });
     return net.fetch(pathToFileURL(path).toString());
   });
   const workArea = screen.getPrimaryDisplay().workAreaSize;
