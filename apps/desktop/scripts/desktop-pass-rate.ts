@@ -1,4 +1,4 @@
-import { appendFileSync, writeFileSync } from 'node:fs';
+import { appendFileSync, readFileSync, writeFileSync } from 'node:fs';
 import type { FullConfig, FullResult, Reporter, Suite } from '@playwright/test/reporter';
 
 export default class DesktopPassRate implements Reporter {
@@ -43,8 +43,25 @@ export default class DesktopPassRate implements Reporter {
       }
     }
 
-    const score = process.env.DESKTOP_SHARD_SCORE;
-    const suite = process.env.INTERVIEW_DESKTOP_EXECUTABLE ? 'installed' : 'source';
+    const combined = process.env.DESKTOP_COMBINED_SCORE;
+    const score = combined || process.env.DESKTOP_SHARD_SCORE;
+    const tests = this.suite?.allTests().map((test) => test.id) ?? [];
+    let suite = process.env.INTERVIEW_DESKTOP_EXECUTABLE ? 'installed' : 'source';
+    let reused = 0;
+    if (combined) {
+      const prior = JSON.parse(readFileSync(combined, 'utf8'));
+      if (suite !== 'source' || this.shard || prior.suite !== 'combined' || !tests.length) {
+        throw new Error('Expected the remaining source tests for one installed shard.');
+      }
+      suite = 'combined';
+      this.shard = { current: prior.current, total: prior.total };
+      // A title with a newline selects the whole file. Count each rerun only once.
+      const rerun = new Set(tests);
+      const matches = prior.tests.filter((id: string) => !rerun.has(id));
+      tests.push(...matches);
+      reused = matches.length;
+      passed += reused;
+    }
     const executed = passed + failures.length;
     let status = result.status;
     const complete = !this.runnerError && unfinished.length === 0 && executed > 0;
@@ -60,7 +77,7 @@ export default class DesktopPassRate implements Reporter {
             passed,
             skipped,
             failures,
-            tests: this.suite!.allTests().map((test) => test.id),
+            tests,
           }),
         );
         status = 'passed';
@@ -70,7 +87,7 @@ export default class DesktopPassRate implements Reporter {
       }
     }
 
-    const phase = suite + ' app';
+    const phase = combined ? 'installed and remaining source cases' : suite + ' app';
     const verdict =
       score && status === 'passed' ? 'Shard complete. Suite gate pending' : `Gate **${status}**`;
     const lines = [
@@ -78,6 +95,7 @@ export default class DesktopPassRate implements Reporter {
       '',
       `${verdict} · ${passed}/${executed} passed · ${failures.length} failed · ${skipped} skipped · ${unfinished.length} unfinished. Required pass rate is 99%.`,
     ];
+    if (combined) lines.push('', 'Reused ' + reused + ' matching installed passes.');
     if (this.runnerError) lines.push('', 'Playwright reported a runner error.');
     for (const [label, names] of [
       ['Failed tests', failures],

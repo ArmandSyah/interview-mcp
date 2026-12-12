@@ -115,3 +115,31 @@ def test_each_platform_gates_installed_and_source_independently(tmp_path, source
     )
     assert result.returncode == 1 and "failed source case" in result.stdout, result
     assert "Gate **passed**" in result.stdout and "Gate **failed**" in result.stdout
+
+
+@pytest.mark.parametrize(("other", "expected"), [(51, 0), (50, 1)])
+def test_ordinary_mac_checks_installed_and_combined_coverage(tmp_path, other, expected):
+    import subprocess
+    import sys
+
+    script = Path(__file__).resolve().parents[1] / ".github/scripts/check-desktop-shards.py"
+    for suite in ("combined", "installed"):
+        entries = [
+            score(1, 48, ["one source failure"] if suite == "combined" else []),
+            score(2, other, []),
+        ]
+        for entry in entries:
+            entry["suite"] = suite
+            (tmp_path / f"{suite}-{entry['current']}.json").write_text(json.dumps(entry))
+        write_inventory(tmp_path, *entries)
+        if suite == "combined":
+            (tmp_path / "installed-inventory.json").rename(tmp_path / "combined-inventory.json")
+    cmd = [sys.executable, str(script), str(tmp_path), "--installed", "2", "--combined"]
+    result = subprocess.run(cmd, capture_output=True, text=True, check=False)
+    assert result.returncode == expected, result
+    assert (
+        "one source failure" in result.stdout and "Installed and remaining source" in result.stdout
+    )
+    (tmp_path / "combined-1.json").unlink()
+    result = subprocess.run(cmd, capture_output=True, text=True, check=False)
+    assert result.returncode and "combined-1.json" in result.stderr

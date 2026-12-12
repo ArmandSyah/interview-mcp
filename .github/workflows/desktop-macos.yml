@@ -150,14 +150,20 @@ jobs:
           PLAYWRIGHT_JSON_OUTPUT_NAME: test-results/timings.json
           INTERVIEW_DESKTOP_EXECUTABLE: ${{ runner.temp }}/Interview Workbench.app/Contents/MacOS/Interview Workbench
           DESKTOP_SHARD_SCORE: installed-${{ matrix.shard }}.json
+      - name: List all cases before selecting remaining source tests
+        if: inputs.mode == 'ordinary' && matrix.shard == 1
+        run: npx playwright test --list --reporter=json > /dev/null
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_NAME: combined-inventory.json
       - name: Test remaining source cases for this shard
         if: inputs.mode == 'ordinary'
         env:
           PLAYWRIGHT_JSON_OUTPUT_NAME: test-results-source/timings.json
+          DESKTOP_COMBINED_SCORE: combined-${{ matrix.shard }}.json
         run: |
           uv run --frozen --no-sync python scripts/check-source-startup.py
           PLAYWRIGHT_JSON_OUTPUT_NAME="$RUNNER_TEMP/source-inventory.json" npx playwright test --list --shard=${{ matrix.shard }}/2 --reporter=json > /dev/null
-          node scripts/remaining-source-tests.mjs test-results/timings.json "$RUNNER_TEMP/source-inventory.json" "$RUNNER_TEMP/remaining-source.txt"
+          node scripts/remaining-source-tests.mjs test-results/timings.json "$RUNNER_TEMP/source-inventory.json" "$RUNNER_TEMP/remaining-source.txt" "$DESKTOP_COMBINED_SCORE"
           if grep -q '[^[:space:]]' "$RUNNER_TEMP/remaining-source.txt"; then
             npm run test:desktop:ci -- --test-list "$RUNNER_TEMP/remaining-source.txt" --output=test-results-source --reporter=dot,json,./scripts/desktop-pass-rate.ts
           fi
@@ -175,6 +181,8 @@ jobs:
           path: |
             apps/desktop/installed-${{ matrix.shard }}.json
             apps/desktop/installed-inventory.json
+            apps/desktop/combined-${{ matrix.shard }}.json
+            apps/desktop/combined-inventory.json
           if-no-files-found: error
 
   gate:
@@ -198,4 +206,4 @@ jobs:
           merge-multiple: true
           path: apps/desktop/scores
       - name: Apply the 99% gate separately to each suite
-        run: python3 ../../.github/scripts/check-desktop-shards.py scores --installed 2 ${{ inputs.mode == 'full' && '--source 3' || '' }}
+        run: python3 ../../.github/scripts/check-desktop-shards.py scores --installed 2 ${{ inputs.mode == 'full' && '--source 3' || '--combined' }}

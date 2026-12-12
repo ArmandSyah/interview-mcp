@@ -48,8 +48,13 @@ def check(directory: Path, suite: str, total: int) -> bool:
 
     executed = passed + len(failures)
     success = passed * 100 >= executed * 99
+    label = (
+        "Installed and remaining source cases"
+        if suite == "combined"
+        else f"{suite.capitalize()} app"
+    )
     summary = (
-        f"### {suite.capitalize()} app\n\n"
+        f"### {label}\n\n"
         f"Gate **{'passed' if success else 'failed'}** · {passed}/{executed} passed · "
         f"{len(failures)} failed · {skipped} skipped. Required pass rate is 99%.\n\n"
     )
@@ -65,9 +70,13 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("folder", type=Path)
     parser.add_argument("--installed", type=int, required=True)
-    parser.add_argument("--source", type=int)
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--source", type=int)
+    modes.add_argument("--combined", action="store_true")
     args = parser.parse_args()
     results = [check(args.folder, "installed", args.installed)]
     if args.source is not None:
         results.append(check(args.folder, "source", args.source))
+    if args.combined:
+        results.append(check(args.folder, "combined", args.installed))
     sys.exit(0 if all(results) else 1)
