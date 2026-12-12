@@ -678,5 +678,20 @@
     "statement": "A snapshot with its revision can let a subscriber recover when it missed updates that are no longer available.",
     "expected": true,
     "explanation": "Send the latest segment snapshot and its revision. Apply newer sequenced changes from that point and discard older revisions."
+  },
+  "design-distributed-cache": {
+    "statement": "A late reply from the old owner can safely overwrite the new entry because it arrived last.",
+    "expected": false,
+    "explanation": "Keep the new owner's timetable. Reject replies from earlier owners even if those replies arrived later."
+  },
+  "design-trending-videos": {
+    "statement": "A video can lead the worldwide chart even when it ranks 21st in every region.",
+    "expected": true,
+    "explanation": "Keep the shared video. Its 180 views beat each local leader's 100 views. Combine counts by video before discarding candidates."
+  },
+  "design-price-tracker": {
+    "statement": "A drop from $80 to $75 triggers another alert for the same $80 target.",
+    "expected": false,
+    "explanation": "The previous price must exceed $80. The price was already at the target before the drop to $75."
   }
 }

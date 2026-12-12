@@ -542,5 +542,17 @@
   "design-live-captions": {
     "data": "Keep a source caption revision with each translation so a late translation cannot replace a newer correction.",
     "interfaces": "A subscriber can replay from a known sequence or receive a fresh snapshot after a gap."
+  },
+  "design-distributed-cache": {
+    "data": "Store the station ID, timetable and expiry with the owner generation. Track one pending fetch for the station.",
+    "interfaces": "A lookup for station 42 returns fresh departures and their expiry. If the wait reaches 200 milliseconds, return a retry response."
+  },
+  "design-trending-videos": {
+    "data": "Track each view ID until duplicates can no longer arrive. Keep counts by video ID and minute so that one minute can expire at a time.",
+    "interfaces": "A chart request returns one complete version, its window end time and up to 20 video IDs with counts."
+  },
+  "design-price-tracker": {
+    "data": "Keep each product's last applied version and price. A watch records the shopper, target, starting version and any cancellation version.",
+    "interfaces": "A watch request for a camera at 8000 cents returns the watch ID, current price and starting version. The first alert requires a later crossing."
   }
 }

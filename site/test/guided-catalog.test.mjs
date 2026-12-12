@@ -130,3 +130,25 @@ test('a numerical restatement preserves units, bounds, and examples', () => {
   assert.equal(check('A loan lasts 14 days.', 'We will test an earlier reminder after 10 days.'), null);
   assert.match(check('A loan lasts 14 days.', 'We assume a loan lasts 10 days.').observation, /14 days/);
 });
+
+test('a cache, a video chart and price alerts retain their own rates and failure cases', () => {
+  const byId = new Map(questions.map(q => [q.id, q]));
+  for (const [id, minuteRate, mismatch, expected, reason] of [
+    ['design-distributed-cache', '7,200,000 lookups per minute', '12,000 lookups per second', false, /old owner|earlier owners/],
+    ['design-trending-videos', '12 million events per minute', '20,000 events per second', true, /180 views/],
+    ['design-price-tracker', '300,000 updates per minute', '500 updates per second', false, /already at the target/],
+  ]) {
+    const question = byId.get(id);
+    assert.ok(question, id);
+    const correct = 'Expect ' + minuteRate + '.';
+    const changed = 'Expect ' + mismatch + '.';
+    assert.equal(compare(question, correct), null, id + ' ' + correct);
+    assert.equal(compare(question, changed)?.observation, question.constraints[0].split('. ')[0] + '.', id + ' ' + changed);
+    const prediction = guidedStages(question).at(-1).prediction;
+    assert.equal(prediction.expected, expected, id + ' ' + prediction.statement);
+    assert.match(prediction.explanation, reason, id + ' ' + prediction.statement);
+    for (const paragraph of question.worked_design) {
+      assert.equal(compare(question, paragraph), null, id + ' ' + paragraph);
+    }
+  }
+});

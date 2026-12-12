@@ -227,6 +227,12 @@
     "scenario": "The buyer changes the address after the first email arrives. Which link can still be used?",
     "revision": "0e06e312b292e49ee7adc8f165d19b27b47d6393244f3bf9e5ba94024b6a2e32"
   },
+  "design-distributed-cache": {
+    "decision": "A new cache owner has already stored a fresh timetable. The old owner returns with a delayed reply. Which timetable should callers see?",
+    "consequence": "Keep the new owner's timetable. Reject replies from earlier owners even if those replies arrived later.",
+    "scenario": "A cache node fails during a fetch. A replacement node gets a newer timetable. What happens when the first node returns?",
+    "revision": "1d9f2d4fc8eedd846f5c28efcf37004b656b0124b9f5d4fd63b88bb7a25aaf37"
+  },
   "design-distributed-cron": {
     "decision": "An hour repeats during the autumn clock change. Which execution key distinguishes the two possible scheduled runs?",
     "consequence": "Define the schedule’s time-zone policy and map each permitted occurrence to a unique key. Use that key to deduplicate scheduler retries.",
@@ -557,6 +563,12 @@
     "scenario": "A feed fails and available capacity falls by one third. Which load must shed first?",
     "revision": "512bedad4dc74b4cc7efe9ba566a4340fc53adb56e3dee2b1ec5d6885589b02c"
   },
+  "design-price-tracker": {
+    "decision": "A camera costs $95. You receive a change to $90 before the earlier change to $80. How do you preserve the alert for an $80 target?",
+    "consequence": "Process version 8 before version 9. The drop from $95 to $80 qualifies. The rise to $90 prepares the watch for a later drop.",
+    "scenario": "Version 7 costs $95. The shop sends version 9 at $90 before version 8 at $80. Which alert would you lose by keeping only the latest price?",
+    "revision": "b0a201374cb1d226efd1bd688ece2b3a3cb8ac1604dda033dbb28e36d1eec1d6"
+  },
   "design-privacy-budgets": {
     "decision": "An analyst loses the reply after the system releases a noisy statistic. How should a retry affect privacy cost?",
     "consequence": "Persist the release identity, privacy charge and retrievable result together. A retry can return that exact release without drawing fresh noise or spending twice.",
@@ -766,6 +778,12 @@
     "consequence": "Match proposed exports against the prefixes and network identities that both owners approved. Reject the default route unless the approved agreement explicitly permits it.",
     "scenario": "One customer adds a default route to its export list. How do you prevent accidental transit?",
     "revision": "2fa763905c6414e78e5f95337c87e2f48f404b8bffaf842eeaa69fd2e1fce25f"
+  },
+  "design-trending-videos": {
+    "decision": "A video has 90 views in each of two regions. Each region has 20 other videos with 100 views each and none elsewhere. Can you discard the shared video?",
+    "consequence": "Keep the shared video. Its 180 views beat each local leader's 100 views. Combine counts by video before discarding candidates.",
+    "scenario": "Two regions each have 20 local leaders with 100 views each. None has views elsewhere. Another video has 90 views in both regions. Which video wins worldwide?",
+    "revision": "3e8406bd68dcf52e369f26f3e083325dcc17500a52bd166ac27e31c9fa39fad1"
   },
   "design-two-sided-discovery": {
     "decision": "A buyer picks an illustrator from a cached result just after they pause invitations. Which step must check availability?",
