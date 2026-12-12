@@ -31,29 +31,43 @@ export function mountCustomCase(host, { problem, language, draft, persist, edito
     const saved = draft.customRun;
     if (!saved) return;
     result.replaceChildren();
+    renderResult(result, saved);
+    if (draft.previousCustomRun) {
+      const previous = document.createElement("details");
+      const title = document.createElement("summary");
+      title.textContent = "Previous custom result";
+      previous.append(title);
+      renderResult(previous, draft.previousCustomRun);
+      result.append(previous);
+    }
+  }
+  function renderResult(container, saved) {
+    const previous = container !== result;
     function row(title, text) {
       const label = document.createElement("strong");
       label.textContent = title;
       const pre = document.createElement("pre");
       pre.textContent = text;
-      result.append(label, pre);
+      container.append(label, pre);
     }
     const current = saved.revision === draft.revision && saved.code === draft.code;
-    editor.setDiagnostics?.("Custom input", current ? [saved] : []);
-    if (!current) {
+    if (!previous) editor.setDiagnostics?.("Custom input", current ? [saved] : []);
+    if (!previous && !current) {
       const stale = document.createElement("p");
       stale.className = "notice";
       stale.textContent = "This result belongs to an earlier draft.";
       result.append(stale);
     }
     row("Input", saved.input);
-    rerun.onclick = () => confirmRun(saved.input);
-    result.append(rerun);
+    if (!previous) {
+      rerun.onclick = () => confirmRun(saved.input);
+      result.append(rerun);
+    }
     if (saved.expected !== undefined) row("Expected", saved.expected);
     row(saved.error ? "Error" : "Your output", saved.error || saved.output);
     if (saved.stdout) row("Standard output", saved.stdout);
     if (saved.stderr) row("Standard error", saved.stderr);
-    if (saved.line && current && editor.reveal) {
+    if (!previous && saved.line && current && editor.reveal) {
       const jump = document.createElement("button");
       jump.className = "linkbtn";
       jump.textContent = "Go to line " + saved.line;
@@ -66,7 +80,7 @@ export function mountCustomCase(host, { problem, language, draft, persist, edito
     const code = document.createElement("pre");
     code.textContent = saved.code;
     source.append(title, code);
-    result.append(source);
+    container.append(source);
   }
   async function execute(customInput, code, revision) {
     const pending = new AbortController();
@@ -80,9 +94,11 @@ export function mountCustomCase(host, { problem, language, draft, persist, edito
       const report = await runSamples({
         problem, language, code, customInput, allowRemote: true, signal: pending.signal,
       });
-      if (pending.signal.aborted || !host.isConnected) return;
+      pending.signal.throwIfAborted();
+      if (!host.isConnected) return;
       if (report?.length !== 1) throw new Error("The runner did not return one result.");
       const [row] = report;
+      draft.previousCustomRun = row.error ? draft.customRun : undefined;
       draft.customRun = {
         code, revision, input: inputText, expected: example && exactJSONString(example.expected),
         output: row.actualText ?? exactJSONString(row.actual), error: row.error,

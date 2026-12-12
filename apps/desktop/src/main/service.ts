@@ -1360,6 +1360,7 @@ export class WorkbenchService {
         })
         .parse(response);
       this.customRequest = undefined;
+      session.previousCustomRun = result.error ? session.customRun : undefined;
       session.customRun = { code, revision, input, ...result };
       await this.store.persist();
     } catch (error) {
@@ -1480,6 +1481,9 @@ export class WorkbenchService {
         name === 'submit_solution'
           ? parseSubmission(value, session.attemptId, session.problem.id)
           : null;
+      const result = submission
+        ? submission.test_run
+        : parseTestReport(value, session.attemptId, session.problem.id);
       if (session.prediction?.answered) {
         const original = session.result?.tests.find(
           (row) => row.index === session.prediction?.index,
@@ -1496,9 +1500,15 @@ export class WorkbenchService {
         session.passingRuns,
         session.result?.all_passed === true && !session.resultStale,
       );
-      session.result = submission
-        ? submission.test_run
-        : parseTestReport(value, session.attemptId, session.problem.id);
+      session.previousRun =
+        !result.all_passed && session.result
+          ? {
+              result: session.result,
+              testedCode: session.testedCode,
+              testedRevision: session.testedRevision,
+            }
+          : undefined;
+      session.result = result;
       session.testedRevision = draftRevision;
       session.testedCode = code;
       session.runId = randomUUID();

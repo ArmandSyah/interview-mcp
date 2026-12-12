@@ -69,6 +69,8 @@ export type PracticeSession = {
     line?: number | null;
     error: string | null;
   };
+  previousCustomRun?: PracticeSession['customRun'];
+  previousRun?: { result: TestRun; testedCode?: string; testedRevision?: string };
   runId?: string;
   prediction?: Prediction;
   predictionHistory?: PredictionRecord[];

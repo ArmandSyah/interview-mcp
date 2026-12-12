@@ -49,7 +49,14 @@ It leaves any new arguments in the text field. On the website, confirm each run 
 For a new case, open **Custom input**. Enter one JSON array with the function arguments in order.
 For example, enter `[[2, -1, 4, 3], 2]` for the readings and the window size.
 A custom run does not change your grade or complete an attempt. An input without a known answer has no expected value.
-If you edit during a run, the result identifies the earlier draft. Canceling a custom run retains the last completed result.
+If you edit during a run, the result identifies the earlier draft.
+
+Canceling a practice run or losing the connection keeps your draft and the last report.
+If examples or desktop tests fail, open **Previous results** to compare the previous report with the new one.
+If a custom run reports an error, open **Previous custom result**.
+Each section keeps one earlier report on this device, including the original code when available.
+The next successful run of that type clears the earlier report.
+Only the latest report supplies editor diagnostics.
 
 ## Runner availability
 

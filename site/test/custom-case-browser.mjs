@@ -17,6 +17,10 @@ await page.route("**/runner/index.mjs", route => route.fulfill({
     export function runnerCapability() { return {mode:"microvm", requiresConsent:true}; }
     export async function runSamples({ customInput, code, language, signal, allowRemote }) {
       window.calls.push([customInput, code, language, allowRemote]);
+      if (!customInput) {
+        if (code === "cancel") await new Promise(resolve => signal.onabort = resolve);
+        return Array(3).fill({input:[[],0], expected:0, passed:false, error:"New compiler error"});
+      }
       if (customInput[1] === 4) return new Promise((_, reject) => signal.onabort = () => reject(signal.reason));
       if (code.startsWith("code in ")) return [{error:"Fixture error in " + language, user_stdout:"debug", line:1}];
       return [{actual: customInput[0][0], user_stdout:"debug", line:1}];
@@ -145,6 +149,35 @@ try {
   await page.getByText("1 of 1 tests passed.").waitFor();
   assert.equal(await page.evaluate(() => window.submission.mode), "submit");
   assert.equal(await page.evaluate(() => window.submission.source), "revised python");
+  await click("Close");
+  await editor.fill("cancel");
+  await click("Run examples");
+  await click("Run in isolated VM");
+  await page.getByRole("button", {name:"Cancel run"}).waitFor();
+  await editor.fill("edited during the run");
+  await click("Cancel run");
+  await page.getByText(/Run canceled/).waitFor();
+  assert.equal(await editor.inputValue(), "edited during the run");
+  const feedback = page.locator("#feedback");
+  await feedback.getByText("saved output", {exact:true}).first().waitFor();
+  await editor.fill("code in broken draft");
+  await click("Run examples");
+  await click("Run in isolated VM");
+  await feedback.getByText("New compiler error").first().waitFor();
+  await args.fill("[[2],1]");
+  await click("Run custom input");
+  await click("Run in isolated VM");
+  await custom.getByText("The custom run failed.").waitFor();
+  await page.reload();
+  await editor.waitFor();
+  assert.equal(await editor.inputValue(), "code in broken draft");
+  await feedback.getByText("Previous results").click();
+  await feedback.getByText("saved output", {exact:true}).first().waitFor();
+  await custom.locator("summary").first().click();
+  await custom.getByText("Previous custom result").click();
+  const previous = custom.locator("details").filter({hasText:"Previous custom result"});
+  await previous.getByText("Code used for this run").click();
+  await previous.getByText("revised python", {exact:true}).waitFor();
   assert.deepEqual(errors, []);
   console.log("Custom inputs for all eight languages, consent, cancellation, stale results, rerun, and submission passed with test adapters.");
 } finally {

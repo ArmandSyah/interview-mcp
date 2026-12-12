@@ -46,7 +46,7 @@ import { matchesQuestionSearch } from './question-search';
 import { QuestionCatalog } from './QuestionCatalog';
 import { useChatStop } from './chat-stop';
 import { ApprovalDialog } from './ApprovalDialog';
-import type { Approval, ChatItem, PracticeSession, Snapshot } from '../shared/types';
+import type { Approval, ChatItem, PracticeSession, Snapshot, TestCase } from '../shared/types';
 import { IncompleteTestRunError, parseTestReport } from '../shared/test-report';
 import type { DesignDraft, DesignLibrary } from '../shared/design';
 
@@ -1561,10 +1561,10 @@ function QuestionDocument({ session }: { session: PracticeSession }) {
   );
 }
 
-function savedTestReport(session?: PracticeSession) {
-  if (session?.result == null) return null;
+function savedTestReport(session?: PracticeSession, result = session?.result) {
+  if (!session || result == null) return null;
   try {
-    return parseTestReport(session.result, session.attemptId, session.problem.id);
+    return parseTestReport(result, session.attemptId, session.problem.id);
   } catch (error) {
     return error instanceof IncompleteTestRunError ? 'unavailable' : null;
   }
@@ -1605,6 +1605,7 @@ function TestResults({
         )}
       </div>
     );
+  const previous = session?.previousRun && savedTestReport(session, session.previousRun.result);
   const mixed = result.tests_passed > 0 && result.tests_passed < result.tests_total;
   const visibleCases =
     onlyFailed && mixed ? result.tests.filter((test) => !test.passed) : result.tests;
@@ -1660,68 +1661,95 @@ function TestResults({
           <pre>{session.testedCode}</pre>
         </details>
       )}
-      <div className="test-cases">
-        {visibleCases.map((test) => (
-          <details
-            key={test.index}
-            className={`test-case ${test.passed ? 'passed' : 'failed'}`}
-            open={!test.passed}
-          >
-            <summary>
-              {test.passed ? <Check size={12} /> : <X size={12} />}
-              <span>Case {test.index + 1}</span>
-              <span>{test.passed ? 'Passed' : test.error ? 'Error' : 'Wrong answer'}</span>
-              <span className="test-time">{test.wall_time_ms} ms</span>
-            </summary>
-            <div className="test-detail">
-              <div>
-                <span>Input</span>
-                <code>{JSON.stringify(test.input)}</code>
-              </div>
-              <div>
-                <span>Expected</span>
-                <code>{JSON.stringify(test.expected)}</code>
-              </div>
-              <div>
-                <span>Actual</span>
-                <code>{JSON.stringify(test.actual)}</code>
-              </div>
-              {test.line && session?.testedCode === session?.code && !session?.resultStale && (
-                <button className="secondary small" onClick={() => reveal(test.line!)}>
-                  Go to line {test.line}
-                </button>
-              )}
-              {retry && (
-                <button
-                  className="secondary small"
-                  disabled={busy}
-                  onClick={() => retry(test.input)}
-                >
-                  Rerun this input
-                </button>
-              )}
-              {test.error && (
-                <div>
-                  <span>Error</span>
-                  <pre className="test-error">{test.error}</pre>
-                </div>
-              )}
-              {test.user_stdout && (
-                <div>
-                  <span>Output</span>
-                  <pre>{test.user_stdout}</pre>
-                </div>
-              )}
-              {test.user_stderr && (
-                <div>
-                  <span>Stderr</span>
-                  <pre className="test-error">{test.user_stderr}</pre>
-                </div>
-              )}
-            </div>
-          </details>
-        ))}
-      </div>
+      <TestCases
+        visibleCases={visibleCases}
+        busy={busy}
+        retry={retry}
+        reveal={session?.testedCode === session?.code && !session?.resultStale ? reveal : undefined}
+      />
+      {previous && previous !== 'unavailable' && (
+        <details className="test-detail">
+          <summary>Previous results</summary>
+          {previous.execution_source === 'local_report' && (
+            <span className="stale-badge">Local report — not server verified</span>
+          )}
+          <pre>{session?.previousRun?.testedCode}</pre>
+          <TestCases visibleCases={previous.tests} />
+        </details>
+      )}
     </>
+  );
+}
+
+function TestCases({
+  visibleCases,
+  busy,
+  retry,
+  reveal,
+}: {
+  visibleCases: TestCase[];
+  busy?: boolean;
+  retry?: (input: unknown[]) => void;
+  reveal?: (line: number) => void;
+}) {
+  return (
+    <div className="test-cases">
+      {visibleCases.map((test) => (
+        <details
+          key={test.index}
+          className={`test-case ${test.passed ? 'passed' : 'failed'}`}
+          open={!test.passed}
+        >
+          <summary>
+            {test.passed ? <Check size={12} /> : <X size={12} />}
+            <span>Case {test.index + 1}</span>
+            <span>{test.passed ? 'Passed' : test.error ? 'Error' : 'Wrong answer'}</span>
+            <span className="test-time">{test.wall_time_ms} ms</span>
+          </summary>
+          <div className="test-detail">
+            <div>
+              <span>Input</span>
+              <code>{JSON.stringify(test.input)}</code>
+            </div>
+            <div>
+              <span>Expected</span>
+              <code>{JSON.stringify(test.expected)}</code>
+            </div>
+            <div>
+              <span>Actual</span>
+              <code>{JSON.stringify(test.actual)}</code>
+            </div>
+            {test.line && reveal && (
+              <button className="secondary small" onClick={() => reveal(test.line!)}>
+                Go to line {test.line}
+              </button>
+            )}
+            {retry && (
+              <button className="secondary small" disabled={busy} onClick={() => retry(test.input)}>
+                Rerun this input
+              </button>
+            )}
+            {test.error && (
+              <div>
+                <span>Error</span>
+                <pre className="test-error">{test.error}</pre>
+              </div>
+            )}
+            {test.user_stdout && (
+              <div>
+                <span>Output</span>
+                <pre>{test.user_stdout}</pre>
+              </div>
+            )}
+            {test.user_stderr && (
+              <div>
+                <span>Stderr</span>
+                <pre className="test-error">{test.user_stderr}</pre>
+              </div>
+            )}
+          </div>
+        </details>
+      ))}
+    </div>
   );
 }

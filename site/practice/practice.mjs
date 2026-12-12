@@ -345,6 +345,20 @@ function predictionPanel(step) {
     <textarea id="prediction" rows="2" maxlength="${predictionLimit}" required></textarea><button class="btn" type="submit">Save prediction</button></form>`;
 }
 
+function reportDetails({ run, report }, currentRun, previous = false) {
+  const firstFailure = report.findIndex(row => !row.passed);
+  return `${typeof run?.code === "string" ? `<details class="case"><summary>Code used for this run</summary><pre>${esc(run.code)}</pre></details>` : ""}
+  ${report
+    .map((r, i) => `<details class="case" ${i === firstFailure ? "open" : ""}><summary>Example ${i + 1} · ${r.passed ? "Passed" : r.error ? "Execution error" : "Wrong answer"}</summary>
+  <p>Input</p><pre>${esc(r.inputText ?? print(r.input))}</pre><p>Expected</p><pre>${esc(r.expectedText ?? print(r.expected))}</pre><p>${r.error ? "Error" : "Your output"}</p><pre>${esc(r.error || (r.actualText ?? print(r.actual)))}</pre>
+  ${r.user_stdout ? `<p>Standard output</p><pre>${esc(r.user_stdout)}</pre>` : ""}
+  ${r.user_stderr ? `<p>Standard error</p><pre>${esc(r.user_stderr)}</pre>` : ""}
+  ${editor.reveal && Number.isSafeInteger(r.line) && r.line > 0 && currentRun ? `<button class="btn" data-line="${r.line}">Go to line ${r.line}</button>` : ""}
+  ${previous ? "" : `<button class="btn" data-retry="${i}">Rerun this input</button>`}</details>`,
+    )
+    .join("")}`;
+}
+
 function feedback() {
   stopHostedExample();
   const area = main.querySelector("#feedback");
@@ -458,20 +472,8 @@ function feedback() {
   area.innerHTML = failure + `<p role="status" class="${pass === draft.report.length ? "pass" : "fail"}"><strong>${result}</strong></p>
   ${comparisonPanel(step)}
   ${step.kind === "run" ? `<p class="notice">${draft.stale ? "These results belong to an earlier draft. Run the examples again." : "Run the current draft to discuss this saved result."}</p>` : ""}
-  ${typeof draft.run?.code === "string" ? `<details class="case"><summary>Code used for this run</summary><pre>${esc(draft.run.code)}</pre></details>` : ""}
-  ${draft.report
-    .map(
-      (
-        r,
-        i,
-      ) => `<details class="case" ${i === draft.report.findIndex((x) => !x.passed) ? "open" : ""}><summary>Example ${i + 1} · ${r.passed ? "Passed" : r.error ? "Execution error" : "Wrong answer"}</summary>
-  <p>Input</p><pre>${esc(r.inputText ?? print(r.input))}</pre><p>Expected</p><pre>${esc(r.expectedText ?? print(r.expected))}</pre><p>${r.error ? "Error" : "Your output"}</p><pre>${esc(r.error || (r.actualText ?? print(r.actual)))}</pre>
-  ${r.user_stdout ? `<p>Standard output</p><pre>${esc(r.user_stdout)}</pre>` : ""}
-  ${r.user_stderr ? `<p>Standard error</p><pre>${esc(r.user_stderr)}</pre>` : ""}
-  ${editor.reveal && Number.isSafeInteger(r.line) && r.line > 0 && currentRun ? `<button class="btn" data-line="${r.line}">Go to line ${r.line}</button>` : ""}
-  <button class="btn" data-retry="${i}">Rerun this input</button></details>`,
-    )
-    .join("")}
+  ${reportDetails(draft, currentRun)}
+  ${draft.previousRun ? `<details class="case"><summary>Previous results</summary>${reportDetails(draft.previousRun, false, true)}</details>` : ""}
   ${step.kind !== "run" && step.kind !== "passed" ? '<button class="btn" id="discuss">Discuss failed example</button>' : ""}`;
   for (const jump of area.querySelectorAll("[data-line]")) {
     jump.onclick = () => editor.reveal(Number(jump.dataset.line));
@@ -547,12 +549,15 @@ async function execute(allowRemote) {
       allowRemote,
     });
     if (request !== controller) return;
+    controller.signal.throwIfAborted();
     if (!Array.isArray(result) || result.length !== active.cases.length)
       throw new Error(
         "The runner returned an incomplete report. Run the examples again.",
       );
     recordPrediction();
     const previous = passingRuns(draft.passingRuns, coachingStep(active, language, draft).kind === "passed");
+    draft.previousRun = draft.report && result.some(row => !row.passed)
+      ? { run: draft.run, report: draft.report } : undefined;
     draft.report = result;
     draft.run = run;
     draft.stale = draft.revision !== run.revision;
@@ -566,7 +571,7 @@ async function execute(allowRemote) {
   } catch (e) {
     if (request === controller)
       runError = controller.signal.aborted
-        ? "Run canceled. Your draft is saved."
+        ? "Run canceled. Your draft is still in the editor."
         : e.message || "The runner could not complete this request.";
   } finally {
     if (request === controller) {

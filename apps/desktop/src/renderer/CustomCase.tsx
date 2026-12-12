@@ -21,9 +21,73 @@ export function CustomCase({
   disabled: boolean;
 }) {
   const [warning, setWarning] = useState('');
-  const result = session.customRun;
-  const matching =
-    result && session.result?.tests.find((test) => JSON.stringify(test.input) === result.input);
+  function renderResult(result: NonNullable<PracticeSession['customRun']>, previous = false) {
+    const matching = session.result?.tests.find(
+      (test) => JSON.stringify(test.input) === result.input,
+    );
+    return (
+      <div className="test-detail">
+        {!previous &&
+          (result.revision !== session.draftRevision || result.code !== session.code) && (
+            <p className="stale-badge">This result belongs to an earlier draft.</p>
+          )}
+        <div>
+          <span>Input</span>
+          <code>{result.input}</code>
+        </div>
+        {!previous && (
+          <button
+            className="secondary small"
+            disabled={disabled || !runner || running}
+            onClick={() => run(result.input)}
+          >
+            Rerun saved input
+          </button>
+        )}
+        {matching && (
+          <div>
+            <span>Expected</span>
+            <code>{JSON.stringify(matching.expected)}</code>
+          </div>
+        )}
+        {result.error ? (
+          <div>
+            <span>Error</span>
+            <pre className="test-error">{result.error}</pre>
+          </div>
+        ) : (
+          <div>
+            <span>Actual</span>
+            <code>{result.output}</code>
+          </div>
+        )}
+        {result.stdout && (
+          <div>
+            <span>Output</span>
+            <pre>{result.stdout}</pre>
+          </div>
+        )}
+        {result.stderr && (
+          <div>
+            <span>Standard error</span>
+            <pre>{result.stderr}</pre>
+          </div>
+        )}
+        {!previous &&
+          result.line &&
+          result.code === session.code &&
+          result.revision === session.draftRevision && (
+            <button className="secondary small" onClick={() => reveal(result.line!)}>
+              Go to line {result.line}
+            </button>
+          )}
+        <details>
+          <summary>Code used for this run</summary>
+          <pre>{result.code}</pre>
+        </details>
+      </div>
+    );
+  }
   return (
     <div className="custom-case">
       <label htmlFor="custom-input">Function arguments as a JSON array</label>
@@ -74,63 +138,12 @@ export function CustomCase({
         </small>
       </div>
       {warning && <p role="alert">{warning}</p>}
-      {result && (
-        <div className="test-detail">
-          {(result.revision !== session.draftRevision || result.code !== session.code) && (
-            <p className="stale-badge">This result belongs to an earlier draft.</p>
-          )}
-          <div>
-            <span>Input</span>
-            <code>{result.input}</code>
-          </div>
-          <button
-            className="secondary small"
-            disabled={disabled || !runner || running}
-            onClick={() => run(result.input)}
-          >
-            Rerun saved input
-          </button>
-          {matching && (
-            <div>
-              <span>Expected</span>
-              <code>{JSON.stringify(matching.expected)}</code>
-            </div>
-          )}
-          {result.error ? (
-            <div>
-              <span>Error</span>
-              <pre className="test-error">{result.error}</pre>
-            </div>
-          ) : (
-            <div>
-              <span>Actual</span>
-              <code>{result.output}</code>
-            </div>
-          )}
-          {result.stdout && (
-            <div>
-              <span>Output</span>
-              <pre>{result.stdout}</pre>
-            </div>
-          )}
-          {result.stderr && (
-            <div>
-              <span>Standard error</span>
-              <pre>{result.stderr}</pre>
-            </div>
-          )}
-          {result.line &&
-            result.code === session.code &&
-            result.revision === session.draftRevision && (
-              <button className="secondary small" onClick={() => reveal(result.line!)}>
-                Go to line {result.line}
-              </button>
-            )}
-          <details>
-            <summary>Code used for this run</summary>
-            <pre>{result.code}</pre>
-          </details>
-        </div>
+      {session.customRun && renderResult(session.customRun)}
+      {session.previousCustomRun && (
+        <details>
+          <summary>Previous custom result</summary>
+          {renderResult(session.previousCustomRun, true)}
+        </details>
       )}
     </div>
   );

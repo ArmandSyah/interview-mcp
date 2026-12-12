@@ -2142,6 +2142,41 @@ it('keeps a custom run on its captured draft without changing the grade', async 
   }
 });
 
+it('keeps the prior tests and custom input after execution errors and a restart', async () => {
+  const { service, store, mcp } = await fixture();
+  try {
+    mcp.tools.push({ name: 'run_custom_case', inputSchema: { type: 'object' } });
+    await service.startProblem(problem.id);
+    await service.runTests(true);
+    mcp.call.mockResolvedValueOnce({ output: '42', stdout: '', stderr: '', error: null });
+    await service.runCustomCase('[1]');
+    const before = service.snapshot().sessions[0];
+    await service.saveCode(problem.id, '# changed');
+    const report = testReport(before.attemptId, problem.id);
+    report.tests[0].error = 'Compile error';
+    mcp.call.mockResolvedValueOnce(report);
+    await service.runTests(false);
+    mcp.call.mockResolvedValueOnce({ output: '', stdout: '', stderr: '', error: 'Timeout' });
+    await service.runCustomCase('[2]');
+    const reopened = new LocalStore(store.root);
+    await reopened.load();
+    expect(reopened.workspace(reopened.scope()).sessions[0]).toMatchObject({
+      code: '# changed',
+      result: report,
+      previousRun: {
+        result: before.result,
+        testedCode: code,
+        testedRevision: before.testedRevision,
+      },
+      customRun: { input: '[2]', error: 'Timeout' },
+      previousCustomRun: before.customRun,
+      submitted: true,
+    });
+  } finally {
+    await service.close();
+  }
+});
+
 it('rejects canceled custom output and retains the last custom result', async () => {
   const { service, mcp } = await fixture();
   const gate = deferred();
@@ -2157,10 +2192,14 @@ it('rejects canceled custom output and retains the last custom result', async ()
     });
     const running = service.runCustomCase('[2]');
     expect(service.snapshot().customRunning).toBe(true);
+    await service.saveCode(problem.id, '# edited during the run');
     service.cancelCustomCase();
     gate.resolve();
     await expect(running).rejects.toThrow('Custom run canceled');
-    expect(service.snapshot().sessions[0].customRun?.output).toBe('42');
+    expect(service.snapshot().sessions[0]).toMatchObject({
+      code: '# edited during the run',
+      customRun: { code, input: '[1]', output: '42' },
+    });
     expect(service.snapshot().customRunning).toBe(false);
     expect(service.snapshot().busy).toBe(false);
   } finally {
