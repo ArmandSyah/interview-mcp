@@ -16,6 +16,9 @@ test('a guided design stores the answer, comparison, selected stage and diagram 
       .first()
       .click();
     await expect(page.getByRole('heading', { name: 'Scope', exact: true })).toBeVisible();
+    await expect(
+      page.locator('.guided-design').getByText(/bank confirms the charge after the hold expires/),
+    ).toBeVisible();
     await page
       .getByRole('textbox', { name: 'Scope answer' })
       .fill('Reserve a seat once for one buyer.');

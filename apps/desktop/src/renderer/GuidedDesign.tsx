@@ -92,7 +92,11 @@ export function GuidedDesign({
         Step {index + 1} of {stages.length}
       </p>
       <h1>{stage.title}</h1>
-      <p>{stage.context}</p>
+      {key === 'scope' ? (
+        brief.brief_md.split(/\n\s*\n/).map((paragraph, i) => <p key={i}>{paragraph}</p>)
+      ) : (
+        <p>{stage.context}</p>
+      )}
       <label>
         <strong>{stage.prompt}</strong>
         <textarea
