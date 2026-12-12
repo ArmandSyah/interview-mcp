@@ -87,7 +87,6 @@ export function openInterview(account, getContext, openQuestion, initialMode = '
   let owner = null,
     snap = null,
     sessions = [],
-    draft = '',
     pending = null,
     run = null,
     capabilities = null,
@@ -99,7 +98,8 @@ export function openInterview(account, getContext, openQuestion, initialMode = '
     pageOffset = 0,
     c = null;
   let runMode = initialMode;
-  const stageDrafts = new Map();
+  // Unsent text lives only in this dialog. Switching accounts clears every interview.
+  const drafts = new Map();
   const lifetime = new AbortController();
   const message = (s) => {
     status.textContent = s;
@@ -107,14 +107,13 @@ export function openInterview(account, getContext, openQuestion, initialMode = '
   function reset() {
     snap = null;
     sessions = [];
-    draft = '';
     pending = null;
     run = null;
     runCommand = null;
     runMode = initialMode;
     capabilities = null;
     pollVersion++;
-    stageDrafts.clear();
+    drafts.clear();
     pageOffset = 0;
   }
   function allowAction() {
@@ -149,25 +148,24 @@ export function openInterview(account, getContext, openQuestion, initialMode = '
     }
   }
   async function contact(endpoint, payload) {
-    const id = owner;
+    // A user can switch accounts and come back before an earlier request finishes.
+    const current = epoch;
     try {
-      return await account.request(endpoint, id, payload, lifetime.signal);
+      return await account.request(endpoint, owner, payload, lifetime.signal);
     } finally {
       // The server may have reserved a slot even if the reply never arrived.
-      if (id === owner && dialog.open &&
+      if (current === epoch && dialog.open &&
           ['create','requestReview','createDebrief','cancel'].includes(payload.action))
         await loadCapabilities().catch(() => {});
     }
   }
   function choose(s) {
     snap = s;
-    draft = '';
     pending = null;
     run = null;
     runCommand = null;
     runMode = 'examples';
     pollVersion++;
-    stageDrafts.clear();
   }
   async function restoreRun() {
     const context = getContext(),
@@ -194,18 +192,18 @@ export function openInterview(account, getContext, openQuestion, initialMode = '
     });
   }
   async function list(offset = 0) {
-    const id = owner;
+    const current = epoch;
     const result = await contact('interview-session', {
       action: 'list',
       offset,
     });
-    if (id !== owner || !dialog.open) return;
+    if (current !== epoch || !dialog.open) return;
     pageOffset = offset;
     sessions = result.sessions || [];
     body.querySelector('[data-saved-interviews]')?.replaceWith(savedInterviews());
   }
   async function mutate(action, extra = {}, isStart = false) {
-    const target = owner,
+    const current = epoch,
       basis = isStart ? {} : { sessionId: snap.sessionId, expectedRevision: snap.revision };
     const content = { action, ...basis, ...extra },
       signature = JSON.stringify(content);
@@ -219,25 +217,26 @@ export function openInterview(account, getContext, openQuestion, initialMode = '
       data = await contact('interview-session', pending.payload);
     } catch (e) {
       if (/stale_revision|stale_stage/.test(e.message || '')) {
-        if (!isStart && target === owner) {
+        if (!isStart && current === epoch) {
           const newer = await contact('interview-session', {
             action: 'read',
             sessionId: snap.sessionId,
           });
-          if (target !== owner || !dialog.open) return;
+          if (current !== epoch || !dialog.open) return;
           snap = newer;
           pending = null;
           render();
           throw new Error(
-            'Another device changed this interview. Your unsent text is below. Review the updated stage before sharing it.',
+            'Another device changed this interview. Review the updated stage. Unsent answers stay with their original stages.',
           );
         }
       }
       throw e;
     }
-    if (target !== owner || !dialog.open) return;
+    if (current !== epoch || !dialog.open) return;
     pending = null;
     if (action === 'delete') {
+      drafts.delete(snap.sessionId);
       choose(null);
       render();
       recoverRun();
@@ -246,9 +245,7 @@ export function openInterview(account, getContext, openQuestion, initialMode = '
     }
     if (isStart) choose(data);
     else {
-      if (action === 'answer' || action === 'revise') draft = '';
-      stageDrafts.set(snap.stage, draft);
-      if (snap.stage !== data.stage) draft = stageDrafts.get(data.stage) || '';
+      if (action === 'answer' || action === 'revise') drafts.get(snap.sessionId)?.delete(snap.stage);
       snap = data;
     }
     render();
@@ -372,12 +369,12 @@ export function openInterview(account, getContext, openQuestion, initialMode = '
       row.append(
         button('Resume ' + (s.title || s.questionId), () =>
           perform(async () => {
-            const target = owner,
+            const current = epoch,
               data = await contact('interview-session', {
                 action: 'read',
                 sessionId: s.sessionId,
               });
-            if (target !== owner) return;
+            if (current !== epoch || !dialog.open) return;
             choose(data);
             render();
             recoverRun();
@@ -556,7 +553,7 @@ export function openInterview(account, getContext, openQuestion, initialMode = '
       section.append(
         button('Share code and run', () =>
           perform(async () => {
-            const accountId = owner,
+            const current = epoch,
               selectedMode = mode.value;
             const payload = {
               action: 'create',
@@ -574,15 +571,15 @@ export function openInterview(account, getContext, openQuestion, initialMode = '
                 : {}),
               ...(run?.attemptId ? { attemptId: run.attemptId } : {}),
             };
-            if (accountId !== owner || !dialog.open) return;
+            if (current !== epoch || !dialog.open) return;
             const key = JSON.stringify(payload);
             if (runCommand?.key !== key) runCommand = { key, requestId: crypto.randomUUID() };
-            beginSubmission(accountId);
+            beginSubmission(owner);
             const result = await contact('code-runs', {
               ...payload,
               requestId: runCommand.requestId,
             });
-            if (owner !== accountId || !dialog.open) return;
+            if (current !== epoch || !dialog.open) return;
             run = result;
             runCommand = null;
             refreshRun();
@@ -765,9 +762,9 @@ export function openInterview(account, getContext, openQuestion, initialMode = '
       button('Share local result', () =>
         perform(async () => {
           if (!actual.value.trim()) throw new Error('Enter the output or error from your local run.');
-          const target = owner;
+          const current = epoch;
           const revision = await sourceRevision(context.code);
-          if (target !== owner || !dialog.open) return;
+          if (current !== epoch || !dialog.open) return;
           await mutate('shareRun', {
             caseIndex: Number(choices.value),
             actual: actual.value,
@@ -865,6 +862,8 @@ export function openInterview(account, getContext, openQuestion, initialMode = '
   }
   function interview() {
     const s = snap;
+    if (!drafts.has(s.sessionId)) drafts.set(s.sessionId, new Map());
+    const stageDrafts = drafts.get(s.sessionId);
     body.append(
       button('All interviews', () =>
         perform(async () => {
@@ -877,6 +876,16 @@ export function openInterview(account, getContext, openQuestion, initialMode = '
       el('h3', s.title || s.questionId),
       el('p', (stageNames[s.stage] || s.stage) + ' · ' + s.status + ' · Revision ' + s.revision),
     );
+    const otherDrafts = [...stageDrafts].filter(([stage]) => s.status !== 'active' || s.stage !== stage);
+    for (const [stage, answer] of otherDrafts) {
+      const notes = el('textarea');
+      notes.readOnly = true;
+      notes.rows = 2;
+      notes.value = answer;
+      body.append(field('Unsent answer for ' + (stageNames[stage] || stage), notes));
+    }
+    if (otherDrafts.length)
+      body.append(el('p', 'Copy any unsent answers you want to keep before closing this window or switching accounts.'));
     if (s.status === 'finished') body.append(debriefControls(s));
     if (s.status === 'active') {
       const prompt = el('p', s.prompt || 'Describe your reasoning.');
@@ -885,12 +894,14 @@ export function openInterview(account, getContext, openQuestion, initialMode = '
       body.append(prompt);
       const input = el('textarea');
       input.setAttribute('aria-describedby', prompt.id);
-      input.value = draft;
+      input.value = stageDrafts.get(s.stage) || '';
       input.maxLength = 5000;
       input.rows = 4;
-      input.addEventListener('input', () => {
-        draft = input.value;
-      });
+      function remember() {
+        if (input.value) stageDrafts.set(s.stage, input.value);
+        else stageDrafts.delete(s.stage);
+      }
+      input.addEventListener('input', remember);
       body.append(field('Your answer', input));
       const context = getContext();
       if (
@@ -901,8 +912,8 @@ export function openInterview(account, getContext, openQuestion, initialMode = '
       )
         body.append(
           button('Use current stage notes', () => {
-            draft = context.answer;
-            input.value = draft;
+            input.value = context.answer;
+            remember();
             input.focus();
           }),
         );
@@ -932,14 +943,14 @@ export function openInterview(account, getContext, openQuestion, initialMode = '
       body.append(
         button('Share answer', () =>
           perform(async () => {
-            draft = input.value;
-            if (!draft.trim()) throw new Error('Enter an answer to share.');
+            const answer = input.value.trim();
+            if (!answer) throw new Error('Enter an answer to share.');
             await mutate(
               s.events?.some((e) => ['answer', 'revise'].includes(e.action) && e.stage === s.stage)
                 ? 'revise'
                 : 'answer',
               {
-                answer: draft.trim(),
+                answer,
                 stage: s.stage,
                 ...(withDiagram.input.checked ? { diagram } : {}),
               },
@@ -992,12 +1003,12 @@ export function openInterview(account, getContext, openQuestion, initialMode = '
     body.append(
       button('Refresh interview', () =>
         perform(async () => {
-          const target = owner;
+          const current = epoch;
           const newer = await contact('interview-session', {
             action: 'read',
             sessionId: s.sessionId,
           });
-          if (target === owner) {
+          if (current === epoch) {
             snap = newer;
             render();
           }
@@ -1015,12 +1026,12 @@ export function openInterview(account, getContext, openQuestion, initialMode = '
     body.append(
       button('Export interview', () =>
         perform(async () => {
-          const target = owner,
+          const current = epoch,
             result = await contact('interview-session', {
               action: 'export',
               sessionId: s.sessionId,
             });
-          if (owner !== target || !dialog.open) return;
+          if (current !== epoch || !dialog.open) return;
           const url = URL.createObjectURL(
             new Blob([JSON.stringify(result, null, 2)], {
               type: 'application/json',
@@ -1069,7 +1080,7 @@ export function openInterview(account, getContext, openQuestion, initialMode = '
       if (!body.childElementCount) render();
       return;
     }
-    epoch++;
+    const current = ++epoch;
     working = false;
     body.inert = false;
     owner = id;
@@ -1080,7 +1091,7 @@ export function openInterview(account, getContext, openQuestion, initialMode = '
       try {
         await Promise.all([list(), loadCapabilities().catch(() => {}), restoreRun().catch(() => {})]);
       } catch (e) {
-        if (id === owner) message(e.message);
+        if (current === epoch && dialog.open) message(e.message);
       }
   }
   dialog.addEventListener(

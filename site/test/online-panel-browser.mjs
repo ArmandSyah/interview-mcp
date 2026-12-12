@@ -220,8 +220,19 @@ try {
   await answer.fill("My pending answer");
   await click("Share answer");
   await page.getByText(/Another device changed this interview/).waitFor();
-  assert.equal(await answer.inputValue(), "My pending answer");
+  assert.equal(await answer.inputValue(), "", "The intake draft must not become an approach answer.");
   await page.getByText("Approach · active · Revision 2").waitFor();
+  const unsent = page.getByLabel("Unsent answer for Intake");
+  assert.equal(await unsent.inputValue(), "My pending answer");
+  assert.equal(await unsent.isEditable(), false);
+  await click("Share answer");
+  await page.getByText("Enter an answer to share.").waitFor();
+  assert.equal(await page.evaluate(() => window.sent.filter(r => r.payload.action === "answer").length), 1);
+  await answer.fill("An answer specifically for the approach stage");
+  await click("All interviews");
+  await click("Resume 0002-peak-signal-window");
+  assert.equal(await answer.inputValue(), "An answer specifically for the approach stage");
+  assert.equal(await unsent.inputValue(), "My pending answer");
   await click("Share answer");
   await page.waitForFunction(() => typeof window.completeOld === "function");
   await page.evaluate(() => {
@@ -267,6 +278,7 @@ try {
   assert.equal(await page.getByLabel("Password").inputValue(), "");
   assert.equal(await page.getByLabel("Password").getAttribute("autocomplete"), "current-password");
   await click("Close");
+  await verifyAccountContinuity(page, click);
   await verifyDesignQuestions(page, click);
   await verifyPolling(page);
   assert.deepEqual(errors, []);
@@ -275,6 +287,104 @@ try {
   );
 } finally {
   await browser.close();
+}
+
+async function verifyAccountContinuity(page, click) {
+  // Two interviews about the same question can be at the same stage on different devices.
+  await page.evaluate(async () => {
+    const { openInterview } = await import("./panel.mjs");
+    const interview = {
+      sessionId: "first", kind: "design", questionId: "design-request-admission",
+      title: "First attempt", status: "active", stage: "scope", revision: 2,
+      consent: { storage: true, model: false },
+      events: [{ seq: 1, action: "start", stage: "scope" }],
+    };
+    const other = { ...interview, sessionId: "second", title: "Second attempt" };
+    let user = "alice";
+    window.actions = [];
+    window.advanceElsewhere = (changes) => { Object.assign(interview, changes); interview.revision++; };
+    openInterview({
+      identity: async () => user,
+      observeIdentity(fn) {
+        window.switchOwner = (id) => { user = id; fn(id); };
+      },
+      async request(endpoint, owner, payload) {
+        const { action, sessionId } = payload;
+        window.actions.push({ owner, ...payload });
+        if (action === "capabilities") return { plan: { tier: "free", debrief: false } };
+        if (action === "list") return { sessions: owner === "alice" ? [interview, other] : [] };
+        if (owner !== "alice") throw Error("Wrong account");
+        const selected = sessionId === "first" ? interview : other;
+        if (action === "read" && window.holdNextRead) {
+          window.holdNextRead = false;
+          return new Promise(resolve => { window.releaseRead = () => resolve(structuredClone(selected)); });
+        }
+        if (action === "read") return structuredClone(selected);
+        if (action === "revisit") {
+          window.advanceElsewhere({ stage: payload.stage });
+          return structuredClone(selected);
+        }
+        if (action === "export") return { format: "interview-workbench.session.v1", interview: selected };
+        if (action === "readDebrief") return {
+          debrief: { questionId: selected.questionId, turns: [{ turn: 2, stage: "scope", answer: "Saved during Pro" }] },
+        };
+        throw Error("Unexpected action " + action);
+      },
+    }, () => null);
+  });
+  const answer = page.getByLabel("Your answer");
+  await click("Resume First attempt");
+  await answer.fill("Private scope draft");
+  await click("All interviews");
+  await click("Resume Second attempt");
+  assert.equal(await answer.inputValue(), "", "Separate interviews must not share drafts.");
+  await click("All interviews");
+  await click("Resume First attempt");
+  assert.equal(await answer.inputValue(), "Private scope draft");
+  await page.evaluate(() => window.advanceElsewhere({ stage: "data" }));
+  await click("Refresh interview");
+  assert.equal(await answer.inputValue(), "", "A remote stage change must not relabel private text.");
+  await answer.fill("Private data draft");
+  await click("Revisit stage");
+  assert.equal(await answer.inputValue(), "Private scope draft");
+  await page.evaluate(() => window.advanceElsewhere({ status: "finished" }));
+  await click("Refresh interview");
+  assert.equal(await answer.count(), 0);
+  assert.equal(await page.getByLabel("Unsent answer for Scope").inputValue(), "Private scope draft");
+  assert.equal(await page.getByLabel("Unsent answer for Data").inputValue(), "Private data draft");
+  await page.getByText("Free plan", { exact: true }).waitFor();
+  await click("Open interview debrief");
+  await page.getByText("Saved during Pro").waitFor();
+  for (const [label, expected] of [
+    ["Export interview", "interview-workbench.session.v1"],
+    ["Export debrief", "Saved during Pro"],
+  ]) {
+    const downloaded = page.waitForEvent("download");
+    await click(label);
+    const json = await readFile(await (await downloaded).path(), "utf8");
+    assert.ok(json.includes(expected));
+    assert.equal(json.includes("Private"), false);
+  }
+  assert.equal(await page.evaluate(() => JSON.stringify(window.actions).includes("Private")), false);
+  await page.evaluate(() => window.switchOwner("bob"));
+  await page.getByText("No interviews on this page.").waitFor();
+  assert.equal(await page.getByText("Saved during Pro").count(), 0);
+  await page.evaluate(() => window.switchOwner("alice"));
+  await click("Resume First attempt");
+  assert.equal(await page.getByLabel(/Unsent answer/).count(), 0);
+  await click("All interviews");
+  await page.evaluate(() => { window.holdNextRead = true; });
+  await click("Resume First attempt");
+  await page.waitForFunction(() => typeof window.releaseRead === "function");
+  await page.evaluate(() => {
+    window.switchOwner("bob");
+    window.switchOwner("alice");
+  });
+  await click("Resume Second attempt");
+  await page.evaluate(() => window.releaseRead());
+  assert.equal(await page.getByRole("heading", {name:"Second attempt"}).count(), 1,
+    "The old account session must not replace the newly opened interview.");
+  await click("Close");
 }
 
 async function verifyDesignQuestions(page, click) {

@@ -4,6 +4,21 @@ Open [Interview Workbench](https://armandsyah.github.io/interview-mcp/practice/)
 
 The browser stores a separate draft, visible hints, and public example results for each question and language. Clearing site data removes these records. Passing the worked examples is a practice result. The desktop app also supports its graded test suite, full whiteboard, and optional model providers.
 
+## Resume a shared interview
+
+On either client, open **Online interview** and sign in to the same account.
+Under **Saved in this account**, select **Resume** for the interview you want.
+Each interview keeps its own answers, even if you practice the same question twice.
+
+**Share answer** sends the answer for the current stage. Unsent answers stay in the open dialog.
+If another device changes the stage, select the original stage under **Earlier stage** and choose **Revisit stage**.
+If the interview has ended, you can still copy the text from the open dialog.
+Closing the dialog, signing out or switching accounts clears unsent answers.
+
+After your plan expires, use **Export interview** to download your shared history.
+To download an existing report, select **Open interview debrief**, then **Export debrief**.
+Neither file includes unsent answers.
+
 ## Use a chat subscription
 
 Open the coach panel and expand **Use ChatGPT or Claude**. Review **Text to copy**. Select the draft checkbox to include your code or design notes. Select **Copy excerpt**, then open the provider you use. Paste the excerpt and send it in that chat. You sign in with the provider there. Responses stay in the provider’s chat.
