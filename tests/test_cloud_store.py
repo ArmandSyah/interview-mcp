@@ -12,6 +12,7 @@ import os
 import subprocess
 import time
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager
 from pathlib import Path
 from uuid import uuid4
 
@@ -117,8 +118,8 @@ class Database:
         return json.loads(result) if success else result
 
 
-@pytest.fixture(scope="module")
-def database():
+@contextmanager
+def blank_database():
     if os.environ.get("INTERVIEW_TEST_CLOUD_POSTGRES") != "1":
         pytest.skip("Opt-in disposable PostgreSQL contract test")
     name = "interview-cloud-test-" + uuid4().hex[:12]
@@ -178,8 +179,6 @@ def database():
               $$ select (auth.jwt()->>'sub')::uuid $$;
         """)
         db.sql(f"insert into auth.users values ('{ALICE}'), ('{BOB}');")
-        for migration in sorted((ROOT / "supabase/migrations").glob("*.sql")):
-            db.sql(migration.read_text())
         yield db
     finally:
         # The exact container belongs to this fixture. No named volume exists.
@@ -187,6 +186,94 @@ def database():
             ["docker", "stop", "--time", "5", name], capture_output=True, timeout=15
         )
         assert stopped.returncode == 0, stopped.stderr
+
+
+@pytest.fixture(scope="module")
+def database():
+    with blank_database() as db:
+        for migration in sorted((ROOT / "supabase/migrations").glob("*.sql")):
+            db.sql(migration.read_text())
+        yield db
+
+
+def test_upgrade_from_deployed_catalog_preserves_attempts_and_receipts():
+    # On December 12 the hosted history included design feedback but lacked the
+    # earlier debrief migration. Exercise that order as well as a fresh install.
+    migrations = sorted((ROOT / "supabase/migrations").glob("*.sql"))
+    deployed = [
+        path
+        for path in migrations
+        if path.name[:14] <= "20261202145618" and path.name[:14] != "20261202141856"
+    ]
+    assert len(deployed) == 24
+    pending = [path for path in migrations if path not in deployed]
+    assert pending[0].name == "20261202141856_interview_debriefs_and_run_allowance.sql"
+    with blank_database() as db:
+        for migration in deployed:
+            db.sql(migration.read_text())
+        args = {"problem_id": "0002-peak-signal-window"}
+        attempt = {"attempt_id": db.call("start_problem", args)["attempt_id"]}
+        before = db.call("get_problem_description", attempt)
+        plan = db.call("get_local_execution_plan", attempt)
+        report = local_report(plan, submitted=True)
+        result = db.call("record_local_execution", report)
+
+        def interview(command, owner=ALICE):
+            payload = json.dumps(command).replace("'", "''")
+            return json.loads(
+                db.sql(
+                    f"set role service_role; select public.iwb_interview_session('{owner}',"
+                    f"'{payload}'::jsonb);"
+                )
+            )
+
+        started = interview(
+            {
+                "action": "start",
+                "commandId": str(uuid4()),
+                "kind": "design",
+                "questionId": "design-request-admission",
+                "mode": "guided",
+                "consent": {"storage": True, "model": False, "execution": False},
+            }
+        )
+        answer = {
+            "action": "answer",
+            "sessionId": started["sessionId"],
+            "commandId": str(uuid4()),
+            "expectedRevision": 1,
+            "answer": "Keep one counter per customer across all servers.",
+        }
+        receipt = interview(answer)
+        assert receipt["revision"] == 2, receipt
+
+        for migration in pending:
+            db.sql(migration.read_text())
+
+        assert db.call("get_problem_description", attempt) == before
+        assert db.call("get_local_execution_plan", attempt) == plan
+        assert db.call("record_local_execution", report) == result
+        assert "Attempt not found" in db.call(
+            "get_local_execution_plan", attempt, owner=BOB, success=False
+        )
+        fresh = db.call("start_problem", args)
+        description = db.call("get_problem_description", {"attempt_id": fresh["attempt_id"]})
+        assert "Maximum Sum of Consecutive Readings" in description and description != before
+        assert interview(answer) == receipt
+        read = {"action": "read", "sessionId": started["sessionId"]}
+        assert interview(read, BOB)["error"] == "session_not_found"
+        resumed = interview(read)
+        assert resumed["events"] == receipt["events"]
+        revised = interview(
+            {
+                **answer,
+                "action": "revise",
+                "expectedRevision": 2,
+                "commandId": str(uuid4()),
+                "answer": "Update the shared counter atomically.",
+            }
+        )
+        assert revised["revision"] == 3 and revised["events"][-1]["replacesSeq"] == 2, revised
 
 
 def test_online_interview_session_contract(database: Database) -> None:
