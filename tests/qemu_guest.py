@@ -8,7 +8,7 @@ from pathlib import Path
 from server.sandbox.runner import parse_result
 
 
-def execute(language: str, program: str):
+def guest_response(language: str, program: str):
     rootfs = Path(os.environ["IWB_QEMU_ROOTFS"]).resolve(strict=True)
     boot = Path(__file__).resolve().parents[1] / "services/code_judge/firecracker/boot.sh"
     result = subprocess.run(
@@ -47,7 +47,12 @@ def execute(language: str, program: str):
     assert result.returncode == 0 and result.stdout.strip(), evidence
     line = result.stdout.strip().splitlines()[-1]
     assert line.startswith("{"), evidence
-    response = json.loads(line)
+    return json.loads(line)
+
+
+def execute(language: str, program: str):
+    response = guest_response(language, program)
+    evidence = (language, program, response)
     assert response.get("status") == "ok", evidence
     _, value, error = parse_result(response["stdout"])
     assert error is None, evidence

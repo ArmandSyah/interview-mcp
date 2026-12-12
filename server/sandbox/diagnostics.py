@@ -5,16 +5,28 @@ import re
 # Piston uses file0.code when it receives an unnamed source file.
 _LOCATION = {
     "python": r'File "(?:<string>|(?:[^"\n]*/)?(?:solution\.py|file0\.code))", line (\d{1,8})\b',
-    "cpp": r"\.(?:cpp|cc|cxx):(\d{1,8}):",
-    "go": r"\.go:(\d{1,8})\b",
-    "rust": r"(?:\.rs|\bfile0\.code):(\d{1,8}):",
-    "java": r"\.java:(\d{1,8})\b",
-    "csharp": r"\.cs[(\:](\d{1,8})\b",
+    "cpp": (
+        r"(?m)^(?:(?:app|a\.out): )?(?:/tmp/|/box/submission/)?"
+        r"(?:solution|file0\.code)\.(?:cpp|cc|cxx):(\d{1,8}):"
+    ),
+    "go": (
+        r"(?m)^[ \t]*(?:\./|/tmp/|/box/submission/)?"
+        r"(?:solution|main|file0\.code)\.go:(\d{1,8})\b"
+    ),
+    "rust": r"(?m)(?:^|[ \t])(?:/tmp/|/box/submission/)?(?:solution\.rs|file0\.code):(\d{1,8}):",
+    "java": r"(?m)(?:^|\()(?:Main|Solution|file0\.code)\.java:(\d{1,8})\b",
+    "csharp": (
+        r"(?m)^(?:[ \t]+at [^\n]+ in )?(?:/tmp/|/box/submission/)?"
+        r"(?:[Ss]olution|file0\.code)\.cs[(:](\d{1,8})\b"
+    ),
     "typescript": (
         r"(?m)^(?:[ \t]+at (?:[^\n(]*\()?)?(?:/tmp/|/box/submission/)?"
         r"(?:solution|file0\.code)\.ts[(:](\d{1,8})\b"
     ),
-    "javascript": r"(?:\.(?:js|mjs|cjs)|\bfile0\.code):(\d{1,8})\b",
+    "javascript": (
+        r"(?m)^(?:[ \t]*at (?:[^\n(]*\()?)?(?:/tmp/|/box/submission/)?"
+        r"(?:solution\.(?:js|mjs|cjs)|file0\.code):(\d{1,8})\b"
+    ),
 }
 
 

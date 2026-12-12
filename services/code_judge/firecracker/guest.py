@@ -7,24 +7,63 @@ import resource
 import subprocess
 from pathlib import Path
 
+# Keep this handler in a separate translation unit so it cannot shift solution lines.
+CPP_TRACE = r"""
+#include <backtrace.h>
+#include <cstring>
+#include <exception>
+
+namespace {
+void ignore_error(void*, const char*, int) {}
+
+int frame(void*, uintptr_t, const char* file, int line, const char*) {
+    if (!file || line <= 0) return 0;
+    if (strcmp(file, "solution.cpp") && strcmp(file, "/tmp/solution.cpp")) return 0;
+    fprintf(stderr, "solution.cpp:%d: program terminated\n", line);
+    return 1;
+}
+
+void trace();
+const auto previous = std::set_terminate(trace);
+void trace() {
+    auto state = backtrace_create_state(nullptr, 0, ignore_error, nullptr);
+    if (state) backtrace_full(state, 0, frame, ignore_error, nullptr);
+    previous();
+}
+}
+"""
+
+
+def compiled(compiler, program):
+    # Successful builds can emit warnings that obscure or displace the runtime error.
+    return f"{compiler} >build.log 2>&1 || {{ cat build.log >&2; exit 1; }}; {program}"
+
+
 # All names and shell commands are fixed by the guest image.
 COMMANDS = {
     "python": ("solution.py", "python3 -I solution.py"),
-    "cpp": ("solution.cpp", "g++ -std=c++17 solution.cpp -o app && ./app"),
+    "cpp": (
+        "solution.cpp",
+        compiled("g++ -std=c++17 -g1 trace.cpp solution.cpp -lbacktrace -o app", "./app"),
+    ),
     "go": ("solution.go", "go run solution.go"),
-    # Redirect C# and TypeScript compiler diagnostics. Only program output belongs on stdout.
     "csharp": (
         "solution.cs",
-        "mcs -debug -r:System.Numerics solution.cs >&2 && "
-        "mono --debug --optimize=-inline solution.exe",
+        compiled(
+            "mcs -debug -r:System.Numerics solution.cs",
+            "mono --debug --optimize=-inline solution.exe",
+        ),
     ),
-    "java": ("Main.java", "javac Main.java && java -Xmx256m Main"),
-    "rust": ("solution.rs", "rustc --edition=2021 solution.rs -o app && ./app"),
+    "java": ("Main.java", compiled("javac Main.java", "java -Xmx256m Main")),
+    "rust": ("solution.rs", compiled("rustc --edition=2021 solution.rs -o app", "./app")),
     "javascript": ("solution.js", "node solution.js"),
     "typescript": (
         "solution.ts",
-        "node --jitless /usr/bin/tsc --target es2020 --lib es2020 --skipLibCheck "
-        "--sourceMap console.d.ts solution.ts >&2 && node --enable-source-maps solution.js",
+        compiled(
+            "node --jitless /usr/bin/tsc --target es2020 --lib es2020 --skipLibCheck "
+            "--sourceMap console.d.ts solution.ts",
+            "node --enable-source-maps solution.js",
+        ),
     ),
 }
 
@@ -46,6 +85,8 @@ def run():
     filename, command = COMMANDS[payload["language"]]
     os.chdir("/tmp")
     Path(filename).write_text(payload["program"])
+    if payload["language"] == "cpp":
+        Path("trace.cpp").write_text(CPP_TRACE)
     if payload["language"] == "typescript":
         # Load the server runtime types without the browser DOM library.
         Path("console.d.ts").write_text(
