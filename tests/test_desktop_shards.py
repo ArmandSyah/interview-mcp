@@ -106,6 +106,23 @@ def test_retries_only_a_failed_score_upload(platform, suite, job, gate):
         assert jobs[gate]["needs"] == ["source", "installed"]
 
 
+def test_mac_source_reports_use_the_upload_directory_for_both_config_locations():
+    jobs = workflow_config("desktop-macos")["jobs"]
+    steps = jobs["source"]["steps"]
+    run = next(step for step in steps if step.get("name") == "Run source tests")
+    upload = next(
+        s["with"] for s in steps if "desktop-ui-results" in s.get("with", {}).get("name", "")
+    )
+    expected = "${{ github.workspace }}/" + upload["path"] + "/timings.json"
+    assert run["env"]["PLAYWRIGHT_JSON_OUTPUT_NAME"] == expected
+    for job, condition in [
+        ("source", "matrix.shard == 1"),
+        ("installed", "inputs.mode == 'ordinary' && matrix.shard == 1"),
+    ]:
+        startup = [s for s in jobs[job]["steps"] if "check-source-startup.py" in s.get("run", "")]
+        assert [s.get("if") for s in startup] == [condition]
+
+
 @pytest.mark.parametrize("field", ["tests", "suite", "total", "current", "passed"])
 def test_reject_inconsistent_shards(tmp_path, field):
     first = score(1, 100, [])

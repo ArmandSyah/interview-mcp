@@ -33,13 +33,23 @@ it('counts matching installed passes once and checks the entire remaining source
     writeFileSync(
       join(cwd, 'gate.spec.cjs'),
       `const { test } = require(${JSON.stringify(require.resolve('@playwright/test'))});
-       for (let i=0;i<99;i++) test('both ' + i, () => {});
+       for (let i=0;i<97;i++) test('both ' + i, () => {});
        test('source only', () => {
          test.skip(!!process.env.INTERVIEW_DESKTOP_EXECUTABLE, 'Source only');
          throw Error('failed in source');
        });
        test.skip('unavailable', () => {});`,
     );
+    const variants = ['editor-languages.spec.ts', 'offline-controls.spec.ts'];
+    const windowsFiles = readFileSync('tests/windows-source.txt', 'utf8').split(/\r?\n/);
+    for (const file of variants) {
+      expect(windowsFiles).toContain(file);
+      writeFileSync(
+        join(cwd, file),
+        `const { test } = require(${JSON.stringify(require.resolve('@playwright/test'))});
+         test('runner availability', () => {});`,
+      );
+    }
     const shard = [cli, 'test', '--shard=1/1', '--reporter=json'];
     run(shard, {
       INTERVIEW_DESKTOP_EXECUTABLE: 'fixture',
@@ -51,6 +61,7 @@ it('counts matching installed passes once and checks the entire remaining source
     const list = readFileSync(join(cwd, 'remaining.txt'), 'utf8');
     expect(list).toContain('source only');
     expect(list).toContain('unavailable');
+    for (const file of variants) expect(list).toContain(file + ' › runner availability');
     expect(list).not.toContain('both ');
     run([cli, 'test', '--test-list', 'remaining.txt', '--reporter=' + reporter], {
       DESKTOP_COMBINED_SCORE: score,

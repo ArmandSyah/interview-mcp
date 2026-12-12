@@ -29,10 +29,13 @@ for (const { spec } of specs(installed.suites)) {
 }
 
 // Start with the source inventory so a case registered only from source is also selected.
+// These files check different controls when Python ships with the installed app.
+const checkBoth = new Set(['editor-languages.spec.ts', 'offline-controls.spec.ts']);
 const remaining = new Set();
 const reused = [];
 for (const { spec, groups } of specs(source.suites)) {
   if (
+    !checkBoth.has(spec.file) &&
     spec.tests.length &&
     spec.tests.every((test) => passed.has(JSON.stringify([spec.id, test.projectId])))
   ) {

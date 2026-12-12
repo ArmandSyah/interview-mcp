@@ -75,7 +75,8 @@ jobs:
           npm run test:desktop:ci -- "$selection" --output=test-results-source --reporter=dot,json,./scripts/desktop-pass-rate.ts
         env:
           DESKTOP_SOURCE_SHARD: ${{ matrix.shard }}
-          PLAYWRIGHT_JSON_OUTPUT_NAME: test-results-source/timings.json
+          # Playwright resolves relative report paths from the config directory (scripts/ on Intel).
+          PLAYWRIGHT_JSON_OUTPUT_NAME: ${{ github.workspace }}/apps/desktop/test-results-source/timings.json
           DESKTOP_SHARD_SCORE: source-${{ matrix.shard }}.json
       - uses: actions/upload-artifact@v4
         if: always()
@@ -194,13 +195,15 @@ jobs:
         run: npx playwright test --list --reporter=json > /dev/null
         env:
           PLAYWRIGHT_JSON_OUTPUT_NAME: combined-inventory.json
+      - name: Check first and repeated desktop connections
+        if: inputs.mode == 'ordinary' && matrix.shard == 1
+        run: uv run --frozen --no-sync python scripts/check-source-startup.py
       - name: Test remaining source cases for this shard
         if: inputs.mode == 'ordinary'
         env:
           PLAYWRIGHT_JSON_OUTPUT_NAME: test-results-source/timings.json
           DESKTOP_COMBINED_SCORE: combined-${{ matrix.shard }}.json
         run: |
-          uv run --frozen --no-sync python scripts/check-source-startup.py
           PLAYWRIGHT_JSON_OUTPUT_NAME="$RUNNER_TEMP/source-inventory.json" npx playwright test --list --shard=${{ matrix.shard }}/2 --reporter=json > /dev/null
           node scripts/remaining-source-tests.mjs test-results/timings.json "$RUNNER_TEMP/source-inventory.json" "$RUNNER_TEMP/remaining-source.txt" "$DESKTOP_COMBINED_SCORE"
           if grep -q '[^[:space:]]' "$RUNNER_TEMP/remaining-source.txt"; then
