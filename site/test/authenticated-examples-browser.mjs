@@ -29,7 +29,7 @@ try {
   const requests = [], retries = [], errors = [], modules = new Set();
   let status = 200, signIns = 0, examples = true, latest = null;
   page.on("pageerror", error => errors.push(error.stack));
-  await context.route("**/*", async route => {
+  const respond = async route => {
     const request = route.request();
     const url = new URL(request.url());
     const json = (body, status = 200) =>
@@ -82,7 +82,8 @@ try {
     }
     errors.push("Unexpected request " + request.method() + " " + url.origin + url.pathname);
     await route.abort();
-  });
+  };
+  await context.route("**/*", respond);
 
   await page.clock.install();
   await page.goto(new URL("practice/#" + questionId + "/python", root).href);
@@ -118,6 +119,7 @@ try {
   assert.equal(await editor.inputValue(), code);
   examples = true;
   await button("Check again").click();
+  await page.getByText(/Python · Hosted examples/).waitFor();
   assert.equal(signIns, 1);
   assert.equal(requests.length, 0);
 
@@ -187,6 +189,19 @@ try {
   assert.deepEqual(retries[4], {id:retries[3].id, retry:"1"});
   for (const file of ["hosted-coach.js", "hosted-session.js", "runner/index.mjs", "submission.mjs"])
     assert.ok(modules.has(new URL("practice/" + file, root).pathname), "Missing built module " + file);
+  // A new context reopens the saved draft with the browser's real performance API.
+  // Monaco measures input latency with performance entries that the fake clock lacks.
+  const restored = await browser.newContext({storageState: await context.storageState(), serviceWorkers: "block"});
+  await context.close();
+  await restored.route("**/*", respond);
+  const reopened = await restored.newPage();
+  reopened.setDefaultTimeout(10000);
+  reopened.on("pageerror", error => errors.push(error.stack));
+  await reopened.goto(new URL("practice/#" + questionId + "/python", root).href);
+  const restoredEditor = solutionEditor(reopened);
+  assert.equal(await restoredEditor.inputValue(), code);
+  const submit = reopened.getByRole("button", {name:"Submit", exact:true});
+  const results = reopened.getByRole("dialog", {name:"Online interview"});
   latest = {
     runId:"saved", problemId:questionId, language:"python", status:"finished",
     sourceDigest:createHash("sha256").update(code).digest("hex"),
@@ -195,24 +210,24 @@ try {
       error:"The program failed.", line,
     }))},
   };
-  await button("Submit").click();
-  await account.getByText("The program failed.", {exact:true}).first().waitFor();
-  await button("Go to line 2").waitFor();
-  assert.equal(await account.getByRole("button", {name:/Go to line/}).count(), 1);
-  assert.equal(await account.getByText("Returned null").count(), 0);
-  await button("Go to line 2").click();
-  await account.waitFor({state:"hidden"});
-  await page.keyboard.insertText("#");
-  assert.equal(await editor.inputValue(),code.replace("\n","\n#"));
-  await button("Submit").click();
-  await account.getByText(/earlier draft/).waitFor();
-  assert.equal(await account.getByRole("button", {name:/Go to line/}).count(), 0);
-  await account.getByRole("button", {name:"Close"}).click();
-  await editor.fill(code);
+  await submit.click();
+  await results.getByText("The program failed.", {exact:true}).first().waitFor();
+  await results.getByRole("button",{name:"Go to line 2",exact:true}).waitFor();
+  assert.equal(await results.getByRole("button", {name:/Go to line/}).count(), 1);
+  assert.equal(await results.getByText("Returned null").count(), 0);
+  await results.getByRole("button",{name:"Go to line 2",exact:true}).click();
+  await results.waitFor({state:"hidden"});
+  await reopened.keyboard.type("#");
+  assert.equal(await restoredEditor.inputValue(),code.replace("\n","\n#"));
+  await submit.click();
+  await results.getByText(/earlier draft/).waitFor();
+  assert.equal(await results.getByRole("button", {name:/Go to line/}).count(), 0);
+  await results.getByRole("button", {name:"Close"}).click();
+  await restoredEditor.fill(code);
   latest.language = "rust";
-  await button("Submit").click();
-  await account.getByText(/earlier draft/).waitFor();
-  assert.equal(await account.getByRole("button", {name:/Go to line/}).count(), 0);
+  await submit.click();
+  await results.getByText(/earlier draft/).waitFor();
+  assert.equal(await results.getByRole("button", {name:/Go to line/}).count(), 0);
   assert.equal(queued.length, 1, "Viewing a saved error must not resubmit code");
   assert.deepEqual(errors, []);
   console.log("Signed-out denial, SDK sign-in, bearer token, repeat guard, 401/403, retry across reload and saved draft passed.");
