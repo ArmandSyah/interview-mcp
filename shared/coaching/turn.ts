@@ -122,14 +122,15 @@ export async function runCoachTurn(turn: CoachTurn): Promise<Receipt> {
     .addNode('choose', () => ({ result: chooseStep(turn.step, turn.prediction) }))
     .addNode('respond', async (state) => {
       signal.throwIfAborted();
-      if (state.rounds >= 6)
-        throw new Error('Coach turn limit reached. Send another message to continue.');
       if (!complete) throw new Error('No model configured.');
       const reply = await complete(state.messages);
       signal.throwIfAborted();
       return { reply, rounds: state.rounds + 1 };
     })
     .addNode('tools', async (state) => {
+      // A tool result needs another model round. Stop before a final call can submit or run code.
+      if (state.rounds >= 6)
+        throw new Error('Coach turn limit reached. Send another message to continue.');
       let { toolCount, usedHint } = state;
       const messages: Message[] = [
         ...state.messages,

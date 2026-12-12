@@ -1082,6 +1082,7 @@ export class WorkbenchService {
     } else if (name !== 'get_design_brief')
       throw new Error('The design coach only has read/review tools');
     const result = await this.mcp.call(name, input, signal);
+    signal?.throwIfAborted();
     if (name === 'get_design_hint')
       session.hintDepth = Math.max(session.hintDepth, input.depth as number);
     if (name === 'evaluate_design') session.review = result as DesignReview;
@@ -1470,6 +1471,7 @@ export class WorkbenchService {
             ? this.sandbox.withExecution(invoke, session?.language)
             : Promise.reject(new Error('The app-managed sandbox is unavailable')))
         : await invoke();
+    signal?.throwIfAborted();
     if (session && (name === 'run_tests' || name === 'submit_solution')) {
       const submission =
         name === 'submit_solution'
@@ -1517,7 +1519,9 @@ export class WorkbenchService {
             timestamp: Date.now(),
           });
       }
-      this.progress = await this.mcp.call<string>('get_progress', {});
+      const progress = await this.mcp.call<string>('get_progress', {}, signal);
+      signal?.throwIfAborted();
+      this.progress = progress;
       this.publish();
     }
     if (session && name === 'get_hint')
@@ -1685,27 +1689,28 @@ export class WorkbenchService {
     if (this.connection !== 'connected')
       throw new Error('Reconnect to the MCP before starting the coach');
     const design = this.store.workspace(this.scope).mode === 'design' ? this.designSession() : null;
-    const checkpoint = design
-      ? await this.designAction(() => this.captureDesign(design, 'Coach context'))
-      : null;
     const session = this.active();
     const code = session?.code;
     const revision = session && (session.draftRevision ??= randomUUID());
     const history = [...(design?.chat ?? session?.chat ?? this.store.workspace(this.scope).chat)];
     const record = (item: ChatItem) =>
       design ? this.recordDesign(design, item) : this.record(session, item);
-    record({
-      id: randomUUID(),
-      role: 'user',
-      text: text.trim(),
-      timestamp: Date.now(),
-    });
     this.busy = true;
     this.error = null;
-    this.agent = new AbortController();
+    const controller = new AbortController();
+    this.agent = controller;
     this.agentId = randomUUID();
     this.publish();
+    let checkpoint: DesignCheckpoint | null = null;
     try {
+      if (design) checkpoint = await this.captureDesign(design, 'Coach context');
+      record({
+        id: randomUUID(),
+        role: 'user',
+        text: text.trim(),
+        timestamp: Date.now(),
+      });
+      controller.signal.throwIfAborted();
       const context = design
         ? `Pinned system design question:\n${JSON.stringify(design.brief)}\nImmutable checkpoint evidence:\n${JSON.stringify(checkpoint)}\nThis is not a correctness grade. Only refer to this checkpoint, even if the live canvas changes.`
         : session
@@ -1718,7 +1723,8 @@ export class WorkbenchService {
           : new OllamaModel(settings.ollamaUrl, settings.model));
       await this.store.persist();
       if (!design && session && text === DISCUSS_FAILED_CASE) {
-        const reply = await discussFailedCase(model, context, this.agent.signal);
+        const reply = await discussFailedCase(model, context, controller.signal);
+        controller.signal.throwIfAborted();
         record({ id: randomUUID(), role: 'assistant', text: reply, timestamp: Date.now() });
         return;
       }
@@ -1754,7 +1760,7 @@ export class WorkbenchService {
         message: text.trim(),
         history,
         context,
-        signal: this.agent.signal,
+        signal: controller.signal,
         emit: record,
         execute: async (name, args, signal) => {
           if (name === 'start_problem') throw new Error('Open problems from the sidebar');
@@ -1766,14 +1772,16 @@ export class WorkbenchService {
         },
       });
     } catch (error) {
-      const message = this.agent.signal.aborted ? 'Coach stopped.' : this.sanitize(error);
+      const message = controller.signal.aborted ? 'Coach stopped.' : this.sanitize(error);
+      if (!controller.signal.aborted) this.error = message;
+      // A failed capture never accepted the message. Let the composer restore it.
+      if (design && !checkpoint) throw new Error(message);
       record({
         id: randomUUID(),
         role: 'system',
         text: message,
         timestamp: Date.now(),
       });
-      if (!this.agent.signal.aborted) this.error = message;
     } finally {
       this.agent = null;
       this.agentId = null;

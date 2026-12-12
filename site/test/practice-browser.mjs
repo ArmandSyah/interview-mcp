@@ -134,6 +134,8 @@ try {
         create: async () => ({
           prompt: async (text) => {
             globalThis.coachRequest = JSON.parse(text);
+            if (globalThis.coachRequest.question === "Which example should I try?")
+              return '{"name":"submit_solution","arguments":{}}';
             return "Which two ranges would you compare first?";
           },
           destroy() {},
@@ -143,6 +145,13 @@ try {
   });
   await page.reload();
   await page.getByRole("button", { name: "Practice coach" }).click();
+  await page.getByLabel("Your question").fill("Which example should I try?");
+  await page.getByRole("button", { name: "Ask coach" }).click();
+  await page.locator(".transcript").getByText(
+    "Run the current draft to discuss its result.",
+    { exact: true },
+  ).waitFor();
+  assert.equal(await page.locator(".transcript").getByText(/submit_solution/).count(), 0);
   await page.getByLabel("Your question").fill("Which case should I trace?");
   await page.getByRole("button", { name: "Ask coach" }).click();
   await page.getByText("Which two ranges would you compare first?").waitFor();

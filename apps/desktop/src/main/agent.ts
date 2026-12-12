@@ -114,6 +114,7 @@ export async function runAgent(options: AgentOptions): Promise<void> {
         timestamp: Date.now(),
       };
       last = item;
+      let streamed = '';
       const result = await options.model.complete(
         options.prompt ?? COACH_PROMPT,
         messages,
@@ -121,11 +122,15 @@ export async function runAgent(options: AgentOptions): Promise<void> {
         options.signal,
         (text) => {
           if (options.signal.aborted) return;
-          item.text += text;
+          streamed += text;
+          // A provider may stream a tool call as text. Wait for validation before displaying JSON.
+          const first = streamed.trimStart()[0];
+          if (!first || ['{', '[', '`'].includes(first)) return;
+          item.text = streamed;
           options.emit({ ...item });
         },
       );
-      return { ...result, text: item.text || result.text };
+      return { ...result, text: streamed || result.text };
     },
     execute: async (call) => {
       const activity: ChatItem = {
@@ -136,10 +141,19 @@ export async function runAgent(options: AgentOptions): Promise<void> {
         status: 'running',
         timestamp: Date.now(),
       };
+      const stopped = () =>
+        options.emit({
+          ...activity,
+          status: 'error',
+          text: 'Coach stopped before the tool returned.',
+        });
+      options.signal.addEventListener('abort', stopped, { once: true });
       options.emit({ ...activity });
       let value: unknown;
       try {
+        options.signal.throwIfAborted();
         value = await options.execute(call.name, call.args, options.signal);
+        options.signal.throwIfAborted();
         activity.status = 'done';
         activity.text = resultText(value, 18_000, true);
       } catch (error) {
@@ -147,10 +161,13 @@ export async function runAgent(options: AgentOptions): Promise<void> {
         activity.status = 'error';
         activity.text = error instanceof Error ? error.message : 'Tool failed';
         value = { error: activity.text };
+      } finally {
+        options.signal.removeEventListener('abort', stopped);
       }
       options.emit({ ...activity });
       return resultText(value, 30_000);
     },
   });
-  if (last && receipt.text !== last.text) options.emit({ ...last, text: receipt.text });
+  if (last && !options.signal.aborted && receipt.text !== last.text)
+    options.emit({ ...last, text: receipt.text });
 }

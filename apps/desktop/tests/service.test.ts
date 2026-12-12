@@ -2168,3 +2168,51 @@ it('rejects canceled custom output and retains the last custom result', async ()
     await service.close();
   }
 });
+
+it.each(['get_hint', 'run_tests'])(
+  'a late %s result cannot change a stopped chat',
+  async (name) => {
+    const requested = deferred();
+    const release = deferred();
+    const finished = deferred();
+    const complete = vi.fn<Model['complete']>(async () => ({
+      text: '',
+      calls: [{ id: 'request', name, args: {} }],
+    }));
+    const { service, mcp, events } = await fixture({ complete });
+    try {
+      if (name === 'run_tests') mcp.tools.push({ name, inputSchema: { type: 'object' } });
+      await service.updateSettings({ ...defaultSettings, provider: 'ollama' });
+      await service.startProblem(problem.id);
+      const original = mcp.call.getMockImplementation()!;
+      mcp.call.mockImplementation(async (tool, args) => {
+        if (tool !== name) return original(tool, args);
+        requested.resolve();
+        await release.promise;
+        const result = await original(tool, args);
+        finished.resolve();
+        return result;
+      });
+      const pending = service.chat('Help with this input');
+      await requested.promise;
+      service.cancelChat(service.snapshot().chatId!);
+      release.resolve();
+      await Promise.all([pending, finished.promise]);
+      await new Promise((resolve) => setImmediate(resolve));
+      const session = service.snapshot().sessions[0]!;
+      expect(session.hintDepth).toBe(0);
+      expect(session.result).toBeNull();
+      expect(session.chat.find((item) => item.role === 'tool')).toMatchObject({
+        tool: name,
+        status: 'error',
+        text: 'Coach stopped before the tool returned.',
+      });
+      expect(session.chat.at(-1)?.text).toBe('Coach stopped.');
+      expect(events.some((e) => e.type === 'chat' && e.item.status === 'done')).toBe(false);
+      expect(complete).toHaveBeenCalledOnce();
+    } finally {
+      release.resolve();
+      await service.close();
+    }
+  },
+);

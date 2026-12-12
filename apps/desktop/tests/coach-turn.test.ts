@@ -96,3 +96,16 @@ it('checks each design against its own requirements and accepts equivalent units
   });
   expect(revised.feedback).toEqual({ observation: stage.check, question: stage.reference });
 });
+
+it('never runs a tool that cannot return evidence before the last model round', async () => {
+  const execute = vi.fn(async () => '{}');
+  const complete = vi.fn(async () => ({
+    text: '',
+    calls: [{ id: 'request', name: 'run_tests', args: {} }],
+  }));
+  await expect(
+    runCoachTurn({ step, signal, complete, execute, tools: ['run_tests'] }),
+  ).rejects.toThrow('turn limit');
+  expect(complete).toHaveBeenCalledTimes(6);
+  expect(execute).toHaveBeenCalledTimes(5);
+});

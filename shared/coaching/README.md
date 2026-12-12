@@ -28,6 +28,9 @@ flowchart LR
 | Request a review | [Desktop](../../apps/desktop/src/main/grading.ts) and [Supabase](../../supabase/functions/interview-session/review.ts) | A review uses one model call without tools. Each adapter verifies quotes against the captured work. Invalid output cannot create a grade. |
 
 A turn permits six model calls, ten tool requests, and one hint.
+Only the first five model calls can request tools. The last call must return a reply.
+A desktop stop request during design capture keeps the checkpoint and prevents the first model call.
+A stopped turn ignores late tool results. It cannot undo work that a remote service already accepted.
 The graph returns the authored question if the model returns an empty reply or prints tool instructions.
 A transport error leaves the draft intact. The client reports the failure.
 Supabase uses its existing job claim and settlement operations for hosted reviews.
