@@ -238,6 +238,11 @@ export function openSolution(
   });
   return {
     focus: () => editor.focus(),
+    reveal(line: number) {
+      editor.setPosition({ lineNumber: line, column: 1 });
+      editor.revealLineInCenter(line);
+      editor.focus();
+    },
     replace(text: string) {
       if (model.getValue() === text) return;
       const selection = editor.getSelection();

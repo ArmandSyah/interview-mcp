@@ -32,4 +32,5 @@ export function openInterview(
   account: InterviewTransport,
   getContext: () => InterviewContext | null,
   openQuestion?: (kind: "coding" | "design", id: string) => void,
+  initialMode?: "examples" | "submit",
 ): void;

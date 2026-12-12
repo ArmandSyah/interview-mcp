@@ -1,0 +1,144 @@
+import { parseExactJSON, exactJSONString } from "./runner/exact-json.mjs";
+import { runSamples, runnerCapability } from "./runner/index.mjs";
+
+// Custom runs never advance a score, prediction, or coaching turn.
+export function mountCustomCase(host, { problem, language, draft, persist, editor }) {
+  const form = host.querySelector("form");
+  const input = form.querySelector("textarea");
+  const status = host.querySelector('[role="status"]');
+  const result = host.querySelector(".custom-result");
+  const run = form.querySelector("button");
+  const ready = runnerCapability(language).mode === "microvm";
+  const sample = exactJSONString(problem.cases[0].input);
+  let controller;
+  let dialog;
+  input.placeholder = sample;
+  input.value = draft.customInput ?? sample;
+  input.oninput = () => {
+    draft.customInput = input.value;
+    persist();
+  };
+  form.querySelector("label").textContent = "Arguments as a JSON array · " +
+    problem.params.map(p => p.name).join(", ");
+  if (!ready) {
+    run.disabled = true;
+    status.textContent = "The isolated runner is unavailable. You can still save your draft.";
+  }
+  function display() {
+    const saved = draft.customRun;
+    if (!saved) return;
+    result.replaceChildren();
+    function row(title, text) {
+      const label = document.createElement("strong");
+      label.textContent = title;
+      const pre = document.createElement("pre");
+      pre.textContent = text;
+      result.append(label, pre);
+    }
+    if (saved.revision !== draft.revision) {
+      const stale = document.createElement("p");
+      stale.className = "notice";
+      stale.textContent = "This result belongs to an earlier draft.";
+      result.append(stale);
+    }
+    row("Input", saved.input);
+    if (saved.expected !== undefined) row("Expected", saved.expected);
+    row(saved.error ? "Error" : "Your output", saved.error || saved.output);
+    if (saved.stdout) row("Standard output", saved.stdout);
+    if (saved.stderr) row("Standard error", saved.stderr);
+    if (saved.line && saved.revision === draft.revision && editor.reveal) {
+      const jump = document.createElement("button");
+      jump.className = "linkbtn";
+      jump.textContent = "Go to line " + saved.line;
+      jump.onclick = () => editor.reveal(saved.line);
+      result.append(jump);
+    }
+    const source = document.createElement("details");
+    const title = document.createElement("summary");
+    title.textContent = "Code used for this run";
+    const code = document.createElement("pre");
+    code.textContent = saved.code;
+    source.append(title, code);
+    result.append(source);
+  }
+  async function execute(customInput, code, revision) {
+    const pending = new AbortController();
+    controller = pending;
+    run.textContent = "Cancel custom run";
+    status.textContent = "Running custom input…";
+    const inputText = exactJSONString(customInput);
+    const example = problem.cases.find(item => exactJSONString(item.input) === inputText);
+    try {
+      const report = await runSamples({
+        problem, language, code, customInput, allowRemote: true, signal: pending.signal,
+      });
+      if (pending.signal.aborted || !host.isConnected) return;
+      if (report?.length !== 1) throw new Error("The runner did not return one result.");
+      const [row] = report;
+      draft.customRun = {
+        code, revision, input: inputText, expected: example && exactJSONString(example.expected),
+        output: row.actualText ?? exactJSONString(row.actual), error: row.error,
+        stdout: row.user_stdout, stderr: row.user_stderr,
+        line: Number.isSafeInteger(row.line) && row.line > 0 ? row.line : undefined,
+      };
+      persist();
+      display();
+      status.textContent = row.error ? "The custom run failed." : "Custom run complete.";
+    } catch (error) {
+      status.textContent = pending.signal.aborted ? "Custom run canceled." : error.message;
+    } finally {
+      controller = undefined;
+      run.textContent = "Run custom input";
+    }
+  }
+  form.onsubmit = event => {
+    event.preventDefault();
+    if (controller) return controller.abort();
+    if (!ready || dialog) return;
+    let args;
+    try {
+      args = parseExactJSON(input.value);
+    } catch {
+      status.textContent = "Enter a valid JSON array. Example " + sample;
+      return;
+    }
+    if (!Array.isArray(args) || args.length !== problem.params.length) {
+      status.textContent = "Enter an array with " + problem.params.length + " arguments. Example " + sample;
+      return;
+    }
+    const {code, revision} = draft;
+    const prompt = document.createElement("dialog");
+    dialog = prompt;
+    prompt.className = "consent";
+    prompt.setAttribute("aria-labelledby", "custom-consent");
+    prompt.innerHTML = '<form method="dialog"><h2 id="custom-consent">Run custom input?</h2>' +
+      '<p>Interview Workbench runs the selected code and inputs in a temporary microVM on its server.</p>' +
+      '<pre></pre><details><summary>Review code</summary><pre></pre></details>' +
+      '<div class="actions"><button class="btn" value="cancel">Cancel</button>' +
+      '<button class="btn primary" value="run">Run in isolated VM</button></div></form>';
+    prompt.querySelector("pre").textContent = exactJSONString(args);
+    prompt.querySelector("details pre").textContent = code;
+    document.body.append(prompt);
+    prompt.onclose = () => {
+      dialog = undefined;
+      prompt.remove();
+      if (prompt.returnValue === "run" && host.isConnected) void execute(args, code, revision);
+    };
+    prompt.showModal();
+  };
+  display();
+  return {
+    display,
+    retry(row) {
+      host.open = true;
+      input.value = row.inputText ?? exactJSONString(row.input);
+      input.oninput();
+      input.focus();
+      if (ready) form.requestSubmit();
+    },
+    dispose() {
+      controller?.abort();
+      dialog?.close("cancel");
+    },
+  };
+}

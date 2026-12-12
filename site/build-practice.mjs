@@ -31,6 +31,7 @@ for (const file of [
   "index.html",
   "practice.css",
   "practice.mjs",
+  "custom-case.mjs",
   "state.mjs",
   "topics.mjs",
   "resume-entry.mjs",

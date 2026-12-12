@@ -1,0 +1,115 @@
+import assert from "node:assert/strict";
+import { chromium } from "playwright";
+import { solutionEditor } from "./solution-editor.mjs";
+
+const base = process.env.PRACTICE_QA_URL || "http://127.0.0.1:4173/practice/";
+const id = "0002-peak-signal-window";
+const browser = await chromium.launch();
+const page = await browser.newPage();
+page.setDefaultTimeout(7000);
+const errors = [];
+page.on("pageerror", error => errors.push(error.message));
+// Verify the consent and revision boundary without sending any code off the test machine.
+await page.route("**/runner/index.mjs", route => route.fulfill({
+  contentType: "application/javascript",
+  body: `
+    window.calls = [];
+    export function runnerCapability() { return {mode:"microvm", requiresConsent:true}; }
+    export async function runSamples({ customInput, code, language, signal, allowRemote }) {
+      window.calls.push([customInput, code, language, allowRemote]);
+      if (customInput[1] === 4) return new Promise((_, reject) => signal.onabort = () => reject(signal.reason));
+      return [{actual: customInput[0][0], user_stdout:"debug", line:1}];
+    }
+  `,
+}));
+await page.route("**/practice/", async route => {
+  const response = await route.fetch();
+  const html = (await response.text()).replace('id="online-interview" hidden', 'id="online-interview"');
+  await route.fulfill({response, body:html});
+});
+await page.route("**/hosted-coach.js", route => route.fulfill({
+  contentType: "application/javascript",
+  body: `
+    export const hostedAccount = async () => ({
+      interviewEnabled:true,
+      identity: async () => 'owner',
+      request: async (endpoint, owner, payload) => {
+        if (payload.action === "capabilities") return {languages:["python"], modes:["examples","submit"]};
+        if (payload.action === "latest") return {run:null};
+        if (payload.action === "list") return {sessions:[]};
+        if (payload.action === "create") {
+          window.submission = payload;
+          return {runId:"run", status:"finished", report:{passed:1,total:1,cases:[]}};
+        }
+        throw new Error("Unexpected action");
+      },
+    });
+  `,
+}));
+const editor = solutionEditor(page);
+const click = name => page.getByRole("button", {name, exact:true}).click();
+const args = page.locator("#custom-arguments");
+const custom = page.locator("#custom-case");
+try {
+  for (const language of ["python","cpp","go","java","csharp","rust","javascript","typescript"]) {
+    await page.goto(base+"#"+id+"/"+language);
+    await editor.waitFor();
+    await editor.fill("code in " + language);
+    await custom.locator("summary").first().click();
+    await args.fill("[[1, 2], 1]");
+    await click("Run custom input");
+    await click("Cancel");
+    assert.equal(await page.evaluate(() => window.calls.length), 0);
+    await click("Run custom input");
+    await click("Run in isolated VM");
+    await custom.getByText("Custom run complete.").waitFor();
+    assert.deepEqual(await page.evaluate(() => window.calls.shift()), [[[1,2],1],"code in "+language,language,true]);
+    assert.equal(await custom.locator(".custom-result pre").nth(1).innerText(),"1");
+    await custom.getByText("debug").waitFor();
+    await click("Go to line 1");
+    assert.ok(await page.locator("#editor textarea.inputarea").evaluate(el => el === document.activeElement));
+  }
+  await args.fill("[");
+  await click("Run custom input");
+  await custom.getByText(/valid JSON array/).waitFor();
+  await args.fill("[[1,2]]");
+  await click("Run custom input");
+  await custom.getByText(/array with 2 arguments/).waitFor();
+  await args.fill("[[1,2,3,4],4]");
+  await click("Run custom input");
+  await click("Run in isolated VM");
+  await click("Cancel custom run");
+  await custom.getByText("Custom run canceled.").waitFor();
+  await custom.getByText("debug").waitFor();
+  await editor.fill("new draft");
+  await custom.getByText("This result belongs to an earlier draft.").waitFor();
+  await page.reload();
+  await custom.locator("summary").first().click();
+  assert.equal(await args.inputValue(),"[[1,2,3,4],4]");
+  await custom.getByText("This result belongs to an earlier draft.").waitFor();
+  await page.evaluate(id => {
+    const key = "interview-workbench:practice:v1:" + id + "/python";
+    const draft = JSON.parse(localStorage.getItem(key));
+    draft.report = Array(3).fill({input:[[2,-1,4,3],2], expected:7, actual:3, passed:false});
+    localStorage.setItem(key, JSON.stringify(draft));
+  },id);
+  await page.goto(base+"#"+id+"/python");
+  await page.locator("[data-retry]").first().click();
+  await click("Run in isolated VM");
+  await custom.getByText("Expected").waitFor();
+  assert.equal(await args.inputValue(),"[[2,-1,4,3],2]");
+  assert.equal(await custom.locator(".custom-result pre").nth(1).innerText(),"7");
+  assert.equal(await page.locator("#feedback [data-retry]").count(),3);
+  await click("Submit");
+  const mode = page.getByLabel("Run mode");
+  assert.equal(await mode.inputValue(), "submit");
+  assert.equal(await page.evaluate(() => window.submission), undefined);
+  await click("Share code and run");
+  await page.getByText("1 of 1 tests passed.").waitFor();
+  assert.equal(await page.evaluate(() => window.submission.mode), "submit");
+  assert.equal(await page.evaluate(() => window.submission.source), "code in python");
+  assert.deepEqual(errors, []);
+  console.log("Custom inputs for all eight languages, consent, cancellation, stale results, rerun, and submission passed with test adapters.");
+} finally {
+  await browser.close();
+}

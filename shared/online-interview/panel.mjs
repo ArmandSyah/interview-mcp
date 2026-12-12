@@ -62,7 +62,7 @@ function text(value) {
   return typeof value === 'string' ? value : '';
 }
 
-export function openInterview(account, getContext, openQuestion) {
+export function openInterview(account, getContext, openQuestion, initialMode = 'examples') {
   const existing = document.querySelector('dialog.online-interview[open]');
   if (existing) {
     existing.focus();
@@ -97,7 +97,7 @@ export function openInterview(account, getContext, openQuestion) {
     runCommand = null,
     pageOffset = 0,
     c = null;
-  let runMode = 'examples';
+  let runMode = initialMode;
   const stageDrafts = new Map();
   const lifetime = new AbortController();
   const message = (s) => {
@@ -110,7 +110,7 @@ export function openInterview(account, getContext, openQuestion) {
     pending = null;
     run = null;
     runCommand = null;
-    runMode = 'examples';
+    runMode = initialMode;
     capabilities = null;
     pollVersion++;
     stageDrafts.clear();
@@ -497,6 +497,10 @@ export function openInterview(account, getContext, openQuestion) {
         ),
         button('Check again', () => perform(loadCapabilities)),
       );
+      return section;
+    }
+    if (runMode === 'submit' && !capabilities.modes.includes('submit')) {
+      section.append(el('p', 'Submission is unavailable for this judge.'));
       return section;
     }
     const preview = el('details');

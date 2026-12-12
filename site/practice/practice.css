@@ -708,3 +708,25 @@ h1[tabindex="-1"]:focus {
 }
 
 .practice-entry { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; margin-block: 1rem; }
+.custom-case {
+  padding: 0.8rem 1rem;
+}
+.custom-case textarea {
+  display: block;
+  width: 100%;
+  margin: 0.5rem 0;
+  padding: 0.6rem;
+  background: var(--canvas);
+  font: var(--editor-size)/1.5 var(--editor-font);
+  border: 1px solid var(--outline);
+  resize: vertical;
+}
+.custom-case form, .custom-result, .consent .actions {
+  margin-top: 1rem;
+}
+.consent pre, .custom-case pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 16rem;
+  overflow: auto;
+}

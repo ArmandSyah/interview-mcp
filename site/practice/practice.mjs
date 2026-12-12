@@ -1,3 +1,4 @@
+import { mountCustomCase } from "./custom-case.mjs";
 import { questionIndex, searchTerm } from "./topics.mjs";
 import { renderHostedExample, stopHostedExample } from "./hosted-example.mjs";
 import { relatedQuestion, savePredictionOutcome, savePredictionRecord, coachingStep, startPrediction, answerPrediction, predictionLimit } from "./coaching-flow.mjs";
@@ -26,7 +27,7 @@ const main = document.querySelector("#main");
 const resume = document.querySelector("#resume-link");
 const library = document.querySelector("#library-link");
 const filters = { search: "", topic: "", status: "" };
-let editor;
+let editor, customCase;
 let catalog = [],
   active,
   language,
@@ -140,7 +141,10 @@ function practiceView(openSolution) {
     .join("")}</select></label>
   <button id="reset" class="linkbtn">Reset code</button></div>
   ${openSolution ? '<div id="editor" class="editor"></div>' : '<textarea id="editor" aria-label="Solution code" class="editor" wrap="off" spellcheck="false"></textarea>'}
-  <div class="editor-foot"><span class="storage"><span id="storage"></span><br>${openSolution ? "Ctrl+Space for suggestions · Esc then Tab to leave" : "Plain text mode · Reload to retry the code editor"}</span><div class="actions"><button id="download" class="btn">Save file</button><button class="btn primary" id="run">Run examples</button></div></div></div>
+  <div class="editor-foot"><span class="storage"><span id="storage"></span><br>${openSolution ? "Ctrl+Space for suggestions · Esc then Tab to leave" : "Plain text mode · Reload to retry the code editor"}</span><div class="actions"><button id="download" class="btn">Save file</button><button class="btn primary" id="run">Run examples</button><button class="btn" id="submit-code">Submit</button></div></div>
+  <details id="custom-case" class="case custom-case"><summary>Custom input</summary>
+  <form><label for="custom-arguments"></label><textarea id="custom-arguments" rows="2" maxlength="100000" spellcheck="false"></textarea><button class="btn">Run custom input</button></form>
+  <p role="status"></p><div class="custom-result"></div></details></div>
   <section class="panel lower" aria-label="Practice feedback"><div class="lower-head"><button class="tab" id="results-tab">Test results</button><button class="tab" id="coach-tab">Practice coach</button></div>
   <div class="body" id="feedback"></div></section></section></div></div>`;
   const host = main.querySelector("#editor");
@@ -149,6 +153,7 @@ function practiceView(openSolution) {
     if (draft.code === text) return;
     draft.code = text;
     draft.revision = crypto.randomUUID();
+    customCase?.display();
     if (draft.report) draft.stale = true;
     runError = "";
     persist();
@@ -178,6 +183,16 @@ function practiceView(openSolution) {
     if (confirm("Replace this draft with the starter code?")) editor.replace(p.starters[language]);
     editor.focus();
   };
+  customCase = mountCustomCase(main.querySelector("#custom-case"), { problem: p, language, draft, persist, editor });
+  const submit = main.querySelector("#submit-code");
+  const online = document.getElementById("online-interview");
+  if (!online || online.hidden) {
+    submit.disabled = true;
+    submit.title = "Online grading is unavailable on this site.";
+    submit.textContent = "Submit unavailable";
+  } else {
+    submit.onclick = () => online.dispatchEvent(new CustomEvent("submit-code"));
+  }
   main.querySelector("#jump").onclick = (e) => {
     e.preventDefault();
     editor.focus();
@@ -374,10 +389,13 @@ function feedback() {
         r,
         i,
       ) => `<details class="case" ${i === draft.report.findIndex((x) => !x.passed) ? "open" : ""}><summary>Example ${i + 1} · ${r.passed ? "Passed" : r.error ? "Execution error" : "Wrong answer"}</summary>
-  <p>Input</p><pre>${esc(r.inputText ?? print(r.input))}</pre><p>Expected</p><pre>${esc(r.expectedText ?? print(r.expected))}</pre><p>${r.error ? "Error" : "Your output"}</p><pre>${esc(r.error || (r.actualText ?? print(r.actual)))}</pre></details>`,
+  <p>Input</p><pre>${esc(r.inputText ?? print(r.input))}</pre><p>Expected</p><pre>${esc(r.expectedText ?? print(r.expected))}</pre><p>${r.error ? "Error" : "Your output"}</p><pre>${esc(r.error || (r.actualText ?? print(r.actual)))}</pre><button class="btn" data-retry="${i}">Rerun this input</button></details>`,
     )
     .join("")}
   ${step.kind !== "run" && step.kind !== "passed" ? '<button class="btn" id="discuss">Discuss failed example</button>' : ""}`;
+  for (const retry of area.querySelectorAll("[data-retry]")) {
+    retry.onclick = () => customCase.retry(draft.report[Number(retry.dataset.retry)]);
+  }
   area.insertAdjacentHTML("beforeend", historyPanel());
   if (step.comparison) {
     const related = relatedQuestion(active, catalog, p => p.topics);
@@ -465,6 +483,8 @@ const briefs = new Map();
 let navigation = 0;
 async function navigate() {
   const version = ++navigation;
+  customCase?.dispose();
+  customCase = undefined;
   editor?.dispose?.();
   editor = undefined;
   stopCoach();
