@@ -34,8 +34,10 @@ for (const stage of ['metadata', 'download', 'consent', 'unanswered consent', 'h
       if (stage === 'consent' || stage === 'unanswered consent' || stage === 'hash')
         await download.click();
       await app.evaluate((_electron, stage) => {
-        (globalThis as typeof globalThis & { updateFixture: UpdateFixture }).updateFixture.hold =
-          stage === 'unanswered consent' ? 'consent' : stage;
+        const state = (globalThis as typeof globalThis & { updateFixture: UpdateFixture })
+          .updateFixture;
+        state.hold = stage === 'unanswered consent' ? 'consent' : stage;
+        if (stage === 'hash') state.confirmation = 1;
       }, stage);
       if (stage === 'metadata') await check.click();
       else if (stage === 'download') await download.click();

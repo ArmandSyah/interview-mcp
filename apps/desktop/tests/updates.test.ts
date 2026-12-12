@@ -59,7 +59,9 @@ it.each(['check', 'download'] as const)('permits retry after cancellation of %s'
   hold = false;
   expect((await updates.check('stable')).state).toBe('available');
   expect((await updates.download()).state).toBe('ready');
-  expect(await updates.installerPath()).toMatch(/fixture\.AppImage$/);
+  const launch = vi.fn();
+  await updates.openInstaller(async () => true, launch);
+  expect(launch).toHaveBeenCalledWith(expect.stringMatching(/fixture\.AppImage$/));
 });
 
 function manifest() {
@@ -181,9 +183,23 @@ it('verifies metadata and downloaded bytes, and catches post-download tampering 
   const updates = new ReleaseUpdates(root, '0.2.0', publicKey, 'linux', 'x64', request);
   expect((await updates.check('stable')).state).toBe('available');
   expect((await updates.download()).state).toBe('ready');
-  const path = await updates.installerPath();
-  await writeFile(path, 'malicious replacement');
-  await expect(updates.installerPath()).rejects.toThrow('changed');
+  const launch = vi.fn();
+  const path = join(root, 'updates', '0.3.0', 'fixture.AppImage');
+  await expect(
+    updates.openInstaller(async () => {
+      await expect(updates.check('stable')).rejects.toThrow('already running');
+      await expect(updates.download()).rejects.toThrow('Check for an available');
+      const replacement = Buffer.from(bytes);
+      replacement[0] ^= 1;
+      await writeFile(path, replacement);
+      return true;
+    }, launch),
+  ).rejects.toThrow('changed');
+  expect(launch).not.toHaveBeenCalled();
+  expect((await updates.check('stable')).state).toBe('available');
+  await updates.download();
+  await updates.openInstaller(async () => true, launch);
+  expect(launch).toHaveBeenCalledExactlyOnceWith(path);
 });
 it('rejects corrupted downloads and redirects to loopback or another host', async () => {
   const root = await mkdtemp(join(tmpdir(), 'interview-update-'));

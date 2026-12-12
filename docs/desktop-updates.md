@@ -17,6 +17,17 @@ Ship one signed installer that existing Windows users run over their current ins
 
 Provide **Check now** and an automatic download preference in Settings. Remember both the preference and release channel across launches. In explicit offline mode, suppress scheduled checks and downloads. When a connection fails, retry after a delay. Keep update errors out of the test results and coach panel.
 
+## Manual update checks
+
+When a release key is configured, Workbench checks the signed package size and SHA-256 checksum during download.
+After you approve the installer, Workbench saves a workspace backup and checks the file again.
+If the file changed, Workbench keeps the backup and stops the installation.
+Select **Check for signed updates** and download the installer again.
+
+The [desktop test](../apps/desktop/tests/e2e/signed-update.spec.ts) replaces a file while the confirmation dialog is open.
+It uses a temporary signing key and a simulated installer.
+The release still needs a signed upgrade test on each target platform.
+
 ## Windows implementation
 
 | Change | Location and required behavior |

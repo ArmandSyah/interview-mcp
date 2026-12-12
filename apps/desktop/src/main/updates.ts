@@ -301,13 +301,19 @@ export class ReleaseUpdates {
       this.abort = null;
     }
   }
-  async installerPath(): Promise<string> {
+  async openInstaller(
+    confirmAndBackUp: () => Promise<boolean>,
+    launch: (path: string) => Promise<void>,
+  ): Promise<void> {
     if (this.busy) throw new Error('An update operation is already running');
     if (!this.downloaded || !this.artifact || this.status.state !== 'ready')
       throw new Error('Download a verified installer first');
     this.busy = true;
     this.abort = new AbortController();
     try {
+      // Keep the selected release fixed while the dialog and backup run. Check the bytes last.
+      if (!(await confirmAndBackUp())) return;
+      this.abort.signal.throwIfAborted();
       const hash = createHash('sha256');
       let size = 0;
       for await (const chunk of createReadStream(this.downloaded, { signal: this.abort.signal })) {
@@ -317,7 +323,8 @@ export class ReleaseUpdates {
       }
       if (size !== this.artifact.size || hash.digest('hex') !== this.artifact.sha256)
         throw new Error('Downloaded installer changed; download it again');
-      return this.downloaded;
+      this.abort.signal.throwIfAborted();
+      await launch(this.downloaded);
     } finally {
       this.busy = false;
       this.abort = null;

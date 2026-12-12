@@ -385,35 +385,46 @@ void app.whenReady().then(async () => {
   handler('update-install', async () => {
     if (service.snapshot().busy)
       throw new Error('Finish or stop the current practice operation first');
-    const installer = await updates.installerPath();
-    if (closeRequested || finalizingClose) throw new Error('The window is closing.');
-    const confirmation = await dialogDecision(() =>
-      dialog.showMessageBox(window!, {
-        type: 'question',
-        title: 'Open verified installer?',
-        message:
-          'Your practice data will be backed up first. The installer may close this app. Open it now?',
-        buttons: ['Keep practicing', 'Back up & open installer'],
-        defaultId: 0,
-        cancelId: 0,
-      }),
+    await updates.openInstaller(
+      async () => {
+        const confirmation = await dialogDecision(() =>
+          dialog.showMessageBox(window!, {
+            type: 'question',
+            title: 'Open verified installer?',
+            message:
+              'Your practice data will be backed up first. The installer may close this app. Open it now?',
+            buttons: ['Keep practicing', 'Back up & open installer'],
+            defaultId: 0,
+            cancelId: 0,
+          }),
+        );
+        if (confirmation?.response !== 1) return false;
+        if (closeRequested || finalizingClose) throw new Error('The window is closing.');
+        const backup = await service.exportWorkspace();
+        const directory = join(store.root, 'backups');
+        await mkdir(directory, { recursive: true, mode: 0o700 });
+        const file = await open(
+          join(directory, 'pre-update-' + randomUUID() + '.json'),
+          'wx',
+          0o600,
+        );
+        try {
+          await file.writeFile(backup, 'utf8');
+          await file.sync();
+        } finally {
+          await file.close();
+        }
+        return true;
+      },
+      async (installer) => {
+        if (installer.endsWith('.AppImage')) await chmod(installer, 0o700);
+        if (closeRequested || finalizingClose) throw new Error('The window is closing.');
+        if (service.snapshot().busy)
+          throw new Error('Finish or stop the current practice operation first');
+        const error = await shell.openPath(installer);
+        if (error) throw new Error(error);
+      },
     );
-    if (confirmation?.response !== 1) return;
-    if (closeRequested || finalizingClose) throw new Error('The window is closing.');
-    const backup = await service.exportWorkspace();
-    const directory = join(store.root, 'backups');
-    await mkdir(directory, { recursive: true, mode: 0o700 });
-    const file = await open(join(directory, 'pre-update-' + randomUUID() + '.json'), 'wx', 0o600);
-    try {
-      await file.writeFile(backup, 'utf8');
-      await file.sync();
-    } finally {
-      await file.close();
-    }
-    if (installer.endsWith('.AppImage')) await chmod(installer, 0o700);
-    if (closeRequested || finalizingClose) throw new Error('The window is closing.');
-    const error = await shell.openPath(installer);
-    if (error) throw new Error(error);
   });
   handler('export-workspace', async () => {
     const data = await service.exportWorkspace();
