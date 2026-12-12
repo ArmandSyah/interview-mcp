@@ -263,6 +263,42 @@ try {
   await page.getByRole("button", {name:"Continue"}).click();
   assert.equal(await solutionEditor(page).inputValue(), "// saved TypeScript");
   await firstVisit.close();
+
+  // Declining the offer must not turn an untouched starter into a conflicting save.
+  const js = coding + "/javascript";
+  const later = await browser.newContext({storageState: {cookies: [], origins: [
+    {origin: root.origin, localStorage: [
+      {name:"iw.friends.practice.v1:" + js, value:JSON.stringify({code:"// earlier JavaScript"})},
+      {name:"iw.friends.practice.v1:" + other, value:originals["iw.friends.practice.v1:" + other]},
+    ]},
+  ]}});
+  page = await open("previews/friends/practice/#" + js, later);
+  await page.getByRole("button", {name:"Not now"}).click();
+  await solutionEditor(page).waitFor();
+  assert.equal(await page.locator("#storage").textContent(), "Your preview draft is available in the question library.");
+  assert.equal(await saved("interview-workbench:practice:v1:" + js), null, "Opening a starter should not block a later import.");
+  await page.goto(url("previews/friends/practice/#" + other));
+  await solutionEditor(page).fill("// new TypeScript");
+  assert.equal(await saved("interview-workbench:practice:v1:last"), other, "Resume should open the first edited draft after Not now.");
+  await page.goto(url("practice/"));
+  await page.getByRole("button", {name:"Preview work", exact:true}).click();
+  await page.getByRole("button", {name:"Import preview work"}).click();
+  await page.getByText(/Copied 1 record.*1 record differed/).waitFor();
+  await page.getByRole("button", {name:"Continue"}).click();
+  assert.equal(await saved("iw.friends.practice.v1:" + other), originals["iw.friends.practice.v1:" + other]);
+  assert.equal(JSON.parse(await saved("interview-workbench:practice:v1:" + other)).code, "// new TypeScript");
+  const query = "?source=web%2Bapp&tag=a%26b&tag=%23%2F&label=two+words";
+  await page.goto(url("previews/friends/" + query + "#%30002-peak-signal-window%2F%6Aavascript"));
+  await page.waitForURL(url("practice/" + query + "#" + js));
+  assert.equal(await page.locator("#language").inputValue(), "javascript");
+  assert.equal(await solutionEditor(page).inputValue(), "// earlier JavaScript");
+  await page.goto(url("previews/friends/practice/design/" + query + "#design%2Drequest%2Dadmission"));
+  await page.waitForURL(url("practice/design/" + query + "#" + design));
+  await page.locator("#stage-answer").waitFor();
+  await page.goto(url("previews/friends/practice/" + query + "#%E0%A4"));
+  await page.getByRole("heading", {name:"Question library"}).waitFor();
+  assert.equal(page.url(), url("practice/" + query + "#%E0%A4"));
+  await later.close();
   assert.deepEqual(errors, []);
   assert.deepEqual(outside, []);
   console.log("Verified both catalogs, mocked example runs, predictions, optional demos, old links, draft conflicts, imports and resume.");

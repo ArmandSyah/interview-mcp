@@ -1,6 +1,6 @@
 import { notePilot, showPilot } from "./pilot.mjs";
 import { loadProQuestion, showSavedWork } from "./question-access.mjs";
-import { offerPreviewImport } from "./preview-import.mjs";
+import { hasPreviewDraft, offerPreviewImport } from "./preview-import.mjs";
 import { mountCustomCase } from "./custom-case.mjs";
 import { questionIndex, searchTerm } from "./topics.mjs";
 import { renderHostedExample, stopHostedExample } from "./hosted-example.mjs";
@@ -139,6 +139,7 @@ function currentStorageMessage() {
 }
 function persist() {
   const saved = saveSession(active.id, language, draft);
+  if (lastSession() !== active.id + "/" + language) remember(active.id, language);
   const action = draft.stale ? "Run edited draft" : draft.prediction && !draft.prediction.answered
     ? "Finish prediction" : draft.report ? "Review example results" : "Continue draft";
   rememberPractice({kind: "coding", id: active.id, title: active.title, language, action});
@@ -183,7 +184,9 @@ function practiceView(openSolution) {
   <section class="panel lower" aria-label="Practice feedback"><div class="lower-head"><button class="tab" id="results-tab">Test results</button><button class="tab" id="coach-tab">Practice coach</button></div>
   <div class="body" id="feedback"></div></section></section></div></div>`;
   const host = main.querySelector("#editor");
-  main.querySelector("#storage").textContent = currentStorageMessage();
+  main.querySelector("#storage").textContent = draft.opened
+    ? currentStorageMessage()
+    : "Your preview draft is available in the question library.";
   function onChange(text) {
     if (draft.code === text) return;
     draft.code = text;
@@ -612,8 +615,8 @@ async function navigate() {
     language = Object.hasOwn(languages, lang) ? lang : "python";
     draft = loadSession(active, language);
     restored = draft.opened && draft.code.trim() && draft.code !== active.starters[language];
-    persist();
-    remember(active.id, language);
+    // After "Not now", an untouched starter must not block a later preview import.
+    if (draft.opened || !hasPreviewWork || !hasPreviewDraft(active.id, language)) persist();
   }
   const last = lastSession().split("/");
   const valid =

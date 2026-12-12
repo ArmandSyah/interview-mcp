@@ -22,6 +22,18 @@ function validRecord(key, value) {
   }
 }
 
+export function hasPreviewDraft(id, language) {
+  const name = id + "/" + language;
+  if (!codingDraft.test(name)) return false;
+  try {
+    const key = coding + name;
+    const value = localStorage.getItem(key);
+    return value !== null && validRecord(key, value);
+  } catch {
+    return false;
+  }
+}
+
 export function previewRecords(storage) {
   const records = [];
   for (let i = 0; i < storage.length; i++) {

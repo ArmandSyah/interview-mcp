@@ -111,5 +111,12 @@ for (const [path, target] of [
 <html lang="en"><meta charset="utf-8"><meta name="robots" content="noindex">
 <title>Open Interview Workbench</title>
 <a href="${target}">Open Interview Workbench</a>
-<script>location.replace("${target}" + location.search + location.hash)</script></html>`);
+<script>
+let hash = location.hash;
+try {
+  const decoded = decodeURIComponent(hash);
+  if (/^#(?:[0-9]{4}-[a-z0-9-]+(?:[/][a-z]+)?|design-[a-z0-9-]+)$/.test(decoded)) hash = decoded;
+} catch { /* A malformed fragment must not prevent the redirect. */ }
+location.replace("${target}" + location.search + hash);
+</script></html>`);
 }
