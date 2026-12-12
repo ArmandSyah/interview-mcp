@@ -16,6 +16,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:online": "playwright test --config playwright.online.config.ts",
+    "test:piston": "playwright test --config playwright.piston.config.ts",
     "test:coach": "playwright test --config playwright.coach.config.ts",
     "test:desktop": "playwright test",
     "test:desktop:ci": "playwright test --reporter=dot,./scripts/desktop-pass-rate.ts",

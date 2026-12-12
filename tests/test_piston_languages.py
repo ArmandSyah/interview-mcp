@@ -17,16 +17,9 @@ from server.sandbox.languages import EXTENSIONS, PISTON_VERSIONS
 
 PROBLEM = Path(__file__).resolve().parents[1] / "problems/examples/0012-training-mix-segment.json"
 # Replace the authored scaffold's sole placeholder with a diagnostic that echoes its second input.
-RETURN_CAP = {
-    "python": ("    pass", "    return max_per_category"),
-    "cpp": ('throw std::logic_error("Implement this function");', "return max_per_category;"),
-    "go": ('panic("Implement this function")', "return max_per_category"),
-    "java": ("throw new UnsupportedOperationException();", "return max_per_category;"),
-    "csharp": ("throw new System.NotImplementedException();", "return max_per_category;"),
-    "rust": ("todo!()", "max_per_category"),
-    "javascript": ('throw new Error("Implement this function");', "return max_per_category;"),
-    "typescript": ('throw new Error("Implement this function");', "return max_per_category;"),
-}
+RETURN_CAP = json.loads(
+    (Path(__file__).parent / "fixtures/piston-return-cap.json").read_text(encoding="utf-8")
+)
 
 
 @pytest.mark.skipif(

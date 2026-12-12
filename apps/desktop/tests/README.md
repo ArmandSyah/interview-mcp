@@ -190,8 +190,29 @@ Download **public-piston-language-results** from the run for the installed runti
 For the Piston execution test, first start the sandbox.
 Set `INTERVIEW_DESKTOP_TEST_PISTON=1`.
 
-The Piston test submits the starter draft without edits.
-Its checks make sure that failed tests do not complete the attempt.
+The Python desktop test runs a draft that returns an empty list.
+It submits a corrected solution and checks that the attempt is complete.
+
+## Check desktop execution in all eight languages
+
+Use the [manual sandbox setup](../README.md#manual-sandbox-setup) with the eight [runtime packages](../README.md#runtime-packages).
+Use an isolated Linux test machine. Piston runs in a privileged container.
+The following test uses an existing local service at `http://127.0.0.1:2000`.
+It does not start Docker, change packages or stop the service.
+
+Build the desktop app from source first. Leave `INTERVIEW_DESKTOP_EXECUTABLE` unset so that Python also uses Piston.
+From `apps/desktop`, run the test in a virtual display.
+
+```bash
+INTERVIEW_TEST_REAL_PISTON_LANGUAGES=1 xvfb-run -a npm run test:piston
+```
+
+Each test opens question 0012 in a temporary workspace.
+It replaces the starter placeholder with the [same diagnostic](../../../tests/fixtures/piston-return-cap.json) as the Python integration tests.
+The function returns its second argument. Only one of eight grading cases should pass.
+The test checks every value, retries one failed input, and verifies that the custom run keeps the original grade.
+It submits the draft and checks that the attempt stays incomplete.
+It then reopens the workspace and verifies the draft, the tested revision, and both results.
 
 ## Chat input and history tests
 
