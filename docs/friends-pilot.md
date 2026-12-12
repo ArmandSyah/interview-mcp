@@ -66,6 +66,46 @@ Ask permission for one optional check-in. Give each volunteer an anonymous code.
 
 Recruit ten volunteers and observe five first sessions. The first decision threshold is seven saved attempts and at least half of those candidates returning within seven days. Wait seven full days after each first save before counting a missing return. Repeat the most difficult task with three new volunteers after a fix.
 
+## Summarize voluntary results offline
+
+The [summary script](../site/scripts/pilot-results.mjs) reads local Markdown tables and prints aggregate counts and percentages as JSON.
+It sends nothing and writes no files. It leaves earlier notes and browser records unchanged.
+
+1. Copy the table above into two private files outside the repository, one for coding and one for design.
+2. Include only the header, separator and data rows. Keep both header lines even for an empty group.
+3. Include each volunteer once across both files, under their first task. Exclude staff and use unique anonymous codes.
+4. Leave channel, build and help notes blank in these copies. Omit names and answers.
+5. Convert earlier observations to the values below. Leave unknown outcomes blank. Use local dates in `YYYY-MM-DD` format.
+
+| Field | Value for the script |
+| --- | --- |
+| Found in 60 seconds | Enter `yes` for success within one minute or `no` for an observed miss. |
+| Saved attempt date | Enter the first edit date or `no` for a confirmed session without a save. |
+| Return date | Enter the first qualifying reopen date. After 168 hours, enter `no` if the volunteer confirms no return. |
+| Return action | For a qualifying return, enter `Edited code`, `Ran code` or `Revised design`. After 168 hours, enter `no` for a confirmed return without further work. |
+| Independent follow-up | Enter `yes` for a correct unaided explanation on the next day. Enter `no` for an observed unsuccessful attempt. |
+
+Use the browser check-in or direct observation to verify the same draft, language and 168-hour deadline.
+Dates alone cannot verify those conditions. Leave both return fields blank without a confirmed save.
+
+From the repository root, run Node.js 24 with the last complete local date and both files.
+For example, use this command after December 12 ends.
+
+```sh
+node site/scripts/pilot-results.mjs 2026-12-12 ~/coding.md ~/design.md
+```
+
+The report shows totals and separate results for coding and design.
+Discovery and independent follow-up rates use only observed outcomes. The save rate counts confirmed saves across all volunteers, including those with unknown save status.
+A zero denominator gives `null` for the percentage.
+
+The script sets aside all saves through the end of day seven, including early returns.
+For example, the December 12 report includes December 5 saves and lists December 6 saves under `pendingWindows`.
+Each return rate uses completed weeks with a known outcome for that measure.
+A confirmed absence counts against both return rates. A reopen without further work counts only toward `sevenDayReturns`.
+Check `unknown` counts and pending weeks before comparing results with the [launch targets](launch-plan.md#how-to-decide-whether-to-expand).
+For seven confirmed saves, at least four volunteers must reopen their drafts.
+
 ## Release tester
 
 Use disposable accounts A and B plus synthetic work. Record each call or click, expected result, actual result, and the preceding actions for every failure.
