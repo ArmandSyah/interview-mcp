@@ -215,7 +215,8 @@ try {
   await page.getByText("Which case would you test?", {exact:true}).waitFor();
   assert.equal(await page.getByLabel("Run mode").inputValue(), "submit");
   await page.getByText(/This result is for an earlier draft/).waitFor();
-  await page.getByText(/Input \[1\].*Expected 7.*Returned 3/).waitFor();
+  for (const text of ["Case 1 · Wrong answer", "Input [1]", "Expected 7", "Returned 3"])
+    await page.getByText(text, { exact: true }).waitFor();
   const answer = page.getByLabel("Your answer");
   await answer.fill("My pending answer");
   await click("Share answer");

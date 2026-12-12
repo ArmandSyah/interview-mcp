@@ -61,3 +61,13 @@ dialog.online-interview::backdrop {
   border: 1px solid var(--border, GrayText);
   border-radius: 4px;
 }
+
+.online-interview [data-online-run] article {
+  border-top: 1px solid var(--border, GrayText);
+  overflow-wrap: anywhere;
+}
+.online-interview [data-online-run] article p {
+  margin: 0.3rem 0;
+  white-space: pre-wrap;
+  font-family: var(--mono, monospace);
+}

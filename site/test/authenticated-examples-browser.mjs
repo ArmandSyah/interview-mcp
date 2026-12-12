@@ -1,5 +1,6 @@
 // Use the built app, SDK, runner, and submission guard. Only network responses are simulated.
 import assert from "node:assert/strict";
+import {createHash} from "node:crypto";
 import { chromium } from "playwright";
 import { solutionEditor } from "./solution-editor.mjs";
 
@@ -26,8 +27,8 @@ try {
   page.setDefaultTimeout(10000);
   const queued = [];
   const requests = [], retries = [], errors = [], modules = new Set();
-  let status = 200, signIns = 0, examples = true;
-  page.on("pageerror", error => errors.push(error.message));
+  let status = 200, signIns = 0, examples = true, latest = null;
+  page.on("pageerror", error => errors.push(error.stack));
   await context.route("**/*", async route => {
     const request = route.request();
     const url = new URL(request.url());
@@ -73,7 +74,7 @@ try {
           errors.push("Opening the account panel must use the signed-in session without sharing code.");
         if (url.pathname.endsWith("/interview-session") && payload.action === "list")
           return json({sessions:[]});
-        if (url.pathname.endsWith("/code-runs") && payload.action === "latest") return json({run:null});
+        if (url.pathname.endsWith("/code-runs") && payload.action === "latest") return json({run:latest});
         if (url.pathname.endsWith("/code-runs") && payload.action === "capabilities")
           return json({languages:["python"], modes:["examples","tests","submit"],
             plan:{runs:{remaining:4, limit:7, resetAt:"2030-01-02T02:00:00Z"}}});
@@ -186,6 +187,33 @@ try {
   assert.deepEqual(retries[4], {id:retries[3].id, retry:"1"});
   for (const file of ["hosted-coach.js", "hosted-session.js", "runner/index.mjs", "submission.mjs"])
     assert.ok(modules.has(new URL("practice/" + file, root).pathname), "Missing built module " + file);
+  latest = {
+    runId:"saved", problemId:questionId, language:"python", status:"finished",
+    sourceDigest:createHash("sha256").update(code).digest("hex"),
+    report:{passed:0, total:3, cases:[2, 0, 99].map((line,index) => ({
+      index, status:"error", input:[[2, -1, 4, 3],2], expected:7, actual:null,
+      error:"The program failed.", line,
+    }))},
+  };
+  await button("Submit").click();
+  await account.getByText("The program failed.", {exact:true}).first().waitFor();
+  await button("Go to line 2").waitFor();
+  assert.equal(await account.getByRole("button", {name:/Go to line/}).count(), 1);
+  assert.equal(await account.getByText("Returned null").count(), 0);
+  await button("Go to line 2").click();
+  await account.waitFor({state:"hidden"});
+  await page.keyboard.insertText("#");
+  assert.equal(await editor.inputValue(),code.replace("\n","\n#"));
+  await button("Submit").click();
+  await account.getByText(/earlier draft/).waitFor();
+  assert.equal(await account.getByRole("button", {name:/Go to line/}).count(), 0);
+  await account.getByRole("button", {name:"Close"}).click();
+  await editor.fill(code);
+  latest.language = "rust";
+  await button("Submit").click();
+  await account.getByText(/earlier draft/).waitFor();
+  assert.equal(await account.getByRole("button", {name:/Go to line/}).count(), 0);
+  assert.equal(queued.length, 1, "Viewing a saved error must not resubmit code");
   assert.deepEqual(errors, []);
   console.log("Signed-out denial, SDK sign-in, bearer token, repeat guard, 401/403, retry across reload and saved draft passed.");
 } finally {

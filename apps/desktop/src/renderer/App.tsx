@@ -659,6 +659,7 @@ function Workbench() {
                     title: active.problem.title,
                     language: active.language || 'python',
                     code: drafts.current.get(sessionKey(active)) ?? active.code,
+                    revealLine: reveal,
                   }
                 : null
             }

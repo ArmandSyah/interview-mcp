@@ -25,6 +25,9 @@ The desktop editor also restores the selection when you return from the question
 
 The editor highlights unmatched brackets. If a compiler or runtime reports an error with a source line, the editor underlines that line.
 Use **Go to line** in the results or press **F8** in the editor to read the error.
+In **Online interview**, each public case shows its input, expected value and output or error.
+Select **Go to line** to return to the editor. The question, language and code must still match the graded submission.
+If you have an unsent interview answer, save a copy before you close the dialog.
 Repeated failures at the same location share a marker when their messages match.
 Editing the code clears these markers. The run still shows its original messages.
 
@@ -68,6 +71,13 @@ Desktop offline mode always permits editing, saving, and export.
 
 A microVM is a temporary virtual machine for one execution. The website asks before sending your solution and inputs.
 Desktop source builds require a configured local Piston sandbox. Existing downloads can have different capabilities from this source tree.
+
+## Source locations
+
+Local Piston tests linked compiler or syntax errors to the correct draft line in all eight languages.
+Python, Go, Java, Rust and JavaScript also reported the source line in the runtime tests.
+C++ and C# supplied no runtime line. The TypeScript runtime reported a location in generated JavaScript.
+Workbench omits links when the runner cannot identify a line in the original draft.
 
 ## Debugger work
 

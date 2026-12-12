@@ -596,31 +596,57 @@ export function openInterview(account, getContext, openQuestion, initialMode = '
         reserved: 'This pending run counts as one start.',
         released: 'There is no grade. This run still counts toward the limit on starts.' };
       if (allowance[run.allowance]) section.append(el('p', allowance[run.allowance]));
+      const locations = [];
       if (run.sourceDigest && local?.questionId === run.problemId && typeof local.code === 'string') {
-        const digest = run.sourceDigest;
-        const revision = el('p', 'Tested draft ' + digest.slice(0, 12));
+        const {sourceDigest, language} = run;
+        const {code, questionId} = local;
+        const revision = el('p', 'Tested draft ' + sourceDigest.slice(0, 12));
         section.append(revision);
-        void sourceRevision(local.code).then((value) => {
-          if (value !== digest)
+        void sourceRevision(code).then((value) => {
+          if (value !== sourceDigest || (language && language !== local.language)) {
             revision.textContent =
               'This result is for an earlier draft. Run the current draft to update it.';
+            return;
+          }
+          if (!local.revealLine || !language || !locations.length) return;
+          const lines = code.split(/\r?\n/);
+          for (const {line, row} of locations) {
+            if (line > lines.length) continue;
+            row.append(button('Go to line ' + line, () => {
+              const current = getContext();
+              if (current?.questionId !== questionId || current.language !== language ||
+                  current.code !== code || !current.revealLine) {
+                message('The draft changed. Run the current draft to update the result.');
+                return;
+              }
+              if ([...drafts.values()].some(stages => stages.size)) {
+                message('An unsent answer is still open. Copy it before closing the interview. The error is on line ' + line + '.');
+                return;
+              }
+              dialog.close();
+              current.revealLine(line);
+            }));
+          }
         });
       }
       if (run.report) {
         section.append(el('p', run.report.passed + ' of ' + run.report.total + ' tests passed.'));
-        for (const item of run.report.cases || [])
-          section.append(
-            el(
-              'p',
-              'Case ' +
-                (item.index + 1) +
-                ': ' +
-                item.status +
-                ('input' in item ? ' · Input ' + display(item.input) : '') +
-                ('expected' in item ? ' · Expected ' + display(item.expected) : '') +
-                ('actual' in item ? ' · Returned ' + display(item.actual) : ''),
-            ),
-          );
+        for (const item of run.report.cases || []) {
+          const row = el('article');
+          const labels = { wrong_answer: 'Wrong answer', error: 'Error', timeout: 'Time limit exceeded', passed: 'Passed' };
+          row.append(el('h4', 'Case ' + (item.index + 1) + ' · ' + (labels[item.status] || item.status)));
+          for (const [key, label] of [['input', 'Input'], ['expected', 'Expected'], ['actual', 'Returned']]) {
+            if (!(key in item) || (key === 'actual' && item.error)) continue;
+            const output = key === 'actual' && item.actualText !== undefined
+              ? item.actualText + (item.actualTruncated ? '…' : '')
+              : display(item[key]);
+            row.append(el('p', label + ' ' + output));
+          }
+          if (item.error) row.append(el('p', item.error));
+          if (item.status === 'error' && Number.isSafeInteger(item.line) && item.line > 0)
+            locations.push({line: item.line, row});
+          section.append(row);
+        }
         if (s && !(s.events || []).some((e) => e.evidence?.runId === run.runId))
           section.append(
             button('Share verified result with coach', () =>
