@@ -288,8 +288,10 @@ Guided mode includes curated hints. Mock mode disables those hint controls.
 The timer can start and pause. The draft keeps the elapsed time.
 
 **Checkpoint** captures immutable evidence.
-**Review** shows discussion coverage.
-It does not show that a design is correct or that you can complete an interview task.
+**Review** shows the question for each section and the first 300 characters of its saved notes.
+A section with any text shows **Notes saved**. A blank section shows **No notes**.
+The app uses the same labels for older reviews without changing the saved records.
+The review gives no score.
 Edits after a design review can make that design review stale.
 **History** first saves the draft, then restores a saved checkpoint.
 

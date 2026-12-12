@@ -296,11 +296,11 @@ try {
     await expect(page.getByRole('dialog', { name: 'Design checkpoint history' })).toBeVisible();
     await delay(2300);
     await demoClick(page.getByRole('button', { name: 'Close history', exact: true }));
-    await caption('7. Review discussion coverage, not correctness');
+    await caption('7. Compare your notes with each question');
     await delay(600);
     await demoClick(page.getByRole('button', { name: 'Review', exact: true }));
     await expect(
-      page.getByRole('heading', { name: 'Discussion coverage', exact: true }),
+      page.getByRole('heading', { name: 'Checkpoint notes', exact: true }),
     ).toBeVisible();
     await expect(page.getByRole('button', { name: 'Finish practice', exact: true })).toBeEnabled();
     await expect(page.getByText('Older checkpoint—review again after your edits.')).toHaveCount(0);

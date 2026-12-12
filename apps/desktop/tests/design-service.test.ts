@@ -401,8 +401,8 @@ it('real SQLAlchemy engine: design checkpoints, reviews, ownership, coach bindin
     );
     await service.reviewDesign();
     const reviewed = service.snapshot().designSessions[0].review!;
-    expect(reviewed.items[0].status).toBe('discussed');
-    expect(reviewed.limitations).toContain('not architectural correctness');
+    expect(reviewed.items[0].status).toBe('notes_saved');
+    expect(reviewed.summary).toBe('You saved notes in 1 of 6 sections.');
     draft.notes.data = 'New edit after review';
     await service.saveDesignDraft(session.id, draft);
     await expect(service.finishDesign()).rejects.toThrow('current checkpoint');

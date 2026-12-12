@@ -496,7 +496,8 @@ def test_design_evidence_review_finish_and_ownership(database: Database) -> None
         review["scene_digest"] == DIGEST
         and review["rubric_version"] == session["brief"]["revision"]
     )
-    assert [item["status"] for item in review["items"]] == ["discussed"] + ["not_discussed"] * 5
+    assert [item["status"] for item in review["items"]] == ["notes_saved"] + ["no_notes"] * 5
+    assert review["summary"] == "You saved notes in 1 of 6 sections."
     with ThreadPoolExecutor(max_workers=2) as pool:
         completed = list(pool.map(lambda _: database.call("finish_design_session", ids), range(2)))
     assert completed[0]["status"] == "completed"
@@ -511,6 +512,28 @@ def test_design_evidence_review_finish_and_ownership(database: Database) -> None
     assert "Start a new practice session" in database.call(
         "save_design_checkpoint", arguments, success=False
     )
+    assert database.call("get_design_snapshot", ids) == checkpoint
+
+
+def test_design_review_matches_local_notes(database: Database) -> None:
+    session = database.call("start_design_session", {"problem_id": DESIGN})
+    notes = {
+        "requirements": "Use a unique index.",
+        "api": " \t\n ",
+        "data": "x" * 59,
+        "capacity": "x" * 60,
+        "tradeoffs": "x" * 301,
+    }
+    args = checkpoint_arguments(session["id"], notes=notes)
+    checkpoint = database.call("save_design_checkpoint", args)
+    ids = {"session_id": session["id"], "checkpoint_id": checkpoint["id"]}
+    review = database.call("evaluate_design", ids)
+    for item in review["items"]:
+        text = notes.get(item["key"], "").strip()
+        expected = "notes_saved" if text else "no_notes"
+        assert item["status"] == expected, (ids, item["key"], text, expected, item)
+        assert item["evidence"] == text[:300]
+    assert review["summary"] == "You saved notes in 4 of 6 sections."
     assert database.call("get_design_snapshot", ids) == checkpoint
 
 

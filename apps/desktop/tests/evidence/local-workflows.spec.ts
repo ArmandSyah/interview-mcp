@@ -213,13 +213,13 @@ test('design components, notes, timer, checkpoint, and review', async () => {
           },
         );
         await step(
-          'Review discussion coverage',
+          'Review saved notes',
           'The real backend returns a review and permits completion.',
           async () => {
             await demoClick(page.getByRole('button', { name: 'Close history' }));
             await demoClick(page.getByRole('button', { name: 'Review', exact: true }));
             await expect(
-              page.getByRole('heading', { name: 'Discussion coverage', exact: true }),
+              page.getByRole('heading', { name: 'Checkpoint notes', exact: true }),
             ).toBeVisible();
             await expect(
               page.getByRole('button', { name: 'Finish practice', exact: true }),

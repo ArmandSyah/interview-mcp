@@ -168,24 +168,28 @@ def test_checkpoint_cannot_be_read_through_a_different_session():
         repo.checkpoint(second.id, saved.id)
 
 
-def test_review_describes_coverage_not_correctness_and_is_saved():
+def test_review_reports_saved_notes_without_inferring_quality_from_length():
     session = repo.start("design-link-aliases")
     saved = make_checkpoint(
         session.id,
         notes={
-            "requirements": (
-                "A candidate explanation with enough detail to invite discussion "
-                "of its assumptions and boundaries."
-            )
+            "requirements": "Use a unique index.",
+            "api": " \t\n ",
+            "data": "x" * 59,
+            "capacity": "x" * 60,
+            "tradeoffs": "x" * 301,
         },
     )
     result = repo.evaluate(session.id, saved.id)
     assert result.source == "curated"
     assert result.checkpoint_id == saved.id
     assert result.scene_digest == saved.scene_digest
-    assert result.items[0].status == "discussed"
-    assert result.items[1].status == "not_discussed"
-    assert "not architectural correctness" in result.limitations
+    for item in result.items:
+        text = saved.notes.get(item.key, "").strip()
+        expected = "notes_saved" if text else "no_notes"
+        assert item.status == expected, (session.problem_id, item.key, text, expected, item)
+        assert item.evidence == text[:300]
+    assert result.summary == "You saved notes in 4 of 6 sections."
     with base.get_session() as db:
         assert db.scalar(select(DesignReviewRecord)) is not None
     finished = repo.finish(session.id, saved.id)

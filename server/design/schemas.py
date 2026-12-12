@@ -93,7 +93,8 @@ class DesignCheckpointRead(BaseModel):
 class ReviewItem(BaseModel):
     key: NoteKey
     title: str
-    status: Literal["not_discussed", "needs_explanation", "discussed"]
+    # Earlier checkpoints used the last three labels to report note length.
+    status: Literal["no_notes", "notes_saved", "not_discussed", "needs_explanation", "discussed"]
     evidence: str
     question: str
 

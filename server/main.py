@@ -277,7 +277,7 @@ def get_design_hint(session_id: str, depth: int = 1) -> dict[str, object]:
 
 @mcp.tool
 def evaluate_design(session_id: str, checkpoint_id: str) -> DesignReview:
-    """Review discussion coverage against the pinned rubric, not correctness."""
+    """Show which sections have notes and the questions for this checkpoint."""
     return design_repo.evaluate(session_id, checkpoint_id)
 
 

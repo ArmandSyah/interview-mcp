@@ -79,7 +79,7 @@ Notes use the same six sections as the local engine.
 Each note can contain at most 5,000 characters.
 A diagram can contain at most 3,000 elements.
 Its normalized JSON representation can contain at most 700,000 UTF-8 bytes.
-Reviews show discussion coverage. They do not show that a design is correct.
+Checkpoint reviews show which sections contain notes. They do not assess the design.
 
 PostgreSQL row-level security controls access to account records.
 The app accesses records through `iwb_practice`, a database function.

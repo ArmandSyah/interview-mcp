@@ -215,15 +215,19 @@ test('offline design canvas: components, notes, immutable reviews, history and f
     await page.getByRole('button', { name: 'Checkpoint', exact: true }).click();
     await page.getByRole('button', { name: 'Review', exact: true }).click();
     await expect(
-      page.getByRole('heading', { name: 'Discussion coverage', exact: true }),
+      page.getByRole('heading', { name: 'Checkpoint notes', exact: true }),
     ).toBeVisible();
     await expect(
-      page.getByText('A reflection checklist, not a correctness score or hiring grade.'),
+      page.getByText(
+        'Compare your notes and diagram with each question. This review gives no score.',
+      ),
     ).toBeVisible();
     const state = await page.evaluate(() => window.interview.snapshot());
     expect(state.settings.provider).toBe('disabled');
     const reviewed = state.designSessions[0].review!;
-    expect(reviewed.items[0].status).toBe('discussed');
+    expect(reviewed.items[0].status).toBe('notes_saved');
+    await expect(page.getByText('Notes saved', { exact: true })).toHaveCount(2);
+    await expect(page.getByText('No notes', { exact: true })).toHaveCount(4);
     await expect(page.getByRole('button', { name: 'Finish practice', exact: true })).toBeEnabled();
     // Non-evidence changes must not make an immutable review stale.
     await page.getByLabel('Practice mode').selectOption('mock');

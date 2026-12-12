@@ -794,9 +794,9 @@ export function DesignWorkbench({
           )}
           {tab === 'review' && (
             <div className="design-review">
-              <h2>Discussion coverage</h2>
+              <h2>Checkpoint notes</h2>
               <p className="muted">
-                A reflection checklist, not a correctness score or hiring grade.
+                Compare your notes and diagram with each question. This review gives no score.
               </p>
               {session?.review ? (
                 <>
@@ -805,20 +805,18 @@ export function DesignWorkbench({
                       Older checkpoint—review again after your edits.
                     </p>
                   )}
-                  <p>{session.review.summary}</p>
                   {session.review.items.map((item) => (
                     <section key={item.key}>
                       <h3>
                         {item.title}{' '}
-                        <span className={`review-status ${item.status}`}>
-                          {item.status.replaceAll('_', ' ')}
+                        <span className="review-status">
+                          {item.evidence.trim() ? 'Notes saved' : 'No notes'}
                         </span>
                       </h3>
                       <p>{item.question}</p>
-                      {item.evidence && <blockquote>{item.evidence}</blockquote>}
+                      {item.evidence.trim() && <blockquote>{item.evidence}</blockquote>}
                     </section>
                   ))}
-                  <p className="tiny muted">{session.review.limitations}</p>
                 </>
               ) : (
                 <p>Save a review checkpoint when you want to reflect on your explanations.</p>
