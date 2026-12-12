@@ -72,3 +72,46 @@ def test_reject_inconsistent_shards(tmp_path, field):
     (tmp_path / "installed-2.json").write_text(json.dumps(second))
     with pytest.raises(ValueError):
         check(tmp_path, "installed", 2)
+
+
+def test_discovery_rejects_duplicate_ids(tmp_path):
+    first, second = score(1, 51, []), score(2, 49, [])
+    write_inventory(tmp_path, first, second, first)
+    for item in first, second:
+        (tmp_path / f"installed-{item['current']}.json").write_text(json.dumps(item))
+    with pytest.raises(ValueError, match="Duplicate test ID"):
+        check(tmp_path, "installed", 2)
+
+
+@pytest.mark.parametrize("total", [0, -1])
+def test_empty_suite_cannot_pass(tmp_path, total):
+    with pytest.raises(ValueError, match="at least one installed shard"):
+        check(tmp_path, "installed", total)
+
+
+@pytest.mark.parametrize("source_shards", [2, 3])
+def test_each_platform_gates_installed_and_source_independently(tmp_path, source_shards):
+    import subprocess
+    import sys
+
+    script = Path(__file__).resolve().parents[1] / ".github/scripts/check-desktop-shards.py"
+    # A perfect installed run cannot hide a source failure below 99%.
+    entries = []
+    for index in range(1, source_shards + 1):
+        item = score(index, 20, ["failed source case"] if index == 1 else [])
+        item.update(suite="source", total=source_shards)
+        entries.append(item)
+        (tmp_path / f"source-{index}.json").write_text(json.dumps(item))
+    write_inventory(tmp_path, *entries)
+    (tmp_path / "installed-inventory.json").rename(tmp_path / "source-inventory.json")
+    first, second = score(1, 100, []), score(2, 100, [])
+    write_inventory(tmp_path, first, second)
+    for item in first, second:
+        (tmp_path / f"installed-{item['current']}.json").write_text(json.dumps(item))
+    cmd = [sys.executable, str(script), str(tmp_path), "--installed", "2"]
+    subprocess.run(cmd, check=True)
+    result = subprocess.run(
+        [*cmd, "--source", str(source_shards)], capture_output=True, text=True, check=False
+    )
+    assert result.returncode == 1 and "failed source case" in result.stdout, result
+    assert "Gate **passed**" in result.stdout and "Gate **failed**" in result.stdout

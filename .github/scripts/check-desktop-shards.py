@@ -1,5 +1,6 @@
 """Apply the pass rate to each complete desktop suite, independently of shard size."""
 
+import argparse
 import json
 import os
 import sys
@@ -14,6 +15,8 @@ def inventory(suites):
 
 
 def check(directory: Path, suite: str, total: int) -> bool:
+    if total < 1:
+        raise ValueError(f"Expected at least one {suite} shard")
     seen = set()
     passed = skipped = 0
     failures = []
@@ -34,7 +37,10 @@ def check(directory: Path, suite: str, total: int) -> bool:
         failures.extend(score["failures"])
 
     listing = json.loads((directory / f"{suite}-inventory.json").read_text(encoding="utf-8"))
-    expected = dict(inventory(listing["suites"]))
+    discovered = list(inventory(listing["suites"]))
+    expected = dict(discovered)
+    if len(expected) != len(discovered):
+        raise ValueError(f"Duplicate test ID in {suite} discovery")
     missing = sorted(expected[test] for test in expected.keys() - seen)
     extra = sorted(seen - expected.keys())
     if missing or extra:
@@ -56,8 +62,12 @@ def check(directory: Path, suite: str, total: int) -> bool:
 
 
 if __name__ == "__main__":
-    folder, mode = sys.argv[1:]
-    results = [check(Path(folder), "installed", 2)]
-    if mode == "full":
-        results.append(check(Path(folder), "source", 3))
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("folder", type=Path)
+    parser.add_argument("--installed", type=int, required=True)
+    parser.add_argument("--source", type=int)
+    args = parser.parse_args()
+    results = [check(args.folder, "installed", args.installed)]
+    if args.source is not None:
+        results.append(check(args.folder, "source", args.source))
     sys.exit(0 if all(results) else 1)

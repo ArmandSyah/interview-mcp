@@ -51,86 +51,73 @@ jobs:
           path: ${{ runner.temp }}/piston-evidence
           if-no-files-found: warn
 
-  linux-tests:
-    name: Linux ${{ matrix.suite }}
-    strategy:
-      fail-fast: false
-      matrix:
-        suite: [services, source, installed]
-    if: github.event_name != 'workflow_dispatch' || !inputs.piston_languages
+  linux-services:
+    name: Linux services
+    if: &normal-run github.event_name != 'workflow_dispatch' || !inputs.piston_languages
     runs-on: ubuntu-24.04
-    timeout-minutes: 90
-    defaults:
+    timeout-minutes: 45
+    defaults: &desktop-dir
       run:
         working-directory: apps/desktop
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - &checkout
+        uses: actions/checkout@v4
+      - &node
+        uses: actions/setup-node@v4
         with:
           node-version: '24'
           cache: npm
           cache-dependency-path: apps/desktop/package-lock.json
-      - uses: astral-sh/setup-uv@v3
-      - run: uv sync --frozen --dev --python 3.12
+      - &uv
+        uses: astral-sh/setup-uv@v3
+      - &sync
+        run: uv sync --frozen --dev --python 3.12
         working-directory: .
-      - name: Native window dependencies
+      - &linux-windows
+        name: Native window dependencies
         run: sudo apt-get update && sudo apt-get install -y libnss3 libasound2t64 xvfb openbox
-      - run: npm ci
-      - run: npm run install:electron
-      - if: matrix.suite == 'services'
-        run: npm run format:check
-      - if: matrix.suite != 'source'
-        run: npm run backend
+      - &dependencies
+        run: npm ci
+      - &electron
+        run: npm run install:electron
+      - run: npm run format:check
+      - run: npm run backend
       - run: npm run build
-      - if: matrix.suite == 'services'
-        run: npm test
+      - run: npm test
       - name: Check Electron failure traces
-        if: matrix.suite == 'services'
         run: xvfb-run -a npx playwright test --config playwright.diagnostics.config.ts
       - name: Verify Electron trace artifacts
-        if: matrix.suite == 'services'
         run: uv run python scripts/check-desktop-traces.py
       - name: Managed sandbox onboarding and lifecycle
-        if: matrix.suite == 'services'
         run: npm test -- --run tests/managed-sandbox.integration.test.ts
         env:
           INTERVIEW_DESKTOP_TEST_MANAGED_SANDBOX: '1'
-      - name: Start the local sandbox
-        if: matrix.suite != 'services'
-        working-directory: .
-        run: docker compose -f compose.desktop.yml up -d --wait --wait-timeout 180
-      - name: Install Python in the sandbox
-        if: matrix.suite != 'services'
-        working-directory: .
-        run: uv run --frozen --no-sync python .github/scripts/install-piston-python.py http://127.0.0.1:2000
-      - name: Desktop UI and real Piston
-        if: matrix.suite == 'source'
-        run: xvfb-run -a sh -c 'openbox --sm-disable > /tmp/interview-openbox.log 2>&1 & npm run test:desktop:ci -- --output=test-results-source'
-        env:
-          INTERVIEW_DESKTOP_TEST_PISTON: '1'
-      - name: Remote attempts with local Piston
-        if: matrix.suite == 'source'
-        run: npm test -- --run tests/remote-mcp.test.ts
-        env:
-          INTERVIEW_DESKTOP_TEST_PISTON: '1'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: desktop-ui-results-linux-services
+          path: apps/desktop/test-results-diagnostics
+
+  linux-package:
+    name: Linux packages
+    if: *normal-run
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    defaults: *desktop-dir
+    steps:
+      - *checkout
+      - *node
+      - *uv
+      - *sync
+      - *dependencies
+      - *electron
+      - run: npm run backend
+      - run: npm run build
       - name: Build standalone packages
-        if: matrix.suite == 'installed'
         run: npx electron-builder --linux --publish never
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
-      - name: Test offline practice with only loopback available
-        if: matrix.suite == 'installed'
-        run: bash scripts/test-offline-linux.sh --workers=1 --output=test-results-offline
-        env:
-          INTERVIEW_DESKTOP_EXECUTABLE: ${{ github.workspace }}/apps/desktop/release/linux-unpacked/interview-workbench
-      - name: Test the standalone app
-        if: matrix.suite == 'installed'
-        run: xvfb-run -a sh -c 'openbox --sm-disable > /tmp/interview-openbox.log 2>&1 & npm run test:desktop:ci'
-        env:
-          INTERVIEW_DESKTOP_EXECUTABLE: ${{ github.workspace }}/apps/desktop/release/linux-unpacked/interview-workbench
-          INTERVIEW_DESKTOP_TEST_PISTON: '1'
       - uses: actions/upload-artifact@v4
-        if: matrix.suite == 'installed'
         with:
           name: interview-workbench-linux
           path: |
@@ -138,31 +125,140 @@ jobs:
             apps/desktop/release/*.deb
             compose.desktop.yml
           if-no-files-found: error
-      - uses: actions/upload-artifact@v4
+          compression-level: 0
+
+  linux-source:
+    name: Linux source (${{ matrix.shard }}/2)
+    if: *normal-run
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    defaults: *desktop-dir
+    strategy: &linux-shards
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
+    env:
+      SUITE: source
+    steps:
+      - *checkout
+      - *node
+      - *uv
+      - *sync
+      - *linux-windows
+      - *dependencies
+      - *electron
+      - run: npm run build
+      - &sandbox
+        name: Start the local sandbox
+        working-directory: .
+        run: docker compose -f compose.desktop.yml up -d --wait --wait-timeout 180
+      - &python
+        name: Install Python in the sandbox
+        working-directory: .
+        run: uv run --frozen --no-sync python .github/scripts/install-piston-python.py http://127.0.0.1:2000
+      - &inventory
+        name: List the complete UI suite before sharding
+        if: matrix.shard == 1
+        run: npx playwright test --list --reporter=json > /dev/null
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_NAME: ${{ env.SUITE }}-inventory.json
+          INTERVIEW_DESKTOP_TEST_PISTON: '1'
+      - &ui
+        name: Test the desktop app and real Piston
+        run: xvfb-run -a sh -c 'openbox --sm-disable > /tmp/interview-openbox.log 2>&1 & npm run test:desktop:ci -- --shard=${{ matrix.shard }}/2 --reporter=dot,json,./scripts/desktop-pass-rate.ts'
+        env:
+          INTERVIEW_DESKTOP_TEST_PISTON: '1'
+          DESKTOP_SHARD_SCORE: ${{ env.SUITE }}-${{ matrix.shard }}.json
+          PLAYWRIGHT_JSON_OUTPUT_NAME: test-results/timings.json
+      - name: Remote attempts with local Piston
+        if: matrix.shard == 1
+        run: npm test -- --run tests/remote-mcp.test.ts
+        env:
+          INTERVIEW_DESKTOP_TEST_PISTON: '1'
+      - &scores
+        uses: actions/upload-artifact@v4
+        with:
+          name: desktop-score-linux-${{ env.SUITE }}-${{ matrix.shard }}
+          path: |
+            apps/desktop/${{ env.SUITE }}-${{ matrix.shard }}.json
+            apps/desktop/${{ env.SUITE }}-inventory.json
+          if-no-files-found: error
+      - &evidence
+        uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: desktop-ui-results-linux-${{ matrix.suite }}
+          name: desktop-ui-results-linux-${{ env.SUITE }}-${{ matrix.shard }}
           path: |
             apps/desktop/test-results
-            apps/desktop/test-results-source
-            apps/desktop/test-results-diagnostics
             apps/desktop/test-results-offline
-      - name: Sandbox logs on failure
-        if: failure() && matrix.suite != 'services'
+      - &logs
+        name: Sandbox logs on failure
+        if: failure()
         working-directory: .
         run: docker compose -f compose.desktop.yml logs --tail 100
-      - name: Stop sandbox
-        if: always() && matrix.suite != 'services'
+      - &stop
+        name: Stop sandbox
+        if: always()
         working-directory: .
         run: docker compose -f compose.desktop.yml down
 
+  linux-installed:
+    name: Linux installed (${{ matrix.shard }}/2)
+    needs: linux-package
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    defaults: *desktop-dir
+    strategy: *linux-shards
+    env:
+      SUITE: installed
+    steps:
+      - *checkout
+      - *node
+      - *uv
+      - *sync
+      - *linux-windows
+      - run: npm ci
+        env:
+          ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
+      - uses: actions/download-artifact@v4
+        with:
+          name: interview-workbench-linux
+          path: ${{ runner.temp }}/linux-package
+      - name: Extract the same Debian package for both shards
+        run: |
+          packages=("$RUNNER_TEMP"/linux-package/apps/desktop/release/*.deb)
+          test "${#packages[@]}" = 1
+          dpkg-deb --extract "${packages[0]}" "$RUNNER_TEMP/installed"
+          app="$RUNNER_TEMP/installed/opt/Interview Workbench/interview-workbench"
+          test -x "$app"
+          echo "INTERVIEW_DESKTOP_EXECUTABLE=$app" >> "$GITHUB_ENV"
+      - name: Test offline practice with only loopback available
+        if: matrix.shard == 1
+        run: bash scripts/test-offline-linux.sh --workers=1 --output=test-results-offline
+      - *sandbox
+      - *python
+      - *inventory
+      - *ui
+      - *scores
+      - *evidence
+      - *logs
+      - *stop
+
   linux:
-    needs: linux-tests
+    needs: [linux-services, linux-source, linux-package, linux-installed]
     if: ${{ !cancelled() && (github.event_name != 'workflow_dispatch' || !inputs.piston_languages) }}
     runs-on: ubuntu-latest
     steps:
-      - name: Require services, source and installed suites
-        run: test "${{ needs.linux-tests.result }}" = success
+      - name: Require services, packages and all UI shards
+        run: test "${{ needs.linux-services.result }}" = success && test "${{ needs.linux-package.result }}" = success && test "${{ needs.linux-source.result }}" = success && test "${{ needs.linux-installed.result }}" = success
+      - *checkout
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: desktop-score-linux-*
+          merge-multiple: true
+          path: scores
+      - name: Verify discovery and apply the 99% gate separately to each suite
+        run: python3 .github/scripts/check-desktop-shards.py scores --source 2 --installed 2
 
   windows-source:
     name: Windows source tests
@@ -296,8 +392,23 @@ jobs:
           $app = Join-Path $destination 'Interview Workbench.exe'
           if (!(Test-Path -LiteralPath $app -PathType Leaf)) { throw "Installer did not create $app" }
           "INTERVIEW_DESKTOP_EXECUTABLE=$app" >> $env:GITHUB_ENV
+      - name: List the complete Windows suite
+        if: matrix.shard == 1
+        run: npx playwright test --list --reporter=json > $null
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_NAME: installed-inventory.json
       - name: Test the installed app
-        run: npm run test:desktop:ci -- --shard=${{ matrix.shard }}/2
+        run: npm run test:desktop:ci -- --shard=${{ matrix.shard }}/2 --reporter=dot,json,./scripts/desktop-pass-rate.ts
+        env:
+          DESKTOP_SHARD_SCORE: installed-${{ matrix.shard }}.json
+          PLAYWRIGHT_JSON_OUTPUT_NAME: test-results/timings.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: desktop-score-windows-installed-${{ matrix.shard }}
+          path: |
+            apps/desktop/installed-${{ matrix.shard }}.json
+            apps/desktop/installed-inventory.json
+          if-no-files-found: error
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -311,6 +422,15 @@ jobs:
     steps:
       - name: Require source, build and both Windows shards
         run: test "${{ needs.windows-source.result }}" = success && test "${{ needs.windows-build.result }}" = success && test "${{ needs.windows-packaged.result }}" = success
+
+      - *checkout
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: desktop-score-windows-*
+          merge-multiple: true
+          path: scores
+      - name: Apply the 99% gate to the complete installed suite
+        run: python3 .github/scripts/check-desktop-shards.py scores --installed 2
 
   macos-scope:
     if: github.event_name != 'workflow_dispatch' || !inputs.piston_languages

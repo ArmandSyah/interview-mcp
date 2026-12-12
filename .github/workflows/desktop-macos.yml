@@ -198,4 +198,4 @@ jobs:
           merge-multiple: true
           path: apps/desktop/scores
       - name: Apply the 99% gate separately to each suite
-        run: python3 ../../.github/scripts/check-desktop-shards.py scores ${{ inputs.mode }}
+        run: python3 ../../.github/scripts/check-desktop-shards.py scores --installed 2 ${{ inputs.mode == 'full' && '--source 3' || '' }}

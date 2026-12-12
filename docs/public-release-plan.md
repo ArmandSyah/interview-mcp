@@ -203,6 +203,15 @@ The package formats are Linux AppImage, Linux Debian package, Windows installer,
 The Desktop workflow runs native jobs on Linux, Windows, Apple silicon Macs, and Intel Macs. Check the native job for the commit listed with each download. [Desktop workflow](../.github/workflows/desktop.yml)
 Local Linux artifacts are unsigned previews.
 
+Linux runs service tests, source tests and packaging in parallel. Both installed test jobs extract the same Debian package.
+One job also checks offline practice in a network namespace with only loopback.
+The Windows jobs install the same Windows package. Both Mac jobs for one architecture use the same disk image.
+
+For each sharded suite, CI compares the reported test IDs with the list that Playwright discovered before the split.
+Each test must occur exactly once. Missing shards, unfinished tests and runner errors fail the check.
+The temporary 99% threshold counts only tests that ran. CI applies it separately to each complete source or installed suite.
+Review the failed test names in the job summary even if the suite meets the threshold.
+
 Before a public release:
 
 1. Set one version for the app, engine, and release manifest.
