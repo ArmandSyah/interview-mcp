@@ -97,7 +97,8 @@ test.describe('Online interviews across devices', () => {
     const language = process.env.IWB_E2E_LANGUAGE ?? 'python';
     const supplied = process.env.IWB_E2E_DRAFTS;
     const localJudge = process.env.IWB_E2E_LOCAL_LIMITS === '1' && supplied !== undefined;
-    if (localJudge) test.setTimeout(480_000);
+    // Each case can use up to 55 seconds of software emulation, plus startup.
+    if (localJudge) test.setTimeout(14 * 60_000);
     // The local runner supplies the two drafts from services/code_judge/smoke.py.
     if (!supplied && language !== 'python') throw new Error('Set IWB_E2E_DRAFTS for ' + language);
     const drafts = supplied
@@ -154,7 +155,7 @@ test.describe('Online interviews across devices', () => {
         response.status(),
       );
       // After 30 seconds the panel asks the candidate to refresh a pending run.
-      const timeout = localJudge ? (mode === 'submit' ? 200_000 : 120_000) : 60_000;
+      const timeout = localJudge ? (mode === 'submit' ? 380_000 : 200_000) : 60_000;
       await expect
         .poll(
           async () => {
@@ -226,11 +227,13 @@ test.describe('Online interviews across devices', () => {
     await answer(native, transfer);
     await native.getByRole('button', { name: 'Finish interview' }).click();
     await expect(native.getByRole('heading', { name: 'Interview summary' })).toBeVisible();
+    await checkLocalLimits(native, true, 97);
     await panel.getByRole('button', { name: 'Refresh interview', exact: true }).click();
     await expect(panel.getByRole('button', { name: 'Finish interview' })).toHaveCount(0);
     await expect(
       panel.locator('.online-event').filter({ hasText: transfer }).first(),
     ).toBeVisible();
+    await checkLocalLimits(panel, true, 97);
   });
 
   test('the coach flags a changed quota and the desktop saves a design revision', async ({

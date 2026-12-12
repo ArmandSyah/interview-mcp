@@ -1,14 +1,14 @@
-# Resume one design interview across both clients
+# Resume coding and design interviews across both clients
 
-The [local check](../apps/desktop/scripts/check-local-interview.mjs) runs the design case from the [cross-device Playwright suite](../apps/desktop/tests/manual/supabase-interview.spec.ts).
+The [local check](../apps/desktop/scripts/check-local-interview.mjs) runs one case from the [cross-device Playwright suite](../apps/desktop/tests/manual/supabase-interview.spec.ts).
 It uses the built website, Electron and both Supabase handlers for `interview-session` and `code-runs`.
 The script applies all repository migrations to a new PostgreSQL database.
-A local endpoint connects the Supabase client to the database for the plan and latest run queries.
-No hosted runner or model is available.
+A local endpoint connects the Supabase client to the database for plan checks, grading and saved results.
+The design test starts no judge. The coding test starts the local judge. Neither test contacts a model.
 It simulates password sign-in and supplies two separate tokens for one test account.
 A second account attempts to read and revise the active interview.
 
-The [Desktop workflow](../.github/workflows/desktop.yml) runs this check after the second Linux group finishes.
+The [Desktop workflow](../.github/workflows/desktop.yml) runs both checks after the second Linux group finishes.
 It uses the same Debian package that passed the installed tests. The first group checks offline practice.
 
 ## Run on Linux
@@ -32,7 +32,53 @@ Omit `INTERVIEW_DESKTOP_EXECUTABLE` to test the built desktop source with Electr
 The script uses a temporary loopback port and a private PostgreSQL socket.
 It stops PostgreSQL and removes the temporary database after the check.
 
-## What the check verifies
+## Run a coding interview
+
+Select **Maximum Sum of Consecutive Readings** with one language per test.
+The test uses the two [sample drafts](../services/code_judge/smoke.py) for that language.
+Each test starts with an empty database and a new account.
+
+From `apps/desktop`, select the Python interpreter that has the project dependencies.
+
+```sh
+export INTERVIEW_DESKTOP_PYTHON="$(cd ../.. && pwd)/.venv/bin/python"
+export INTERVIEW_DESKTOP_EXECUTABLE="$PWD/release/linux-unpacked/interview-workbench"
+```
+
+For Piston, first [install the selected runtime](../services/code_judge/README.md#test-grading-locally) on the local service at port 2000.
+The Linux workflow uses the Python runtime that it installed for the desktop tests.
+
+```sh
+node scripts/check-local-interview.mjs --coding python --runner piston
+```
+
+For a fresh virtual machine per case, [build the QEMU guest](../services/code_judge/firecracker/README.md#local-guest-check-without-kvm).
+Set `IWB_QEMU_ROOTFS` to the absolute path of that filesystem.
+Run this command for each language you want to test.
+
+```sh
+node scripts/check-local-interview.mjs --coding typescript --runner qemu
+```
+
+Both commands accept `python`, `cpp`, `go`, `java`, `csharp`, `rust`, `javascript` and `typescript`.
+A missing runtime fails the startup check. The test does not switch runners.
+
+### Expected coding results
+
+1. The browser sends a draft that returns 3. The first example expects 7.
+2. The candidate starts an interview, records a prediction and submits the same draft for the three examples.
+3. The candidate shares the result, corrects the draft and submits it for all six grading cases.
+4. The desktop app opens the interview and shows the prediction and both results.
+5. The candidate adds a test idea on desktop and finishes the interview. The website displays that answer after refresh.
+
+The browser sends all three runs through `/api/code-runs`.
+The test supplies the gateway with local substitutes for the two HTTPS origins and the source address.
+The gateway checks the database limit. The submission handler encrypts the draft for the worker.
+The worker checks the selected language, claims each job and records the grade.
+The database must clear the encrypted code after each run. Both clients must show 97 of 100 runs left.
+Each of the six interview commands must return its original reply on replay. Each command creates one event and one receipt.
+
+## What the design check verifies
 
 The website starts **Design an API Rate Limiter** and submits a quota of 60 requests per minute.
 The coach identifies the required 100 requests per second.
@@ -69,5 +115,5 @@ The run used Node 24.19.0, Playwright Chromium, Electron 44.5.1 and PostgreSQL 1
 Both account checks passed. Neither client spent allowance.
 Six replays produced six original replies and left six events and six interview receipts.
 
-This local test uses authored feedback. It does not contact hosted services or verify provider linking.
+These local tests use authored feedback. They do not verify live provider linking, Cloudflare routing or the Firecracker host.
 The public website, real sign-in and a recording with 30-second feedback pauses still need a separate check.

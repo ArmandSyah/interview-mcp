@@ -83,7 +83,13 @@ Desktop source builds require a configured local Piston sandbox. Existing downlo
 
 Local Piston tests linked compiler or syntax errors to the correct draft line in all eight languages.
 Python, Go, Java, Rust and JavaScript also reported the source line in the runtime tests.
-C++ and C# supplied no runtime line.
+Piston supplied no runtime line for C++ or C#.
+
+In [local QEMU tests](../tests/test_diagnostics.py), all eight languages identified the correct line for a compile or syntax error and a runtime failure.
+For C++, the guest can locate an uncaught exception when the stack contains a line from the draft.
+Other crashes can lack this information. C# uses Mono debug information.
+The guest separates compiler warnings from runtime errors so that Rust can identify the panic line.
+These tests used the guest filesystem with software emulation. The hosted Firecracker runner still needs the same checks.
 
 The TypeScript compiler can remove type declarations and change line numbers.
 The guest uses a source map to report the line in your TypeScript draft.

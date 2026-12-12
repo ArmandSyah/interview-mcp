@@ -1,4 +1,4 @@
-// Run the cross-device design journey without Supabase credentials or a hosted project.
+// Run the cross-device interview without Supabase credentials or a hosted project.
 import assert from 'node:assert/strict';
 import { execFileSync, spawn } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
@@ -7,8 +7,20 @@ import { mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join, extname } from 'node:path';
+import { parseArgs } from 'node:util';
 import { build } from 'esbuild';
+import { localGrading } from './check-local-grading.mjs';
 
+const {
+  values: { coding: language, runner },
+} = parseArgs({
+  options: { coding: { type: 'string' }, runner: { type: 'string' } },
+});
+assert.ok(
+  (!language && !runner) || (language && ['qemu', 'piston'].includes(runner)),
+  'Use check-local-interview.mjs [--coding LANGUAGE --runner qemu|piston]',
+);
+let grading;
 const root = mkdtempSync(join(tmpdir(), 'iw-resume-'));
 const db = join(root, 'pg');
 const user = {
@@ -53,7 +65,7 @@ const sql = (input, args = []) =>
   ).trim();
 
 async function backend(origin) {
-  // Only the loopback project exists in the bundled Edge Functions. No worker or model is configured.
+  // Only the loopback project exists in the bundled Edge Functions. The model is disabled.
   const settings = {
     SUPABASE_URL: origin,
     SUPABASE_ANON_KEY: publicKey,
@@ -61,6 +73,7 @@ async function backend(origin) {
     COACH_ALLOWED_ORIGINS: origin,
   };
 
+  if (language) grading = await localGrading(language, runner, root, settings, sql);
   await build({
     entryPoints: {
       interview: '../../supabase/functions/interview-session/handler.ts',
@@ -190,7 +203,7 @@ try {
           return res.writeHead(401).end();
         return json(user);
       }
-      // Bridge the two read-only calls from the real Supabase client to the disposable database.
+      // Bridge only the required Supabase calls to the disposable database.
       if (path.startsWith('/rest/v1/rpc/')) {
         if (req.headers.apikey !== serviceKey) return res.writeHead(403).end();
         const args = JSON.parse(body);
@@ -200,25 +213,45 @@ try {
         }
         if (path === '/rest/v1/rpc/iwb_latest_code_run') {
           assert.equal(args.candidate, user.id);
-          assert.equal(args.interview, null);
+          if (!grading) assert.equal(args.interview, null);
           return json(
             JSON.parse(
               sql(
-                "set role service_role; select public.iwb_latest_code_run(:'owner', :'problem', null);",
-                ['-v', 'owner=' + args.candidate, '-v', 'problem=' + args.problem],
+                "set role service_role; select public.iwb_latest_code_run(:'owner', :'problem', nullif(:'session','')::uuid);",
+                [
+                  '-v',
+                  'owner=' + args.candidate,
+                  '-v',
+                  'problem=' + args.problem,
+                  '-v',
+                  'session=' + (args.interview ?? ''),
+                ],
               ),
             ),
           );
         }
+        if (grading) return json(grading.rpc(path, args));
         return res.writeHead(404).end();
       }
-      if (path === '/functions/v1/code-runs') {
+      if (grading && path === '/api/code-runs') {
+        const response = await grading.request(req, body);
+        return res
+          .writeHead(response.status, Object.fromEntries(response.headers))
+          .end(await response.text());
+      }
+      if (
+        path === '/functions/v1/code-runs' ||
+        (grading &&
+          ['/functions/v1/code-runs/network', '/functions/v1/code-runs/submit'].includes(path))
+      ) {
+        if (path.endsWith('/submit')) grading.verifyDraft(body);
         const response = await codeRuns(
           new Request(origin + path, { method: req.method, headers: req.headers, body }),
         );
+        if (response.status === 204) return res.writeHead(204).end();
         const data = await response.json();
         const command = JSON.parse(body);
-        if (!response.ok) console.error(command, data);
+        if (!response.ok) console.error(command.action, data);
         if (command.action === 'capabilities') {
           const client = tokens.findIndex(
             (token) => req.headers.authorization === 'Bearer ' + token,
@@ -237,7 +270,7 @@ try {
         });
         // Before desktop saves a revision, try the same live session from another account.
         const command = JSON.parse(body);
-        if (command.action === 'revise') {
+        if (command.action === 'revise' || command.action === 'attachRun') {
           for (const probe of [{ action: 'read', sessionId: command.sessionId }, command]) {
             const denied = await handle(
               new Request(request.url, {
@@ -259,7 +292,7 @@ try {
         }
         const response = await handle(request.clone());
         const data = await response.json();
-        if (!response.ok) console.error(command, data);
+        if (!response.ok) console.error(command.action, data);
         if (command.action === 'read') reads.push({ request, data });
         if (command.commandId) writes.push({ command, request, data });
         return res
@@ -288,6 +321,7 @@ try {
       res.writeHead(404).end();
     }
   });
+  await grading?.start();
   const child = spawn(
     process.execPath,
     [
@@ -295,14 +329,17 @@ try {
       'test',
       '--config',
       'playwright.online.config.ts',
+      '--output',
+      join(root, 'playwright'),
       '--grep',
-      'changed quota',
+      grading ? 'grades two drafts' : 'changed quota',
     ],
     {
       stdio: 'inherit',
       env: {
         ...process.env,
         IWB_E2E_SITE_URL: origin,
+        ...(grading ? { IWB_E2E_LANGUAGE: language, IWB_E2E_DRAFTS: grading.drafts } : {}),
         IWB_E2E_LOCAL_LIMITS: '1',
         INTERVIEW_SUPABASE_URL: origin,
         INTERVIEW_SUPABASE_PUBLISHABLE_KEY: publicKey,
@@ -338,6 +375,14 @@ try {
     const check = limits.find((limit) => limit.client === client && limit.revision === revision);
     assert.ok(check, 'Missing limits for client ' + client + ' at revision ' + revision);
     const { plan, available, languages, modes } = check.data;
+    if (grading) {
+      assert.equal(available, true);
+      assert.deepEqual(languages, [language]);
+      assert.equal(plan.tier, 'free');
+      assert.equal(plan.runs.remaining, revision === 0 ? 100 : 97);
+      assert.equal(plan.reviews.remaining, plan.reviews.limit);
+      continue;
+    }
     assert.equal(available, false);
     assert.deepEqual(languages, []);
     assert.deepEqual(modes, []);
@@ -345,7 +390,9 @@ try {
     assert.equal(plan.runs.remaining, plan.runs.limit);
     assert.equal(plan.reviews.remaining, plan.reviews.limit);
   }
-  const actions = ['start', 'answer', 'continue', 'answer', 'revise', 'finish'];
+  const actions = grading
+    ? ['start', 'answer', 'attachRun', 'attachRun', 'answer', 'finish']
+    : ['start', 'answer', 'continue', 'answer', 'revise', 'finish'];
   assert.deepEqual(
     writes.map((w) => w.command.action),
     actions,
@@ -371,10 +418,28 @@ try {
     );
     assert.deepEqual(resumed?.data, expected, 'Resume revision ' + expected.revision);
   }
-  checkUsage();
-  console.log(
-    'Both clients retained the full Free allowance. No execution or review usage was recorded.',
-  );
+  if (grading) {
+    const jobs =
+      sql(`select json_build_array(r.language, r.mode, r.session_id, r.status, r.ciphertext is null, r.report->'passed', r.report->'total', r.report->>'runtime', c.id = r.id)
+      from iwb_private.code_runs r full join iwb_private.compute_starts c on r.id=c.id order by r.created_at`);
+    assert.deepEqual(
+      jobs.split('\n').map((row) => JSON.parse(row)),
+      [
+        [language, 'examples', null, 'finished', true, 0, 3, runner, true],
+        [language, 'examples', sessionId, 'finished', true, 0, 3, runner, true],
+        [language, 'submit', sessionId, 'finished', true, 6, 6, runner, true],
+      ],
+    );
+    console.log(
+      language,
+      'Three starts, three finished grades and no stored code. Both clients show 97 runs left.',
+    );
+  } else {
+    checkUsage();
+    console.log(
+      'Both clients retained the full Free allowance. No execution or review usage was recorded.',
+    );
+  }
   const rows = sql(`select json_build_array(r.command_id,r.session_id,e.seq,e.body->>'action')
     from iwb_private.interview_receipts r full join iwb_private.interview_events e
     on e.session_id=r.session_id and e.seq=(r.header->>'revision')::int order by e.seq`);
@@ -386,6 +451,7 @@ try {
     'Six replays returned the original replies. PostgreSQL has six ordered events and six matching receipts.',
   );
 } finally {
+  await grading?.stop();
   server.close();
   if (started) execFileSync('pg_ctl', ['-D', db, '-m', 'fast', '-w', 'stop'], { env: localEnv });
   rmSync(root, { recursive: true, force: true });

@@ -277,9 +277,7 @@ jobs:
       - *ui
       - *scores
       - *evidence
-      - *logs
-      - *stop
-      - name: Resume an interview between the website and the installed app
+      - name: Resume design and coding interviews between the website and the installed app
         if: matrix.shard == 2
         run: |
           if ! test -x /usr/lib/postgresql/16/bin/initdb; then
@@ -289,7 +287,14 @@ jobs:
           npm --prefix ../../site ci
           npm --prefix ../../site run build
           npx playwright install --with-deps chromium
-          xvfb-run -a sh -c 'openbox --sm-disable > /tmp/interview-resume-openbox.log 2>&1 & node scripts/check-local-interview.mjs'
+          export INTERVIEW_DESKTOP_PYTHON="$GITHUB_WORKSPACE/.venv/bin/python"
+          xvfb-run -a sh -c '
+            openbox --sm-disable > /tmp/interview-resume-openbox.log 2>&1 &
+            node scripts/check-local-interview.mjs &&
+            node scripts/check-local-interview.mjs --coding python --runner piston
+          '
+      - *logs
+      - *stop
 
   linux:
     needs: [desktop-scope, linux-services, linux-source, linux-package, linux-installed]

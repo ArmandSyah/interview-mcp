@@ -72,7 +72,7 @@ container=$(docker create iw-guest:local)
 docker export "$container" | (cd "$testdir" && fakeroot sh -ec 'tar -xpf - -C tree; mkfs.ext4 -q -d tree -L iw-guest rootfs 3G')
 docker rm "$container"
 chmod 644 "$testdir/rootfs"
-IWB_QEMU_ROOTFS="$testdir/rootfs" uv run pytest -q tests/test_microvm.py -k qemu
+IWB_QEMU_ROOTFS="$testdir/rootfs" uv run pytest -q tests/test_microvm.py tests/test_diagnostics.py -k qemu
 printf 'Temporary test files are in %s\n' "$testdir"
 ```
 
