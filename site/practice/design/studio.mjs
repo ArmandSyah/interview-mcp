@@ -3,7 +3,7 @@ import { loadProQuestion, showSavedWork } from "../question-access.mjs";
 import { offerPreviewImport } from "../preview-import.mjs";
 import { rememberPractice } from "../state.mjs";
 import { mountProviderChat } from "../provider-chat.mjs";
-import { designRequirementFeedback, designStep, guidedStages } from "../../../shared/design/guided.mjs";
+import { designStep, guidedStages } from "../../../shared/design/guided.mjs";
 const main = document.querySelector("#main");
 const notice = document.querySelector("#notice");
 const esc = (value) =>
@@ -402,7 +402,7 @@ function guideFeedback(stage, index) {
   const check = guideState().checks[stage.key];
   if (check && check.revision !== brief.revision) return '<p class="meta">The question changed. Review your saved answer against this version.</p>';
   const feedback = check && reviewed(stage, index)
-    ? check.feedback ?? designRequirementFeedback(brief, check.answer) : null;
+    ? check.feedback ?? designStep(brief, stage, check.answer).feedback : null;
   return !check ? "" : reviewed(stage, index)
     ? `<section class="guide-feedback" aria-labelledby="feedback-title">
          <h3 id="feedback-title" tabindex="-1">Self-check</h3>

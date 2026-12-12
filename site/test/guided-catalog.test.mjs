@@ -4,7 +4,7 @@ import questions from '../practice/design/briefs.json' with { type: 'json' };
 import checks from '../../shared/design/interview-checks.json' with { type: 'json' };
 import examples from '../../shared/design/stage-examples.json' with { type: 'json' };
 import predictions from '../../shared/design/predictions.json' with { type: 'json' };
-import { designRequirementFeedback as compare, guidedStages } from '../../shared/design/guided.mjs';
+import { designRequirementFeedback as compare, designStep, guidedStages } from '../../shared/design/guided.mjs';
 
 test('every published system design revision has six usable stages and a reviewed prediction', () => {
   const ids = questions.map(q => q.id).sort();
@@ -26,6 +26,10 @@ test('every published system design revision has six usable stages and a reviewe
         assert.ok(s[field]?.trim(), id + ': ' + s.key + '.' + field);
       }
     }
+    assert.ok(examples[id].scope.trim(), id);
+    assert.equal(stages[0].reference, examples[id].scope, id);
+    assert.equal(designStep(question, stages[0], examples[id].scope).feedback, null, id);
+    assert.notEqual(stages[0].reference, question.requirements.join('\n'), id);
     assert.equal(stages[1].reference, examples[id].data, id);
     assert.equal(stages[2].reference, examples[id].interfaces, id);
     assert.deepEqual(stages[5].prediction, predictions[id], id);
@@ -40,6 +44,24 @@ test('a different saved revision keeps its own six prompts without a newer predi
   assert.equal(stages.length, 6);
   assert.equal(stages[4].context, 'Use the earlier limit.');
   assert.equal(stages[5].prediction, undefined);
+  assert.equal(stages[0].reference, saved.requirements.join('\n'));
+});
+
+test('scope identifies a reversal in the same sentence without guessing about other decisions', () => {
+  const q = questions.find(q => q.id === 'design-recall-notices');
+  const scope = guidedStages(q)[0];
+  const check = answer => designStep(q, scope, answer).feedback;
+  const reversed = 'The shopper should return 85432 and keep 71234.';
+  assert.match(check(reversed).observation, /return 71234 and keep 85432/);
+  assert.match(check(reversed).question, /85432.*71234/);
+  assert.equal(check('The shopper should return 71234 and keep 85432.'), null);
+  assert.equal(check('The shopper should return 85432 and keep 71234?'), null);
+  assert.equal(check('Check 85432 and then check 71234.'), null);
+  assert.equal(check('After the update, the shopper should return 85432 and keep 71234.'), null);
+  const saved = { ...q, revision: 'older-revision' };
+  assert.equal(designStep(saved, guidedStages(saved)[0], reversed).feedback, null);
+  const other = { ...scope, reference: 'Move item 15 from shelf 9.' };
+  assert.ok(designStep(q, other, 'Move item 9 from shelf 15.').feedback);
 });
 
 test('the coach compares the answer to the question pinned to this interview', () => {
@@ -176,6 +198,9 @@ test('local examples and sequencing decisions do not change the stated capacity 
   }
   const byId = new Map(questions.map(q => [q.id, q]));
   const workers = byId.get('design-test-scheduling');
+  const dataset = byId.get('design-dataset-versions');
+  assert.equal(compare(dataset, 'Deleting a file affects the 30 revisions that use it.'), null);
+  assert.match(compare(dataset, 'We have capacity for 30 daily revisions.').observation, /200 daily revisions/);
   assert.equal(compare(workers, 'Two workers finish at the same time.'), null);
   assert.match(compare(workers, 'We have capacity for 250 workers.').observation, /400 workers/);
   const chat = byId.get('design-chat');
@@ -217,6 +242,44 @@ test('the coach compares durations for the same decision and names both units', 
   const earlierLayer = {constraints: ['Keep newly unreferenced layers for at least 24 hours.']};
   assert.equal(compare(earlierLayer, 'Keep newly unreferenced layers for at least two days.'), null);
   assert.match(compare(earlierLayer, 'Keep newly unreferenced layers for at least 0.5 days.')?.question ?? '', /0.5 days.*24 hours/);
+});
+
+test('deadline feedback uses the operation and conditions from the pinned question', () => {
+  const byId = new Map(questions.map(q => [q.id, q]));
+  const recall = byId.get('design-recall-notices');
+  const answer = 'The site will show updated results within 50 minutes of a change.';
+  const deadline = 'Show updated results within 20 minutes of a change.';
+  assert.equal(compare(recall, answer)?.observation, deadline);
+  assert.match(compare(recall, answer)?.question ?? '', /50 minutes.*20 minutes/);
+  const older = {...recall, constraints: [deadline.replace('20 minutes', 'one hour')]};
+  assert.equal(compare(older, answer), null);
+  assert.equal(compare(older, answer.replace('50 minutes', '65 minutes'))?.observation, older.constraints[0]);
+  for (const claim of [
+    answer.replace('50 minutes', '1,200 seconds'),
+    answer.replace('50 minutes', '0.25 hours'),
+    answer.replace('a change', 'a backup'),
+    answer.replace('updated results', 'a daily summary'),
+    answer.replace('The site', 'The backup site'),
+    answer.replace('will', 'will not'),
+    answer.replace('a change.', 'a change?'),
+    'For example, ' + answer,
+    'The site will show updated results within 50 minutes of a change during a load test.',
+  ]) assert.equal(compare(recall, claim), null, claim);
+
+  for (const [id, claim, expected] of [
+    ['design-localization-releases', 'Connected apps will receive an approved correction within 1,000 seconds.', /15 minutes/],
+    ['design-dns-resolver', 'Our service will return 99% of cached answers within 0.02 seconds under normal load.', /10 milliseconds/],
+    ['design-regional-failover', 'The system will resume writes in at most 360 seconds.', /five minutes/],
+    ['design-autocomplete', 'Our app will reflect new trends within 11 minutes.', /ten minutes/],
+    ['design-autocomplete', 'Our app will remove blocked suggestions within 90 seconds.', /one minute/],
+  ]) assert.match(compare(byId.get(id), claim)?.observation ?? '', expected, id + ' ' + claim);
+  const autocomplete = byId.get('design-autocomplete');
+  assert.equal(compare(autocomplete, 'Our app will reflect new trends within 90 seconds.'), null);
+  assert.equal(compare(autocomplete, 'Our app will keep 95% of responses below 0.05 seconds.'), null);
+  assert.match(compare(autocomplete, 'Our app will keep 95% of responses below 0.1 seconds.')?.observation ?? '', /80 milliseconds/);
+  assert.equal(compare(byId.get('design-dns-resolver'),
+    'Our service will return 99% of cached answers within 0.02 seconds during a failure.'), null);
+  assert.equal(compare({constraints: [deadline, older.constraints[0]]}, answer), null);
 });
 
 test('an explicit omission can affect more than one requirement', () => {

@@ -1,12 +1,36 @@
 import { designRequirementFeedback } from '../../supabase/functions/_shared/design-requirements.mjs';
 export { designRequirementFeedback };
 
+// Compare the same decision in the same words. A pair of numbers alone can
+// describe a different event, a new assumption or a clarifying question.
+function reversedExample(reference, answer) {
+  const sentences = text => text.split(/(?<=[.!?])\s+|\n+/).map(s => s.trim()).filter(Boolean);
+  const claims = sentences(answer).filter(s => !s.endsWith('?'))
+    .map(s => s.toLowerCase().replace(/[.!]$/, ''));
+  for (const example of sentences(reference)) {
+    if (example.endsWith('?')) continue;
+    const values = example.match(/\b\d+(?:[.,]\d+)*\b/g);
+    if (values?.length !== 2 || values[0] === values[1]) continue;
+    const original = example.toLowerCase().replace(/[.!]$/, '');
+    const swapped = original.replace(/\b\d+(?:[.,]\d+)*\b/g, n => n === values[0] ? values[1] : values[0]);
+    if (claims.includes(swapped) && !claims.includes(original)) {
+      return {
+        observation: example,
+        question: 'Your answer puts ' + values[1] + ' and ' + values[0] +
+          ' in the opposite order. Which part of the question determines where each belongs?',
+      };
+    }
+  }
+  return null;
+}
+
 export function designStep(question, stage, answer) {
   return {
     kind: 'design',
     check: stage.check,
     reference: stage.reference,
-    feedback: designRequirementFeedback(question, answer),
+    feedback: designRequirementFeedback(question, answer) ??
+      (stage.key === 'scope' && answer?.trim() ? reversedExample(stage.reference, answer) : null),
   };
 }
 // Build each stage from the question attached to this session. Installed packs and
@@ -43,8 +67,8 @@ export function guidedStages(question) {
   const stages = [
     stage('scope', 'Scope', rubric.requirements || 'What should a user be able to do?',
       question.brief_md?.split(/\n\s*\n/)[0] || question.title,
-      'Does your answer cover these requirements?',
-      requirements.join('\n') || firstGoal),
+      reference?.scope ? 'How does your answer compare with this example?' : 'Does your answer cover these requirements?',
+      reference?.scope || requirements.join('\n') || firstGoal),
     stage('data', 'Data', rubric.data || 'Which records do you need?',
       firstGoal, 'Who can change each record? What must stay true when two updates compete?',
       reference?.data || rubric.data || firstGoal),

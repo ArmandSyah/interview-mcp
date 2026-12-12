@@ -143,7 +143,7 @@ function fitsBound(prefix, expected, proposed) {
   if (/(?:\b(?:up to|at most|no more than|within|maximum of)|<=|≤)$/i.test(prefix)) {
     return proposed <= expected;
   }
-  if (/(?:\b(?:under|less than|fewer than)|<)$/i.test(prefix)) return proposed < expected;
+  if (/(?:\b(?:under|below|less than|fewer than)|<)$/i.test(prefix)) return proposed < expected;
   if (/(?:\b(?:at least|no fewer than|minimum of)|>=|≥)$/i.test(prefix)) {
     return proposed >= expected;
   }
@@ -180,10 +180,28 @@ function numberedSentence(sentence) {
   return { sentence, wording, numbers };
 }
 
+function deadlineWording(wording) {
+  return wording.replace(/\b(?:should|must|would)\b/, 'will')
+    .replace(/\b(?:in )?(?:no more than|at most) # duration\b/g, 'within # duration');
+}
+
 function changedRestatement(sentence, statements) {
   const offered = numberedSentence(sentence);
-  if (!offered.numbers.length) return null;
-  const matches = statements.filter((fact) => fact.wording === offered.wording);
+  if (!offered.numbers.length || sentence.endsWith('?')) return null;
+  // A candidate can restate an instruction as a promise by the service. Match
+  // the whole action, including the event that starts the clock and any qualifiers.
+  const deadline = deadlineWording(offered.wording);
+  const hasDeadline = /\b(?:within|under|below|less than) # duration\b/.test(deadline);
+  const action = deadline.replace(
+    /^(?:the|our|this) (?:site|website|app|application|service|system|platform) will /,
+    '',
+  );
+  const matches = statements.filter((fact) => {
+    if (fact.wording === offered.wording) return true;
+    if (!hasDeadline) return false;
+    const required = deadlineWording(fact.wording);
+    return required === deadline || required === action;
+  });
   // An older revision or another example may use the same words for two values.
   if (matches.length !== 1) return null;
   const fact = matches[0];
@@ -273,7 +291,10 @@ export function designRequirementFeedback(question, answer) {
       // Two parties accepting the same table is a race within a much larger waitlist.
       // Require a capacity claim for counts unless the answer restates the original sentence.
       if (
-        offer.key.startsWith('count ') && !capacityClaim.test(sentence) &&
+        offer.key.startsWith('count ') &&
+        !capacityClaim.test(
+          sentence.slice(0, sentence.indexOf(offer.phrase) + offer.phrase.length),
+        ) &&
         sentence.replace(/[.!?]$/, '') !== offer.phrase
       ) continue;
       const matches = expected.filter((item) => item.key === offer.key);
