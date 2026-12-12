@@ -648,22 +648,24 @@ function Workbench() {
           >
             System design
           </button>
-          <OnlineInterview
-            openQuestion={openBankQuestion}
-            offline={offline}
-            context={() =>
-              active
-                ? {
-                    kind: 'coding',
-                    questionId: active.problem.id,
-                    title: active.problem.title,
-                    language: active.language || 'python',
-                    code: drafts.current.get(sessionKey(active)) ?? active.code,
-                    revealLine: reveal,
-                  }
-                : null
-            }
-          />
+          {snapshot.workspaceId && (
+            <OnlineInterview
+              openQuestion={openBankQuestion}
+              offline={offline}
+              context={() =>
+                active
+                  ? {
+                      kind: 'coding',
+                      questionId: active.problem.id,
+                      title: active.problem.title,
+                      language: active.language || 'python',
+                      code: drafts.current.get(sessionKey(active)) ?? active.code,
+                      revealLine: reveal,
+                    }
+                  : null
+              }
+            />
+          )}
           {connectionControl}
         </div>
         <button
