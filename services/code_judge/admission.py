@@ -3,6 +3,7 @@
 import asyncio
 import base64
 import os
+from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager, suppress
 from dataclasses import dataclass
 from uuid import UUID
@@ -25,7 +26,9 @@ class ExampleReceipt:
 
 
 @asynccontextmanager
-async def admission(authorization: str, receipt: ExampleReceipt | None, case_count: int):
+async def admission(
+    authorization: str, receipt: ExampleReceipt | None, case_count: int, question_id: str
+) -> AsyncIterator[ExampleReceipt | None]:
     if not authorization.startswith("Bearer ") or not authorization[7:].strip():
         raise HTTPException(401)
     if os.environ.get("CODE_RUNS_ENABLED") != "true":
@@ -54,47 +57,46 @@ async def admission(authorization: str, receipt: ExampleReceipt | None, case_cou
         headers = {"apikey": key, "Authorization": "Bearer " + key}
         owner = str(UUID(str(identity.get("id"))))
 
-        async def rpc(name: str, **payload):
+        async def rpc(name: str, **payload: object) -> object:
             response = await client.post("/rest/v1/rpc/" + name, headers=headers, json=payload)
             response.raise_for_status()
             return response.json()
 
-        if receipt is None:
-            # Earlier website builds have no stable request ID.
-            slot = await rpc("iwb_reserve_examples", user_id=owner)
-            if slot is None:
-                raise HTTPException(429)
-        else:
+        if receipt is not None:
             secret = base64.b64decode(os.getenv("EXAMPLE_RECEIPT_KEY", ""), validate=True)
             if len(secret) != 32:
                 raise HTTPException(503)
             cipher = AESGCM(secret)
             binding = f"{owner}:{receipt.request_id}:{receipt.fingerprint}".encode()
-            claim = await rpc(
-                "iwb_claim_example",
-                candidate=owner,
-                request_key=receipt.request_id,
-                digest=receipt.fingerprint,
-                retry_only=receipt.retry_only,
-            )
-            if not isinstance(claim, dict) or not isinstance(claim.get("state"), str):
-                raise HTTPException(503)
-            state = claim.get("state")
-            if state == "ready":
-                try:
-                    sealed = base64.b64decode(claim.get("sealed", ""), validate=True)
-                    receipt.body = cipher.decrypt(sealed[:12], sealed[12:], binding)
-                except (InvalidTag, ValueError, TypeError) as error:
-                    raise HTTPException(503) from error
-                yield receipt
-                return
-            if state != "accepted":
-                errors = {"pending": 202, "expired": 410, "conflict": 409, "capacity": 429}
-                raise HTTPException(errors.get(state, 503))
-            if receipt.retry_only:
-                raise HTTPException(503)
-            slot = claim.get("reservation")
-        reservation = str(UUID(str(slot)))
+
+        # The database decides access for both current clients and older clients without IDs.
+        claim = await rpc(
+            "iwb_admit_example",
+            candidate=owner,
+            question_id=question_id,
+            request_key=receipt.request_id if receipt else None,
+            digest=receipt.fingerprint if receipt else None,
+            retry_only=receipt.retry_only if receipt else False,
+        )
+        if not isinstance(claim, dict) or not isinstance(claim.get("state"), str):
+            raise HTTPException(503)
+        state = claim["state"]
+        if state == "forbidden":
+            raise HTTPException(403, detail="question_access_required")
+        if state == "ready" and receipt is not None:
+            try:
+                sealed = base64.b64decode(claim.get("sealed", ""), validate=True)
+                receipt.body = cipher.decrypt(sealed[:12], sealed[12:], binding)
+            except (InvalidTag, ValueError, TypeError) as error:
+                raise HTTPException(503) from error
+            yield receipt
+            return
+        if state != "accepted":
+            errors = {"pending": 202, "expired": 410, "conflict": 409, "capacity": 429}
+            raise HTTPException(errors.get(state, 503))
+        if receipt is not None and receipt.retry_only:
+            raise HTTPException(503)
+        reservation = str(UUID(str(claim.get("reservation"))))
         try:
             reserved = await rpc(
                 "iwb_reserve_guest_seconds", kind="examples", slot=reservation, cases=case_count

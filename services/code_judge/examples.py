@@ -29,13 +29,13 @@ from services.code_judge.microvm import run_program
 
 QUESTIONS = Path(__file__).resolve().parents[2] / "site/practice/questions"
 ACCESS = json.loads((QUESTIONS.parents[2] / "problems/access.json").read_bytes())["coding"]
-PUBLIC_PROBLEMS = frozenset(
-    path.stem for path in QUESTIONS.glob("*.json") if ACCESS.get(path.stem) == "free"
+EXAMPLE_QUESTIONS = frozenset(
+    path.stem for path in QUESTIONS.glob("*.json") if ACCESS.get(path.stem) in ("free", "pro")
 )
 capacity = asyncio.Semaphore(2)
 
 
-def reply(data: dict, status: int) -> JSONResponse:
+def reply(data: dict[str, object], status: int) -> JSONResponse:
     headers = {"Cache-Control": "no-store"}
     if status == 429:
         headers["Retry-After"] = "5"
@@ -70,7 +70,7 @@ async def examples(request: Request) -> Response:
     try:
         body = json.loads(raw)
         language, question, code = body["language"], body["questionId"], body["code"]
-        if language not in EXTENSIONS or question not in PUBLIC_PROBLEMS:
+        if language not in EXTENSIONS or question not in EXAMPLE_QUESTIONS:
             return reply({"error": "unknown_question_or_language"}, 422)
         if not isinstance(code, str) or len(code.encode()) > 100000:
             return reply({"error": "invalid_source"}, 422)
@@ -104,7 +104,7 @@ async def examples(request: Request) -> Response:
         return reply({"error": "busy"}, 429)
     async with capacity:
         try:
-            async with admission(authorization, receipt, len(inputs)):
+            async with admission(authorization, receipt, len(inputs), question):
                 if receipt is not None and receipt.body is not None:
                     return Response(
                         receipt.body,
@@ -122,12 +122,16 @@ async def examples(request: Request) -> Response:
         except HTTPException as error:
             if error.status_code == 202:
                 return reply({"state": "pending"}, 202)
+            if error.status_code == 403 and error.detail == "question_access_required":
+                return reply({"error": "question_access_required"}, 403)
             return reply({"error": "admission_denied"}, error.status_code)
         except (httpx.HTTPError, ValueError, RuntimeError, OSError, RecursionError):
             return reply({"error": "unavailable"}, 503)
 
 
-async def execute_cases(request, programs, language, code, question):
+async def execute_cases(
+    request: Request, programs: list[str], language: str, code: str, question: str
+) -> JSONResponse:
     cases = []
     for program in programs:
         if await request.is_disconnected():

@@ -113,7 +113,12 @@ export async function runSamples({ problem, language, code, signal, allowRemote 
   if (!request.retry && [401, 403, 413, 415, 422, 429].includes(response.status))
     request.clear();
   if (response.status === 401) throw new Error("Sign in from Online interview to run code.");
-  if (response.status === 403) throw new Error("Use a confirmed account to run code.");
+  if (response.status === 403) {
+    const denial = await response.json().catch(() => null);
+    if (denial?.error === "question_access_required")
+      throw new Error("Your account cannot run examples or custom input for this question. Check your Pro plan or choose a Free question in the library.");
+    throw new Error("Use a confirmed account to run code.");
+  }
   if (response.status === 429) {
     const seconds = Number(response.headers.get("Retry-After"));
     const delay = Number.isSafeInteger(seconds) && seconds > 0 ? seconds : 5;

@@ -34,6 +34,20 @@ for (const language of ["cpp","go","csharp","python","typescript","rust","java",
   });
 }
 
+test("only a question access denial changes the 403 advice for examples and custom input", async t => {
+  const send = t.mock.method(globalThis, "fetch", async () =>
+    Response.json({error:"question_access_required"}, {status:403}));
+  for (const customInput of [undefined, [[1, 5], 2]]) {
+    await assert.rejects(runSamples({...args, customInput}), /examples or custom input.*Pro plan.*Free question/);
+  }
+  send.mock.mockImplementation(async () => Response.json({error:"question_access_required"}, {status:401}));
+  await assert.rejects(runSamples(args), {message:"Sign in from Online interview to run code."});
+  for (const body of ['{"error":"admission_denied"}', "invalid JSON", "null", ""]) {
+    send.mock.mockImplementation(async () => new Response(body, {status:403, headers:{"Content-Type":"application/json"}}));
+    await assert.rejects(runSamples(args), {message:"Use a confirmed account to run code."});
+  }
+});
+
 test("missing service and incorrect reports never count as a grade", async t => {
   const send = t.mock.method(globalThis, "fetch", async () => new Response(null, {status:503}));
   await assert.rejects(runSamples(args), /unavailable/);

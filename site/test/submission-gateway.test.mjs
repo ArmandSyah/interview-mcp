@@ -199,3 +199,22 @@ test("route status checks configuration without sending a draft or consuming a s
   assert.equal(fetch.mock.callCount(), 0);
   assert.equal(next.mock.callCount(), 0);
 });
+
+test("the examples gateway exposes only the question access error", async (t) => {
+  t.mock.method(globalThis, "fetch", async () => new Response(null, {status: 204}));
+  for (const error of ["question_access_required", "admission_denied", "private reason"]) {
+    const result = await send("/api/examples", {}, {
+      WORKBENCH_EXAMPLES: {
+        fetch: () => Response.json({error, details: "private"}, {
+          status: 403, headers: {"Set-Cookie": "secret"},
+        }),
+      },
+    }, JSON.stringify({language:"python", questionId:"0001-test", code:"pass"}));
+    assert.equal(result.status, 403);
+    assert.deepEqual(await result.json(), {
+      error: error === "question_access_required" ? error : "examples_unavailable",
+    });
+    assert.equal(result.headers.get("set-cookie"), null);
+    assert.equal(result.headers.get("cache-control"), "no-store");
+  }
+});

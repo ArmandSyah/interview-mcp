@@ -2,7 +2,7 @@
 
 The website sends examples to the same site's `/api/examples` route after confirmation. The example API loads the inputs for that question. It accepts custom inputs separately. It never records a grade. Keep the example service private. Run `uvicorn services.code_judge.examples:app` behind the [gateway](../../site/staging/README.md#connect-the-judge).
 
-The example service uses Supabase Auth to check the session. Configure the service with the project URL, public key and server key listed below. Keep these values outside the guest. Only confirmed accounts can start a run. The service accepts Free questions only. The [shared limits](../../docs/question-access.md) apply to examples, custom inputs, tests and submissions. The service returns HTTP 429 when it cannot reserve capacity.
+The example service uses Supabase Auth to check the session. Configure the service with the project URL, public key and server key listed below. Keep these values outside the guest. Only confirmed accounts can start a run. The database checks the current question tier and subscription before it reserves a new run. The [shared limits](../../docs/question-access.md) apply to examples, custom inputs, tests and submissions. The service returns HTTP 429 when it cannot reserve capacity.
 
 Authenticated submissions use the Supabase `code-runs` function. A worker leases each job from Postgres. Both paths use the [Firecracker case runner](firecracker/README.md). The worker compares results with expected values outside the guest. It advertises each of the eight languages only after its startup check passes. The browser has no local execution fallback.
 
@@ -40,9 +40,17 @@ The image runs as user 65532. The worker needs outbound access to the Supabase p
 
 ## Recover a direct example result
 
-Keep execution disabled while you apply the [migration](../../supabase/migrations/20261212141925_example_receipts.sql).
+Disable new runs before you update the example service.
+Apply the [receipt migration](../../supabase/migrations/20261212141925_example_receipts.sql) and [question access migration](../../supabase/migrations/20261212183130_example_question_access.sql) in order with their prerequisites.
+Deploy the matching private question files on the judge. Use the same catalog revision for the website and the database.
+Retire earlier service instances before you change any question tier.
 Configure the shared key first. Update all private API instances, then the gateway, then the website.
 Older clients can still run without a request ID. Each accepted request from these clients counts as a new start.
+
+The service calls `iwb_admit_example` for both worked examples and custom input.
+The service supplies the verified account ID and the question ID. The browser cannot select its plan.
+A denied run returns HTTP 403 with `question_access_required`. It consumes no start or guest time.
+After a plan change, the owner can still retrieve an unexpired result with the original request.
 
 The website sends a UUID in `Idempotency-Key`. Postgres reserves capacity and records the ID in one transaction.
 Each record belongs to one verified account. Its digest covers the question file and the exact request bytes.

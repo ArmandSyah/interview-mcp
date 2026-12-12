@@ -82,8 +82,14 @@ export async function onRequest({ request, env, data }) {
     });
     if (response.status === 202)
       return Response.json({ state: "pending" }, { status: 202, headers });
+    if (response.status === 403) {
+      const denial = await response.json().catch(() => null);
+      if (denial?.error === "question_access_required")
+        return Response.json({ error: "question_access_required" }, { status: 403, headers });
+      return failure(403);
+    }
     if (!response.ok)
-      return failure([401, 403, 409, 410, 413, 415, 422, 429].includes(response.status) ? response.status : 503);
+      return failure([401, 409, 410, 413, 415, 422, 429].includes(response.status) ? response.status : 503);
     if (
       response.status !== 200 ||
       response.headers.get("Content-Type")?.split(";")[0] !== "application/json"

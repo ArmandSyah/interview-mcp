@@ -1777,6 +1777,73 @@ def _claim_example(database: Database, request, *, owner=ALICE, digest="a" * 64,
     )
 
 
+def test_direct_examples_check_current_tier_before_charging(database: Database):
+    question = "0002-peak-signal-window"
+    key = uuid4()
+
+    def claim(*, owner=ALICE, request=key, retry=False, problem=question):
+        fields = f"'{request}','{'b' * 64}'" if request else "null,null"
+        return json.loads(
+            database.sql(
+                "set role service_role; select public.iwb_admit_example("
+                f"'{owner}','{problem}',{fields},{retry})"
+            )
+        )
+
+    def set_tier(tier):
+        database.sql(
+            f"update iwb_private.question_access set tier='{tier}' "
+            f"where kind='coding' and problem_id='{question}'"
+        )
+
+    for role in ("anon", "authenticated"):
+        assert "permission denied" in database.sql(
+            f"set role {role}; "
+            f"select public.iwb_admit_example('{ALICE}','{question}',null,null,false)",
+            success=False,
+        )
+    forbidden = {"state": "forbidden"}
+    assert claim(problem="missing") == forbidden
+    assert claim(problem="design-link-aliases") == forbidden
+    set_tier("pro")
+    try:
+        assert claim() == claim(request=None) == forbidden
+        database.bind()
+        apply(database)
+        assert claim() == forbidden  # Sandbox billing does not grant a live subscription.
+        assert database.sql("select count(*) from iwb_private.compute_starts") == "0"
+        database.bind(mode="live")
+        database.call("apply_event", mode="live", **event())
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            replies = list(pool.map(lambda _: claim(), range(4)))
+        assert sorted(item["state"] for item in replies) == ["accepted"] + ["pending"] * 3
+        [slot] = [item["reservation"] for item in replies if item["state"] == "accepted"]
+        assert (
+            database.sql(
+                "set role service_role; "
+                f"select public.iwb_complete_example('{ALICE}','{slot}','ciphertext')"
+            )
+            == "t"
+        )
+        assert claim(request=uuid4()) == {"state": "capacity"}
+        database.call(
+            "apply_event",
+            mode="live",
+            **event(
+                status="canceled",
+                occurred_at="2030-01-02T00:00:00Z",
+                current_period_end="2020-01-01T00:00:00Z",
+            ),
+        )
+        assert claim(request=uuid4()) == claim(request=None) == forbidden
+        assert claim(owner=BOB) == forbidden
+        assert claim(retry=True) == claim() == {"state": "ready", "sealed": "ciphertext"}
+        assert database.sql("select count(*) from iwb_private.compute_starts") == "1"
+    finally:
+        set_tier("free")
+    assert claim(owner=BOB, request=None)["state"] == "accepted"
+
+
 def test_direct_request_retries_across_instances(database: Database):
     request = uuid4()
     with ThreadPoolExecutor(max_workers=8) as pool:

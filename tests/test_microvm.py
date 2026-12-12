@@ -97,8 +97,8 @@ def test_all_published_harnesses():
     assert set(EXTENSIONS) == launch.LANGUAGES == set(guest.COMMANDS) == set(worker.PROBES)
     catalog = json.loads((examples.QUESTIONS.parent / "catalog.json").read_bytes())
     assert {
-        q["id"] for q in catalog if examples.ACCESS[q["id"]] == "free"
-    } == examples.PUBLIC_PROBLEMS
+        q["id"] for q in catalog if examples.ACCESS[q["id"]] in ("free", "pro")
+    } == examples.EXAMPLE_QUESTIONS
     for path in examples.QUESTIONS.glob("*.json"):
         question = json.loads(path.read_bytes())
         signature = signature_from_python(question["starters"]["python"])
@@ -235,6 +235,7 @@ def test_no_local_execution_in_web_build():
         ("expired", 401),
         ("anonymous", 403),
         ("unconfirmed", 403),
+        ("forbidden", 403),
         ("exhausted", 429),
         ("seconds_limit", 429),
         ("seconds_error", 503),
@@ -271,13 +272,21 @@ def test_example_admission(asyncio_wakeup, monkeypatch, scenario, status):
                 },
             )
         assert request.headers["authorization"] == "Bearer server"
-        if path.endswith("iwb_reserve_examples"):
-            assert json.loads(request.content) == {"user_id": owner}
+        if path.endswith("iwb_admit_example"):
+            assert json.loads(request.content) == {
+                "candidate": owner,
+                "question_id": "0002-peak-signal-window",
+                "request_key": None,
+                "digest": None,
+                "retry_only": False,
+            }
+            if scenario == "forbidden":
+                return httpx.Response(200, json={"state": "forbidden"})
             if scenario == "unavailable":
                 return httpx.Response(503)
             if scenario == "exhausted":
-                return httpx.Response(200, content="null")
-            return httpx.Response(200, json=reservation)
+                return httpx.Response(200, json={"state": "capacity"})
+            return httpx.Response(200, json={"state": "accepted", "reservation": reservation})
         if path.endswith("iwb_reserve_guest_seconds"):
             assert json.loads(request.content) == {
                 "kind": "examples",
@@ -317,6 +326,10 @@ def test_example_admission(asyncio_wakeup, monkeypatch, scenario, status):
     }
     response = _gateway_client(monkeypatch, "session").post("/api/examples", json=body)
     assert response.status_code == status, (scenario, calls, response.text)
+    if status == 403:
+        assert response.json() == {
+            "error": "question_access_required" if scenario == "forbidden" else "admission_denied"
+        }
     if scenario == "disabled":
         assert calls == []
     if status == 429:
@@ -324,7 +337,7 @@ def test_example_admission(asyncio_wakeup, monkeypatch, scenario, status):
     if scenario in ("accepted", "guest_error"):
         assert calls == [
             "/auth/v1/user",
-            "/rest/v1/rpc/iwb_reserve_examples",
+            "/rest/v1/rpc/iwb_admit_example",
             "/rest/v1/rpc/iwb_reserve_guest_seconds",
             "guest",
             "/rest/v1/rpc/iwb_finish_examples",
@@ -374,9 +387,7 @@ def test_cancelled_request_keeps_active_slot_until_expiry(monkeypatch, keyed):
             )
         if request.url.path.endswith("iwb_reserve_guest_seconds"):
             return httpx.Response(200, json=True)
-        if keyed:
-            return httpx.Response(200, json={"state": "accepted", "reservation": str(uuid4())})
-        return httpx.Response(200, json=str(uuid4()))
+        return httpx.Response(200, json={"state": "accepted", "reservation": str(uuid4())})
 
     original = httpx.AsyncClient
     monkeypatch.setattr(
@@ -395,14 +406,13 @@ def test_cancelled_request_keeps_active_slot_until_expiry(monkeypatch, keyed):
 
     async def cancel():
         with pytest.raises(asyncio.CancelledError):
-            async with examples.admission("Bearer session", receipt, 1):
+            async with examples.admission("Bearer session", receipt, 1, "0002-peak-signal-window"):
                 raise asyncio.CancelledError
 
     asyncio.run(cancel())
-    rpc = "iwb_claim_example" if keyed else "iwb_reserve_examples"
     assert calls == [
         "/auth/v1/user",
-        "/rest/v1/rpc/" + rpc,
+        "/rest/v1/rpc/iwb_admit_example",
         "/rest/v1/rpc/iwb_reserve_guest_seconds",
     ]
 
@@ -440,9 +450,10 @@ def test_example_replay_checks_identity_revision_and_exact_payload(
         assert data["candidate"] == owner
         for private in (b"private draft", b"private stdout", b"900719925474099", b"user-session"):
             assert private not in request.content
-        if request.url.path.endswith("/iwb_claim_example"):
+        if request.url.path.endswith("/iwb_admit_example"):
             claims.append(data)
-            assert set(data) == {"candidate", "request_key", "digest", "retry_only"}
+            assert set(data) == {"candidate", "question_id", "request_key", "digest", "retry_only"}
+            assert data["question_id"] == question
             reply = {"state": state}
             if state == "accepted":
                 reply["reservation"] = slot
@@ -533,6 +544,7 @@ def test_example_replay_checks_identity_revision_and_exact_payload(
     assert len({claim["digest"] for claim in claims}) == 5
     (tmp_path / filename).write_bytes(revision)
     for state, expected in (
+        ("forbidden", 403),
         ("pending", 202),
         ("capacity", 429),
         ("expired", 410),

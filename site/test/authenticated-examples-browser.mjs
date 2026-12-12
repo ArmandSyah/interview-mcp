@@ -27,7 +27,7 @@ try {
   page.setDefaultTimeout(10000);
   const queued = [];
   const requests = [], retries = [], errors = [], modules = new Set();
-  let status = 200, signIns = 0, examples = true, latest = null;
+  let status = 200, denial = "admission_denied", signIns = 0, examples = true, latest = null;
   page.on("pageerror", error => errors.push(error.stack));
   const respond = async route => {
     const request = route.request();
@@ -53,7 +53,8 @@ try {
           method: request.method(), authorization: request.headers().authorization,
           body: request.postDataJSON(),
         });
-        if (status !== 200) return json({error: "admission_denied"}, status);
+        if (status !== 200) return json({error: denial}, status);
+        if (request.postDataJSON().customInput) return json({questionId, language:"python", cases:[{actual:8}]});
         return json({questionId, language:"python", cases:[{actual:8},{actual:-13},{actual:10}]});
       }
       if (request.method() === "GET") {
@@ -187,6 +188,35 @@ try {
   await page.getByText("1 of 3 examples passed", {exact:true}).waitFor();
   assert.deepEqual(requests.slice(3), [expected, expected]);
   assert.deepEqual(retries[4], {id:retries[3].id, retry:"1"});
+
+  // Access can expire while the same signed-in user has this question open.
+  const custom = page.locator("#custom-case");
+  await custom.locator("summary").first().click();
+  async function runCustom() {
+    await page.clock.fastForward(5000);
+    await button("Run custom input").click();
+    await button("Run in isolated VM").click();
+  }
+  await runCustom();
+  await custom.getByText("Custom run complete.").waitFor();
+  const stored = () => page.evaluate(id => localStorage.getItem("interview-workbench:practice:v1:" + id + "/python"), questionId);
+  const saved = await stored();
+  assert.equal(JSON.parse(saved).customRun.output, "8");
+  status = 403;
+  denial = "question_access_required";
+  const advice = /examples or custom input.*Pro plan.*Free question/;
+  await page.clock.fastForward(5000);
+  await runExamples();
+  await page.locator("#feedback").getByRole("alert").filter({hasText:advice}).waitFor();
+  await runCustom();
+  await custom.getByRole("status").filter({hasText:advice}).waitFor();
+  await page.getByText("1 of 3 examples passed", {exact:true}).waitFor();
+  await custom.locator(".custom-result").getByText("8", {exact:true}).waitFor();
+  assert.equal(await stored(), saved);
+  assert.equal(await editor.inputValue(), code);
+  assert.equal(signIns, 1);
+  assert.equal(await button("Run examples").isEnabled(), true);
+
   for (const file of ["hosted-coach.js", "hosted-session.js", "runner/index.mjs", "submission.mjs"])
     assert.ok(modules.has(new URL("practice/" + file, root).pathname), "Missing built module " + file);
   // A new context reopens the saved draft with the browser's real performance API.
@@ -230,7 +260,7 @@ try {
   assert.equal(await results.getByRole("button", {name:/Go to line/}).count(), 0);
   assert.equal(queued.length, 1, "Viewing a saved error must not resubmit code");
   assert.deepEqual(errors, []);
-  console.log("Signed-out denial, SDK sign-in, bearer token, repeat guard, 401/403, retry across reload and saved draft passed.");
+  console.log("Signed-out denial, SDK sign-in, bearer token, repeat guard, 401/403, retry across reload, and saved work after question access expires passed.");
 } finally {
   await browser.close();
 }
