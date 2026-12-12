@@ -1,0 +1,99 @@
+{
+  "id": "0377-count-set-bits",
+  "title": "Count Set Bits",
+  "difficulty": "Easy",
+  "topics": [
+    "bit-manipulation",
+    "population-count"
+  ],
+  "description": "Return the number of ones in the binary representation of the nonnegative integer `n`.",
+  "constraints": [
+    "0 ≤ n < 2³¹"
+  ],
+  "examples": [
+    {
+      "input": "n=22",
+      "output": "3",
+      "explanation": "The binary form of 22 is 10110, which has three ones."
+    },
+    {
+      "input": "n=64",
+      "output": "1",
+      "explanation": "The only one in 1000000 is the leftmost bit."
+    },
+    {
+      "input": "n=0",
+      "output": "0",
+      "explanation": "Zero has no set bits."
+    }
+  ],
+  "entrypoint": "count_set_bits",
+  "params": [
+    {
+      "name": "n",
+      "type": "int"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def count_set_bits(n: int) -> int:\n    \"count_set_bits(22) returns 3.\"\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// count_set_bits(22) returns 3.\nlong long count_set_bits(long long n) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// count_set_bits(22) returns 3.\nfunc count_set_bits(n int) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // count_set_bits(22L) returns 3.\n    public static long count_set_bits(long n) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // count_set_bits(22L) returns 3.\n    public static long count_set_bits(long n) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// count_set_bits(22) returns 3.\nfn count_set_bits(n: i64) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// count_set_bits(22) returns 3.\nfunction count_set_bits(n) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// count_set_bits(22) returns 3.\nfunction count_set_bits(n: number): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        22
+      ],
+      "expected": 3
+    },
+    {
+      "input": [
+        64
+      ],
+      "expected": 1
+    },
+    {
+      "input": [
+        0
+      ],
+      "expected": 0
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = count_set_bits(22);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = count_set_bits(64);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = count_set_bits(0);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := count_set_bits(22)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := count_set_bits(64)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := count_set_bits(0)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.count_set_bits(22L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.count_set_bits(64L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.count_set_bits(0L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.count_set_bits(22L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.count_set_bits(64L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.count_set_bits(0L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = count_set_bits(22); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = count_set_bits(64); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = count_set_bits(0); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "Which bit tells you whether a number is odd?",
+    "How can you inspect the next bit after counting the last one?",
+    "Compare a positive integer with the same integer minus one. What happens to the lowest set bit when you take the bitwise AND?"
+  ],
+  "followups": [
+    "How many iterations does your method need for a power of two?",
+    "How would you count the bits that differ between two numbers?"
+  ]
+}

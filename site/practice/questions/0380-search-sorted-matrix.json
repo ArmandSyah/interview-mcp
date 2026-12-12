@@ -1,0 +1,153 @@
+{
+  "id": "0380-search-sorted-matrix",
+  "title": "Search a Matrix With Sorted Rows and Columns",
+  "difficulty": "Medium",
+  "topics": [
+    "matrix",
+    "search",
+    "staircase-search"
+  ],
+  "description": "Return `True` if `target` occurs in `matrix` and `False` otherwise. Each row is sorted from left to right and each column from top to bottom, both in nondecreasing order.",
+  "constraints": [
+    "1 ≤ rows, columns ≤ 500",
+    "Every row has the same number of columns.",
+    "−10⁹ ≤ matrix[i][j], target ≤ 10⁹",
+    "Use O(rows + columns) time."
+  ],
+  "examples": [
+    {
+      "input": "matrix=[[1, 6, 9], [3, 7, 12], [8, 10, 15]], target=3",
+      "output": "True",
+      "explanation": "The first entry of the second row is 3. A row can start below the last value of the previous row."
+    },
+    {
+      "input": "matrix=[[1, 6, 9], [3, 7, 12], [8, 10, 15]], target=5",
+      "output": "False",
+      "explanation": "The first column goes from 3 to 8, and all entries in the other columns are at least 6."
+    },
+    {
+      "input": "matrix=[[-4, -4, 0], [0, 2, 2]], target=-4",
+      "output": "True",
+      "explanation": "The first row contains two copies of −4. One match is enough."
+    }
+  ],
+  "entrypoint": "matrix_contains",
+  "params": [
+    {
+      "name": "matrix",
+      "type": "list[list[int]]"
+    },
+    {
+      "name": "target",
+      "type": "int"
+    }
+  ],
+  "returns": "bool",
+  "starters": {
+    "python": "def matrix_contains(matrix: list[list[int]], target: int) -> bool:\n    \"matrix_contains([[1, 6, 9], [3, 7, 12], [8, 10, 15]], 3) returns True.\"\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// matrix_contains(std::vector<std::vector<long long>>{std::vector<long long>{1, 6, 9}, std::vector<long long>{3, 7, 12}, std::vector<long long>{8, 10, 15}}, 3) returns true.\nbool matrix_contains(std::vector<std::vector<long long>> matrix, long long target) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// matrix_contains([][]int{[]int{1, 6, 9}, []int{3, 7, 12}, []int{8, 10, 15}}, 3) returns true.\nfunc matrix_contains(matrix [][]int, target int) bool {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // matrix_contains(new long[][]{new long[]{1L, 6L, 9L}, new long[]{3L, 7L, 12L}, new long[]{8L, 10L, 15L}}, 3L) returns true.\n    public static boolean matrix_contains(long[][] matrix, long target) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // matrix_contains(new long[][]{new long[]{1L, 6L, 9L}, new long[]{3L, 7L, 12L}, new long[]{8L, 10L, 15L}}, 3L) returns true.\n    public static bool matrix_contains(long[][] matrix, long target) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// matrix_contains(vec![vec![1, 6, 9], vec![3, 7, 12], vec![8, 10, 15]], 3) returns true.\nfn matrix_contains(matrix: Vec<Vec<i64>>, target: i64) -> bool {\n    todo!()\n}\n",
+    "javascript": "// matrix_contains([[1, 6, 9], [3, 7, 12], [8, 10, 15]], 3) returns true.\nfunction matrix_contains(matrix, target) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// matrix_contains([[1, 6, 9], [3, 7, 12], [8, 10, 15]], 3) returns true.\nfunction matrix_contains(matrix: number[][], target: number): boolean {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          [
+            1,
+            6,
+            9
+          ],
+          [
+            3,
+            7,
+            12
+          ],
+          [
+            8,
+            10,
+            15
+          ]
+        ],
+        3
+      ],
+      "expected": true
+    },
+    {
+      "input": [
+        [
+          [
+            1,
+            6,
+            9
+          ],
+          [
+            3,
+            7,
+            12
+          ],
+          [
+            8,
+            10,
+            15
+          ]
+        ],
+        5
+      ],
+      "expected": false
+    },
+    {
+      "input": [
+        [
+          [
+            -4,
+            -4,
+            0
+          ],
+          [
+            0,
+            2,
+            2
+          ]
+        ],
+        -4
+      ],
+      "expected": true
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\nvoid print(bool value) { std::cout << (value ? \"true\" : \"false\"); }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = matrix_contains(std::vector<std::vector<long long>>{std::vector<long long>{1, 6, 9}, std::vector<long long>{3, 7, 12}, std::vector<long long>{8, 10, 15}}, 3);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = matrix_contains(std::vector<std::vector<long long>>{std::vector<long long>{1, 6, 9}, std::vector<long long>{3, 7, 12}, std::vector<long long>{8, 10, 15}}, 5);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = matrix_contains(std::vector<std::vector<long long>>{std::vector<long long>{-4, -4, 0}, std::vector<long long>{0, 2, 2}}, -4);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := matrix_contains([][]int{[]int{1, 6, 9}, []int{3, 7, 12}, []int{8, 10, 15}}, 3)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := matrix_contains([][]int{[]int{1, 6, 9}, []int{3, 7, 12}, []int{8, 10, 15}}, 5)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := matrix_contains([][]int{[]int{-4, -4, 0}, []int{0, 2, 2}}, -4)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n\n    static String json(Object value) {\n        if (value == null) return \"null\";\n        if (value instanceof String) {\n            StringBuilder text = new StringBuilder(\"\\\"\");\n            for (char c : ((String)value).toCharArray()) {\n                if (c == '\"' || c == '\\\\') text.append('\\\\').append(c);\n                else if (c < 32) text.append(String.format(\"\\\\u%04x\", (int)c));\n                else text.append(c);\n            }\n            return text.append('\"').toString();\n        }\n        if (!value.getClass().isArray()) return value.toString();\n        StringJoiner parts = new StringJoiner(\",\", \"[\", \"]\");\n        for (int i = 0; i < java.lang.reflect.Array.getLength(value); i++)\n            parts.add(json(java.lang.reflect.Array.get(value, i)));\n        return parts.toString();\n    }\n    public static void main(String[] args) {\n        { String result = String.valueOf(json(Solution.matrix_contains(new long[][]{new long[]{1L, 6L, 9L}, new long[]{3L, 7L, 12L}, new long[]{8L, 10L, 15L}}, 3L)));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(json(Solution.matrix_contains(new long[][]{new long[]{1L, 6L, 9L}, new long[]{3L, 7L, 12L}, new long[]{8L, 10L, 15L}}, 5L)));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(json(Solution.matrix_contains(new long[][]{new long[]{-4L, -4L, 0L}, new long[]{0L, 2L, 2L}}, -4L)));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n\n        if (value is bool) return (bool)value ? \"true\" : \"false\";\n        if (value is string) {\n            var text = new System.Text.StringBuilder(\"\\\"\");\n            foreach (char c in (string)value) {\n                if (c == '\"' || c == '\\\\') text.Append('\\\\').Append(c);\n                else if (c < 32) text.Append(\"\\\\u\").Append(((int)c).ToString(\"x4\"));\n                else text.Append(c);\n            }\n            return text.Append('\"').ToString();\n        }\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.matrix_contains(new long[][]{new long[]{1L, 6L, 9L}, new long[]{3L, 7L, 12L}, new long[]{8L, 10L, 15L}}, 3L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.matrix_contains(new long[][]{new long[]{1L, 6L, 9L}, new long[]{3L, 7L, 12L}, new long[]{8L, 10L, 15L}}, 5L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.matrix_contains(new long[][]{new long[]{-4L, -4L, 0L}, new long[]{0L, 2L, 2L}}, -4L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = matrix_contains(vec![vec![1, 6, 9], vec![3, 7, 12], vec![8, 10, 15]], 3); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{}\", result.to_string()); }\n    { let result = matrix_contains(vec![vec![1, 6, 9], vec![3, 7, 12], vec![8, 10, 15]], 5); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{}\", result.to_string()); }\n    { let result = matrix_contains(vec![vec![-4, -4, 0], vec![0, 2, 2]], -4); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{}\", result.to_string()); }\n}\n"
+    ]
+  },
+  "hints": [
+    "At which corner are the values smaller in one direction and larger in the other?",
+    "Compare the top-right value with the target. Which values can you rule out if that value is too large?",
+    "When the value is too small, discard its row. Otherwise, after checking for a match, discard its column."
+  ],
+  "followups": [
+    "Could you start at the bottom-left corner instead?",
+    "How would you count entries that are at most the target?"
+  ]
+}

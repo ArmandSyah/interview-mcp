@@ -1,0 +1,164 @@
+{
+  "id": "0375-spiral-order",
+  "title": "Read a Matrix in Spiral Order",
+  "difficulty": "Medium",
+  "topics": [
+    "matrix",
+    "simulation",
+    "shrinking-boundaries"
+  ],
+  "description": "Return the elements of `matrix` in a clockwise spiral. Start in the top-left corner and move right along the first row. Each time you reach an edge or a cell you already visited, turn clockwise.",
+  "constraints": [
+    "1 ≤ rows, columns ≤ 100",
+    "Every row has the same number of columns.",
+    "−10⁹ ≤ matrix[i][j] ≤ 10⁹"
+  ],
+  "examples": [
+    {
+      "input": "matrix=[[4, 8, 1], [2, 7, 5], [6, 3, 9]]",
+      "output": "[4, 8, 1, 5, 9, 3, 6, 2, 7]",
+      "explanation": "Follow the outer edge from 4 through 2. The center value, 7, comes last."
+    },
+    {
+      "input": "matrix=[[2, 5, 8, 6], [9, 4, 7, 1]]",
+      "output": "[2, 5, 8, 6, 1, 7, 4, 9]",
+      "explanation": "Read the first row from left to right and the second from right to left."
+    },
+    {
+      "input": "matrix=[[7], [4], [2]]",
+      "output": "[7, 4, 2]",
+      "explanation": "The matrix has one column, so the spiral goes straight down."
+    }
+  ],
+  "entrypoint": "spiral_order",
+  "params": [
+    {
+      "name": "matrix",
+      "type": "list[list[int]]"
+    }
+  ],
+  "returns": "list[int]",
+  "starters": {
+    "python": "def spiral_order(matrix: list[list[int]]) -> list[int]:\n    \"spiral_order([[4, 8, 1], [2, 7, 5], [6, 3, 9]]) returns [4, 8, 1, 5, 9, 3, 6, 2, 7].\"\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// spiral_order(std::vector<std::vector<long long>>{std::vector<long long>{4, 8, 1}, std::vector<long long>{2, 7, 5}, std::vector<long long>{6, 3, 9}}) returns [4, 8, 1, 5, 9, 3, 6, 2, 7].\nstd::vector<long long> spiral_order(std::vector<std::vector<long long>> matrix) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// spiral_order([][]int{[]int{4, 8, 1}, []int{2, 7, 5}, []int{6, 3, 9}}) returns [4, 8, 1, 5, 9, 3, 6, 2, 7].\nfunc spiral_order(matrix [][]int) []int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // spiral_order(new long[][]{new long[]{4L, 8L, 1L}, new long[]{2L, 7L, 5L}, new long[]{6L, 3L, 9L}}) returns [4, 8, 1, 5, 9, 3, 6, 2, 7].\n    public static long[] spiral_order(long[][] matrix) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // spiral_order(new long[][]{new long[]{4L, 8L, 1L}, new long[]{2L, 7L, 5L}, new long[]{6L, 3L, 9L}}) returns [4, 8, 1, 5, 9, 3, 6, 2, 7].\n    public static long[] spiral_order(long[][] matrix) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// spiral_order(vec![vec![4, 8, 1], vec![2, 7, 5], vec![6, 3, 9]]) returns [4, 8, 1, 5, 9, 3, 6, 2, 7].\nfn spiral_order(matrix: Vec<Vec<i64>>) -> Vec<i64> {\n    todo!()\n}\n",
+    "javascript": "// spiral_order([[4, 8, 1], [2, 7, 5], [6, 3, 9]]) returns [4, 8, 1, 5, 9, 3, 6, 2, 7].\nfunction spiral_order(matrix) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// spiral_order([[4, 8, 1], [2, 7, 5], [6, 3, 9]]) returns [4, 8, 1, 5, 9, 3, 6, 2, 7].\nfunction spiral_order(matrix: number[][]): number[] {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          [
+            4,
+            8,
+            1
+          ],
+          [
+            2,
+            7,
+            5
+          ],
+          [
+            6,
+            3,
+            9
+          ]
+        ]
+      ],
+      "expected": [
+        4,
+        8,
+        1,
+        5,
+        9,
+        3,
+        6,
+        2,
+        7
+      ]
+    },
+    {
+      "input": [
+        [
+          [
+            2,
+            5,
+            8,
+            6
+          ],
+          [
+            9,
+            4,
+            7,
+            1
+          ]
+        ]
+      ],
+      "expected": [
+        2,
+        5,
+        8,
+        6,
+        1,
+        7,
+        4,
+        9
+      ]
+    },
+    {
+      "input": [
+        [
+          [
+            7
+          ],
+          [
+            4
+          ],
+          [
+            2
+          ]
+        ]
+      ],
+      "expected": [
+        7,
+        4,
+        2
+      ]
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = spiral_order(std::vector<std::vector<long long>>{std::vector<long long>{4, 8, 1}, std::vector<long long>{2, 7, 5}, std::vector<long long>{6, 3, 9}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = spiral_order(std::vector<std::vector<long long>>{std::vector<long long>{2, 5, 8, 6}, std::vector<long long>{9, 4, 7, 1}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = spiral_order(std::vector<std::vector<long long>>{std::vector<long long>{7}, std::vector<long long>{4}, std::vector<long long>{2}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := spiral_order([][]int{[]int{4, 8, 1}, []int{2, 7, 5}, []int{6, 3, 9}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := spiral_order([][]int{[]int{2, 5, 8, 6}, []int{9, 4, 7, 1}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := spiral_order([][]int{[]int{7}, []int{4}, []int{2}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.spiral_order(new long[][]{new long[]{4L, 8L, 1L}, new long[]{2L, 7L, 5L}, new long[]{6L, 3L, 9L}})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.spiral_order(new long[][]{new long[]{2L, 5L, 8L, 6L}, new long[]{9L, 4L, 7L, 1L}})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.spiral_order(new long[][]{new long[]{7L}, new long[]{4L}, new long[]{2L}})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.spiral_order(new long[][]{new long[]{4L, 8L, 1L}, new long[]{2L, 7L, 5L}, new long[]{6L, 3L, 9L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.spiral_order(new long[][]{new long[]{2L, 5L, 8L, 6L}, new long[]{9L, 4L, 7L, 1L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.spiral_order(new long[][]{new long[]{7L}, new long[]{4L}, new long[]{2L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = spiral_order(vec![vec![4, 8, 1], vec![2, 7, 5], vec![6, 3, 9]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = spiral_order(vec![vec![2, 5, 8, 6], vec![9, 4, 7, 1]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = spiral_order(vec![vec![7], vec![4], vec![2]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "Which cells remain after you read the outer edge?",
+    "Use the first and last unread row and column to describe the remaining rectangle.",
+    "After each side, move its boundary inward. Check whether a row or column remains before reading the opposite side."
+  ],
+  "followups": [
+    "How would you start at the bottom-right corner and move left?",
+    "Can you generate the values one at a time without storing their positions?"
+  ]
+}

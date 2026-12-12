@@ -1,0 +1,288 @@
+{
+  "id": "0375-spiral-order",
+  "difficulty": "medium",
+  "title": "Read a Matrix in Spiral Order",
+  "tags": [
+    "matrix",
+    "simulation"
+  ],
+  "pattern_tags": [
+    "shrinking-boundaries"
+  ],
+  "description_md": "Return the elements of `matrix` in a clockwise spiral. Start in the top-left corner and move right along the first row. Each time you reach an edge or a cell you already visited, turn clockwise.",
+  "constraints": [
+    "1 ≤ rows, columns ≤ 100",
+    "Every row has the same number of columns.",
+    "−10⁹ ≤ matrix[i][j] ≤ 10⁹"
+  ],
+  "examples": [
+    {
+      "input": "matrix=[[4, 8, 1], [2, 7, 5], [6, 3, 9]]",
+      "output": "[4, 8, 1, 5, 9, 3, 6, 2, 7]",
+      "explanation": "Follow the outer edge from 4 through 2. The center value, 7, comes last."
+    },
+    {
+      "input": "matrix=[[2, 5, 8, 6], [9, 4, 7, 1]]",
+      "output": "[2, 5, 8, 6, 1, 7, 4, 9]",
+      "explanation": "Read the first row from left to right and the second from right to left."
+    },
+    {
+      "input": "matrix=[[7], [4], [2]]",
+      "output": "[7, 4, 2]",
+      "explanation": "The matrix has one column, so the spiral goes straight down."
+    }
+  ],
+  "starter_code": {
+    "python": "def spiral_order(matrix: list[list[int]]) -> list[int]:\n    \"spiral_order([[4, 8, 1], [2, 7, 5], [6, 3, 9]]) returns [4, 8, 1, 5, 9, 3, 6, 2, 7].\"\n    pass\n"
+  },
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            [
+              4,
+              8,
+              1
+            ],
+            [
+              2,
+              7,
+              5
+            ],
+            [
+              6,
+              3,
+              9
+            ]
+          ]
+        ],
+        "expected": [
+          4,
+          8,
+          1,
+          5,
+          9,
+          3,
+          6,
+          2,
+          7
+        ]
+      },
+      {
+        "input": [
+          [
+            [
+              2,
+              5,
+              8,
+              6
+            ],
+            [
+              9,
+              4,
+              7,
+              1
+            ]
+          ]
+        ],
+        "expected": [
+          2,
+          5,
+          8,
+          6,
+          1,
+          7,
+          4,
+          9
+        ]
+      },
+      {
+        "input": [
+          [
+            [
+              7
+            ],
+            [
+              4
+            ],
+            [
+              2
+            ]
+          ]
+        ],
+        "expected": [
+          7,
+          4,
+          2
+        ]
+      },
+      {
+        "input": [
+          [
+            [
+              3
+            ]
+          ]
+        ],
+        "expected": [
+          3
+        ]
+      },
+      {
+        "input": [
+          [
+            [
+              1,
+              1,
+              2,
+              1
+            ]
+          ]
+        ],
+        "expected": [
+          1,
+          1,
+          2,
+          1
+        ]
+      },
+      {
+        "input": [
+          [
+            [
+              6,
+              -4
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              3,
+              -1
+            ]
+          ]
+        ],
+        "expected": [
+          6,
+          -4,
+          1,
+          -1,
+          3,
+          0
+        ]
+      },
+      {
+        "input": [
+          [
+            [
+              1,
+              2,
+              3,
+              4
+            ],
+            [
+              5,
+              6,
+              7,
+              8
+            ],
+            [
+              9,
+              10,
+              11,
+              12
+            ],
+            [
+              13,
+              14,
+              15,
+              16
+            ]
+          ]
+        ],
+        "expected": [
+          1,
+          2,
+          3,
+          4,
+          8,
+          12,
+          16,
+          15,
+          14,
+          13,
+          9,
+          5,
+          6,
+          7,
+          11,
+          10
+        ]
+      },
+      {
+        "input": [
+          [
+            [
+              1,
+              2,
+              3
+            ],
+            [
+              4,
+              5,
+              6
+            ],
+            [
+              7,
+              8,
+              9
+            ],
+            [
+              10,
+              11,
+              12
+            ]
+          ]
+        ],
+        "expected": [
+          1,
+          2,
+          3,
+          6,
+          9,
+          12,
+          11,
+          10,
+          7,
+          4,
+          5,
+          8
+        ]
+      }
+    ]
+  },
+  "fallback_hints": [
+    "Which cells remain after you read the outer edge?",
+    "Use the first and last unread row and column to describe the remaining rectangle.",
+    "After each side, move its boundary inward. Check whether a row or column remains before reading the opposite side."
+  ],
+  "common_mistakes": [
+    "Reading corner cells twice",
+    "Repeating the final row or column",
+    "Using a cell value to check whether a position has been visited"
+  ],
+  "follow_up_questions": [
+    "How would you start at the bottom-right corner and move left?",
+    "Can you generate the values one at a time without storing their positions?"
+  ],
+  "canonical_solution_md": "Track the top, right, bottom and left sides of the unread rectangle. Read each side in clockwise order. Move the boundary inward as soon as you finish its side to exclude both corners from later visits.\n\nStop when the row or column bounds cross. Each cell appears once, so an m by n matrix takes O(m × n) time. The four boundaries use O(1) extra space outside the output.",
+  "suboptimal_solutions": [
+    {
+      "name": "Keep a second grid of visited cells",
+      "complexity": "O(m × n) extra space",
+      "description": "Four boundaries describe the remaining rectangle without one flag per cell."
+    }
+  ]
+}

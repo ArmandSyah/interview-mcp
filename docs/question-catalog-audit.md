@@ -1,6 +1,6 @@
 # Question catalog audit · 12 December 2026
 
-The default coding library shows **362 distinct tasks**. Select **Show variants** to browse all 372 questions.
+The default coding library shows **370 distinct tasks**. Select **Show variants** to browse all 380 questions.
 Search by ID or title to find any question. Topic and practice status filters include variants.
 Each variant links to its main question in the library. Each question keeps its original ID, drafts, grades and links.
 The change does not modify a question contract or require a new grading run.
@@ -15,17 +15,17 @@ A task groups questions with the same required result, key constraint and reason
 A pattern is the first pattern tag, with [aliases for related labels](../shared/coaching/catalog.ts).
 Questions can share a pattern and still require different decisions.
 
-The comparison uses the same 372 starting questions for both recommendation rules.
+The comparison uses the same 380 starting questions for both recommendation rules.
 The earlier rule counted shared tags and broke ties by question ID.
 The new rule excludes the same task and prefers a different pattern within a shared topic.
 
 | Path | Adjacent pairs before → after | Same task before → after | Same pattern before → after |
 | --- | ---: | ---: | ---: |
-| One recommendation per coding question | 372 → 372 | 7 (1.9%) → 0 | 125 (33.6%) → 0 |
-| Default library in catalog order | 371 → 361 | 0 → 0 | 1 → 0 |
-| Easy | 17 → 17 | 0 → 0 | 0 → 0 |
-| Medium | 324 → 315 | 0 → 0 | 0 → 0 |
-| Hard | 28 → 27 | 0 → 0 | 0 → 0 |
+| One recommendation per coding question | 380 → 380 | 7 (1.8%) → 0 | 125 (32.9%) → 0 |
+| Default library in catalog order | 379 → 369 | 0 → 0 | 1 → 0 |
+| Easy | 20 → 20 | 0 → 0 | 0 → 0 |
+| Medium | 328 → 319 | 0 → 0 | 0 → 0 |
+| Hard | 29 → 28 | 0 → 0 | 0 → 0 |
 | Focused sliding windows | 28 → 28 | 0 → 0 | 9 → 9 |
 | Focused linked lists | 14 → 14 | 0 → 0 | 7 → 7 |
 | Focused binary search | 27 → 27 | 0 → 0 | 11 → 11 |
@@ -55,9 +55,14 @@ Some similar questions need separate entries. In 0006 a badge can only be spent.
 Question 0139 returns bridge endpoints. Question 0277 returns edge indices and requires parallel edges to remain distinct.
 Question 0041 allows immediate lane reuse. Question 0168 adds a cooldown that changes the answer for touching reservations.
 
+The [eight additions from 0373 to 0380](coding-question-sources.md) fill separate gaps.
+Question 0376 finds a contiguous palindrome. Question 0095 asks whether one deletion can make the entire string a palindrome.
+Question 0378 measures water above bars. Question 0162 asks for a rectangle below their tops.
+Question 0380 uses both sorted dimensions to find a value. Question 0161 selects an order statistic from independently sorted rows.
+
 ## Coverage and next additions
 
-The bank contains 18 easy, 325 medium and 29 hard coding questions. The distinct list contains 18 easy, 316 medium and 28 hard tasks.
+The bank contains 21 easy, 329 medium and 30 hard coding questions. The distinct list contains 21 easy, 320 medium and 29 hard tasks.
 The [NeetCode 150](https://neetcode.io/practice/practice/neetcode150) lists 28 easy, 101 medium and 21 hard questions.
 The [LeetCode 75 study plan](https://leetcode.com/studyplan/leetcode-75/) provides a smaller interview path.
 
@@ -80,7 +85,7 @@ python -m pytest tests/test_browser_catalog.py
 The audit compares exact texts, title words and adjacent word pairs in descriptions.
 The similarity score divides the number of shared terms by the number of distinct terms across both questions.
 The script lists the ten closest pairs for each field. It never classifies a pair automatically.
-All coding titles and descriptions are distinct as written. All 806 worked results match grading cases.
+All coding titles and descriptions are distinct as written. All 830 worked results match grading cases.
 Every coding description names at least one input. This check cannot verify that every opening sentence fits the task.
 
 The 139 system design questions have unique titles and descriptions.

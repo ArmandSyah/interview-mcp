@@ -1,0 +1,201 @@
+{
+  "id": "0380-search-sorted-matrix",
+  "difficulty": "medium",
+  "title": "Search a Matrix With Sorted Rows and Columns",
+  "tags": [
+    "matrix",
+    "search"
+  ],
+  "pattern_tags": [
+    "staircase-search"
+  ],
+  "description_md": "Return `True` if `target` occurs in `matrix` and `False` otherwise. Each row is sorted from left to right and each column from top to bottom, both in nondecreasing order.",
+  "constraints": [
+    "1 ≤ rows, columns ≤ 500",
+    "Every row has the same number of columns.",
+    "−10⁹ ≤ matrix[i][j], target ≤ 10⁹",
+    "Use O(rows + columns) time."
+  ],
+  "examples": [
+    {
+      "input": "matrix=[[1, 6, 9], [3, 7, 12], [8, 10, 15]], target=3",
+      "output": "True",
+      "explanation": "The first entry of the second row is 3. A row can start below the last value of the previous row."
+    },
+    {
+      "input": "matrix=[[1, 6, 9], [3, 7, 12], [8, 10, 15]], target=5",
+      "output": "False",
+      "explanation": "The first column goes from 3 to 8, and all entries in the other columns are at least 6."
+    },
+    {
+      "input": "matrix=[[-4, -4, 0], [0, 2, 2]], target=-4",
+      "output": "True",
+      "explanation": "The first row contains two copies of −4. One match is enough."
+    }
+  ],
+  "starter_code": {
+    "python": "def matrix_contains(matrix: list[list[int]], target: int) -> bool:\n    \"matrix_contains([[1, 6, 9], [3, 7, 12], [8, 10, 15]], 3) returns True.\"\n    pass\n"
+  },
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            [
+              1,
+              6,
+              9
+            ],
+            [
+              3,
+              7,
+              12
+            ],
+            [
+              8,
+              10,
+              15
+            ]
+          ],
+          3
+        ],
+        "expected": true
+      },
+      {
+        "input": [
+          [
+            [
+              1,
+              6,
+              9
+            ],
+            [
+              3,
+              7,
+              12
+            ],
+            [
+              8,
+              10,
+              15
+            ]
+          ],
+          5
+        ],
+        "expected": false
+      },
+      {
+        "input": [
+          [
+            [
+              -4,
+              -4,
+              0
+            ],
+            [
+              0,
+              2,
+              2
+            ]
+          ],
+          -4
+        ],
+        "expected": true
+      },
+      {
+        "input": [
+          [
+            [
+              12
+            ]
+          ],
+          12
+        ],
+        "expected": true
+      },
+      {
+        "input": [
+          [
+            [
+              12
+            ]
+          ],
+          13
+        ],
+        "expected": false
+      },
+      {
+        "input": [
+          [
+            [
+              1
+            ],
+            [
+              3
+            ],
+            [
+              4
+            ]
+          ],
+          0
+        ],
+        "expected": false
+      },
+      {
+        "input": [
+          [
+            [
+              2,
+              3,
+              7
+            ]
+          ],
+          7
+        ],
+        "expected": true
+      },
+      {
+        "input": [
+          [
+            [
+              1,
+              4
+            ],
+            [
+              2,
+              5
+            ],
+            [
+              3,
+              6
+            ]
+          ],
+          6
+        ],
+        "expected": true
+      }
+    ]
+  },
+  "fallback_hints": [
+    "At which corner are the values smaller in one direction and larger in the other?",
+    "Compare the top-right value with the target. Which values can you rule out if that value is too large?",
+    "When the value is too small, discard its row. Otherwise, after checking for a match, discard its column."
+  ],
+  "common_mistakes": [
+    "Assuming all values in a row precede the values in the next row",
+    "Ignoring duplicates",
+    "Moving diagonally and skipping a possible match"
+  ],
+  "follow_up_questions": [
+    "Could you start at the bottom-left corner instead?",
+    "How would you count entries that are at most the target?"
+  ],
+  "canonical_solution_md": "Start at the top-right corner. Return `True` for a match. If the current value exceeds the target, every entry below it is also too large, so move left. If it is smaller, the rest of its row is also too small, so move down.\n\nEach move removes one row or column from consideration. Return `False` when no cells remain. This takes O(rows + columns) time and O(1) extra space.",
+  "suboptimal_solutions": [
+    {
+      "name": "Search each row separately",
+      "complexity": "O(rows × log columns) time",
+      "description": "Binary search in one row does not use the ordering of the columns."
+    }
+  ]
+}

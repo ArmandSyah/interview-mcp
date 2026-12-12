@@ -1,0 +1,101 @@
+{
+  "id": "0376-longest-palindrome",
+  "title": "Longest Palindromic Substring",
+  "difficulty": "Medium",
+  "topics": [
+    "string",
+    "two-pointers",
+    "expand-around-center"
+  ],
+  "description": "Return the longest contiguous substring of `text` that reads the same forward and backward. If several substrings have the maximum length, return the one that starts first.",
+  "constraints": [
+    "1 ≤ len(text) ≤ 2,000",
+    "The string contains lowercase English letters."
+  ],
+  "examples": [
+    {
+      "input": "text='qnoont'",
+      "output": "'noon'",
+      "explanation": "The two middle o characters form the center of “noon”."
+    },
+    {
+      "input": "text='mapapz'",
+      "output": "'apa'",
+      "explanation": "Both “apa” and “pap” have length 3. The substring “apa” starts one position earlier."
+    },
+    {
+      "input": "text='fox'",
+      "output": "'f'",
+      "explanation": "Each single letter is a palindrome. The first one is “f”."
+    }
+  ],
+  "entrypoint": "longest_palindrome",
+  "params": [
+    {
+      "name": "text",
+      "type": "str"
+    }
+  ],
+  "returns": "str",
+  "starters": {
+    "python": "def longest_palindrome(text: str) -> str:\n    \"longest_palindrome('qnoont') returns 'noon'.\"\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// longest_palindrome(\"qnoont\") returns \"noon\".\nstd::string longest_palindrome(std::string text) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// longest_palindrome(\"qnoont\") returns \"noon\".\nfunc longest_palindrome(text string) string {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // longest_palindrome(\"qnoont\") returns \"noon\".\n    public static String longest_palindrome(String text) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // longest_palindrome(\"qnoont\") returns \"noon\".\n    public static string longest_palindrome(string text) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// longest_palindrome(String::from(\"qnoont\")) returns \"noon\".\nfn longest_palindrome(text: String) -> String {\n    todo!()\n}\n",
+    "javascript": "// longest_palindrome(\"qnoont\") returns \"noon\".\nfunction longest_palindrome(text) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// longest_palindrome(\"qnoont\") returns \"noon\".\nfunction longest_palindrome(text: string): string {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        "qnoont"
+      ],
+      "expected": "noon"
+    },
+    {
+      "input": [
+        "mapapz"
+      ],
+      "expected": "apa"
+    },
+    {
+      "input": [
+        "fox"
+      ],
+      "expected": "f"
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\n\nvoid print(const std::string& text) {\n    const char digits[] = \"0123456789abcdef\";\n    std::cout << '\"';\n    for (unsigned char c : text) {\n        if (c == '\"' || c == '\\\\') std::cout << '\\\\' << c;\n        else if (c < 32) std::cout << \"\\\\u00\" << digits[c >> 4] << digits[c & 15];\n        else std::cout << c;\n    }\n    std::cout << '\"';\n}\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = longest_palindrome(\"qnoont\");\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = longest_palindrome(\"mapapz\");\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = longest_palindrome(\"fox\");\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := longest_palindrome(\"qnoont\")\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := longest_palindrome(\"mapapz\")\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := longest_palindrome(\"fox\")\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n\n    static String json(Object value) {\n        if (value == null) return \"null\";\n        if (value instanceof String) {\n            StringBuilder text = new StringBuilder(\"\\\"\");\n            for (char c : ((String)value).toCharArray()) {\n                if (c == '\"' || c == '\\\\') text.append('\\\\').append(c);\n                else if (c < 32) text.append(String.format(\"\\\\u%04x\", (int)c));\n                else text.append(c);\n            }\n            return text.append('\"').toString();\n        }\n        if (!value.getClass().isArray()) return value.toString();\n        StringJoiner parts = new StringJoiner(\",\", \"[\", \"]\");\n        for (int i = 0; i < java.lang.reflect.Array.getLength(value); i++)\n            parts.add(json(java.lang.reflect.Array.get(value, i)));\n        return parts.toString();\n    }\n    public static void main(String[] args) {\n        { String result = String.valueOf(json(Solution.longest_palindrome(\"qnoont\")));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(json(Solution.longest_palindrome(\"mapapz\")));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(json(Solution.longest_palindrome(\"fox\")));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n\n        if (value is bool) return (bool)value ? \"true\" : \"false\";\n        if (value is string) {\n            var text = new System.Text.StringBuilder(\"\\\"\");\n            foreach (char c in (string)value) {\n                if (c == '\"' || c == '\\\\') text.Append('\\\\').Append(c);\n                else if (c < 32) text.Append(\"\\\\u\").Append(((int)c).ToString(\"x4\"));\n                else text.Append(c);\n            }\n            return text.Append('\"').ToString();\n        }\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.longest_palindrome(\"qnoont\"); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.longest_palindrome(\"mapapz\"); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.longest_palindrome(\"fox\"); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn iw_quote(value: &str) -> String {\n    let mut text = String::from(\"\\\"\");\n    for c in value.chars() {\n        match c {\n            '\"' => text.push_str(\"\\\\\\\"\"),\n            '\\\\' => text.push_str(\"\\\\\\\\\"),\n            '\\0'..='\\x1f' => text.push_str(&format!(\"\\\\u{:04x}\", c as u32)),\n            _ => text.push(c),\n        }\n    }\n    text.push('\"');\n    text\n}\n\nfn main() {\n    { let result = longest_palindrome(String::from(\"qnoont\")); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{}\", iw_quote(&result)); }\n    { let result = longest_palindrome(String::from(\"mapapz\")); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{}\", iw_quote(&result)); }\n    { let result = longest_palindrome(String::from(\"fox\")); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{}\", iw_quote(&result)); }\n}\n"
+    ]
+  },
+  "hints": [
+    "Where is the center of an odd-length palindrome? What about an even-length one?",
+    "For a fixed center, how far can you extend matching pairs of letters?",
+    "Visit centers from left to right and keep the starting index and length of the longest match. When should you replace it?"
+  ],
+  "followups": [
+    "How could you count all palindromic substrings instead?",
+    "What limits the running time on a string of identical letters?"
+  ]
+}
