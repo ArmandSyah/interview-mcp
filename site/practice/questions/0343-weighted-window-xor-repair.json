@@ -1,6 +1,6 @@
 {
   "id": "0343-weighted-window-xor-repair",
-  "title": "Minimum Flip Cost to Reach the Target XOR in Every Window",
+  "title": "Minimum Cost to Make Every Window Have the Same Target XOR",
   "difficulty": "Medium",
   "topics": [
     "bit-manipulation",
@@ -10,12 +10,12 @@
     "residue-groups",
     "parity-correction"
   ],
-  "description": "Read `bits` as a sequence of values that are either 0 or 1. Flipping the bit at index `i` costs `flip_costs[i]` and changes 0 to 1 or 1 to 0.\n\nEvery consecutive group of `window_size` bits must have bitwise exclusive OR (XOR) equal to `target`. The XOR is 1 when the group contains an odd number of ones and 0 otherwise.\n\nReturn the lowest total flip cost. Return `0` if all groups already meet the requirement.",
+  "description": "In the binary array `bits`, you can flip the bit at index `i` for a cost of `flip_costs[i]`.\n\nReturn the minimum total cost to make the bitwise XOR of every subarray of length `window_size` equal to `target`.",
   "constraints": [
-    "1 <= len(bits) == len(flip_costs) <= 200000",
+    "1 ≤ len(bits) == len(flip_costs) ≤ 200,000",
     "bits[i] is 0 or 1, and target is 0 or 1.",
-    "1 <= flip_costs[i] <= 1000000000",
-    "1 <= window_size <= len(bits)"
+    "1 ≤ flip_costs[i] ≤ 10⁹",
+    "1 ≤ window_size ≤ len(bits)"
   ],
   "examples": [
     {
@@ -122,9 +122,9 @@
     ]
   },
   "hints": [
-    "Compare the XOR equations of two consecutive windows and cancel their shared positions.",
-    "The final bit at an index must match the final bit `window_size` positions later.",
-    "Choose the cheaper value for each remainder group, then fix a wrong global parity with the least expensive group change."
+    "What remains when you take the XOR of two adjacent windows?",
+    "Bits that are window_size positions apart must have the same final value.",
+    "Group indices by their remainder modulo window_size. If the cheapest choices give the wrong XOR, which group costs the least to change?"
   ],
   "followups": [
     "How would your approach change if some flips were free?",

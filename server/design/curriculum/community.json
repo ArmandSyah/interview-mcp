@@ -8,24 +8,24 @@
       "ordering",
       "privacy"
     ],
-    "brief_md": "A club auctions one signed poster. Buyers enter private maximum bids in whole dollars. The highest maximum wins. If two maxima match, the first accepted one wins.\n\nThe starting price is $10. With one bidder, charge $10. Otherwise charge the lower of the winner's maximum and one dollar above the next buyer's maximum.",
+    "brief_md": "Design an auction for one item. Bidding starts at $10. Each buyer sets a private maximum bid in whole dollars. Reject bids below $10. The highest bid wins. If buyers tie, the first buyer to reach that amount wins.\n\nA lone bidder pays $10. Otherwise, the winner pays $1 above the highest competing bid, up to their own maximum. Three buyers bid $25, $40 and $40 in that order. Who wins, and how much do they pay?",
     "requirements": [
       "Accept only increases to a buyer's maximum before close.",
-      "Show the public price and winner without revealing other maxima.",
+      "Show the current price and announce the winner at close. Do not publish the buyers’ private bids.",
       "Return the same receipt for a repeated bid."
     ],
     "constraints": [
       "Run 40,000 auctions concurrently. A popular auction receives 4,000 bids in its final second.",
-      "The advertised closing instant is fixed. Define which service event establishes acceptance."
+      "The auction must end at the advertised time. When does a bid count as received?"
     ],
     "scenarios": [
       "Two buyers each bid $50 just before close. What proves who won?",
       "A bidder gets a timeout before close and retries afterward. How do you distinguish a retry from a late bid?"
     ],
     "hints": [
-      "Which bids from the same person belong in the price calculation?",
+      "If a buyer raises a bid from $30 to $40, which amount counts toward the price?",
       "Which clock and order does a bidder's receipt represent?",
-      "Can a public cache show a private maximum?"
+      "How do you prevent a cached auction page from exposing private bids?"
     ],
     "rubric": [
       "Explain the price for maxima of $25, $40, and $40.",
@@ -41,38 +41,38 @@
       "label": "Raise private maximum"
     },
     "worked_design": [
-      "One auction writer sequences bids. Use its commit time for the deadline. Store the buyer's highest accepted maximum and receipt. An identical retry returns its saved receipt even after close. Reject a request ID reused with a different maximum.",
+      "One service orders bids per auction and looks up receipts by auction, buyer and bid ID. Return the original receipt on a retry, even after a raise or after close. Reject a different amount under the same ID. New bids must reach $10 and exceed any earlier maximum from that buyer. Accept each bid only if the service saves the new maximum and receipt together before close. Keep all earlier receipts.",
       "Rank distinct buyers by maximum, then acceptance order for that maximum. With two $40 maxima, the earlier one wins at $40. Publish only the provisional price and final result.",
-      "A transactional table can serialize updates per auction instead. Both designs need one authoritative close and must resist a backlog pushing valid-looking client timestamps past it."
+      "Alternatively, use a database transaction to order the bids for each auction. In either design, use the time the service saves the bid. A time on the buyer’s phone cannot prove that the service accepted a delayed bid before close."
     ]
   },
   {
     "id": "design-retail-returns",
-    "title": "Design a Return for an Order With Several Items",
+    "title": "Design Returns for Online Orders",
     "difficulty": "medium",
     "tags": [
       "returns",
       "refunds",
       "item-tracking"
     ],
-    "brief_md": "A customer orders three identical shirts. They return one in a shop and mail another. A photograph of the receipt is enough to start either return.\n\nDesign how staff can accept the shirts and how the customer can see which items have reached inspection or refund.",
+    "brief_md": "Handle returns by mail and in stores. A customer can start either return with a photo of the receipt. Track each item through inspection and refund.\n\nA customer buys three identical shirts, returns one in a store and mails another. How can staff and the customer track the two returns separately?",
     "requirements": [
-      "Authorize returns up to the purchased quantity.",
-      "Record receipt and inspection separately.",
+      "Do not let customers return more items than they bought.",
+      "Record when each item arrives and when staff inspect it.",
       "Issue each approved refund once."
     ],
     "constraints": [
       "Handle one million order lines per day and a 30-day return window.",
-      "A mailed parcel may arrive two weeks after authorization. The payment processor accepts a refund request ID."
+      "A mailed parcel may arrive two weeks after authorization. The payment processor accepts a refund request ID. For the same request and ID, it returns the existing refund status without paying again."
     ],
     "scenarios": [
       "Store staff and the mail portal request a return for the last eligible shirt. Which authorization succeeds?",
       "A warehouse approves two shirts but the processor confirms just one refund. What does support see?"
     ],
     "hints": [
-      "What reserves part of an order line?",
+      "If the customer already started a return by mail, how many shirts can the store still accept?",
       "When may an unused return authorization expire?",
-      "What stable key links an approval to money sent?"
+      "How can the payment processor tell which approved refund a retry refers to?"
     ],
     "rubric": [
       "Distinguish authorization, receipt, approval, and payment.",
@@ -88,9 +88,9 @@
       "label": "Return two shirts"
     },
     "worked_design": [
-      "Reserve a quantity against the order line in one transaction. Issue separate return identifiers for each accepted unit. Receiving and inspection refer to those identifiers. Duplicate scans cannot increase the refundable quantity.",
-      "An approved unit creates a refund intent with its own processor key. On timeout, query or replay that intent. Show confirmed, pending, or rejected for each unit. Only release an unused authorization under a stated expiry policy.",
-      "A quantity ledger can replace per-unit records for interchangeable items. It must enforce purchased, reserved, accepted, and refunded totals when several channels act at once."
+      "Give each return a number. In one transaction, check the remaining quantity and reserve the requested shirts. Give each authorized shirt a separate ID under that return number. Label each shirt with its ID and record its arrival and inspection once. Scanning the same label twice still counts as one shirt.",
+      "Send one refund request per approved shirt. Use the shirt’s return number and item ID together as the refund request ID. If the processor times out, repeat the request with that ID to get its status. Show each refund as pending, complete or rejected.",
+      "For identical shirts, the store can track counts instead. If a shopper bought three shirts and already returned two, only one remains. A store and a mail return must never both claim that last shirt."
     ]
   },
   {
@@ -102,7 +102,7 @@
       "matching",
       "estimation"
     ],
-    "brief_md": "A host has one table for four and one for two. The first waiting party has five people and the second has two. Design the service the host uses to offer a table.\n\nA guest should see an estimate and an offer status. They should never see another guest's contact details.",
+    "brief_md": "Design a restaurant waitlist that offers tables to waiting parties. Guests should see their own wait estimate and offer status without seeing other guests' contact details.\n\nA table for four and a table for two are free. If the first party needs five seats and the next needs two, who gets an offer?",
     "requirements": [
       "Match parties to tables they can use.",
       "Offer one table to one party for three minutes.",
@@ -113,7 +113,7 @@
       "Guests may join remotely. Arrival and meal times are estimates."
     ],
     "scenarios": [
-      "Two hosts offer the same table from different tablets. What does the losing host see?",
+      "Two hosts try to offer the same table from different tablets. How does each host know whether the offer went through?",
       "Several small parties fit but a large party has waited an hour. What policy can the host explain?"
     ],
     "hints": [
@@ -142,14 +142,14 @@
   },
   {
     "id": "design-podcast-editions",
-    "title": "Design Podcast Playback Across Revised Episodes",
+    "title": "Design a Podcast Player That Remembers Where You Stopped",
     "difficulty": "medium",
     "tags": [
       "media",
       "playback",
       "content-versions"
     ],
-    "brief_md": "A listener stops midway through a podcast. Overnight the publisher replaces an inaccurate passage and removes a minute of audio from the beginning.\n\nWhen the listener resumes on a different device, continue near the same passage. State what happens when the passage itself no longer exists.",
+    "brief_md": "You pause a podcast on your phone halfway through an interview. Before you reopen it on your laptop, the publisher removes the first minute and replaces part of the interview.\n\nDesign a player that resumes at the same passage on either device when it can identify that passage. What should it offer if the publisher deleted the passage or the player cannot locate it?",
     "requirements": [
       "Keep an episode's identity across corrections.",
       "Store progress separately for each listener.",
@@ -157,10 +157,10 @@
     ],
     "constraints": [
       "Serve 100,000 shows and 15 million playback updates per day.",
-      "A publisher can provide chapter markers and a mapping for edited passages. Some episodes have no markers."
+      "A publisher can provide chapter markers and a map that shows where passages moved. Some episodes have neither."
     ],
     "scenarios": [
-      "A phone reports old-edition progress after a tablet plays the corrected episode. Which position wins?",
+      "A phone reports progress on the old edition after a tablet plays the new one. Where should playback resume?",
       "A listener deliberately restarts at the beginning. How can that action survive a late progress update?"
     ],
     "hints": [
@@ -183,8 +183,8 @@
     },
     "worked_design": [
       "Keep a stable episode ID and issue a new edition ID for changed audio. Save the edition, playback session, and offset. Use an edit map or stable chapter markers to translate the position.",
-      "If a passage disappeared, resume at the next surviving anchor and tell the listener. Without anchors, offer the old timestamp or beginning explicitly. A deliberate restart creates a newer playback generation.",
-      "Use per-session increasing sequence numbers. A late update from a superseded generation cannot undo a restart. A system that cannot select between independent offline sessions can offer both positions."
+      "If the saved passage disappeared, resume at the next passage the player can identify and tell the listener. If the player cannot find a match, offer the beginning or the old playback time if it still exists. A deliberate restart gives the listener a new session number.",
+      "Number progress updates in order within each session. After a restart, ignore late updates from the earlier session. If two offline devices report positions and the player cannot tell which came last, offer both positions."
     ]
   },
   {
@@ -196,22 +196,22 @@
       "validation",
       "releases"
     ],
-    "brief_md": "A checkout screen displays a quantity and a delivery date. Translators change its wording without releasing a new app. An old app still sends an earlier set of message arguments.\n\nDesign how clients fetch translations and what users see when a translation is missing or incompatible.",
+    "brief_md": "An online store wants to correct translations without asking shoppers to install an update. Design a service that sends the right text to each version of the app.\n\nThe newest version displays “3 items arrive on Friday.” Older versions send the item count but no delivery date. What should those shoppers see if the new translation needs a date?",
     "requirements": [
       "Let translators submit and approve a message revision.",
       "Keep argument names and types compatible with the target app.",
-      "Define fallback for a missing locale or plural form."
+      "Choose what to show when a translation is missing. What should the app show for two items if the translator supplied wording only for a count of one?"
     ],
     "constraints": [
-      "Manage 40 locales, 25,000 message keys, and four supported app versions.",
+      "Support 40 combinations of language and region, 25,000 messages and four app versions.",
       "Connected apps should receive an approved correction within 15 minutes."
     ],
     "scenarios": [
       "An app sends a count but a translation expects a date in that position. What prevents a broken screen?",
-      "A regional translation is missing only its plural form. Which fallback unit preserves a readable sentence?"
+      "The translation for a region has a singular form but no plural form. What should the app show for two items?"
     ],
     "hints": [
-      "What is the contract for a message key?",
+      "Which values does each app version supply for the message?",
       "Which version can a client activate as a unit?",
       "How can a reviewer preview more than the singular form?"
     ],
@@ -229,9 +229,9 @@
       "label": "Approve reviewed message"
     },
     "worked_design": [
-      "Version the contract for each message key. Check all referenced arguments and the supported plural categories before approval. Preview representative quantities with the target locale.",
-      "Publish an immutable bundle for compatible clients. Activate it atomically after validation. Resolve a missing message through an explicit locale chain using a complete compatible message. Keep a built-in fallback.",
-      "Server-side formatting can simplify old clients, but offline screens still need usable local text. Roll back by publishing a newer release that points to a known compatible bundle."
+      "Give each message an ID. Record which values each app version can supply. Before approval, preview the translation with different counts and check that each version has enough data to display it.",
+      "Publish a set of translations for each compatible app version. Download and check the complete set before switching to it. If a translation is missing, use a compatible translation in a related language variant or the text that ships with the app.",
+      "The server can format the message for an older app when it is online. The app still needs text it can display offline. To undo a bad update, publish a new version that uses the last working translations."
     ]
   },
   {
@@ -243,11 +243,11 @@
       "authorization",
       "deadlines"
     ],
-    "brief_md": "A buyer says a used camera arrived damaged. The seller says it worked when shipped. Design a case system where both sides can submit evidence and receive a decision.\n\nA reviewer requests another photo. The buyer uploads it just as the response deadline expires. Explain what gets included and what each party sees.",
+    "brief_md": "Design a service that lets buyers and sellers submit evidence and receive a decision when they disagree about a purchase.\n\nA buyer reports damage to a camera and a reviewer requests another photo. If the photo arrives at the deadline, what evidence counts and what does each side see?",
     "requirements": [
       "Associate one case with the disputed order items.",
       "Limit access to participants and assigned reviewers.",
-      "Bind a decision to the evidence and policy version the reviewer considered."
+      "Record which evidence and rules the reviewer used to make the decision."
     ],
     "constraints": [
       "Receive 20,000 cases per day. Each case can include ten 8 MB attachments.",
@@ -255,12 +255,12 @@
     ],
     "scenarios": [
       "A reviewer opens a file that its uploader later replaces. Which version belongs to the decision?",
-      "Two reviewers make different decisions. Which one reaches the payout service?"
+      "Now suppose an approved claim entitles the buyer to one refund. One reviewer approves the claim and another denies it. Which decision counts, and what happens to the refund?"
     ],
     "hints": [
       "What receipt proves a photo arrived on time?",
       "Which event fixes the evidence set?",
-      "Does a decision and its payout have the same status?"
+      "In the refund scenario, can the reviewer finish the case while the refund is still pending?"
     ],
     "rubric": [
       "Define the evidence visible to each participant.",
@@ -268,7 +268,7 @@
       "Tie the decision to immutable evidence references.",
       "Estimate maximum daily attachment volume.",
       "Compare one assigned reviewer with independent review and reconciliation.",
-      "Prevent a conflicting decision from causing another payout."
+      "Explain how to resolve conflicting decisions and prevent a second refund."
     ],
     "starter_diagram": {
       "source": "Buyer",
@@ -277,8 +277,8 @@
     },
     "worked_design": [
       "Store uploads privately under immutable IDs. Accept an evidence record once its upload is verified and before the case deadline under the service clock. Return its receipt. Later edits create another record.",
-      "Freeze the evidence list and policy revision when deciding. A conditional state change commits one decision. An outbox sends a separate settlement command. Its stable key prevents repeated transfers.",
-      "A second reviewer can record a recommendation before a supervisor resolves disagreement. Never expose unrelated participant files or treat pending settlement as a completed payment."
+      "Save the evidence list and rules with the final decision. In one transaction, check that the case is open, record the decision and close the case. In the refund scenario, include a refund request in that transaction only if the claim succeeds. A worker sends the request to a payment service that returns the same result on retries with the same request ID.",
+      "Alternatively, let both reviewers record recommendations and ask a supervisor to resolve disagreements before closing the case. Keep unrelated files private. Show a pending refund separately from a completed payment."
     ]
   },
   {
@@ -290,10 +290,10 @@
       "custody",
       "offline-devices"
     ],
-    "brief_md": "A suitcase travels through two airports. Conveyor scanners send location events. A worker can also scan the bag while their handheld device has no connection.\n\nA late scan from the first airport arrives after an arrival scan at the second. Show the passenger a useful status and let staff inspect the original history.",
+    "brief_md": "Track a suitcase across two airports using conveyor scans and handheld devices that can work offline.\n\nA scan from the first airport arrives after the second airport has recorded the bag's arrival. What should the passenger see, and how can staff inspect the original history?",
     "requirements": [
       "Record scans for a specific bag journey.",
-      "Show the last supported custody or location claim.",
+      "Show the last location or handoff that the scans support.",
       "Let staff correct a misread tag while preserving the original scan."
     ],
     "constraints": [
@@ -306,13 +306,13 @@
     ],
     "hints": [
       "What identifies a journey beyond the printed number?",
-      "What can a scanner sequence prove?",
+      "What can you infer from the order of scans on one device?",
       "When is the latest location uncertain?"
     ],
     "rubric": [
       "Distinguish an observed location from an inferred one.",
       "Specify scan acknowledgments during a replay.",
-      "Keep source, airport, journey, and correction lineage.",
+      "Which scanner and airport reported each location? How can staff check the original scan after a correction?",
       "Estimate daily scan storage for a chosen retention period.",
       "Compare last-received state with a route-aware projection.",
       "Handle contradictory observations without silently dropping either."
@@ -330,83 +330,83 @@
   },
   {
     "id": "design-recall-notices",
-    "title": "Design a Product Recall Lookup Service",
+    "title": "Design a Product Recall Website",
     "difficulty": "medium",
     "tags": [
-      "lineage",
+      "search",
       "notifications",
-      "coverage"
+      "purchase-history"
     ],
-    "brief_md": "A retailer learns that kettles from two factory lots have faulty switches. A receipt identifies the model, but some shops never recorded the factory lot.\n\nDesign how customers check whether their purchase is covered. Show how staff update that answer when the manufacturer narrows the affected range.",
+    "brief_md": "Some electric kettles do not switch off when the water boils. A store asks customers to return model K2 kettles whose serial numbers start with 71 or 72. Design a website that lets shoppers and store staff check whether a kettle needs to go back.\n\nA shopper enters a receipt number. The receipt lists two K2 kettles but no serial numbers. The shopper finds 71234 on the bottom of one kettle and 85432 on the other. What should the site show before and after the shopper enters those numbers?\n\nThe store has email addresses for buyers who gave one at checkout. Other receipts have no contact details. Which buyers should get the first warning by email? What should it say if the receipt has no serial number? Anyone can check a kettle anonymously, including someone who received it as a gift. How can a visitor sign up for corrections?\n\nThe manufacturer later finds that the fault affects only K2 kettles with serial numbers starting with 72. How will you update results and notify people you can reach? What will visitors who stayed anonymous see when they check again?",
     "requirements": [
-      "Support lookup by model, lot, or receipt.",
-      "Distinguish confirmed matches from purchases that need a lot check.",
-      "Track which notice version each customer received."
+      "Let people search by model, serial number or receipt number.",
+      "Show a result for each kettle. If the store needs the serial number to give an answer, explain where to find it.",
+      "Record which version of the warning each recipient received. Allow anonymous searches without requiring contact details."
     ],
     "constraints": [
-      "Search 90 million purchase lines from 400 stores.",
-      "A large recall covers up to four million purchases. Display revised lookup results within 20 minutes."
+      "The stores have records for 90 million items sold across 400 locations.",
+      "A recall can affect up to four million purchases. Show updated results within 20 minutes of a change."
     ],
     "scenarios": [
-      "A notice expands to an earlier lot after initial email delivery. Who needs a new notice?",
-      "One receipt contains two identical kettles from different lots. How should the lookup respond?"
+      "Consider a separate change after the first email. The manufacturer expands the K2 recall from 71 and 72 to 71, 72 and 73. Who needs an email now?",
+      "The store recorded the serial number for only one of two kettles on a receipt. What does the customer see?"
     ],
     "hints": [
-      "What does a missing lot actually establish?",
-      "Which revision produced a match?",
-      "How can a buyer check coverage without an account?"
+      "Could two people who bought the same model get different answers?",
+      "Which customers received a warning about a kettle they can now keep?",
+      "How can someone who received a kettle as a gift check it without the original receipt?"
     ],
     "rubric": [
-      "Explain outcomes for confirmed, excluded, and uncertain units.",
-      "Specify how a customer looks up a single unit.",
-      "Keep notice scope and matching facts versioned.",
-      "Estimate scan cost with and without lot indexes.",
-      "Compare targeted notifications with broader notices asking for a lot check.",
-      "Track deliveries across a correction without losing earlier contacts."
+      "What can you tell the shopper from the receipt alone? Which kettle should they return under the original warning?",
+      "What does the site return when a receipt lists two kettles with different serial numbers?",
+      "How can you tell which serial numbers the manufacturer recalled on the day the store sent an email?",
+      "How many purchases must you read to find serial numbers starting with 72? How would an index change that estimate?",
+      "Which buyers and registered visitors should the store contact if it knows the model but lacks the serial number? What can anonymous visitors see?",
+      "If a worker stops halfway through sending corrections, how does it know which messages still need to go out?"
     ],
     "starter_diagram": {
       "source": "Customer",
-      "target": "Recall lookup",
-      "label": "Check kettle lot"
+      "target": "Store website",
+      "label": "Enter receipt number"
     },
     "worked_design": [
-      "Publish a notice version with explicit model and lot predicates. Match unit-level lot records where available. For a receipt with one confirmed kettle and one unknown lot, list the confirmed unit separately. Ask the buyer to check the other kettle’s printed lot.",
-      "Index model and lot to limit re-evaluation. Diff old and new coverage, then queue a versioned notice for affected recipients. Record delivery progress separately from lookup availability.",
-      "A broad email campaign can reach buyers whose lots were never recorded. It must identify uncertainty. Public lookup should accept a model and lot without exposing private purchase history."
+      "The receipt tells us that both kettles are model K2. Ask for the serial number on the bottom of each one. Under the original warning, the customer should return 71234 and can keep 85432.",
+      "Store each warning with its version, model and affected serial prefixes. Use the latest version for all searches, including anonymous ones. Index purchases by model and serial number. Let visitors register an email address for updates about the model and any serial number they supplied.",
+      "When the recall narrows to 72, neither kettle on this receipt needs to go back. Email a correction to buyers and registered visitors who received a warning about 71. Include those who received instructions to check an unknown serial number. Record each delivery by recipient and version so the store can resume after a failure. Visitors who stay anonymous get the correction when they check again."
     ]
   },
   {
     "id": "design-library-loans",
-    "title": "Design Digital Library Loans and Holds",
+    "title": "Design an E-book Lending Service",
     "difficulty": "medium",
     "tags": [
       "licenses",
       "queues",
       "offline-reading"
     ],
-    "brief_md": "A library owns ten simultaneous lending licenses for an ebook. All ten are in use. Another reader joins the hold list and an existing borrower wants to renew.\n\nDesign the lending service and show what an offline reader can do when a loan expires.",
+    "brief_md": "A library can lend an e-book to ten readers at a time. All ten copies are on loan. A new reader joins the waiting list just as a borrower asks for another 14 days.\n\nDesign a service that manages loans and the waiting list. Who gets the next copy? What happens when a loan expires while a reader is offline?",
     "requirements": [
       "Issue at most ten active loans for this title.",
-      "Offer returned capacity fairly under a stated hold policy.",
+      "Decide who gets the next available copy and how long to wait before offering it to someone else.",
       "Allow downloaded books to open offline during the authorized loan."
     ],
     "constraints": [
-      "A loan lasts 14 days. A reader has 24 hours to accept an offered hold.",
+      "A loan lasts 14 days. Readers have 24 hours to accept an offer.",
       "Manage two million titles and 300,000 active loans."
     ],
     "scenarios": [
-      "An offline reader claims an early return from another device. When can the next reader borrow that copy?",
+      "A reader returns a book on a phone while a tablet with a downloaded copy is offline. When can someone else borrow it?",
       "A waiting reader ignores an offer. How do you avoid delaying the rest of the queue indefinitely?"
     ],
     "hints": [
-      "What is a license seat and what is a loan?",
+      "How does a loan affect the number of available licenses?",
       "What can an offline device verify about expiry?",
       "Can a borrower renew ahead of a waiting reader?"
     ],
     "rubric": [
       "Clarify the enforcement assumptions of offline reading.",
       "Define loan, renewal, and offer expiry responses.",
-      "Track license capacity by title and branch policy.",
+      "How do active loans and unexpired offers use the ten copies of this title?",
       "Estimate how many concurrent offers one return can create.",
       "Compare server-only borrowing with time-limited local licenses.",
       "Handle an early return from a device that still has a valid license."
@@ -417,9 +417,9 @@
       "label": "Request the next copy"
     },
     "worked_design": [
-      "Use a title-level transaction to allocate a seat and, at expiry, offer it to one waiting reader. Deny a renewal when an eligible hold is pending. An offer consumes that seat until accepted or expired. Give the offer a stable ID.",
-      "A signed license contains a latest reading time. Under a trusted-client clock assumption, the device can enforce ordinary expiry offline. Do not immediately reassign an early return while another authorized device could still read.",
-      "Reassignment can wait for every device to confirm revocation or for the old license to expire. Online-only verification releases seats earlier but cannot meet offline reading on its own."
+      "Process requests for each title in order. If the reader joins the waiting list first, decline the renewal. If nobody is waiting when the renewal arrives, grant another 14 days. The new reader then waits for the next available copy. Offer each available copy to the first eligible reader and reserve it in the same transaction. After 24 hours without acceptance, offer the copy to the next reader.",
+      "Include the expiry time in a signed loan record. A reading app can verify the record offline if it can trust the device clock. An early return from one device does not stop a second offline device from opening the book.",
+      "Before lending a returned copy again, wait for all authorized devices to confirm the return or for the old loan to expire. Requiring a connection every time someone opens a book would prevent offline reading."
     ]
   },
   {
@@ -431,9 +431,9 @@
       "expiry",
       "accounting"
     ],
-    "brief_md": "A shopper has 80 points expiring tonight and 50 points expiring next month. They spend 100 points at checkout. The store then cancels part of the purchase.\n\nDesign the rewards service so the shopper can see which points funded each purchase and what happens to a refund.",
+    "brief_md": "Design a service that lets shoppers spend reward points and tracks refunds. A shopper has 130 points. Of these, 80 expire tonight and 50 expire next month.\n\nThe shopper spends 100 points. The store later cancels part of the purchase. How can the shopper see which points the store used and which it returned?",
     "requirements": [
-      "Consume points with the earliest expiry first.",
+      "Spend the points that expire first.",
       "Prevent two checkouts from spending the same points.",
       "Publish the rule for returning points whose original expiry has passed."
     ],
@@ -443,20 +443,20 @@
     ],
     "scenarios": [
       "Two terminals both try to spend the full balance. Which receipt can each show?",
-      "A cashier refunds 30 points after the first 80 have expired. Which point lots will change?"
+      "A cashier refunds 30 points after the first 80 have expired. Which points does the shopper get back?"
     ],
     "hints": [
       "Do points with different expiry dates belong in one balance?",
       "What facts link a refund to its original redemption?",
-      "Which clock decides whether a lot is spendable?"
+      "Which clock determines when points expire?"
     ],
     "rubric": [
-      "Explain the sample's 80-plus-20 allocation.",
-      "Define replay for an existing checkout ID.",
-      "Record allocations and expiries by account.",
-      "Estimate the cost of locking one hot account.",
-      "Compare materialized balances with rebuilding from allocations.",
-      "Prevent a second refund from restoring additional points."
+      "Which points does the store spend on the 100-point purchase?",
+      "What should the shopper see if checkout times out and the register sends the same request twice?",
+      "Which dates and amounts do you need to record for a partial refund?",
+      "How long can one checkout block another on the same account?",
+      "Would you store the balance or calculate it from past purchases? What would change your choice?",
+      "What prevents a second refund from restoring the same points twice?"
     ],
     "starter_diagram": {
       "source": "Store checkout",
@@ -464,9 +464,9 @@
       "label": "Spend 100 points"
     },
     "worked_design": [
-      "In a transaction, select unexpired lots by expiry and reserve 80 from the first lot and 20 from the second. Save these allocations with the checkout ID. A repeat returns the same receipt.",
-      "One policy reverses allocations in reverse order and preserves original expiry. A 30-point refund restores 20 spendable points to the later lot and records 10 expired points. Show both on the receipt.",
-      "Another policy grants a new dated lot after approved refunds. Track the amount already refunded against the original transaction under either policy. A per-account event stream can enforce the same order."
+      "In one transaction, spend the 80 points that expire tonight and 20 of the 50 that expire next month. Record both amounts and dates under the checkout ID. A retry returns the same receipt.",
+      "Suppose the store refunds 30 points tomorrow. One policy restores the most recently spent points first and preserves their original dates. The shopper gets 20 points to spend and sees that the other 10 have expired.",
+      "The store could instead give all 30 refunded points a new expiry date. Under either policy, keep a receipt for each refund ID under the checkout. Return the same receipt for a retry without restoring points again. For a new refund, check the remaining points and record the refund in one transaction. All refunds together can restore at most the 100 points spent."
     ]
   },
   {
@@ -478,11 +478,11 @@
       "orders",
       "settlement"
     ],
-    "brief_md": "A neighborhood can buy a box of produce for $18 if at least 100 boxes are ordered before noon. Each buyer states a quantity and authorizes payment.\n\nAt noon the total is exactly 100. One card authorization expires. Design how the service decides whether the purchase proceeds and what buyers learn.",
+    "brief_md": "Design a group purchase service. Buyers can order boxes at $18 each if they order at least 100 boxes in total before noon. Each buyer specifies a quantity and authorizes payment.\n\nAt noon, buyers have ordered exactly 100 boxes. One payment authorization expires. Does the order proceed? What does each buyer see?",
     "requirements": [
       "Accept a quantity change or cancellation before cutoff.",
       "Show a provisional total while orders remain open.",
-      "Define the final funding rule before anyone joins."
+      "Tell buyers before they join what happens if some payments fail."
     ],
     "constraints": [
       "Support 50,000 concurrent campaigns. A popular campaign receives 500 changes per second.",
@@ -490,7 +490,7 @@
     ],
     "scenarios": [
       "A cancellation and the closing operation reach different servers at noon. Which count is final?",
-      "A capture fails after other buyers have paid. Who bears the gap under your rule?"
+      "One payment fails after the service has charged everyone else. Who covers the shortfall under your rule?"
     ],
     "hints": [
       "Which states contribute to the provisional total?",
@@ -511,25 +511,25 @@
       "label": "Pledge three boxes"
     },
     "worked_design": [
-      "Serialize changes and cutoff under a campaign revision. Count only eligible authorized quantities at close. Freeze the list before attempting capture and identify each capture by campaign and pledge.",
-      "One policy commits only after enough captures succeed. If the funded total drops below 100 by the stated deadline, cancel the order and refund successful captures. Publish progress until those refunds settle.",
-      "Another policy makes the organizer cover a shortfall once 100 valid pledges exist. State that promise at join time, reserve the organizer's funding, and place the supplier order only once."
+      "At noon, stop accepting changes and save each buyer’s final quantity. Wait up to five minutes for the provider to report approvals. Count only boxes with payment approval in effect at noon. Exclude approvals that expired by noon. With exactly 100 boxes, one expired approval takes the group below the minimum.",
+      "Under one policy, cancel if fewer than 100 boxes qualify. Otherwise, charge each qualifying buyer $18 per box. Reuse the same payment ID for retries. If approvals expire before charging or charges fail, count the boxes buyers actually paid for. Place the order only if that count reaches 100. Otherwise, cancel and show each paying buyer the status of their refund.",
+      "Alternatively, the organizer can guarantee payment once approvals cover 100 boxes at noon. Reserve the organizer’s funds to cover any failed charges and submit the order once."
     ]
   },
   {
     "id": "design-event-admission",
-    "title": "Design Offline Admission for an Event",
+    "title": "Design Ticket Scanning at a Concert",
     "difficulty": "hard",
     "tags": [
       "admission",
       "offline-devices",
       "reconciliation"
     ],
-    "brief_md": "Guests present tickets at two entrances. Each ticket admits one person. Both entrances can lose contact with the venue server for 20 minutes.\n\nDesign what a scanner does while offline. Explain the trade-off between accepting a guest at either entrance and preventing two scanners from admitting the same ticket.",
+    "brief_md": "Design ticket admission for two entrances. Each ticket admits one person. Both entrances can lose contact with the venue server for 20 minutes.\n\nHow does each scanner work offline? Can guests use either entrance without risking a second admission on the same ticket?",
     "requirements": [
       "Verify a ticket's authenticity before admission.",
       "State which offline admissions the venue can guarantee.",
-      "Reconcile scans after reconnect and make disputed admissions visible."
+      "After the scanners reconnect, compare their records and show staff any duplicate entries."
     ],
     "constraints": [
       "Process 12,000 guests in ten minutes using 40 scanners.",
@@ -541,7 +541,7 @@
     ],
     "hints": [
       "Does a valid signature prove a ticket is unused?",
-      "Who owns the decision for an offline ticket?",
+      "Which scanners can admit a guest with this ticket while offline?",
       "When does a transfer invalidate a previously issued code?"
     ],
     "rubric": [
@@ -558,9 +558,9 @@
       "label": "Verify entry pass"
     },
     "worked_design": [
-      "Freeze ownership before publishing a signed admission list. For strict offline uniqueness, bind each ticket to one scanner authority at its assigned gate. That scanner durably records entry before displaying approval.",
-      "Several scanners can share an authority through a reachable gate controller. If isolated from that controller, only a preassigned owner admits the ticket. Route other guests to its lane or manual review.",
-      "If the venue allows any scanner to admit while disconnected, signatures detect invalid tickets but cannot prevent duplicate use. Record that availability policy, upload signed scan receipts, and surface conflicts on reconnect."
+      "After transfers close, publish a signed list of valid tickets. To guarantee one admission, assign each ticket to one scanner for the entire event. That scanner verifies the ticket and records its first use before approving entry. The record must survive a restart.",
+      "While connected, other scanners can send a request through the gate controller to the assigned scanner. Admit the guest only after that scanner confirms it recorded the use for this request. If the connection fails, direct the guest to the assigned scanner. It can still see earlier admissions.",
+      "If the venue lets any disconnected scanner admit guests, signatures can identify invalid tickets but cannot prevent duplicate use. Explain that risk. After reconnection, upload signed scan receipts and show staff any conflicts."
     ]
   },
   {
@@ -572,10 +572,10 @@
       "moderation",
       "policy-versions"
     ],
-    "brief_md": "A moderator removes a post from a community forum. The author edits the post and appeals. The reviewer needs to know which text actually caused the removal.\n\nDesign an appeal process that protects private reports and can restore content after a successful appeal.",
+    "brief_md": "Design an appeal process for removed posts. Let reviewers inspect the version that caused removal, protect private reports and restore content after a successful appeal.\n\nAn author edits a post after a moderator removes it. Which version should the reviewer see? Which version can the appeal restore?",
     "requirements": [
-      "Bind each removal to a post revision and policy revision.",
-      "Let the author submit one appeal and receive a reasoned decision.",
+      "Record which post revision the moderator removed and which rules applied at the time.",
+      "Let the author appeal each removal once. Explain the decision to the author.",
       "Do not disclose a reporter's identity to the author."
     ],
     "constraints": [
@@ -607,7 +607,7 @@
     "worked_design": [
       "Store the removal against immutable post and policy revisions. Provide the author a redacted explanation. A reviewer can read a separately authorized report. Record later policy revisions explicitly.",
       "An appeal closes through a conditional decision that reverses only its specified removal. Recalculate visibility across active restrictions and current post state. A changed post does not automatically regain approval.",
-      "Publish a versioned invalidation after commit. A peer-review workflow can record two recommendations before deciding. Both approaches need an appeal ID and a verifiable decision trail."
+      "After saving the decision, send each cache the new visibility and version number. Ignore older versions. Within two minutes of the last check, verify visibility again or stop serving the cached result. A delayed message cannot restart that clock. If two reviewers participate, save both recommendations with the appeal ID and final decision."
     ]
   },
   {
@@ -619,7 +619,7 @@
       "redemption",
       "delivery"
     ],
-    "brief_md": "A buyer sends a one-month music membership to a friend's email. The message is forwarded to someone else. The intended recipient already has an active subscription.\n\nDesign gift delivery and redemption. State whether the right belongs to the link holder or to a verified address. Explain when the extra month starts.",
+    "brief_md": "Design a service for sending and redeeming gift subscriptions by email. A buyer sends a month of music access to someone with an active subscription.\n\nSomeone forwards the email. Can anyone with the link redeem the gift, or must they verify the intended address? When does the extra month start?",
     "requirements": [
       "Let the buyer check delivery and redemption separately.",
       "Apply each gift at most once.",
@@ -636,10 +636,10 @@
     "hints": [
       "What does possession of the email prove under your policy?",
       "Which state changes when delivery is retried?",
-      "What identifies the membership credit on retry?"
+      "How does the membership service recognize a retry after it has added the extra month?"
     ],
     "rubric": [
-      "Explain entitlement for an existing subscriber.",
+      "When does the extra month start for an existing subscriber?",
       "Define claim, resend, and address correction.",
       "Distinguish purchased gift, delivery version, and redemption.",
       "Bound holiday sends and retry traffic.",
@@ -666,15 +666,15 @@
       "eligibility",
       "versioning"
     ],
-    "brief_md": "A student wants to enroll in Robotics II. Their transcript shows Robotics I. A new catalog also requires a laboratory class, but returning students may use last year's rules.\n\nDesign an enrollment service that can explain which rule granted or denied a seat.",
+    "brief_md": "Check course prerequisites during enrollment and explain why a student can or cannot enroll. Returning students may use last year’s rules.\n\nA returning student who completed Robotics I wants to take Robotics II. Last year, Robotics I was the only prerequisite. This year, students must also enroll in a lab alongside Robotics II. Explain how the school chooses the catalog year for this student. How does that choice affect enrollment?",
     "requirements": [
       "Evaluate prerequisites against the applicable catalog and transcript.",
       "Prevent the last seat from being assigned twice.",
-      "Let staff record a scoped exception with a reason."
+      "Let staff grant an exception for a specific requirement and record why."
     ],
     "constraints": [
       "Evaluate enrollment for 200,000 students during a 20-minute registration period.",
-      "A course can reference 25 prerequisites, including alternatives and co-requisites."
+      "A course can have 25 prerequisites. Some allow a choice between courses. Others require students to take two classes together."
     ],
     "scenarios": [
       "A transcript correction removes a passing grade after enrollment. What does the student see?",
@@ -699,8 +699,8 @@
       "label": "Enroll in Robotics II"
     },
     "worked_design": [
-      "Represent use of all, any, and co-requisite conditions explicitly. Pin the student's catalog version. A preview can cache the evidence, but final enrollment rechecks relevant versions and available seats in one commit.",
-      "For a co-requisite bundle, evaluate each student’s requested courses as one set and claim every required seat or none. Store the decision and any scoped override. Treat a later transcript change as a separate review under an announced policy.",
+      "Use the catalog year the school recorded for this student. Under last year’s rules, Robotics I is enough. This year, the student also needs a lab seat. At enrollment, check the applicable rules, completed courses and available seats in one transaction.",
+      "If students must take a lecture and lab together, reserve both seats or neither. Record the reason for each decision, including any exception a staff member approved. Review later changes to the student’s grades separately.",
       "Precomputing a student's eligible courses reduces peak reads. Refresh stale entries or verify only the affected dependencies at enrollment. Detect and report invalid prerequisite cycles during catalog publication."
     ]
   },
@@ -713,9 +713,9 @@
       "dependencies",
       "corrections"
     ],
-    "brief_md": "A tournament winner advances to the next round. A referee corrects a score after the next match has already started. Organizers and spectators need to see what happened.\n\nDesign match advancement and explain when an automated correction must stop for an organizer's decision.",
+    "brief_md": "Design a website that shows who plays whom in a tournament. The winner of each match advances to the next round. The loser leaves the tournament.\n\nA referee changes a semifinal score after the final starts. Which matches should the website update automatically? When must an organizer decide what happens next?",
     "requirements": [
-      "Publish a seeded single-elimination bracket with byes.",
+      "Use the initial rankings to pair players. If a player has no opponent in the first round, advance that player automatically.",
       "Advance only confirmed winners.",
       "Keep previous results and their correction history."
     ],
@@ -729,7 +729,7 @@
     ],
     "hints": [
       "Does a match slot identify a person or the winner of another match?",
-      "Who can confirm versus propose a score?",
+      "Who can report a score? Who can confirm it?",
       "When is it unsafe to replace participants silently?"
     ],
     "rubric": [
@@ -747,20 +747,20 @@
     },
     "worked_design": [
       "Create a fixed bracket tree. Each child result fills a named parent slot and records the source result revision. Use a match version to accept one confirmation. Repeated updates return the original receipt.",
-      "A correction recomputes affected future slots until it reaches a started match. Mark that match disputed and request an explicit organizer ruling. Show the correction and ruling as different history entries.",
+      "Record every corrected score. If the winner stays the same, leave later matches alone. If the winner changes, update the affected places in matches that have not started. When an affected match has started, keep the original players and mark it disputed. Record the organizer’s ruling separately from the score correction.",
       "Resolving participants from the tree at read time simplifies recalculation. Persist the participant list when a match starts so a later correction cannot rewrite who actually played."
     ]
   },
   {
     "id": "design-home-exchanges",
-    "title": "Design a Three-Way Home Exchange",
+    "title": "Design a Home Exchange Service",
     "difficulty": "hard",
     "tags": [
       "matching",
       "agreements",
       "calendar-consistency"
     ],
-    "brief_md": "Three households can exchange homes for one week. Ada wants Ben's home, Ben wants Cam's, and Cam wants Ada's. All three must accept the same dates and terms.\n\nDesign matching and confirmation. A proposed exchange should not block a home forever while one household considers it.",
+    "brief_md": "Design a service where two or three households can exchange homes for the same dates. Each household must agree to the same terms. Set a limit on how long a proposal can hold a home.\n\nAna wants to stay in Ben’s home for a week. Ben wants to stay in Cam’s home, and Cam wants to stay in Ana’s. How can all three confirm the exchange before the proposal expires?",
     "requirements": [
       "Find complete exchanges of two or three homes.",
       "Confirm a proposal only after every participant accepts its current terms.",
@@ -771,11 +771,11 @@
       "A proposal expires 48 hours after creation."
     ],
     "scenarios": [
-      "Ada accepts before Ben changes the dates. Which earlier acceptances still count?",
-      "Two complete cycles include Cam's home for the same week. How do you resolve the race?"
+      "One household accepts before another changes the dates. Which earlier acceptances still count?",
+      "Two exchanges include the same home for the same week. How do you resolve the conflict?"
     ],
     "hints": [
-      "What makes a set of directed interests a valid exchange?",
+      "If Ana wants Ben’s home, which other requests would complete a two-way or three-way exchange?",
       "Which fields belong in the proposal version?",
       "Can a match be proposed before checking current calendar availability?"
     ],
@@ -793,28 +793,28 @@
       "label": "Accept the proposed week"
     },
     "worked_design": [
-      "Build a directed candidate graph by dates and destination preferences. Search for short cycles in a narrowed region and week. Persist each proposal with all homes, dates, terms, and a deadline.",
+      "For the requested dates, follow each household’s shortlist. If Ana wants Ben’s home, check whether Ben wants Ana’s. If Ben wants Cam’s home, check whether Cam wants Ana’s. Check that every home is available for the same dates. Save the homes, dates, terms and deadline in the proposal.",
       "Record acceptance against a proposal version. A material change creates a new version requiring fresh acceptance. Once complete, acquire all date ranges in a stable order and confirm the cycle in one transaction.",
       "Temporary exclusive holds can reduce failed votes but remove popular homes from other proposals for up to 48 hours. Nonexclusive proposals allow choice, provided the final commit can reject the entire losing cycle."
     ]
   },
   {
     "id": "design-media-claims",
-    "title": "Design Ownership Claims for Music Recordings",
+    "title": "Design a Service to Check Music Streaming Rights",
     "difficulty": "hard",
     "tags": [
       "rights",
       "territories",
       "disputes"
     ],
-    "brief_md": "Two labels claim the same recording in different countries. A third claim overlaps both for one month. The service must tell a music app which rights are clear for a country and date.\n\nDesign how labels submit, correct, and challenge claims. The exercise supplies the platform's policy. An unresolved overlap must return “under review.”",
+    "brief_md": "Before playing a song, a music app needs to know which record label owns the streaming rights in the listener’s country on that date. Design a service where labels can submit, correct and dispute these claims.\n\nTwo labels claim the same recording from May 1 through July 31. One claims Canada and the other claims France. A third label claims both countries for June only. What should the app see in each country in May, June and July?",
     "requirements": [
       "Preserve the original claim and all revisions.",
       "Report whether playback rights are clear for a recording, country, and effective date.",
-      "Route conflicting active claims to review."
+      "Return “under review” when active claims conflict. Send those claims to a reviewer."
     ],
     "constraints": [
-      "Store ten million recordings and 60 million claim intervals.",
+      "Store ten million recordings and 60 million claims, each with a start and end date.",
       "A correction must affect new lookups within five minutes and may cover dates in the past."
     ],
     "scenarios": [
@@ -840,25 +840,25 @@
       "label": "Check recording in one country"
     },
     "worked_design": [
-      "Store each claim with an inclusive start and an exclusive end. Adjacent claims can then meet on the same date without sharing a day. Retain source, recording, parties, territory, and submission revision. Evaluate all active claims instead of treating the latest submission as owner.",
+      "Include the start date and exclude the end date. Store August 1 as the end of the first two claims and July 1 as the end of the third. Keep the source, recording, label, country and version of each claim. Check every active claim for that country and date.",
       "Project disputed ranges to explicit review records. A reviewer records a resolution tied to particular claim revisions. New conflicting evidence can reopen the range. Recalculate affected countries and dates on correction.",
       "A lookup can read the intervals directly at lower volume. High-volume clients can use revisioned projections. Preserve the revision on issued reports and publish correction notices for reports whose conclusions change."
     ]
   },
   {
     "id": "design-sports-stat-corrections",
-    "title": "Design Correctable Live Sports Statistics",
+    "title": "Design a Live Scoreboard",
     "difficulty": "medium",
     "tags": [
       "statistics",
       "event-replay",
       "projections"
     ],
-    "brief_md": "A scorekeeper assigns a goal to player 12. Five minutes later, the referee credits player 9 instead. The team score stays the same.\n\nDesign the live scoreboard and player totals so viewers can see the correction without counting two goals.",
+    "brief_md": "Keep a live scoreboard and player totals consistent when officials correct a result.\n\nA scorekeeper credits a goal to player 12. Five minutes later the referee credits player 9 instead. Show the correction without changing the team score.",
     "requirements": [
-      "Track game events with a stable identity.",
+      "Give each play an ID that stays the same after a correction.",
       "Correct or void an earlier event and update affected totals.",
-      "Allow viewers to inspect the latest official game revision."
+      "Show viewers the latest official score and who scored each goal."
     ],
     "constraints": [
       "Cover 3,000 games daily with up to two million viewers for the final.",
@@ -866,7 +866,7 @@
     ],
     "scenarios": [
       "A client receives the correction before the original goal. What should it display?",
-      "The scorer corrects player credit again while the season table is being rebuilt. How does the table converge?"
+      "A referee changes the scorer again while the service recalculates season totals. How do you ensure the totals reflect the latest correction?"
     ],
     "hints": [
       "What stays constant when the credited player changes?",
@@ -887,8 +887,8 @@
       "label": "Change credited scorer"
     },
     "worked_design": [
-      "Give the goal a stable event ID and increasing revisions. Store a correction against the prior revision. Replacing player 12 with player 9 removes and adds one player contribution while preserving the team goal.",
-      "Send scoreboard deltas with a game revision. A client that sees a gap requests a snapshot and resumes after that revision. Season projections apply one contribution per game and event version.",
+      "Give the goal a stable play ID and number each revision in order. Record which revision the referee corrected. Subtract one goal from player 12 and add one to player 9. Keep the team score unchanged.",
+      "Number each scoreboard update for the game. If a number is missing, fetch the current scoreboard and resume from that version. For season totals, count each play once by game and play ID. Replace its contribution only when a newer revision arrives. A void removes the contribution. Keep the revision number so a late update cannot restore it.",
       "Replaying a single game's event journal at each correction simplifies verification when games are short. Aggregate many games asynchronously and expose the last processed revision for each affected game."
     ]
   },
@@ -901,10 +901,10 @@
       "eligibility",
       "allocation"
     ],
-    "brief_md": "A neighborhood council has $50,000 to award. Verified residents can rank three proposals. Each selected proposal requests a fixed amount. Publish the funding rule before voting opens.\n\nDesign ballot handling and a reproducible result. Residents may replace their ballots until voting closes.",
+    "brief_md": "Allocate $50,000 in community grants. Each proposal requests a fixed amount. Verified residents can rank three proposals. Publish the funding rule before voting opens.\n\nResidents may replace their ballots until voting closes. How can someone reproduce the final awards from the accepted ballots?",
     "requirements": [
       "Accept one current ballot per eligible resident.",
-      "Freeze the proposal costs, scoring rule, and tie rule before opening.",
+      "Set the proposal costs, scoring rule and tie rules before voting starts. Do not change them during voting.",
       "Publish totals and funded proposals without publishing identifiable individual ballots."
     ],
     "constraints": [
@@ -917,7 +917,7 @@
     ],
     "hints": [
       "Which instant defines an accepted ballot?",
-      "How is fixed funding exhausted when the next proposal is too expensive?",
+      "If the next proposal costs more than the remaining budget, can a cheaper proposal still receive funding?",
       "How can auditors reproduce totals without public voter identities?"
     ],
     "rubric": [

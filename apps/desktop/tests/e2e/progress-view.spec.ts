@@ -2,13 +2,13 @@ import { expect, test } from '@playwright/test';
 import { mkdtemp } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { launch } from './desktop';
+import { launch, waitForExampleCatalog } from './desktop';
 
 test('progress controls show empty and populated reports without changing practice', async () => {
   const app = await launch(await mkdtemp(join(tmpdir(), 'interview-progress-view-')));
   try {
     const page = await app.firstWindow();
-    await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
+    await waitForExampleCatalog(page);
     await page
       .getByRole('button', { name: /Longest Lesson Run With a Limit per Category/ })
       .first()

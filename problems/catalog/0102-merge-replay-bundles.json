@@ -1,5 +1,5 @@
 {
-  "canonical_solution_md": "The smallest bundles should be merged earliest because every merged size may be paid again in later operations. If a larger bundle is merged before two smaller available bundles, swapping that choice with the two smaller bundles cannot increase the total cost. Maintain all current bundle sizes in a min-priority queue, repeatedly remove the two smallest sizes, add their sum to the answer, and insert the merged size. The algorithm performs one heap insertion per merge and runs in logarithmic time per operation.",
+  "canonical_solution_md": "The smallest numbers should be merged earliest because every merged size may be paid again in later operations. If a larger number is merged before two smaller available numbers, swapping that choice with the two smaller numbers cannot increase the total cost. Maintain all current number sizes in a min-priority queue, repeatedly remove the two smallest sizes, add their sum to the answer, and insert the merged size. The algorithm performs one heap insertion per merge and runs in logarithmic time per operation.",
   "test_cases": {
     "python": [
       {
@@ -73,14 +73,14 @@
     ]
   },
   "common_mistakes": [
-    "Merging bundles in input order instead of by current smallest size.",
-    "Adding only the final bundle size instead of every operation cost.",
-    "Forgetting that a merged bundle must be inserted back for later merges."
+    "Merging numbers in input order instead of by current smallest size.",
+    "Adding only the final number size instead of every operation cost.",
+    "Forgetting that a merged number must be inserted back for later merges."
   ],
   "id": "0102-merge-replay-bundles",
   "fallback_hints": [
-    "A bundle that is merged early can contribute to the cost multiple times later.",
-    "The two smallest available bundles are the safest pair to combine next.",
+    "A number that is merged early can contribute to the cost multiple times later.",
+    "The two smallest available numbers are the safest pair to combine next.",
     "Use a data structure that repeatedly exposes the smallest current size."
   ],
   "tags": [
@@ -90,10 +90,10 @@
   ],
   "follow_up_questions": [
     "How would you justify the greedy choice formally?",
-    "What changes if only adjacent bundles may be merged?",
+    "What changes if only adjacent numbers may be merged?",
     "How would you handle sizes that arrive in a stream before the final merge starts?"
   ],
-  "title": "Minimum Cost to Merge All Bundles",
+  "title": "Minimum Cost to Merge All Numbers",
   "starter_code": {
     "python": "def minimum_replay_merge_cost(sizes: list[int]) -> int:\n    'minimum_replay_merge_cost([8, 4, 6, 12]) returns 58.'\n    pass\n"
   },
@@ -106,7 +106,7 @@
     {
       "input": "sizes=[7]",
       "output": "0",
-      "explanation": "There is already just one bundle. Keeping it costs nothing because no merge occurs."
+      "explanation": "There is already just one number. Keeping it costs nothing because no merge occurs."
     }
   ],
   "pattern_tags": [
@@ -116,22 +116,22 @@
   ],
   "difficulty": "medium",
   "constraints": [
-    "0 <= len(sizes) <= 100000",
-    "0 <= sizes[i] <= 1000000000",
-    "Each operation must merge exactly two currently existing bundles.",
+    "0 ≤ len(sizes) ≤ 100,000",
+    "0 ≤ sizes[i] ≤ 10⁹",
+    "Each operation must merge exactly two currently existing numbers.",
     "The final answer fits in a signed 64-bit integer."
   ],
   "suboptimal_solutions": [
     {
-      "name": "Repeatedly sort all bundle sizes",
+      "name": "Repeatedly sort all number sizes",
       "complexity": "O(n^2 log n)",
       "description": "Produces the right merge choices but pays too much to rediscover the smallest pair."
     },
     {
       "name": "Merge in original order",
       "complexity": "Incorrect",
-      "description": "A deterministic order can overpay badly when small bundles appear later."
+      "description": "A deterministic order can overpay badly when small numbers appear later."
     }
   ],
-  "description_md": "Each replay bundle starts with the size given by its entry in `sizes`.\n\nChoose any two current bundles and replace them with a single bundle. Its size and the cost of the merge both equal the sum of the two sizes. You may use the new bundle in later merges.\n\nReturn the lowest total cost to leave a single bundle. With fewer than two bundles, return `0`."
+  "description_md": "In one operation, replace any two numbers in `sizes` with their sum. The cost of the operation is that sum.\n\nReturn the minimum total cost to merge the array into one number, or `0` if it contains fewer than two numbers."
 }

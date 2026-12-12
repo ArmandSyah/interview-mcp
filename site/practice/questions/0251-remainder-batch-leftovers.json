@@ -1,6 +1,6 @@
 {
   "id": "0251-remainder-batch-leftovers",
-  "title": "Fewest Unpaired Records After Pairing Divisible Sums",
+  "title": "Minimum Unpaired Elements with a Divisibility Rule",
   "difficulty": "Medium",
   "topics": [
     "array",
@@ -10,18 +10,17 @@
     "complement-buckets",
     "frequency-map"
   ],
-  "description": "Read one signed size per record from `sizes`. Keep the sign when you add two sizes.\n\nTwo different records can form a pair if their sum is divisible by `cycle`. A sum of zero qualifies. Each record can occur in at most one pair.\n\nReturn the smallest number of unpaired records after choosing the pairs. If there are no records, return `0`.",
+  "description": "You can pair two elements of `sizes` if their sum is divisible by `cycle`. Return the fewest elements left over when each element can belong to at most one pair.",
   "constraints": [
-    "0 <= len(sizes) <= 100000",
-    "1 <= cycle <= 100000",
-    "Each size is an integer between -1000000000 and 1000000000.",
-    "Each record can appear in at most one compacted pair."
+    "0 ≤ len(sizes) ≤ 100,000",
+    "1 ≤ cycle ≤ 100,000",
+    "Each size is an integer between -10⁹ and 10⁹."
   ],
   "examples": [
     {
       "input": "sizes=[2, 4, 6, 1, 5], cycle=3",
       "output": "1",
-      "explanation": "Pair 2 with 4 and 1 with 5. Both sums are divisible by 3. The record of size 6 remains."
+      "explanation": "The pairs [2, 4] and [1, 5] both sum to 6, which is divisible by 3. Only the value 6 remains."
     },
     {
       "input": "sizes=[-1, 1, 2, 4], cycle=3",
@@ -103,10 +102,10 @@
   "hints": [
     "Only the remainder of each size matters for divisibility by cycle.",
     "Which remainders can pair with themselves? Every other remainder has exactly one complementary remainder.",
-    "If one remainder occurs more often than its partner, how many records from that group must remain?"
+    "If one remainder occurs more often than its partner, how many values must remain?"
   ],
   "followups": [
-    "How would the result change if compacted groups could contain three records instead of two?",
+    "What if each group had three elements?",
     "How would you output one deterministic set of pairs instead of only the leftover count?",
     "What changes if cycle is so large that allocating an array of buckets is wasteful?"
   ]

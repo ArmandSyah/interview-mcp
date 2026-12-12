@@ -150,9 +150,9 @@
   ],
   "id": "0229-exception-budget-route",
   "fallback_hints": [
-    "Two routes reach the same cell with equal risk. Which route has more choices if one has used fewer exceptions?",
-    "Treat an exception cell as zero added risk plus one unit of budget consumption.",
-    "At the finish, compare all reachable states that used no more than the budget."
+    "Two paths reach a cell at equal cost. Which has more options if one crossed fewer blocked cells?",
+    "Keep a separate minimum cost for each possible number of blocked cells visited.",
+    "At the destination, compare the costs for all counts up to the limit."
   ],
   "tags": [
     "dynamic-programming",
@@ -162,9 +162,9 @@
   "follow_up_questions": [
     "How could memory be reduced when only the previous row is needed?",
     "What algorithm would you use if movement in all four directions were allowed?",
-    "How would the solution change if exception cells had a penalty instead of zero risk?"
+    "What if crossing a blocked cell adds a penalty?"
   ],
-  "title": "Lowest-Risk Grid Path with Limited Exceptions",
+  "title": "Minimum Path Sum with a Limit on Blocked Cells",
   "starter_code": {
     "python": "def min_exception_route_risk(risk_grid: list[list[int]], max_exceptions: int) -> int:\n    'min_exception_route_risk([[1, 2, 3], [4, -1, 1], [2, 1, 1]], 1) returns 5.'\n    pass\n"
   },
@@ -172,12 +172,12 @@
     {
       "input": "risk_grid=[[1, 2, 3], [4, -1, 1], [2, 1, 1]], max_exceptions=1",
       "output": "5",
-      "explanation": "The best route uses the center exception cell and pays risks 1, 2, 1, and 1."
+      "explanation": "The best path crosses the center cell at zero cost. The other cells cost 1, 2, 1, and 1."
     },
     {
       "input": "risk_grid=[[1, -1], [-1, 2]], max_exceptions=1",
       "output": "3",
-      "explanation": "Either route crosses one exceptional cell. The ordinary cells contribute 1 and 2 for a total risk of 3."
+      "explanation": "Both paths cross one cell marked -1. The remaining cells cost 1 and 2, for a total of 3."
     }
   ],
   "pattern_tags": [
@@ -187,11 +187,11 @@
   ],
   "difficulty": "medium",
   "constraints": [
-    "0 <= len(risk_grid) <= 200",
+    "0 ≤ len(risk_grid) ≤ 200",
     "If risk_grid is non-empty, every row has the same positive length.",
-    "Each cell is -1 or an integer between 0 and 1000000.",
-    "0 <= max_exceptions <= 40000",
-    "len(risk_grid) * len(risk_grid[0]) * (max_exceptions + 1) <= 200000 for non-empty grids."
+    "Each cell is -1 or an integer between 0 and 10⁶.",
+    "0 ≤ max_exceptions ≤ 40,000",
+    "len(risk_grid) * len(risk_grid[0]) * (max_exceptions + 1) ≤ 200,000 for non-empty grids."
   ],
   "suboptimal_solutions": [
     {
@@ -200,5 +200,5 @@
       "description": "It loses the exception budget state and can reject routes that are actually valid."
     }
   ],
-  "description_md": "Each cell in the rectangular `risk_grid` either has an ordinary risk score or requires an exception. A nonnegative cell contributes its score. A cell with value `-1` contributes zero risk and uses one exception.\n\nMove from the top-left cell to the bottom-right cell using only right or down steps. Count every visited cell, including the start and finish, once.\n\nReturn the lowest total risk of a route using at most `max_exceptions` exceptions. If the grid is empty or no route qualifies, return `-1`."
+  "description_md": "Find a path from the top left to the bottom right of `risk_grid` that moves only right or down. You may visit at most `max_exceptions` cells marked `-1`, each at zero cost.\n\nReturn the minimum sum of the other cells on the path. Both the sum and the limit apply to the start and end cells. If the grid is empty or no valid path exists, return `-1`."
 }

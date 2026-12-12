@@ -10,11 +10,11 @@
     "superset-counts",
     "pair-counting"
   ],
-  "description": "Candidates appear in `masks`, one integer mask per candidate. Its set bits identify the features that candidate supplies. The set bits in `required` identify the features a pair must supply together.\n\nReturn the number of index pairs `i < j` whose bitwise OR contains all required bits. Count pairs of positions even when their masks are equal. If `required` is zero, every pair qualifies.",
+  "description": "Count the index pairs `i < j` in `masks` that cover every bit set in `required`. A pair covers a bit if either mask has that bit set. Equivalently, the bitwise OR of the masks must include every required bit.\n\nIgnore extra bits. Count equal values at different indices separately. If `required` is zero, every pair qualifies.",
   "constraints": [
-    "0 <= len(masks) <= 200000",
-    "0 <= masks[i] < 2^15",
-    "0 <= required < 2^15",
+    "0 ≤ len(masks) ≤ 200,000",
+    "0 ≤ masks[i] < 2¹⁵",
+    "0 ≤ required < 2¹⁵",
     "Return the number of unordered index pairs, not distinct value pairs.",
     "Bits outside required should be ignored for the coverage test."
   ],
@@ -117,9 +117,9 @@
     ]
   },
   "hints": [
-    "A candidate only needs help covering the required bits it does not already have.",
-    "Group masks by their relevant required-bit portion before counting pairs.",
-    "Precompute how many masks contain each possible set of missing bits, then correct the final count for unordered pairs."
+    "For each mask, which required bits must its partner supply?",
+    "Ignore bits outside `required`. Count how often each remaining bit pattern occurs.",
+    "Count partners that supply all missing bits for each index. Subtract one only if the current mask already covers all required bits. Halve the total because each pair appears in both orders."
   ],
   "followups": [
     "How would the constraints change if required could use 30 bits?",

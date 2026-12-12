@@ -1,6 +1,6 @@
 {
   "id": "0019-audit-matrix-square",
-  "title": "Largest Square of Open Cells",
+  "title": "Largest Square of Ones",
   "difficulty": "Medium",
   "topics": [
     "dynamic-programming",
@@ -8,10 +8,10 @@
     "2d-dp",
     "local-neighborhood-state"
   ],
-  "description": "In the rectangular grid `matrix`, a 1 means you can use the cell in a square. A 0 blocks the cell.\n\nFind the largest square of cleared cells whose sides follow the rows and columns. Return its side length in cells. If the grid has no cleared cell, return 0.",
+  "description": "Return the side length of the largest square of ones in `matrix`, or 0 if there are no ones. The sides must follow the rows and columns.",
   "constraints": [
-    "0 <= len(matrix) <= 300",
-    "0 <= len(matrix[0]) <= 300 when the matrix is non-empty",
+    "0 ≤ len(matrix) ≤ 300",
+    "0 ≤ len(matrix[0]) ≤ 300 when the matrix is non-empty",
     "All rows have the same length.",
     "Each cell is either 0 or 1."
   ],
@@ -19,12 +19,12 @@
     {
       "input": "matrix=[[1,0,1,1],[1,1,1,1],[1,1,1,0]]",
       "output": "2",
-      "explanation": "There are multiple 2 by 2 all-cleared squares, but no 3 by 3 all-cleared square."
+      "explanation": "Several squares of side 2 contain only ones. No square of side 3 qualifies."
     },
     {
       "input": "matrix=[[]]",
       "output": "0",
-      "explanation": "The grid has a row but no columns. It contains no square cells."
+      "explanation": "The grid has a row but no columns. It has no cells."
     }
   ],
   "entrypoint": "largest_audit_square",
@@ -103,9 +103,9 @@
     ]
   },
   "hints": [
-    "A large square ending at a cell requires support from three neighboring directions.",
-    "Blocked cells reset any square that would end there.",
-    "Measure the best square ending at each cell, then keep the largest side length encountered."
+    "Which three neighbors affect the largest square that ends at a cell?",
+    "What side length can a square have if its bottom-right cell is zero?",
+    "For a one, compare the sizes above, to the left, and diagonally above and left."
   ],
   "followups": [
     "How would you output the coordinates of one largest square?",

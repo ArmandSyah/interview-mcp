@@ -57,6 +57,13 @@
           1024
         ],
         "expected": 0
+      },
+      {
+        "input": [
+          5,
+          7
+        ],
+        "expected": 4
       }
     ]
   },
@@ -67,9 +74,9 @@
   ],
   "id": "0044-shared-permission-mask",
   "fallback_hints": [
-    "A bit survives only if it is identical across the entire range.",
-    "Focus on the common high-order prefix of the two endpoints.",
-    "Shift away differing low bits until the endpoints match, then place the prefix back."
+    "Which bits stay set in every number in the range?",
+    "How much of the binary prefix do the endpoints share?",
+    "Shift both endpoints to the right until they match. How can you restore the original bit positions?"
   ],
   "tags": [
     "bit-manipulation"
@@ -79,7 +86,7 @@
     "How could you express the same idea using repeated clearing of the right endpoint's lowest set bit?",
     "What happens to the output when the range contains zero?"
   ],
-  "title": "Bits Shared by Every Number in a Range",
+  "title": "Bitwise AND of a Range",
   "starter_code": {
     "python": "def shared_permission_mask(left: int, right: int) -> int:\n    'shared_permission_mask(25, 30) returns 24.'\n    pass\n"
   },
@@ -93,6 +100,11 @@
       "input": "left=12, right=15",
       "output": "12",
       "explanation": "In binary, the range runs from 1100 through 1111. Only the two highest bits stay set throughout."
+    },
+    {
+      "input": "left=5, right=7",
+      "output": "4",
+      "explanation": "In binary, 5, 6 and 7 are 101, 110 and 111. The last bit of 6 is zero. Only the bit for 4 stays set throughout."
     }
   ],
   "pattern_tags": [
@@ -101,7 +113,7 @@
   ],
   "difficulty": "medium",
   "constraints": [
-    "0 <= left <= right <= 2147483647",
+    "0 ≤ left ≤ right ≤ 2,147,483,647",
     "The range is inclusive.",
     "The output is a non-negative integer.",
     "The solution should not iterate across very large ranges."
@@ -118,5 +130,5 @@
       "description": "The endpoints alone do not reveal every lower-bit transition unless the common-prefix invariant is used."
     }
   ],
-  "description_md": "Treat every nonnegative integer in the requested range as a permission mask. A bit in the result is 1 only if every integer from `left` through `right`, inclusive, has that bit set.\n\nReturn the resulting integer mask. When `left` equals `right`, return that value. Avoid visiting every integer in a large range."
+  "description_md": "Return the bitwise AND of all integers from `left` through `right`, inclusive, without iterating over the entire range."
 }

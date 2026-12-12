@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { mkdtemp, readFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { launch } from './desktop';
+import { launch, waitForExampleCatalog } from './desktop';
 import { pasteAccountDraft } from './account-fixture';
 
 type PickerHost = typeof globalThis & { nativePicker: { calls: number; settled: boolean } };
@@ -13,7 +13,7 @@ for (const kind of ['open', 'save'] as const) {
     const app = await launch(data);
     try {
       const page = await app.firstWindow();
-      await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
+      await waitForExampleCatalog(page);
       await page.getByRole('button', { name: /Merge Nearby Delivery Holds/ }).click();
       await pasteAccountDraft(page, '# Preserve draft with a real native picker.\n');
       await page.getByRole('button', { name: 'Open settings' }).click();

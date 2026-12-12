@@ -262,9 +262,9 @@
   ],
   "difficulty": "medium",
   "constraints": [
-    "0 <= len(workloads) <= 200",
-    "Every workload is [cpu, memory, value] with 0 <= cpu, memory <= 200 and 1 <= value <= 1000000",
-    "0 <= cpu_budget, memory_budget <= 200",
+    "0 ≤ len(workloads) ≤ 200",
+    "Every workload is [cpu, memory, value] with 0 ≤ cpu, memory ≤ 200 and 1 ≤ value ≤ 10⁶",
+    "0 ≤ cpu_budget, memory_budget ≤ 200",
     "The answer fits in a signed 64-bit integer"
   ],
   "suboptimal_solutions": [
@@ -274,5 +274,5 @@
       "description": "Checks the two resource totals separately for every workload subset."
     }
   ],
-  "description_md": "Each `[cpu, memory, value]` in `workloads` represents its processor use, memory use, and value. Select each entry at most once.\n\nTotal processor use must stay within `cpu_budget`, and total memory use must stay within `memory_budget`. A workload may use zero units of either resource.\n\nReturn the largest sum of selected values. Selecting none gives `0`."
+  "description_md": "Each entry `[cpu, memory, value]` in `workloads` gives the CPU and memory a workload needs and its value. Choose a subset whose total CPU use is at most `cpu_budget` and whose total memory use is at most `memory_budget`.\n\nReturn the maximum total value of the chosen workloads. The empty subset has value `0`."
 }

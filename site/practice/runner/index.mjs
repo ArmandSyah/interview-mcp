@@ -1,34 +1,15 @@
 import { parseExactJSON, exactJSONString } from "./exact-json.mjs";
-import { runLocal } from "./local.mjs";
 
-const compilers = Object.freeze({
-  cpp: "gcc-13.2.0",
-  csharp: "mono-6.12.0.199",
-  go: "go-1.24.13",
-  java: "openjdk-jdk-21+35",
-  rust: "rust-1.90.0",
-});
-const endpoint = "https://wandbox.org/api/compile.json";
-const localLanguages = ["python", "javascript", "typescript"];
+const languages = ["python", "javascript", "typescript", "cpp", "csharp", "go", "java", "rust"];
 
 export function runnerCapability(language) {
-  if (localLanguages.includes(language)) {
-    return {
-      mode: "local",
-      label: "In this browser",
-      destination: null,
-      requiresConsent: false,
-    };
-  }
-  if (Object.hasOwn(compilers, language)) {
-    return {
-      mode: "remote",
-      label: "Wandbox",
-      destination: "https://wandbox.org",
-      requiresConsent: true,
-    };
-  }
-  throw new Error("Unsupported language.");
+  if (!languages.includes(language)) throw new Error("Unsupported language.");
+  return {
+    mode: "microvm",
+    label: "Isolated microVM",
+    destination: "Interview Workbench",
+    requiresConsent: true,
+  };
 }
 
 function equal(a, b) {
@@ -50,145 +31,126 @@ function equal(a, b) {
   );
 }
 
-// Keep conventional import statements before the Java program entry class.
-// The generated Go harness supplies its own package declaration.
-export function composeProgram(language, before, code, after) {
-  if (language === "go")
-    code = code.replace(
-      /^[ \t]*package[ \t]+main[ \t]*;?[ \t]*(?:\/\/[^\n]*)?$/m,
-      "",
-    );
-  if (language === "java") {
-    const imports = [];
-    code = code.replace(
-      /^[ \t]*import[ \t]+(?:static[ \t]+)?[\w.*]+[ \t]*;[ \t]*/gm,
-      (line) => {
-        imports.push(line);
-        return "";
-      },
-    );
-    if (imports.length) before = imports.join("\n") + "\n" + before;
-  }
-  return before + code + after;
+const unavailable = "The isolated runner is unavailable. Your draft is still in the editor.";
+
+// A tab keeps only pending IDs and hashes. The server checks the account and exact input again.
+const pending = new Map();
+
+function exampleRequest(hash) {
+  const name = "iwb:pending-example:" + hash;
+  let previous = pending.get(name);
+  try { previous ??= sessionStorage.getItem(name); } catch { /* Storage is optional. */ }
+  const key = previous || crypto.randomUUID();
+  pending.set(name, key);
+  try { sessionStorage.setItem(name, key); } catch { /* Retry in memory. */ }
+  return {
+    key,
+    retry: Boolean(previous),
+    clear() {
+      if (pending.get(name) === key) pending.delete(name);
+      try {
+        if (sessionStorage.getItem(name) === key) sessionStorage.removeItem(name);
+      } catch { /* Storage is optional. */ }
+    },
+  };
 }
 
-function readReport(report, count) {
-  const marker = "__INTERVIEW_MCP_RESULT__";
-  const chunks = String(report.program_output || "")
-    .split(marker)
-    .slice(1);
-  const results = [];
-  for (const chunk of chunks.slice(0, count)) {
-    try {
-      const payload = chunk.replace(/^\r?\n/, "").split(/\r?\n/, 1)[0];
-      results.push({ actual: parseExactJSON(payload) });
-    } catch {
-      results.push({
-        error: "The program produced an unreadable sample result.",
-      });
-    }
-  }
-  const failed = String(report.status) !== "0" || Boolean(report.signal);
-  const details =
-    report.program_error || report.signal || report.compiler_error;
-  const error = String(
-    details ||
-      (failed
-        ? "The program stopped."
-        : "The program did not return a sample result."),
-  ).slice(0, 2500);
-  if (
-    failed &&
-    report.compiler_error &&
-    !report.program_output &&
-    !report.program_error &&
-    !report.signal
-  ) {
-    return Array.from({ length: count }, () => ({ error }));
-  }
-  if (failed && results.length === count) results[count - 1] = { error };
-  if (results.length < count) results.push({ error });
-  while (results.length < count)
-    results.push({ error: "Skipped because the program stopped." });
-  return results;
+async function authorizeExamples(consent) {
+  if (!consent?.owner) throw new Error("Sign in from Online interview to run code.");
+  const { account } = consent;
+  const { owner, token } = await account.exampleAuthorization();
+  if (owner !== consent.owner) throw new Error("The account changed. Confirm the run again.");
+  const { beginSubmission } = await import("../submission.mjs");
+  beginSubmission(owner);
+  return {token, owner, account};
 }
 
-async function runRemote(language, code, problem, signal) {
-  const parts =
-    problem.programs?.[language] ??
-    (problem.cases.length === 1 && problem.cases[0].programs?.[language]);
-  if (!Array.isArray(parts) || parts.length !== 2)
-    throw new Error("Reload to load the sample compiler harness.");
-  const timeout = AbortSignal.timeout(95000);
-  const bounded = signal ? AbortSignal.any([signal, timeout]) : timeout;
-  try {
-    const response = await fetch(endpoint, {
-      method: "POST",
-      credentials: "omit",
-      referrerPolicy: "no-referrer",
-      signal: bounded,
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        compiler: compilers[language],
-        code: composeProgram(language, parts[0], code, parts[1]),
-        save: false,
-      }),
-    });
-    if (!response.ok)
-      throw new Error(
-        "Wandbox returned HTTP " + response.status + ". Try again later.",
-      );
-    return readReport(await response.json(), problem.cases.length);
-  } catch (error) {
-    signal?.throwIfAborted();
-    if (timeout.aborted)
-      throw new Error(
-        "Wandbox did not respond within 95 seconds. Try again later.",
-      );
-    if (error instanceof TypeError)
-      throw new Error(
-        "Cannot reach Wandbox. Check your connection or try again later.",
-      );
-    throw error;
-  }
-}
-
-export async function runSamples({
-  problem,
-  language,
-  code,
-  signal,
-  allowRemote = false,
-}) {
-  const mode = runnerCapability(language);
+export async function runSamples({ problem, language, code, signal, allowRemote = false, consent, customInput }, authorize = authorizeExamples) {
+  runnerCapability(language);
   signal?.throwIfAborted();
-  if (mode.requiresConsent && allowRemote !== true)
-    throw new Error(
-      "Choose Run on Wandbox to send this draft and the public samples.",
-    );
-  if (!/^[A-Za-z_]\w*$/.test(problem.entrypoint))
-    throw new Error("Invalid problem entrypoint.");
-  if (!Array.isArray(problem.cases) || !problem.cases.length)
-    throw new Error("This problem has no public sample cases.");
-  if (typeof code !== "string" || code.length > 100000)
-    throw new Error("Drafts must contain at most 100,000 characters.");
-  const output =
-    mode.mode === "remote"
-      ? await runRemote(language, code, problem, signal)
-      : await runLocal(
-          language,
-          problem.entrypoint,
-          code,
-          problem.cases,
-          signal,
-          problem.bigintParameters || [],
-        );
-  return problem.cases.map(({ input, expected }, i) => {
-    const actual = output[i].actual ?? null;
-    const row = { input, expected, actual, passed: !Object.hasOwn(output[i], "error") && equal(actual, expected) };
-    if (Object.hasOwn(output[i], "error")) row.error = output[i].error;
+  if (allowRemote !== true) throw new Error("Confirm before sending your code to Interview Workbench.");
+  if (!/^\d{4}-[a-z0-9-]+$/.test(problem.id) || !problem.cases?.length)
+    throw new Error("Choose a question with worked examples.");
+  if (typeof code !== "string" || new TextEncoder().encode(code).length > 100000)
+    throw new Error("Drafts must contain at most 100,000 bytes.");
+  const custom = customInput !== undefined;
+  if (custom && !Array.isArray(customInput)) throw new Error("Enter the arguments as a JSON array.");
+  const cases = custom ? [{ input: customInput }] : problem.cases;
+  const {token, owner, account} = await authorize(consent);
+  signal?.throwIfAborted();
+  if (!token) throw new Error("Sign in from Online interview to run code.");
+  const body = exactJSONString({ language, questionId: problem.id, code, customInput });
+  const bytes = new TextEncoder().encode(JSON.stringify(owner) + ":" + body);
+  const hash = await crypto.subtle.digest("SHA-256", bytes);
+  if (await account.identity() !== owner)
+    throw new Error("The account changed. Run the examples again.");
+  signal?.throwIfAborted();
+  const request = exampleRequest(btoa(String.fromCharCode(...new Uint8Array(hash))));
+  const deadline = AbortSignal.timeout(120000);
+  let response;
+  try {
+    response = await fetch(new URL("../../api/examples", import.meta.url), {
+      method: "POST", credentials: "omit", redirect: "error", mode: "same-origin",
+      referrerPolicy: "no-referrer", cache: "no-store",
+      signal: signal ? AbortSignal.any([signal, deadline]) : deadline,
+      headers: {
+        "Content-Type": "application/json", Authorization: "Bearer " + token,
+        "Idempotency-Key": request.key,
+        ...(request.retry && { "X-Example-Retry": "1" }),
+      },
+      body,
+    });
+  } catch {
+    signal?.throwIfAborted();
+    throw new Error(deadline.aborted ? "The runner timed out. Try again." : unavailable);
+  }
+  if (response.status === 202)
+    throw new Error("Your run is still in progress. Try again to get its result.");
+  if (response.status === 409 || response.status === 410) {
+    request.clear();
+    throw new Error("The previous result is unavailable. Run again to start a new request.");
+  }
+  if (!request.retry && [401, 403, 413, 415, 422, 429].includes(response.status))
+    request.clear();
+  if (response.status === 401) throw new Error("Sign in from Online interview to run code.");
+  if (response.status === 403) {
+    const denial = await response.json().catch(() => null);
+    if (denial?.error === "question_access_required")
+      throw new Error("Your account cannot run examples or custom input for this question. Check your Pro plan or choose a Free question in the library.");
+    throw new Error("Use a confirmed account to run code.");
+  }
+  if (response.status === 429) {
+    const seconds = Number(response.headers.get("Retry-After"));
+    const delay = Number.isSafeInteger(seconds) && seconds > 0 ? seconds : 5;
+    throw new Error(`Run limit reached or runner busy. Wait at least ${delay} second${delay === 1 ? "" : "s"} before trying again.`);
+  }
+  if (response.status === 422) throw new Error("Check the input arguments for this question.");
+  if (!response.ok || !response.headers.get("content-type")?.includes("application/json"))
+    throw new Error(unavailable);
+  const result = parseExactJSON(await response.text());
+  if (await account.identity() !== owner)
+    throw new Error("The account changed. Run the examples again.");
+  if (result?.language !== language || result?.questionId !== problem.id ||
+      !Array.isArray(result.cases) || result.cases.length !== cases.length)
+    throw new Error("The runner returned a different question or an incomplete result.");
+  const rows = cases.map(({ input, expected }, i) => {
+    const output = result.cases[i];
+    if (!output || (typeof output.error !== "string" && !Object.hasOwn(output, "actual")))
+      throw new Error("The runner returned an invalid result.");
+    const actual = output.actual ?? null;
+    const row = { input, actual };
+    if (!custom) {
+      row.expected = expected;
+      row.passed = !Object.hasOwn(output, "error") && equal(actual, expected);
+    }
+    if (Object.hasOwn(output, "error")) row.error = String(output.error).slice(0, 2500);
+    for (const field of ["user_stdout","user_stderr"]) {
+      if (typeof output[field] === "string") row[field] = output[field].slice(0, 2500);
+    }
+    if (Number.isSafeInteger(output.line) && output.line > 0) row.line = output.line;
     // Draft history uses ordinary JSON. Save the exact text for values outside its safe range.
     for (const key of ["input", "expected", "actual"]) {
+      if (!Object.hasOwn(row, key)) continue;
       const value = row[key];
       let wide = false;
       const serialized = JSON.stringify(value, (_key, item) => {
@@ -202,4 +164,7 @@ export async function runSamples({
     }
     return row;
   });
+  signal?.throwIfAborted();
+  request.clear();
+  return rows;
 }

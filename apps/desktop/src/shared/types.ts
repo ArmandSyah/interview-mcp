@@ -1,6 +1,7 @@
-import type { Prediction } from '../../../../shared/coaching/harness';
+import type { Prediction, PredictionRecord } from '../../../../shared/coaching/harness';
 import type { Language } from './languages';
 export type Problem = {
+  tier?: 'free' | 'pro';
   languages?: Language[];
   id: string;
   title: string;
@@ -18,6 +19,7 @@ export type TestCase = {
   user_stderr: string;
   error: string | null;
   wall_time_ms: number;
+  line?: number | null;
 };
 export type TestRun = {
   execution_source?: 'local_report';
@@ -43,6 +45,15 @@ export type ChatItem = {
   status?: 'running' | 'done' | 'error';
   timestamp: number;
 };
+/** The custom input panel owns this recording. Never include it in a saved session. */
+export type DebugRecording = {
+  steps: { line: number; locals: { name: string; value: string }[] }[];
+  truncated: boolean;
+  output: string;
+  error: string | null;
+  stderr: string;
+};
+
 export type PracticeSession = {
   language?: Language;
   problem: Problem;
@@ -55,8 +66,27 @@ export type PracticeSession = {
   resultStale: boolean;
   draftRevision?: string;
   testedRevision?: string;
+  testedCode?: string;
+  starterCode?: string;
+  /** Editable arguments can be empty or incomplete, independently of a completed run. */
+  customInput?: string;
+  customRun?: {
+    code: string;
+    revision: string;
+    input: string;
+    output: string;
+    stdout: string;
+    stderr: string;
+    line?: number | null;
+    error: string | null;
+  };
+  previousCustomRun?: PracticeSession['customRun'];
+  previousRun?: { result: TestRun; testedCode?: string; testedRevision?: string };
   runId?: string;
   prediction?: Prediction;
+  predictionHistory?: PredictionRecord[];
+  passingRuns?: number;
+  followups?: string[];
   submitted: boolean;
   hintDepth: number;
   updatedAt: number;
@@ -111,6 +141,8 @@ export type Snapshot = {
   error: string | null;
   busy: boolean;
   chatId: string | null;
+  customRunning?: boolean;
+  customRunner?: 'bundled' | 'piston';
   workspacePath: string;
 };
 export type Approval = { id: string; tool: string; description: string };
@@ -123,17 +155,26 @@ export type AppEvent =
   | { type: 'sandbox'; status: import('./sandbox').SandboxStatus }
   | { type: 'agent-done'; error?: string }
   | { type: 'flush-before-close' };
+export type RunnerInfo = {
+  message: string;
+  run: boolean;
+  submit: boolean;
+  custom: boolean;
+  setup?: boolean;
+};
 export type DesktopAPI = {
+  runnerInfo(): Promise<RunnerInfo>;
   onlineConfiguration(): Promise<{
     enabled: boolean;
     publicSignup: boolean;
-    browserSignIn: boolean;
+    providers: ('google' | 'github')[];
   }>;
   onlineIdentity(): Promise<string | null>;
   onlineSignUp(email: string, password: string): Promise<void>;
   onlineSignIn(email: string, password: string): Promise<void>;
   onlineSignOut(): Promise<void>;
-  onlineBrowserSignIn(): Promise<void>;
+  onlineBrowserSignIn(provider: 'google' | 'github', owner: string | null): Promise<void>;
+  onlineBrowserCancel(): Promise<void>;
   onlineRequest(
     endpoint: 'interview-session' | 'code-runs',
     owner: string,
@@ -141,6 +182,7 @@ export type DesktopAPI = {
   ): Promise<unknown>;
 
   copyCoachExcerpt(text: string): Promise<void>;
+  openProQuestion(id: string): Promise<void>;
   openProviderChat(provider: 'chatgpt' | 'claude'): Promise<void>;
   practiceQueue(): Promise<import('./practice').PracticeQueueState>;
   addPracticeReview(
@@ -204,8 +246,11 @@ export type DesktopAPI = {
   startProblem(id: string, language?: Language): Promise<void>;
   activateProblem(id: string): Promise<void>;
   saveCode(problemId: string, code: string): Promise<void>;
+  saveCustomInput(workspaceId: string, attemptId: string, input: string): Promise<void>;
   recordPrediction(runId: string, answer?: string): Promise<void>;
   runTests(submit: boolean): Promise<void>;
+  runCustomCase(input: string, trace?: boolean): Promise<DebugRecording | undefined>;
+  cancelCustomCase(): Promise<void>;
   hint(): Promise<void>;
   chat(text: string): Promise<void>;
   grade(): Promise<void>;

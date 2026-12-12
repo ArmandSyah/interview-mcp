@@ -1,5 +1,5 @@
 {
-  "canonical_solution_md": "Maintain the names of currently open blocks in last-opened order. An opening step adds a name to that state. A closing step is valid only when there is an open name and the newest open name is the same one. Any empty-close or mismatch determines the earliest invalid index because the scan moves from left to right. After the scan, leftover open names mean the first detectable problem is the end of the log. The approach is linear in the number of steps and uses stack space proportional to maximum nesting depth.",
+  "canonical_solution_md": "Use a stack of open block names. Add each new name to the top. For a closing marker, return its index if the stack is empty or the top name differs. Otherwise, remove the top name. After the last marker, return -1 for an empty stack or the number of steps for a nonempty stack. Each step takes constant time, and the maximum nesting depth determines the space needed.",
   "test_cases": {
     "python": [
       {
@@ -87,9 +87,9 @@
   ],
   "id": "0017-release-block-audit",
   "fallback_hints": [
-    "The next valid closing marker is determined by the most recently opened block.",
-    "Keep only the still-open block names in their nesting order.",
-    "A mismatch is reported immediately, but leftover openings are reported after the scan ends."
+    "Which open block must close next?",
+    "Keep the names of the open blocks in the order they opened.",
+    "Remove the most recent name after a match. Stop at the first invalid close. Check for unclosed blocks after the last step."
   ],
   "tags": [
     "stack",
@@ -119,6 +119,11 @@
       "input": "steps=[\"end:api\"]",
       "output": "0",
       "explanation": "The first marker tries to close api before any block has opened. Its index is zero."
+    },
+    {
+      "input": "steps=[\"begin:api\", \"begin:db\", \"end:db\", \"end:api\"]",
+      "output": "-1",
+      "explanation": "The db block closes first, then the api block closes. Both names match and no blocks remain open."
     }
   ],
   "pattern_tags": [
@@ -127,7 +132,7 @@
   ],
   "difficulty": "medium",
   "constraints": [
-    "0 <= len(steps) <= 100000",
+    "0 ≤ len(steps) ≤ 100,000",
     "Every step is exactly begin:name or end:name.",
     "Names are non-empty lowercase English strings with length at most 40.",
     "Indices start at 0."
@@ -144,5 +149,5 @@
       "description": "Eventually validates many logs but repeats scans and still needs careful first-index reporting."
     }
   ],
-  "description_md": "Read the markers in `steps` from left to right. A marker `begin:name` opens a block. A marker `end:name` must close the most recently opened block that is still open. Its name must match.\n\nIf an end marker breaks this rule, return its zero-based index. If you reach the end with an open block, return `len(steps)`. If all blocks close correctly, return -1. An empty log also returns -1."
+  "description_md": "Read `steps` in order. Each `begin:name` opens a block. Each `end:name` closes the most recent open block if the names match. If no block is open or the names differ, return the index of that closing marker immediately.\n\nAfter the last step, return `len(steps)` if any blocks remain open. Otherwise, return -1, including when `steps` is empty."
 }

@@ -1,5 +1,5 @@
 {
-  "canonical_solution_md": "Keep the scores in a min-heap. An empty heap gives -1 because no score can meet the threshold. If the smallest score meets the threshold, the merge count is the answer. If the only remaining score falls below the threshold, the answer is -1. Otherwise, remove the two smallest scores, insert their required combination, and count one merge. Repeat the check on the new heap. Each merge reduces the number of scores by one. With n starting scores, the time is O(n log n) and the heap uses O(n) space.",
+  "canonical_solution_md": "Keep the values in a min-heap. An empty heap gives -1 because no value can meet the threshold. If the smallest value meets the threshold, the merge count is the answer. If the only remaining value falls below the threshold, the answer is -1. Otherwise, remove the two smallest values, insert their required combination, and count one merge. Repeat the check on the new heap. Each merge reduces the number of values by one. With n starting values, the time is O(n log n) and the heap uses O(n) space.",
   "test_cases": {
     "python": [
       {
@@ -86,15 +86,15 @@
     ]
   },
   "common_mistakes": [
-    "Merging the two largest scores and leaving small scores stuck below the threshold.",
-    "Stopping after a merge without checking the new minimum score.",
-    "Returning a count when one below-threshold score remains and no merge is possible."
+    "Merging the two largest values and leaving small values stuck below the threshold.",
+    "Stopping after a merge without checking the new minimum value.",
+    "Returning a count when one below-threshold value remains and no merge is possible."
   ],
   "id": "0254-incident-merge-threshold",
   "fallback_hints": [
-    "The smallest current score determines whether more work is needed.",
-    "When the smallest score is too low, it has to participate in the next merge.",
-    "A min-heap gives fast access to the two scores that should be merged next."
+    "The smallest current value determines whether more work is needed.",
+    "When the smallest value is too low, it has to participate in the next merge.",
+    "A min-heap gives fast access to the two values that should be merged next."
   ],
   "tags": [
     "heap",
@@ -104,9 +104,9 @@
   "follow_up_questions": [
     "How would the strategy change if the merge formula were symmetric?",
     "How would you handle a stream of new loads arriving between merge operations?",
-    "Suppose you could choose any two scores. Would the required merge order still minimize the number of merges?"
+    "Suppose you could choose any two values. Would the required merge order still minimize the number of merges?"
   ],
-  "title": "Merge the Two Smallest Scores Until All Meet the Threshold",
+  "title": "Merge the Two Smallest Values to Reach a Threshold",
   "starter_code": {
     "python": "def min_merges_to_reach_threshold(loads: list[int], threshold: int) -> int:\n    'min_merges_to_reach_threshold([2, 4, 5, 14], 12) returns 2.'\n    pass\n"
   },
@@ -114,12 +114,12 @@
     {
       "input": "loads=[2, 4, 5, 14], threshold=12",
       "output": "2",
-      "explanation": "Merge 2 and 4 into 10. Then merge 5 and 10 into 25. The remaining scores are 14 and 25."
+      "explanation": "Merge 2 and 4 to get 10. Then merge 5 and 10 to get 25. Both remaining values, 14 and 25, meet the threshold."
     },
     {
       "input": "loads=[1], threshold=2",
       "output": "-1",
-      "explanation": "The score is below 2 and there is no second score to merge with it."
+      "explanation": "The only value is below 2, and there is no second value to merge with it."
     }
   ],
   "pattern_tags": [
@@ -129,10 +129,9 @@
   ],
   "difficulty": "medium",
   "constraints": [
-    "0 <= len(loads) <= 100000",
-    "0 <= each load <= 1000000000",
-    "1 <= threshold <= 1000000000",
-    "A merge can be performed only when at least two scores remain."
+    "0 ≤ len(loads) ≤ 100,000",
+    "0 ≤ each load ≤ 10⁹",
+    "1 ≤ threshold ≤ 10⁹"
   ],
   "suboptimal_solutions": [
     {
@@ -141,5 +140,5 @@
       "description": "Finds the two smallest values by sorting after every merge instead of maintaining heap order."
     }
   ],
-  "description_md": "`loads` contains nonnegative scores. A merge removes the two smallest remaining scores, `a` and `b`, with `a <= b`. It adds one score equal to `a + 2*b`.\n\nA merge requires at least two scores.\n\nReturn the fewest merges that leave a nonempty list in which every score is at least `threshold`. If the input is empty or the final score is still too small, return `-1`. A nonempty list that already meets the threshold needs zero merges."
+  "description_md": "In one operation, remove the two smallest values `a <= b` from `loads` and insert `a + 2*b`.\n\nReturn the minimum number of operations needed to leave a nonempty array in which every value is at least `threshold`. If the array is empty or you cannot reach the threshold, return `-1`."
 }

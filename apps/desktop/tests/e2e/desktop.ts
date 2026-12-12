@@ -1,4 +1,10 @@
-import { _electron as electron, test, type ElectronApplication } from '@playwright/test';
+import {
+  _electron as electron,
+  expect,
+  test,
+  type ElectronApplication,
+  type Page,
+} from '@playwright/test';
 import { resolve } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { installDemoCursor } from '../../scripts/demo-input';
@@ -97,4 +103,30 @@ export async function launchFullDesignWorkspace(...args: Parameters<typeof launc
   const full = page.getByRole('button', { name: 'Full workspace', exact: true });
   await page.addLocatorHandler(full, () => full.click(), { times: 1 });
   return app;
+}
+
+// In Windows CI, the installed backend can take over 20 seconds to initialize
+// and over 5 seconds to open a question. Keep the overall test deadline.
+const installedWindows = process.platform === 'win32' && !!process.env.INTERVIEW_DESKTOP_EXECUTABLE;
+export const openExampleTimeout = installedWindows ? 20_000 : 5000;
+
+export async function waitForExampleCatalog(page: Page) {
+  // Check the connection as soon as the status bar updates.
+  const status = 'MCP connected · 5 problems';
+  await page.waitForFunction(
+    (text) => document.querySelector('.statusbar')?.textContent?.includes(text),
+    status,
+    { timeout: installedWindows ? 30_000 : 20_000 },
+  );
+  await expect(page.getByText(status, { exact: true })).toBeVisible();
+}
+
+export async function openCodingExample(page: Page) {
+  await page.getByRole('button', { name: /Merge Nearby Delivery Holds/ }).click();
+  await page.waitForFunction(
+    () => !!document.querySelector('[data-testid="code-editor"]'),
+    undefined,
+    { timeout: openExampleTimeout },
+  );
+  await expect(page.getByTestId('code-editor')).toBeVisible();
 }

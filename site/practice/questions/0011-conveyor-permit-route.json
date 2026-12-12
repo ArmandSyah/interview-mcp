@@ -13,14 +13,14 @@
     "expanded-state",
     "resource-state"
   ],
-  "description": "The conveyor route starts at a warehouse station. The warehouse numbers its `station_count` stations from 0 through `station_count - 1`. You begin at `start` with `permits` permits.\n\nEach entry in `links` is a one-way link [source, destination, change]. Crossing a link takes one step. Add its change to your permit count.\n\nIf the result is negative, you cannot cross. If the result exceeds `permit_cap`, keep only `permit_cap` permits.\n\nYou may revisit stations and reuse links. Apply the change on every crossing.\n\nReturn the fewest steps needed to reach `target`. Return 0 if you already start there. Return -1 if no permitted route reaches it.",
+  "description": "Return the fewest steps from `start` to `target` among `station_count` stations, or -1 if no route exists. Each entry `[source, destination, permit_delta]` in `links` is a one-way link that takes one step.\n\nYour initial permit count is `permits`. Each time you cross a link, add `permit_delta` to your count and discard any excess above `permit_cap`. You cannot cross if the count would become negative. You may revisit stations and reuse links.",
   "constraints": [
-    "1 <= station_count <= 100000",
-    "0 <= len(links) <= 200000",
-    "0 <= start, target < station_count",
-    "0 <= permits <= permit_cap <= 20",
+    "1 ≤ station_count ≤ 100,000",
+    "0 ≤ len(links) ≤ 200,000",
+    "0 ≤ start, target < station_count",
+    "0 ≤ permits ≤ permit_cap ≤ 20",
     "Each link is [from, to, permit_delta] with valid station indices.",
-    "-permit_cap <= permit_delta <= permit_cap for every link."
+    "-permit_cap ≤ permit_delta ≤ permit_cap for every link."
   ],
   "examples": [
     {
@@ -209,9 +209,9 @@
     ]
   },
   "hints": [
-    "Think about whether being at a station is enough information to know what moves are still possible.",
-    "The same station can be more useful when reached with more permits available.",
-    "Use a shortest-path search over station and permit count together, and ignore transitions that would make permits negative."
+    "Can reaching a station a second time give you a new choice?",
+    "Which two values determine whether you can cross the next link?",
+    "Search by number of steps. Record each visit by station and remaining permit count."
   ],
   "followups": [
     "How would the approach change if conveyors had different traversal times?",

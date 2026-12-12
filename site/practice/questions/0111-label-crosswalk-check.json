@@ -1,6 +1,6 @@
 {
   "id": "0111-label-crosswalk-check",
-  "title": "Do the Label Lists Form a One-to-One Mapping?",
+  "title": "One-to-One Mapping Between Two Lists",
   "difficulty": "Easy",
   "topics": [
     "arrays",
@@ -9,9 +9,9 @@
     "bijective-map",
     "consistency-check"
   ],
-  "description": "Read the two label lists together. An entry in `source_labels` pairs with the entry at the same index in `target_labels`. A valid mapping assigns each source label exactly one target label and each target label exactly one source label. The same pair may occur more than once.\n\nReturn `True` if the lists have equal length and their pairs form a valid mapping. Otherwise, return `False`. Two empty lists form a valid mapping.",
+  "description": "Return `True` if you can replace each distinct value in `source_labels` with a unique value to obtain `target_labels`. Otherwise, return `False`.\n\nEvery occurrence of a value must have the same replacement. The lists must have equal length, and two empty lists match.",
   "constraints": [
-    "0 <= len(source_labels), len(target_labels) <= 100000",
+    "0 ≤ len(source_labels), len(target_labels) ≤ 100,000",
     "Each label is a non-empty lowercase string with length at most 40.",
     "The function must return false when the two input lists have different lengths.",
     "Expected time complexity is O(n), where n is the number of provided pairs."

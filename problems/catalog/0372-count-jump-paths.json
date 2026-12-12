@@ -1,0 +1,150 @@
+{
+  "id": "0372-count-jump-paths",
+  "difficulty": "medium",
+  "title": "Count Jump Paths With Blocked Positions",
+  "tags": [
+    "dynamic-programming",
+    "sliding-window",
+    "counting"
+  ],
+  "pattern_tags": [
+    "1d-dp",
+    "rolling-sum"
+  ],
+  "description_md": "Count the paths from 0 to `target` using forward jumps of length 1 through `max_jump`. You can jump over positions in `blocked` but cannot land on them. Different orders of jump lengths count as different paths. Return the count modulo `1,000,000,007`.",
+  "constraints": [
+    "1 ≤ max_jump ≤ target ≤ 100,000",
+    "Each entry in blocked is a distinct integer from 1 through target.",
+    "The entries in blocked can appear in any order.",
+    "Use O(target) time."
+  ],
+  "examples": [
+    {
+      "input": "target=4, max_jump=3, blocked=[2]",
+      "output": "3",
+      "explanation": "The valid jump lengths are [1, 3], [3, 1], and [1, 2, 1]. Each path skips position 2."
+    },
+    {
+      "input": "target=6, max_jump=2, blocked=[3, 4]",
+      "output": "0",
+      "explanation": "From position 2, you need a jump of at least 3 to cross both blocked positions. The longest allowed jump is 2."
+    },
+    {
+      "input": "target=5, max_jump=2, blocked=[4, 2]",
+      "output": "1",
+      "explanation": "The only path visits positions 0, 1, 3, and 5. Its jump lengths are [1, 2, 2]."
+    }
+  ],
+  "starter_code": {
+    "python": "def count_jump_paths(target: int, max_jump: int, blocked: list[int]) -> int:\n    'count_jump_paths(4, 3, [2]) returns 3.'\n    pass\n"
+  },
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          4,
+          3,
+          [
+            2
+          ]
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          6,
+          2,
+          [
+            3,
+            4
+          ]
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          5,
+          2,
+          [
+            4,
+            2
+          ]
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          1,
+          1,
+          []
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          4,
+          4,
+          [
+            4
+          ]
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          7,
+          1,
+          []
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          60,
+          12,
+          [
+            40,
+            11,
+            18,
+            7
+          ]
+        ],
+        "expected": 831877318
+      },
+      {
+        "input": [
+          100000,
+          100000,
+          [
+            1,
+            99999
+          ]
+        ],
+        "expected": 75965440
+      }
+    ]
+  },
+  "fallback_hints": [
+    "Which positions could a jump to position i start from?",
+    "Count the empty path from 0 to itself once. How many paths can end at a blocked position?",
+    "Compare the possible starting positions for jumps to i and to i + 1. Which count enters the sum, and which one leaves?"
+  ],
+  "common_mistakes": [
+    "Counting only the shortest paths",
+    "Forbidding jumps over a blocked position",
+    "Removing the oldest count before a jump of length max_jump can use it",
+    "Leaving a negative remainder after subtracting an old count"
+  ],
+  "follow_up_questions": [
+    "How could you use less memory when the maximum jump is small?",
+    "Which counts would you keep if every jump also had a minimum length of two?"
+  ],
+  "canonical_solution_md": "Let `ways[i]` count paths that end at position `i`. Mark the blocked positions in a Boolean array. Set `ways[0]` to 1 for the empty path.\n\nBefore you process position `i`, keep the sum of counts from `max(0, i - max_jump)` through `i - 1`. Each path to an open position has exactly one last jump from that range. Copy the sum into `ways[i]` for an open position. Use zero for a blocked position.\n\nAdd the new count to the sum. If `i >= max_jump`, remove `ways[i - max_jump]`. Keep the sum between 0 and 1,000,000,006 with modular arithmetic.\n\nReturn `ways[target]`. Each position needs constant work. The total time and space are both O(target).",
+  "suboptimal_solutions": [
+    {
+      "name": "Sum every possible predecessor again",
+      "complexity": "O(target × max_jump) time",
+      "description": "Consecutive positions share most of their possible predecessors. A new scan adds the same counts many times."
+    }
+  ]
+}

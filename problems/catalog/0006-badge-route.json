@@ -1,5 +1,5 @@
 {
-  "canonical_solution_md": "Use breadth-first search because every corridor move has equal cost. The visited key must include both the room and remaining badge count, since reaching the same room with more badges can enable a better future route. When a locked corridor is used, the next state has one fewer badge. The first target state reached has the shortest distance.",
+  "canonical_solution_md": "Use breadth-first search to visit rooms in order of increasing crossings. For each visit, record the room and the number of badges left. A route with more badges left may let you cross a locked corridor later. Skip locked corridors when you have no badges. Otherwise, subtract one badge for each locked crossing. The first visit to the target gives the fewest crossings.",
   "test_cases": {
     "python": [
       {
@@ -202,9 +202,9 @@
   ],
   "id": "0006-badge-route",
   "fallback_hints": [
-    "Being in a room is not the whole situation if badge count can differ.",
-    "A breadth-first search works when every move has the same cost.",
-    "Track visited states by room and remaining badges, not by room alone."
+    "Can you reach the same room twice with different numbers of badges left?",
+    "Which search visits rooms in order of increasing moves?",
+    "Record the room and the number of remaining badges together when you mark a visit."
   ],
   "tags": [
     "graph",
@@ -242,8 +242,11 @@
   ],
   "difficulty": "medium",
   "constraints": [
-    "1 <= room_count <= 100000",
-    "0 <= badges <= 20. Each room index is in the range 0 through room_count - 1."
+    "1 ≤ room_count ≤ 100,000",
+    "0 ≤ len(corridors) ≤ 200,000",
+    "0 ≤ badges ≤ 20",
+    "Each room index is between 0 and room_count - 1, inclusive.",
+    "Each locked value is 0 or 1."
   ],
   "suboptimal_solutions": [
     {
@@ -252,5 +255,5 @@
       "description": "Explores many repeated states and does not naturally guarantee shortest distance."
     }
   ],
-  "description_md": "Find the fewest moves from room `start` to room `target`. Rooms are numbered from 0 through `room_count - 1`. You start with `badges` badges.\n\nEach corridor `[a, b, locked]` connects rooms `a` and `b` in both directions. Crossing takes one move. If `locked` is 1, spend one badge. If it is 0, keep your badges.\n\nReturn 0 if you start in the target room. Return -1 if you cannot reach it with the badges available."
+  "description_md": "Return the fewest corridor crossings from room `start` to room `target` with `badges` badges available. Return 0 if you start in the target room. Return -1 if you cannot reach it.\n\nEach entry `[a, b, locked]` in `corridors` connects two of the `room_count` rooms in both directions. If `locked` is 1, each crossing requires and uses one badge. If `locked` is 0, you can cross without a badge."
 }

@@ -1,6 +1,6 @@
 {
   "id": "0156-session-echo-pairs",
-  "title": "Count Nearby Event Pairs With a Target Sum",
+  "title": "Count Nearby Pairs With a Target Sum",
   "difficulty": "Medium",
   "topics": [
     "array",
@@ -10,11 +10,11 @@
     "bounded-index-window",
     "pair-counting"
   ],
-  "description": "`codes` lists event codes in session order. Choose two indices `i < j` such that `j - i <= max_gap`.\n\nReturn the number of these index pairs for which `codes[i] + codes[j] == target`. Equal values at different indices identify different events. When `max_gap` is zero or no pair qualifies, return 0.",
+  "description": "Count pairs of indices `i < j` in `codes` whose values add up to `target`. Include a pair only if the indices are at most `max_gap` positions apart. Count equal values at different indices separately.",
   "constraints": [
-    "0 <= len(codes) <= 100000",
-    "-1000000000 <= codes[i], target <= 1000000000",
-    "0 <= max_gap <= 100000",
+    "0 ≤ len(codes) ≤ 100,000",
+    "-10⁹ ≤ codes[i], target ≤ 10⁹",
+    "0 ≤ max_gap ≤ 100,000",
     "The answer fits in a signed 64-bit integer."
   ],
   "examples": [
@@ -27,6 +27,11 @@
       "input": "codes=[1, 1, 1], target=2, max_gap=2",
       "output": "3",
       "explanation": "Every pair sums to 2 and the farthest positions are two apart. All three pairs qualify."
+    },
+    {
+      "input": "codes=[1, 5, 5], target=6, max_gap=1",
+      "output": "1",
+      "explanation": "Pairs (0, 1) and (0, 2) both sum to 6. Only (0, 1) has a gap of at most one."
     }
   ],
   "entrypoint": "count_session_echo_pairs",
@@ -81,34 +86,46 @@
         2
       ],
       "expected": 3
+    },
+    {
+      "input": [
+        [
+          1,
+          5,
+          5
+        ],
+        6,
+        1
+      ],
+      "expected": 1
     }
   ],
   "programs": {
     "cpp": [
       "",
-      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = count_session_echo_pairs(std::vector<long long>{2, 4, 1, 5, 3}, 6, 3);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = count_session_echo_pairs(std::vector<long long>{1, 1, 1}, 2, 2);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = count_session_echo_pairs(std::vector<long long>{2, 4, 1, 5, 3}, 6, 3);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = count_session_echo_pairs(std::vector<long long>{1, 1, 1}, 2, 2);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = count_session_echo_pairs(std::vector<long long>{1, 5, 5}, 6, 1);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
     ],
     "go": [
       "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
-      "\nfunc main() {\n    {\n        result := count_session_echo_pairs([]int{2, 4, 1, 5, 3}, 6, 3)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := count_session_echo_pairs([]int{1, 1, 1}, 2, 2)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+      "\nfunc main() {\n    {\n        result := count_session_echo_pairs([]int{2, 4, 1, 5, 3}, 6, 3)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := count_session_echo_pairs([]int{1, 1, 1}, 2, 2)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := count_session_echo_pairs([]int{1, 5, 5}, 6, 1)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
     ],
     "java": [
-      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.count_session_echo_pairs(new long[]{2L, 4L, 1L, 5L, 3L}, 6L, 3L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.count_session_echo_pairs(new long[]{1L, 1L, 1L}, 2L, 2L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.count_session_echo_pairs(new long[]{2L, 4L, 1L, 5L, 3L}, 6L, 3L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.count_session_echo_pairs(new long[]{1L, 1L, 1L}, 2L, 2L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.count_session_echo_pairs(new long[]{1L, 5L, 5L}, 6L, 1L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
       "\n"
     ],
     "csharp": [
       "",
-      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.count_session_echo_pairs(new long[]{2L, 4L, 1L, 5L, 3L}, 6L, 3L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.count_session_echo_pairs(new long[]{1L, 1L, 1L}, 2L, 2L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.count_session_echo_pairs(new long[]{2L, 4L, 1L, 5L, 3L}, 6L, 3L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.count_session_echo_pairs(new long[]{1L, 1L, 1L}, 2L, 2L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.count_session_echo_pairs(new long[]{1L, 5L, 5L}, 6L, 1L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
     ],
     "rust": [
       "",
-      "\nfn main() {\n    { let result = count_session_echo_pairs(vec![2, 4, 1, 5, 3], 6, 3); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = count_session_echo_pairs(vec![1, 1, 1], 2, 2); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+      "\nfn main() {\n    { let result = count_session_echo_pairs(vec![2, 4, 1, 5, 3], 6, 3); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = count_session_echo_pairs(vec![1, 1, 1], 2, 2); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = count_session_echo_pairs(vec![1, 5, 5], 6, 1); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
     ]
   },
   "hints": [
-    "The index-distance rule means older events eventually become irrelevant.",
-    "Keep counts of eligible previous codes, then look up the complement of the current code.",
-    "Remove codes that are more than max_gap positions behind before counting pairs for the current code."
+    "As you move to the next index, which earlier positions become too far away?",
+    "Keep counts of earlier codes within the allowed gap. Which value adds to the current code to give `target`?",
+    "Before counting pairs at index `j`, remove values at indices less than `j - max_gap`. Look up the count of `target - codes[j]` before adding `codes[j]`."
   ],
   "followups": [
     "How would the answer change if max_gap were different per event?",

@@ -1,6 +1,6 @@
 {
   "id": "0023-quota-credit-matching",
-  "title": "Match Credits to the Most Quotas",
+  "title": "Match Credits to Requirements",
   "difficulty": "Easy",
   "topics": [
     "greedy",
@@ -9,10 +9,10 @@
     "sort-and-match",
     "smallest-sufficient-resource"
   ],
-  "description": "`requirements` lists quota values. Each entry in `credits` can satisfy one quota whose value is at most that credit. Each quota can use only one credit, and each credit can serve only one quota.\n\nReturn the largest number of quotas you can satisfy. If either list is empty, return 0.",
+  "description": "Return the maximum number of requirements you can satisfy. Each entry in `requirements` needs one value from `credits` that is at least as large. You can use each credit only once.",
   "constraints": [
-    "0 <= len(requirements), len(credits) <= 200000",
-    "0 <= requirements[i], credits[i] <= 1000000000",
+    "0 ≤ len(requirements), len(credits) ≤ 200,000",
+    "0 ≤ requirements[i], credits[i] ≤ 10⁹",
     "Each requirement needs at most one credit.",
     "Each credit may be assigned to at most one requirement."
   ],
@@ -25,7 +25,7 @@
     {
       "input": "requirements=[4, 4, 4], credits=[4, 4]",
       "output": "2",
-      "explanation": "Two quotas can each use one credit of 4. The third credit has no remaining quota to fill."
+      "explanation": "Each credit of 4 satisfies one requirement. No credit remains for the third requirement."
     }
   ],
   "entrypoint": "max_satisfied_quotas",

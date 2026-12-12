@@ -31,7 +31,7 @@ async function testQuestion(item, mode) {
       consent: { storage: true, model: false, execution: false },
     });
     const contexts = [
-      item.brief_md.split('\n\n')[0],
+      item.brief_md,
       item.requirements[0],
       item.requirements[1],
       item.starter_diagram?.source ?? item.requirements[0],

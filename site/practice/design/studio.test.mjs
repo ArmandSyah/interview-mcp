@@ -55,9 +55,12 @@ try {
   await catalog.filter({hasText:"Design an API Rate Limiter"}).click();
   const quotaAnswer = page.getByRole("textbox", {name:/Your answer/});
   await quotaAnswer.fill("Allow 60 requests per account per minute. Both regions share that limit.");
-  await page.getByRole("button", {name:"Check answer"}).click();
+  await page.getByRole("button", {name:"Compare answer"}).click();
   await page.locator(".guide-feedback").getByText(/100 requests per second across all servers/).waitFor();
   assert.equal(await quotaAnswer.inputValue(), "Allow 60 requests per account per minute. Both regions share that limit.");
+  await quotaAnswer.fill("Keep the extra time for at least 95% of checks within 0.02 seconds.");
+  await page.getByRole("button", {name:"Compare answer"}).click();
+  await page.locator(".guide-feedback").getByText(/0.02 seconds where the question specifies 10 milliseconds/).waitFor();
   await page.getByRole("link", {name:"System design questions"}).click();
   await catalog.first().focus();
   await page.keyboard.press("Enter");
@@ -66,11 +69,12 @@ try {
   const step = page.getByRole("heading", { name: "Scope", exact: true });
   await step.waitFor();
   assert.equal(await page.locator("#component").count(), 0);
-  await page.getByRole("button", { name: "Check answer" }).click();
-  await page.getByText("Write an answer before checking it.").waitFor();
+  await page.getByRole("button", { name: "Compare answer" }).click();
+  await page.getByText("Write an answer before you compare it.").waitFor();
   await answer.fill("The publisher can disable a link after the poster goes to print.");
-  await page.getByRole("button", { name: "Check answer" }).click();
+  await page.getByRole("button", { name: "Compare answer" }).click();
   await page.getByRole("heading", { name: "Self-check" }).waitFor();
+  await page.locator(".guide-outline [aria-current=step]").getByText("Compared", {exact:true}).waitFor();
   if (process.env.GUIDED_SCREENSHOT) {
     await page.evaluate(() => window.scrollTo(0, 0));
     await page.screenshot({path:process.env.GUIDED_SCREENSHOT, fullPage:true});
@@ -78,7 +82,8 @@ try {
   await page.getByRole("button", { name: "Revise answer" }).click();
   assert.equal(await answer.evaluate(el => el === document.activeElement), true);
   await answer.fill("The publisher owns the link and may disable it.");
-  await page.getByText("Your answer changed. Check this version when you are ready.").waitFor();
+  await page.getByText("Your answer changed. Compare this version when you are ready.").waitFor();
+  assert.equal(await page.locator(".guide-outline [aria-current=step] small").count(), 0);
   await page.getByRole("button", { name: "Next step" }).click();
   await page.reload();
   await page.getByRole("heading", { name: "Data", exact: true }).waitFor();
@@ -188,7 +193,11 @@ try {
   await page.getByLabel("Checkpoint name").fill("Seat hold");
   await page.getByRole("button", { name: "Save checkpoint" }).click();
   await page.getByText("Worked design", { exact: true }).click();
-  await page.getByText(/Keep one row per event and seat/).waitFor();
+  const ticket = bundled.find(q => q.title === "Design a Ticket Reservation Service");
+  assert.ok(ticket.worked_design.length > 0);
+  assert.deepEqual(await page.locator("details[open]").filter({
+    has: page.getByText("Worked design", { exact: true }),
+  }).locator("p").allTextContents(), ticket.worked_design);
   await page.reload();
   await page.getByText("Worked design", { exact: true }).waitFor();
   await page.evaluate(() => {
@@ -204,11 +213,12 @@ try {
   assert.equal(await answer.inputValue(), "A reader can fetch the completed object.");
   await page.getByRole("combobox", {name:"Interview step", exact:true}).selectOption("3");
   await page.getByRole("img", {name:"1 component and 0 connections"}).waitFor();
-  await page.getByRole("button", {name:"Check answer"}).click();
+  await page.getByRole("button", {name:"Compare answer"}).click();
   await page.getByRole("heading", {name:"Self-check"}).waitFor();
   await page.getByLabel("Component name").fill("Reader");
   await page.getByRole("button", {name:"Add component"}).click();
-  await page.getByText("Your answer changed. Check this version when you are ready.").waitFor();
+  await page.getByText("Your answer changed. Compare this version when you are ready.").waitFor();
+  assert.equal(await page.locator(".guide-outline [aria-current=step] small").count(), 0);
   await page.getByRole("combobox", {name:"Interview step", exact:true}).selectOption("4");
   await page.getByText("Saved failure notes", {exact:true}).click();
   await page.getByText("A partial upload expires.", {exact:true}).waitFor();
@@ -221,7 +231,7 @@ try {
   await page.getByRole("heading", {name:"Design an API Rate Limiter", exact:true}).waitFor();
   const savedAnswer = "One customer cannot spend another customer's allowance.";
   await answer.fill(savedAnswer);
-  await page.getByRole("button", {name:"Check answer"}).click();
+  await page.getByRole("button", {name:"Compare answer"}).click();
   await page.getByRole("heading", {name:"Self-check"}).waitFor();
   await page.getByRole("combobox", {name:"Interview step", exact:true}).selectOption("5");
   await page.getByRole("button", {name:"Agree", exact:true}).click();
@@ -246,7 +256,7 @@ try {
   assert.equal(await answer.inputValue(), savedAnswer);
   await page.getByText("The question changed. Review your saved answer against this version.").waitFor();
   assert.equal(await page.getByRole("heading", {name:"Self-check"}).count(), 0);
-  await page.getByRole("button", {name:"Check answer"}).click();
+  await page.getByRole("button", {name:"Compare answer"}).click();
   await page.getByRole("heading", {name:"Self-check"}).waitFor();
   assert.deepEqual(errors, []);
   console.log(

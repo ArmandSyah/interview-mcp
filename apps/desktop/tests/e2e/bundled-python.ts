@@ -1,5 +1,6 @@
 import { expect, type Page } from '@playwright/test';
 import alerts from '../../../../problems/catalog/0008-alert-leaderboard.json' with { type: 'json' };
+import { connectedStatus, libraryIds } from '../published-catalog';
 import { pasteAccountDraft } from './account-fixture';
 
 export async function expectBundledCatalog(page: Page) {
@@ -7,13 +8,13 @@ export async function expectBundledCatalog(page: Page) {
     .poll(
       async () => {
         const state = await page.evaluate(() => window.interview.snapshot());
-        return [state.connection, state.problems.length];
+        return [state.connection, state.problems.map((p) => p.id).sort()];
       },
       { timeout: 20_000 },
     )
-    .toEqual(['connected', 370]);
+    .toEqual(['connected', libraryIds]);
   await expect(page.locator('.statusbar')).toContainText(
-    /MCP connected · 370 problems|Practicing offline/,
+    new RegExp(connectedStatus + '|Practicing offline'),
   );
 }
 

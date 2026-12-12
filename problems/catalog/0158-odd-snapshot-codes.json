@@ -130,8 +130,8 @@
   "id": "0158-odd-snapshot-codes",
   "fallback_hints": [
     "What happens when you combine two identical codes using bitwise exclusive OR?",
-    "The once value and the three-times value differ in at least one bit.",
-    "After partitioning by a differing bit, count the recovered candidates to label them correctly."
+    "The XOR of all the codes equals the XOR of the two values with odd frequencies. What does a set bit in that result tell you?",
+    "Group the codes by that bit and compute the XOR of each group. Count how often each result occurs to put them in order."
   ],
   "tags": [
     "bit-manipulation",
@@ -142,7 +142,7 @@
     "What validation would you add if the occurrence promises might be violated?",
     "Can you find the two codes without keeping a count for each distinct code?"
   ],
-  "title": "Find the Codes That Occur Once and Three Times",
+  "title": "Find the Two Values With Odd Frequencies",
   "starter_code": {
     "python": "def find_odd_snapshot_codes(codes: list[int]) -> list[int]:\n    'find_odd_snapshot_codes([4, 7, 4, 9, 7, 7]) returns [9, 7].'\n    pass\n"
   },
@@ -165,8 +165,8 @@
   ],
   "difficulty": "medium",
   "constraints": [
-    "4 <= len(codes) <= 200000",
-    "0 <= codes[i] <= 2147483647",
+    "4 ≤ len(codes) ≤ 200,000",
+    "0 ≤ codes[i] ≤ 2,147,483,647",
     "Exactly one code appears once and exactly one different code appears three times.",
     "Every remaining code appears exactly twice."
   ],
@@ -177,5 +177,5 @@
       "description": "Straightforward and correct, but it misses the intended parity insight and uses space for every distinct code."
     }
   ],
-  "description_md": "Exactly one code in `codes` occurs once. A different code occurs three times. Each other code occurs twice.\n\nReturn the two codes in a list. Put the code that occurs once first."
+  "description_md": "In `codes`, one value appears once, another appears three times, and every other value appears twice. Return the two values in a list, with the value that appears once first."
 }

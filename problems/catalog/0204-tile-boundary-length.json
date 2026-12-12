@@ -1,5 +1,5 @@
 {
-  "canonical_solution_md": "Normalize the input into a set of occupied coordinates so duplicates do not add area. Each occupied tile contributes up to four boundary edges. For each of the four neighboring tile positions, a shared neighbor hides one edge; a missing neighbor leaves that edge exposed. Summing exposed edges over the occupied set counts outer boundaries and hole boundaries exactly once. The runtime is linear in the number of distinct cells and the extra storage is the coordinate set.",
+  "canonical_solution_md": "Normalize the input into a set of occupied coordinates so duplicates do not add area. Each occupied square contributes up to four boundary edges. For each of the four neighboring square positions, a shared neighbor hides one edge; a missing neighbor leaves that edge exposed. Summing exposed edges over the occupied set counts outer boundaries and hole boundaries exactly once. The runtime is linear in the number of distinct cells and the extra storage is the coordinate set.",
   "test_cases": {
     "python": [
       {
@@ -183,15 +183,15 @@
     ]
   },
   "common_mistakes": [
-    "Counting duplicate cells as separate tiles.",
+    "Counting duplicate cells as separate squares.",
     "Only measuring the outer bounding box and missing holes or disconnected components.",
     "Treating diagonal contact as shared boundary."
   ],
   "id": "0204-tile-boundary-length",
   "fallback_hints": [
     "A duplicate coordinate should not create extra boundary.",
-    "A tile edge is hidden only when the adjacent tile on that side is also covered.",
-    "Check the four tiles that share an edge with each covered tile."
+    "A square edge is hidden only when the adjacent square on that side is also covered.",
+    "Check the four squares that share an edge with each covered square."
   ],
   "tags": [
     "geometry",
@@ -199,11 +199,11 @@
     "array"
   ],
   "follow_up_questions": [
-    "How would the answer change if tiles had side length two?",
-    "How could you maintain the boundary length as tiles are added one at a time?",
-    "What if the input described rectangles instead of unit tiles?"
+    "How would the answer change if squares had side length two?",
+    "How could you maintain the boundary length as squares are added one at a time?",
+    "What if the input described rectangles instead of unit squares?"
   ],
-  "title": "Tile Boundary Length",
+  "title": "Perimeter of a Set of Unit Squares",
   "starter_code": {
     "python": "def tile_boundary_length(cells: list[list[int]]) -> int:\n    'tile_boundary_length([[0, 0], [1, 0], [0, 1], [1, 1]]) returns 8.'\n    pass\n"
   },
@@ -211,12 +211,12 @@
     {
       "input": "cells=[[0,0],[1,0],[0,1],[1,1]]",
       "output": "8",
-      "explanation": "The four tiles form a 2 by 2 square with outer boundary length 8."
+      "explanation": "The four unit squares form a 2 by 2 square with perimeter 8."
     },
     {
       "input": "cells=[[0, 0], [1, 0], [0, 1], [1, 1], [0, 0]]",
       "output": "8",
-      "explanation": "The four distinct tiles form a two-by-two square. Repeating the tile at [0, 0] adds no boundary."
+      "explanation": "Repeating [0, 0] does not change the perimeter of the 2 by 2 square."
     }
   ],
   "pattern_tags": [
@@ -226,17 +226,16 @@
   ],
   "difficulty": "medium",
   "constraints": [
-    "0 <= len(cells) <= 100000",
+    "0 ≤ len(cells) ≤ 100,000",
     "Each cell is [x, y] with integer coordinates.",
-    "-1000000000 <= x, y <= 1000000000",
-    "Duplicate coordinates should be treated as one covered tile."
+    "-10⁹ ≤ x, y ≤ 10⁹"
   ],
   "suboptimal_solutions": [
     {
       "name": "Build the full grid between minimum and maximum coordinates",
       "complexity": "Potentially enormous",
-      "description": "Coordinate ranges can be large even when the number of covered tiles is modest."
+      "description": "Coordinate ranges can be large even when the number of covered squares is modest."
     }
   ],
-  "description_md": "Locate a unit tile by its lower-left corner `[x, y]`. The list `cells` names the tiles that are covered. Repeated coordinates mark the same tile. Count each unit edge between a covered tile and an uncovered tile, including edges around holes.\n\nReturn the total number of such edges. With no covered tiles, return 0."
+  "description_md": "Each pair `[x, y]` in `cells` gives the lower left corner of a unit square on a grid. Return the perimeter of the union of the squares, including the boundaries of any holes.\n\nRepeated coordinates refer to the same square."
 }

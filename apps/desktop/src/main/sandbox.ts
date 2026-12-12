@@ -1,6 +1,7 @@
 import { execFile } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { resolve } from 'node:path';
+import { setTimeout as delay } from 'node:timers/promises';
 import { promisify } from 'node:util';
 import { languages, type Language } from '../shared/languages';
 import { pistonPackages } from '../shared/piston-runtimes';
@@ -10,6 +11,9 @@ export const PISTON_IMAGE =
   'ghcr.io/engineer-man/piston@sha256:2f66b7456189c4d713aa986d98eccd0b6ee16d26c7ec5f21b30e942756fd127a';
 const OWNER_LABEL = 'io.github.armandsyah.interview-workbench.owner';
 const HEALTH_MARKER = 'interview-sandbox-ready';
+
+class TemporarySandboxError extends Error {}
+
 type CommandOptions = { timeout: number; env: NodeJS.ProcessEnv; signal?: AbortSignal };
 type Runner = (args: string[], options: CommandOptions) => Promise<string>;
 const execute = promisify(execFile);
@@ -151,9 +155,10 @@ export class ManagedSandbox {
         'unsupported',
         'Use a local Docker socket or Docker Desktop context, not TCP or SSH.',
       );
-    let info: { OSType?: string; Architecture?: string; CgroupVersion?: string };
+    let info: { NCPU?: number; OSType?: string; Architecture?: string; CgroupVersion?: string };
     try {
       info = JSON.parse(await this.command(['info', '--format', '{{json .}}']));
+      this.dockerEnv.INTERVIEW_PISTON_CPUSET = info.NCPU === 1 ? '0' : '0-1';
       await this.command(['compose', 'version', '--short']);
     } catch {
       this.fail(
@@ -243,7 +248,11 @@ export class ManagedSandbox {
       redirect: 'error',
       signal: AbortSignal.any([this.abort.signal, AbortSignal.timeout(timeout)]),
     });
-    if (!response.ok || !response.body) throw new Error('Sandbox API request failed');
+    if (!response.ok || !response.body) {
+      await response.body?.cancel().catch(() => {});
+      if ([500, 502, 503, 504].includes(response.status)) throw new TemporarySandboxError();
+      throw new Error('Sandbox API request failed');
+    }
     const reader = response.body.getReader();
     const chunks: Uint8Array[] = [];
     let size = 0;
@@ -260,20 +269,62 @@ export class ManagedSandbox {
     }
     return JSON.parse(Buffer.concat(chunks).toString('utf8'));
   }
-  private async runtimes(): Promise<{ python: boolean } | null> {
+  private async installed(language: Language): Promise<boolean> {
+    const runtimes = await this.json('runtimes');
+    if (!Array.isArray(runtimes)) throw new Error('Invalid runtime list');
+    return runtimes.some(
+      (entry) =>
+        entry?.version === pistonPackages[language].version &&
+        (entry.language === language ||
+          (language !== 'python' &&
+            Array.isArray(entry.aliases) &&
+            entry.aliases.includes(language))),
+    );
+  }
+  private async pythonInstalled(): Promise<boolean | null> {
     try {
-      const value = await this.json('runtimes');
-      if (!Array.isArray(value)) return null;
-      return {
-        python: value.some(
-          (runtime) =>
-            runtime?.language === 'python' && runtime?.version === pistonPackages.python.version,
-        ),
-      };
+      return await this.installed('python');
     } catch {
       if (this.abort.signal.aborted) throw new Error('Sandbox operation cancelled');
       return null;
     }
+  }
+  private async install(language: Language): Promise<void> {
+    const { name, version } = pistonPackages[language];
+    const { signal } = this.abort;
+    let accepted = false;
+    for (let attempt = 0; attempt < 3; attempt++) {
+      if (attempt) await delay(1000 * attempt, undefined, { signal });
+      if (!(await this.ownedContainers()).some((container) => container.State.Running))
+        this.fail('error', 'The app-owned sandbox stopped during installation.');
+      try {
+        // A failed reply can hide a completed install. Never repeat an accepted request.
+        if (attempt && (await this.installed(language))) return;
+        if (accepted) break;
+        signal.throwIfAborted();
+        await this.json(
+          'packages',
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ language: name, version }),
+          },
+          language === 'python' ? 300_000 : 600_000,
+        );
+        accepted = true;
+        if (await this.installed(language)) return;
+        break;
+      } catch (error) {
+        if (signal.aborted) throw error;
+        if (!(error instanceof TemporarySandboxError)) break;
+      }
+    }
+    const label = languages[language][0];
+    const message =
+      language === 'python'
+        ? `Could not install Python ${version}. Check your internet connection and the disk space available to Docker. Try again.`
+        : `Could not install ${name} ${version} for ${label}. Check internet access and Docker disk space, then run tests again.`;
+    this.fail('error', message, true);
   }
   private async executionCheck(): Promise<void> {
     const result = (await this.json('execute', {
@@ -294,10 +345,10 @@ export class ManagedSandbox {
     this.publish('checking', 'Checking the local Docker context and sandbox…');
     await this.discover();
     let containers = await this.ownedContainers();
-    let runtime = await this.runtimes();
+    let python = await this.pythonInstalled();
     let managed = containers.some((container) => container.State.Running);
     this.ownsLifecycle = managed;
-    if (!runtime && allowStart) {
+    if (python === null && allowStart) {
       this.ownsLifecycle = true;
       this.publish(
         'starting',
@@ -326,41 +377,28 @@ export class ManagedSandbox {
       if (!containers.some((container) => container.State.Running))
         throw new Error('The app-owned sandbox did not start.');
       managed = true;
-      runtime = await this.runtimes();
+      python = await this.pythonInstalled();
     }
-    if (!runtime) {
+    if (python === null) {
       this.publish(
         'stopped',
         'No sandbox is listening. Choose Enable local execution to set it up.',
       );
       return;
     }
-    if (!runtime.python && managed && allowStart) {
+    if (!python && managed && allowStart) {
       this.publish(
         'installing',
         'Installing Python 3.12 in the app-owned sandbox. No model or host Python is installed.',
         true,
       );
-      await this.json(
-        'packages',
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            language: pistonPackages.python.name,
-            version: pistonPackages.python.version,
-          }),
-        },
-        300_000,
-      );
-      runtime = await this.runtimes();
-    }
-    if (!runtime?.python) {
+      await this.install('python');
+    } else if (!python) {
       this.publish(
         'unsupported',
         managed
           ? 'Python 3.12 is missing. Enable local execution to install it in the app-owned sandbox.'
-          : 'An existing sandbox is listening, but Python 3.12 is missing. Install it yourself; the app will not change someone else’s sandbox.',
+          : 'An existing sandbox is listening, but Python 3.12 is missing. Install Python in that sandbox. The app will not change someone else’s sandbox.',
         managed,
       );
       return;
@@ -387,7 +425,7 @@ export class ManagedSandbox {
         )
           this.publish(
             'error',
-            'Sandbox setup failed. Check Docker and port 2000; existing practice files and runtime data were kept.',
+            'Sandbox setup failed. Check Docker and port 2000. Your practice files and installed runtimes remain on this device.',
             this.current.managed,
           );
         // Never expose raw Docker output: it can contain registry credentials/paths.
@@ -422,19 +460,7 @@ export class ManagedSandbox {
   private async prepareLanguage(language: Language): Promise<void> {
     const { name, version } = pistonPackages[language];
     const label = languages[language][0];
-    const installed = async () => {
-      const runtimes = await this.json('runtimes');
-      return (
-        Array.isArray(runtimes) &&
-        runtimes.some(
-          (entry) =>
-            entry?.version === version &&
-            (entry.language === language ||
-              (Array.isArray(entry.aliases) && entry.aliases.includes(language))),
-        )
-      );
-    };
-    if (await installed()) return;
+    if (await this.installed(language)) return;
     if (!this.current.managed)
       this.fail(
         'unsupported',
@@ -445,30 +471,7 @@ export class ManagedSandbox {
       `Downloading ${label} (${name} ${version}). The first run can take several minutes.`,
       true,
     );
-    try {
-      await this.json(
-        'packages',
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ language: name, version }),
-        },
-        600_000,
-      );
-    } catch (error) {
-      if (this.abort.signal.aborted) throw error;
-      this.fail(
-        'error',
-        `Could not install ${name} ${version} for ${label}. Check internet access and Docker disk space, then run tests again.`,
-        true,
-      );
-    }
-    if (!(await installed()))
-      this.fail(
-        'unsupported',
-        `Piston did not list ${label} ${version} after installation. Check the available runtimes and retry.`,
-        true,
-      );
+    await this.install(language);
     this.publish('ready', `${label} ${version} is ready for local execution.`, true);
   }
 
@@ -517,7 +520,7 @@ export class ManagedSandbox {
     }
     this.publish(
       'stopped',
-      'App-owned sandbox stopped. Installed runtimes and practice files were kept.',
+      'The sandbox stopped. Your installed runtimes and practice files remain on this device.',
       true,
     );
   }

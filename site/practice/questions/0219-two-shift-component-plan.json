@@ -1,6 +1,6 @@
 {
   "id": "0219-two-shift-component-plan",
-  "title": "Maximize the Number of Services on the Primary Shift",
+  "title": "Largest Group in a Bipartition",
   "difficulty": "Medium",
   "topics": [
     "graph",
@@ -10,23 +10,23 @@
     "bipartite-coloring",
     "component-aggregation"
   ],
-  "description": "Services have IDs from `0` through `n - 1`. Each pair `[a, b]` in `conflicts` requires those two services to work different shifts. Assign every service to either the primary shift or the secondary shift.\n\nReturn the largest number on the primary shift. Services with no conflicts may all work the primary shift. Disconnected groups can choose their shifts independently.\n\nIf no assignment satisfies every conflict, return `-1`.",
+  "description": "Divide the integers from `0` through `n - 1` into two groups. For each pair in `conflicts`, its two numbers must be in different groups.\n\nReturn the largest possible size of the first group, or `-1` if no such partition exists. Either group can be empty.",
   "constraints": [
-    "1 <= n <= 100000",
-    "0 <= len(conflicts) <= 200000",
-    "Each conflict is a two-element list [a, b] with 0 <= a, b < n.",
+    "1 ≤ n ≤ 100,000",
+    "0 ≤ len(conflicts) ≤ 200,000",
+    "Each conflict is a two-element list [a, b] with 0 ≤ a, b < n.",
     "Duplicate conflicts may appear and do not change the answer."
   ],
   "examples": [
     {
       "input": "n=6, conflicts=[[0, 1], [1, 2], [3, 4]]",
       "output": "4",
-      "explanation": "Put services 0, 2, 3, and 5 on the primary shift. Services 1 and 4 must work the other shift for this assignment."
+      "explanation": "One valid partition puts 0, 2, 3, and 5 in the first group and 1 and 4 in the second."
     },
     {
       "input": "n=3, conflicts=[[1, 1]]",
       "output": "-1",
-      "explanation": "Service 1 conflicts with itself. No assignment to the two shifts can separate it from itself."
+      "explanation": "The pair [1, 1] would require 1 to belong to both groups."
     }
   ],
   "entrypoint": "max_primary_shift",
@@ -108,13 +108,13 @@
     ]
   },
   "hints": [
-    "A conflict edge only says that its two endpoints must land on opposite shifts.",
+    "Which group must the neighbors of a vertex belong to?",
     "Treat each connected component as a separate two-coloring problem.",
-    "After a component is colored, either side can be called primary, so choose the larger side."
+    "You can swap the two groups in each component independently. Which side should you add to the first group?"
   ],
   "followups": [
-    "How would you construct one actual assignment, not just the maximum count?",
-    "What changes if some services are preassigned to a specific shift?",
-    "How would the problem change with three shifts instead of two?"
+    "How would you return the two groups?",
+    "What if some numbers already have a group assignment?",
+    "What changes if you can use three groups?"
   ]
 }

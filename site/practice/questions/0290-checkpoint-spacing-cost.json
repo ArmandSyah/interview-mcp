@@ -1,6 +1,6 @@
 {
   "id": "0290-checkpoint-spacing-cost",
-  "title": "Cheapest Checkpoints with a Limit on Unselected Stages",
+  "title": "Minimum Cost to Limit Consecutive Skips",
   "difficulty": "Medium",
   "topics": [
     "dynamic-programming",
@@ -10,23 +10,23 @@
     "sliding-minimum",
     "choose-or-skip"
   ],
-  "description": "Selecting stage `i` as a checkpoint costs `costs[i]`. Any run of consecutive unselected stages can have at most `max_gap` entries. Apply this limit before, between, and after checkpoints.\n\nReturn the lowest total cost for a valid selection. Selecting no stages is valid if the whole list fits within the limit.\n\nAn empty list costs `0`. If `max_gap` is zero, select every stage.",
+  "description": "Each index `i` costs `costs[i]` to select. Return the minimum total cost if you can skip at most `max_gap` consecutive indices anywhere in the array, including at either end.",
   "constraints": [
-    "0 <= len(costs) <= 200000",
-    "0 <= costs[i] <= 1000000000",
-    "0 <= max_gap <= len(costs)",
+    "0 ≤ len(costs) ≤ 200,000",
+    "0 ≤ costs[i] ≤ 10⁹",
+    "0 ≤ max_gap ≤ len(costs)",
     "The minimum total cost fits in a signed 64-bit integer."
   ],
   "examples": [
     {
       "input": "costs=[5, 1, 4, 2, 7], max_gap=1",
       "output": "3",
-      "explanation": "Selecting stages 1 and 3 costs 3 and leaves at most one unselected stage in every gap."
+      "explanation": "Selecting indices 1 and 3 costs 3 and leaves no two skipped indices together."
     },
     {
       "input": "costs=[8, 3], max_gap=2",
       "output": "0",
-      "explanation": "Both stages can be left unselected because the limit is two. Selecting no checkpoint costs zero."
+      "explanation": "You can skip both indices because the limit is two, so the cost is zero."
     }
   ],
   "entrypoint": "minimum_checkpoint_spacing_cost",
@@ -99,9 +99,9 @@
     ]
   },
   "hints": [
-    "Model the unselected prefix and suffix as gaps between selected positions and virtual boundaries.",
-    "A chosen checkpoint only needs the cheapest valid previous chosen position within a bounded distance.",
-    "The previous checkpoint must lie within a moving range. How can you track the lowest cost as that range changes?"
+    "How can you apply the same gap limit before the first selection and after the last?",
+    "For a chosen index, which earlier indices could be the previous selection?",
+    "How can you track the minimum cost as that range moves?"
   ],
   "followups": [
     "How would the solution change if each position had its own maximum allowed gap?",

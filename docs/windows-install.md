@@ -1,43 +1,41 @@
 # Install Interview Workbench on Windows
 
-Open the [public downloads page](https://armandsyah.github.io/interview-mcp/#downloads) and select **Download for Windows**. The Windows x64 preview comes as a ZIP file. Public downloads work without GitHub sign-in.
+[Download the Windows x64 preview](https://github.com/ArmandSyah/interview-mcp/releases/download/desktop-v0.2.0-online-preview.fa34425/interview-workbench-windows-preview.fa34425.zip) · [Release notes](https://github.com/ArmandSyah/interview-mcp/releases/tag/desktop-v0.2.0-online-preview.fa34425) · [Package checksums](https://github.com/ArmandSyah/interview-mcp/releases/download/desktop-v0.2.0-online-preview.fa34425/SHA256SUMS.txt)
 
-Installers built from this source include Python, the interview server, 370 coding questions, and the system design curriculum. The app starts its interview server automatically.
-You can open the installed app without setting up Node.js, uv, or Python.
-Open a question, select Python, and click **Run tests**. Local Python grading works offline on the first launch.
-Other languages use Docker and Piston.
+The public preview `fa34425` includes 370 coding questions, 136 system design questions, Python, and the interview server.
+The app starts its server automatically. You can run Python tests offline on the first launch without installing developer tools.
+Other languages require Docker and Piston. Hosted grading was unavailable at release.
 
-## Download a preview
+This development installer has no publisher signature. Windows can show **Unknown publisher**.
+A matching checksum verifies the file against the published copy. It cannot verify the publisher.
 
-The [package details](https://armandsyah.github.io/interview-mcp/downloads.json) list the source commit and SHA-256 checksum for each published ZIP.
-Extract the Windows ZIP into a new directory. It contains one installer, `SHA256SUMS.txt`, `build-info.json`, and these instructions.
-The build record identifies the version, source commit, architecture, installer byte count, and installer checksum.
-Compare `sourceCommit` in that file with the Windows entry in the package details.
+## Check the ZIP and installer
 
-## Examine the download
-
-Before installation, open PowerShell in the extracted directory.
-Enter these commands:
+Open PowerShell in the download directory. Check the ZIP before you extract it.
 
 ```powershell
-$previewInstaller = @(Get-ChildItem -File -Filter '*.exe')
-if ($previewInstaller.Count -ne 1) { throw 'Expected one installer' }
-(Get-FileHash -LiteralPath $previewInstaller[0].FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+$zip = '.\interview-workbench-windows-preview.fa34425.zip'
+(Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash.ToLowerInvariant()
+```
+
+Compare the result with the ZIP entry in the [release checksums](https://github.com/ArmandSyah/interview-mcp/releases/download/desktop-v0.2.0-online-preview.fa34425/SHA256SUMS.txt).
+If the values differ, stop and download the ZIP again.
+
+Extract the ZIP into a new directory. Open PowerShell in that directory.
+Check the installer against the checksum inside the ZIP.
+
+```powershell
+$installer = '.\Interview Workbench Setup 0.2.0.exe'
+(Get-FileHash -LiteralPath $installer -Algorithm SHA256).Hash.ToLowerInvariant()
 Get-Content -LiteralPath .\SHA256SUMS.txt
 ```
 
-Compare the hash values.
-If the values are not the same:
+Compare the installer hash only with the entry in the extracted file. If the values differ, do not run the installer.
 
-1. Download the ZIP again.
-2. Extract it into a new directory.
-
-The checksum helps you find a changed download.
-It does not identify the publisher.
-
-The development installer has no publisher signature.
-Windows can show **Unknown publisher**.
-Use the public release record to check the source commit before installation.
+The archive also contains `INSTALL-WINDOWS.md` and `build-info.json`.
+For this preview, `sourceCommit` in the build record identifies [`b9e0118`](https://github.com/ArmandSyah/interview-mcp/commit/b9e0118782aec201edb0ede0aa788382a09b818d).
+GitHub built that merge commit for the [Windows installer test](https://github.com/ArmandSyah/interview-mcp/actions/runs/46889779694).
+It has the same source files as the [release commit `fa34425`](https://github.com/ArmandSyah/interview-mcp/commit/fa34425465fc640aabef6f24a756922d0bce6d3b).
 
 ## Install and start
 
@@ -46,6 +44,9 @@ Use the public release record to check the source commit before installation.
 3. Select a destination directory.
 4. Complete installation.
 5. Open **Interview Workbench** from the Start menu.
+6. Open a coding question and select Python.
+7. Enter your solution.
+8. Select **Run tests**.
 
 If your build shows **Practice offline**, select it in the top bar to keep practice on this PC.
 The app remembers this choice after restart. You can run Python tests, use built-in hints, and save system design work.
@@ -64,7 +65,7 @@ Use **Installed apps** or **Apps & features** in Windows Settings.
 Select **Interview Workbench**.
 Then select **Uninstall**.
 
-The installer keeps practice files after removal.
+The uninstaller leaves your practice files on this computer.
 Reinstallation can use those saved files again.
 Use **Export practice backup** before you change app versions.
 Use an app version that can read the saved database format.
@@ -74,16 +75,24 @@ The [local storage guide](../apps/desktop/README.md#local-storage-and-backups) d
 
 ## Build and verification
 
+The [installer check](https://github.com/ArmandSyah/interview-mcp/actions/runs/46889779694) passed for this preview.
+The separate [desktop workflow](https://github.com/ArmandSyah/interview-mcp/actions/runs/46889779965) reported failures in Windows packaged tests and Linux formatting.
+The Apple silicon job ended before the installed tests finished.
+The [continuous integration workflow](https://github.com/ArmandSyah/interview-mcp/actions/runs/46889779889) also reported a failure during the secret scan.
+
 ### Optional workflow artifact for developers
 
-To test a specific CI build, sign in to GitHub and open the Windows installer preview workflow.
+To test a specific build, sign in to GitHub and open the [Desktop workflow](https://github.com/ArmandSyah/interview-mcp/actions/workflows/desktop.yml).
 Choose a successful run for your commit and download `interview-workbench-windows-preview` under **Artifacts**.
 The workflow retains these artifacts for 30 days. Compare the extracted `build-info.json` with the run's commit.
-Check the **Desktop** workflow result for that commit before installing. [Windows installer preview workflow](https://github.com/ArmandSyah/interview-mcp/actions/workflows/windows-installer.yml) · [GitHub artifact guide](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/download-workflow-artifacts?tool=webui)
+For a manual build, use [Windows installer preview](https://github.com/ArmandSyah/interview-mcp/actions/workflows/windows-installer.yml).
+Manual previews and changes to the installation guide alone skip the full desktop test suite.
 
 ### Installer checks and local builds
 
-The preview workflow builds the Windows installer and tests it on a temporary GitHub runner.
+The Desktop workflow builds one Windows installer for the preview and all three groups of installed app tests.
+Each group checks the installer against the SHA-256 checksum from the build.
+The preview job checks it again after the installation test, before it uploads the download.
 The test installs the app into a directory with spaces in its name.
 It saves code and design work, removes the app, and compares the saved files.
 It also examines default application-data markers after removal.
@@ -95,7 +104,7 @@ See [implementation status](../IMPLEMENTATION_STATUS.json) for recorded results 
 
 For a local package build, use Windows.
 Install Git, Node.js 24, and uv as described in the desktop guide.
-Enter these commands from the repository root:
+Run the following commands from the repository root.
 
 ```powershell
 uv sync --frozen --dev --python 3.12

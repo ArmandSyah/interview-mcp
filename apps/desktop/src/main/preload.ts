@@ -9,10 +9,13 @@ const api: DesktopAPI = {
   onlineSignIn: (email, password) =>
     ipcRenderer.invoke('workbench:online-sign-in', { email, password }),
   onlineSignOut: () => ipcRenderer.invoke('workbench:online-sign-out'),
-  onlineBrowserSignIn: () => ipcRenderer.invoke('workbench:online-browser-sign-in'),
+  onlineBrowserSignIn: (provider, owner) =>
+    ipcRenderer.invoke('workbench:online-browser-sign-in', provider, owner),
+  onlineBrowserCancel: () => ipcRenderer.invoke('workbench:online-browser-cancel'),
   onlineRequest: (endpoint, owner, payload) =>
     ipcRenderer.invoke('workbench:online-request', { endpoint, owner, payload }),
   copyCoachExcerpt: (text) => ipcRenderer.invoke('workbench:copy-coach-excerpt', text),
+  openProQuestion: (id) => ipcRenderer.invoke('workbench:open-pro-question', id),
   openProviderChat: (provider) => ipcRenderer.invoke('workbench:open-provider-chat', provider),
   practiceQueue: () => ipcRenderer.invoke('workbench:practice-queue'),
   addPracticeReview: (kind, id, days) =>
@@ -26,6 +29,7 @@ const api: DesktopAPI = {
   saveReflectionDraft: (id, draft) =>
     ipcRenderer.invoke('workbench:practice-draft-save', id, draft),
   recordPracticeReflection: (input) => ipcRenderer.invoke('workbench:practice-reflect', input),
+  runnerInfo: () => ipcRenderer.invoke('workbench:runner-info'),
   sandboxInfo: () => ipcRenderer.invoke('workbench:sandbox-info'),
   inspectSandbox: () => ipcRenderer.invoke('workbench:sandbox-inspect'),
   enableSandbox: () => ipcRenderer.invoke('workbench:sandbox-enable'),
@@ -63,6 +67,10 @@ const api: DesktopAPI = {
   saveCode: (id: string, code: string) => ipcRenderer.invoke('workbench:save', id, code),
   recordPrediction: (runId, answer) =>
     ipcRenderer.invoke('workbench:record-prediction', runId, answer),
+  saveCustomInput: (workspaceId, attemptId, input) =>
+    ipcRenderer.invoke('workbench:save-custom-input', workspaceId, attemptId, input),
+  runCustomCase: (input, trace) => ipcRenderer.invoke('workbench:run-custom-case', input, trace),
+  cancelCustomCase: () => ipcRenderer.invoke('workbench:cancel-custom-case'),
   runTests: (submit: boolean) => ipcRenderer.invoke('workbench:run', submit),
   hint: () => ipcRenderer.invoke('workbench:hint'),
   chat: (text: string) => ipcRenderer.invoke('workbench:chat', text),

@@ -4,7 +4,7 @@ import { createServer, type AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { LocalStore } from '../../src/main/storage';
-import { launch } from './desktop';
+import { launch, openCodingExample, waitForExampleCatalog } from './desktop';
 import { pasteAccountDraft } from './account-fixture';
 import {
   sandboxContainerId,
@@ -24,8 +24,8 @@ async function openSandbox(initial: Parameters<typeof sandboxSetupFixture>[1] = 
   const app = await launch(data, '', fixture.entry);
   try {
     const page = await app.firstWindow();
-    await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
-    await page.getByRole('button', { name: /Merge Nearby Delivery Holds/ }).click();
+    await waitForExampleCatalog(page);
+    await openCodingExample(page);
     await pasteAccountDraft(page, code);
     const before = await page.evaluate(() => window.interview.snapshot());
     await page.getByRole('button', { name: 'Open settings' }).click();
@@ -76,7 +76,7 @@ test.beforeEach(() => {
   test.skip(!!process.env.INTERVIEW_DESKTOP_EXECUTABLE, 'The fixture replaces source boundaries.');
 });
 
-test('an unavailable judge offers setup and preserves the draft without a score', async () => {
+test('an unavailable judge offers setup before a run and preserves the draft without a score', async () => {
   const data = await mkdtemp(join(tmpdir(), 'interview-unavailable-judge-'));
   // Use an unused loopback port even when CI runs a real Piston service on port 2000.
   const socket = createServer();
@@ -90,8 +90,8 @@ test('an unavailable judge offers setup and preserves the draft without a score'
   const app = await launch(data);
   try {
     const page = await app.firstWindow();
-    await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
-    await page.getByRole('button', { name: /Merge Nearby Delivery Holds/ }).click();
+    await waitForExampleCatalog(page);
+    await openCodingExample(page);
     await page.getByRole('combobox', { name: 'Solution language' }).selectOption('cpp');
     const editor = page.getByRole('textbox', { name: 'C++ solution editor' });
     await expect(editor).toBeVisible();
@@ -100,16 +100,20 @@ test('an unavailable judge offers setup and preserves the draft without a score'
         (await window.interview.snapshot()).sessions.find((item) => item.language === 'cpp')!.code,
     );
     expect(draft).toBeTruthy();
-    await page.getByRole('button', { name: 'Run tests', exact: true }).click();
-    const alert = page.getByRole('alert').filter({ hasText: 'Code runner unavailable.' });
-    await expect(alert).toContainText('No score was saved.');
+    const run = page.getByRole('button', { name: 'Run tests', exact: true });
+    await expect(run).toHaveAccessibleDescription(/Local Piston unavailable.*C\+\+/);
+    await expect(run).toBeDisabled();
+    await expect(page.getByRole('button', { name: 'Submit', exact: true })).toBeDisabled();
+    await expect(page.getByRole('button', { name: 'Export solution' })).toBeEnabled();
+    await page.getByRole('button', { name: 'Check again', exact: true }).click();
+    await expect(run).toHaveAccessibleDescription(/Local Piston unavailable/);
     const session = (await page.evaluate(() => window.interview.snapshot())).sessions.find(
       (item) => item.language === 'cpp',
     )!;
     expect(session.code).toBe(draft);
     expect(session.result).toBeFalsy();
     expect(session.submitted).toBe(false);
-    await alert.getByRole('button', { name: 'Set up code runner' }).click();
+    await page.getByRole('button', { name: 'Set up code runner' }).click();
     const dialog = page.getByRole('dialog', { name: 'Workbench settings' });
     await expect(dialog.getByText('Code runner', { exact: true })).toBeFocused();
     await expect(dialog.getByRole('button', { name: 'Enable local execution' })).toBeVisible();
@@ -195,7 +199,11 @@ test('runtime setup failure hides raw errors and permits retry without another i
   try {
     const enable = panel.getByRole('button', { name: 'Enable local execution', exact: true });
     await enable.click();
-    await expect(panel.getByRole('alert')).toContainText('Sandbox setup failed.');
+    await expect(panel.getByRole('alert')).toHaveText(
+      'Could not install Python 3.12.0. Check your internet connection and the disk space available to Docker. Try again.',
+    );
+    await expect(panel.getByText(/Could not install Python/)).toHaveCount(1);
+    await expect(panel).not.toContainText('workbench:sandbox-enable');
     await expect(enable).toBeEnabled();
     expect(await panel.textContent()).not.toContain(sandboxRawError);
     const failed = await page.evaluate(() => window.interview.snapshot());
@@ -222,6 +230,8 @@ test('runtime setup failure hides raw errors and permits retry without another i
 });
 
 test('repair reuses Python, owned stop permits retry, and opt-out survives restart', async () => {
+  // Allow time to start and close both Electron sessions, including the second trace.
+  test.setTimeout(Math.max(test.info().timeout, 120_000));
   const current = await openSandbox({ owned: true, running: true, python: true });
   const { app, page, panel, dialog } = current;
   let reopened: ElectronApplication | undefined;
@@ -255,7 +265,9 @@ test('repair reuses Python, owned stop permits retry, and opt-out survives resta
     expect((await state(app)).running).toBe(true);
     await expect(stop).toBeEnabled();
     await stop.click();
-    await expect(panel.getByRole('status')).toContainText('App-owned sandbox stopped.');
+    await expect(panel.getByRole('status')).toHaveText(
+      'The sandbox stopped. Your installed runtimes and practice files remain on this device.',
+    );
     await expect(stop).toBeDisabled();
     await expect(panel.getByRole('alert')).toHaveCount(0);
     expect((await state(app)).python).toBe(true);
@@ -277,7 +289,7 @@ test('repair reuses Python, owned stop permits retry, and opt-out survives resta
     expectOwnedCommands(evidence);
     reopened = await launch(current.data, '', current.fixture.entry);
     const restored = await reopened.firstWindow();
-    await expect(restored.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
+    await waitForExampleCatalog(restored);
     const saved = await restored.evaluate(() => window.interview.snapshot());
     expect(saved.settings.managedSandbox).toBe(false);
     expect(saved.sessions).toEqual(current.before.sessions);

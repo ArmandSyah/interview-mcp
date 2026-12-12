@@ -199,7 +199,7 @@
     "How would closed integer intervals change the length calculation?",
     "Can the same sweep report duration covered by at least a requested threshold?"
   ],
-  "title": "Total Length at Each Interval Overlap Count",
+  "title": "Length Covered by Exactly K Intervals",
   "starter_code": {
     "python": "def concurrent_load_histogram(intervals: list[list[int]]) -> list[int]:\n    'concurrent_load_histogram([[1, 5], [2, 4], [4, 7]]) returns [3, 3, 0].'\n    pass\n"
   },
@@ -222,10 +222,9 @@
   ],
   "difficulty": "medium",
   "constraints": [
-    "1 <= len(intervals) <= 200000",
+    "1 ≤ len(intervals) ≤ 200,000",
     "Each interval contains exactly two integers start and end",
-    "-1000000000 <= start < end <= 1000000000",
-    "The output contains one entry per possible positive overlap count"
+    "-10⁹ ≤ start < end ≤ 10⁹"
   ],
   "suboptimal_solutions": [
     {
@@ -234,5 +233,5 @@
       "description": "Marks every unit position and is infeasible when endpoint magnitudes are large."
     }
   ],
-  "description_md": "Each interval in `intervals` is a pair `[start, end]`. It covers its start coordinate and stops just before its end coordinate. Let `n` be the number of intervals.\n\nReturn a list of length `n`. At index `k - 1`, give the total length covered by exactly `k` intervals.\n\nCount duplicate intervals separately and use zero for overlap counts that never occur. Intervals that only touch share no length."
+  "description_md": "Each pair `[start, end]` in `intervals` covers the range from `start` inclusive to `end` exclusive. Identical intervals count separately.\n\nFor `n` intervals, return an array of length `n` where entry `k - 1` gives the total length covered by exactly `k` intervals."
 }

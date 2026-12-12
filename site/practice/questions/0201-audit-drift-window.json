@@ -1,6 +1,6 @@
 {
   "id": "0201-audit-drift-window",
-  "title": "Shortest Section to Sort",
+  "title": "Shortest Subarray to Sort",
   "difficulty": "Medium",
   "topics": [
     "array",
@@ -9,12 +9,10 @@
     "boundary-expansion",
     "order-repair"
   ],
-  "description": "`scores` lists recorded scores in time order. You may reorder one run of consecutive entries. All scores must then appear in nondecreasing order, including equal scores.\n\nReturn the length of the shortest run that can achieve this. If the list is already in order, return 0.",
+  "description": "Given an integer array `scores`, return the length of the shortest subarray you can sort to put the entire array in nondecreasing order.\n\nIf the array is already sorted, return `0`.",
   "constraints": [
-    "0 <= len(scores) <= 100000",
-    "Each score is an integer between -1000000000 and 1000000000.",
-    "The chosen block must be contiguous in the original list.",
-    "Equal neighboring scores are already in valid nondecreasing order."
+    "0 ≤ len(scores) ≤ 100,000",
+    "Each score is an integer between -10⁹ and 10⁹."
   ],
   "examples": [
     {
@@ -102,7 +100,7 @@
   ],
   "followups": [
     "How would you output the block boundaries instead of only the length?",
-    "What changes if the dashboard requires strictly increasing scores?",
-    "How could you detect whether exactly one adjacent swap caused the drift?"
+    "What changes if the result must be strictly increasing?",
+    "How can you tell whether one swap of adjacent elements would sort the array?"
   ]
 }

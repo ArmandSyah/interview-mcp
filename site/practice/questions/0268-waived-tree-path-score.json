@@ -1,6 +1,6 @@
 {
   "id": "0268-waived-tree-path-score",
-  "title": "Maximum Tree Path Sum When You May Ignore One Node’s Score",
+  "title": "Maximum Tree Path Sum with One Optional Zero",
   "difficulty": "Hard",
   "topics": [
     "trees",
@@ -10,13 +10,12 @@
     "two-state-path",
     "combine-child-arms"
   ],
-  "description": "The binary tree in `level_order` starts with the root.\n\nFor each present parent in level order, read its left and right child entries. A missing child has value `None` and supplies no further child entries. Absent trailing entries also mark missing children.\n\nChoose a nonempty path that follows parent-child edges in either direction without repeating nodes. You may count one node's score as zero while keeping it on the path.\n\nReturn the largest sum of path scores. An empty tree gives `0`.",
+  "description": "Choose a nonempty path in a binary tree that follows parent-child edges in either direction without repeating a node. You may treat one value on the path as zero. Return the largest possible path sum, or `0` for an empty tree.\n\nThe array `level_order` lists the root, then the left and right children of each present node in level order. A `None` entry has no children of its own. The array may omit trailing `None` entries.",
   "constraints": [
-    "0 <= len(level_order) <= 50000",
+    "0 ≤ len(level_order) ≤ 50,000",
     "The first entry is non-None for a nonempty tree.",
     "Every non-None entry after the root is reachable under standard queue-style level-order decoding.",
-    "Each node score is an integer between -1000000000 and 1000000000.",
-    "The waiver is optional, and a waived node remains part of the path."
+    "Each node score is an integer between -10⁹ and 10⁹."
   ],
   "examples": [
     {
@@ -96,12 +95,12 @@
   },
   "hints": [
     "A path can use two child directions at its highest node, but each downward arm uses only one child direction.",
-    "Track separate downward values according to whether the waiver is still available or already used.",
-    "When combining two arms, place the single waiver at the center, in the left arm, in the right arm, or nowhere."
+    "For paths from a node down to a descendant, keep separate sums with and without a zeroed value.",
+    "When joining paths, you may zero the shared node, one value on either side, or no value."
   ],
   "followups": [
-    "How would the state grow if up to k nodes could be waived?",
-    "How would you reconstruct the chosen path and waived node?",
+    "How would you handle up to k optional zeros?",
+    "How would you return the path and the node you chose to count as zero?",
     "What simplification is possible when all node scores are nonnegative?"
   ]
 }

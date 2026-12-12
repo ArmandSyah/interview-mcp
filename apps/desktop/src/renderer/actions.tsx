@@ -1,5 +1,12 @@
 import { createContext, useCallback, useContext, useRef, useState, type ReactNode } from 'react';
 
+export function cleanError(error: unknown, fallback = 'Operation failed'): string {
+  return (error instanceof Error ? error.message : fallback).replace(
+    /^Error invoking remote method '[^']+': Error: /,
+    '',
+  );
+}
+
 type Actions = {
   /** True while an action or window close is in progress, including draft writes. */
   busy: boolean;

@@ -1,6 +1,6 @@
 {
   "id": "0102-merge-replay-bundles",
-  "title": "Minimum Cost to Merge All Bundles",
+  "title": "Minimum Cost to Merge All Numbers",
   "difficulty": "Medium",
   "topics": [
     "heap",
@@ -10,11 +10,11 @@
     "optimal-merge",
     "greedy-choice"
   ],
-  "description": "Each replay bundle starts with the size given by its entry in `sizes`.\n\nChoose any two current bundles and replace them with a single bundle. Its size and the cost of the merge both equal the sum of the two sizes. You may use the new bundle in later merges.\n\nReturn the lowest total cost to leave a single bundle. With fewer than two bundles, return `0`.",
+  "description": "In one operation, replace any two numbers in `sizes` with their sum. The cost of the operation is that sum.\n\nReturn the minimum total cost to merge the array into one number, or `0` if it contains fewer than two numbers.",
   "constraints": [
-    "0 <= len(sizes) <= 100000",
-    "0 <= sizes[i] <= 1000000000",
-    "Each operation must merge exactly two currently existing bundles.",
+    "0 ≤ len(sizes) ≤ 100,000",
+    "0 ≤ sizes[i] ≤ 10⁹",
+    "Each operation must merge exactly two currently existing numbers.",
     "The final answer fits in a signed 64-bit integer."
   ],
   "examples": [
@@ -26,7 +26,7 @@
     {
       "input": "sizes=[7]",
       "output": "0",
-      "explanation": "There is already just one bundle. Keeping it costs nothing because no merge occurs."
+      "explanation": "There is already just one number. Keeping it costs nothing because no merge occurs."
     }
   ],
   "entrypoint": "minimum_replay_merge_cost",
@@ -91,13 +91,13 @@
     ]
   },
   "hints": [
-    "A bundle that is merged early can contribute to the cost multiple times later.",
-    "The two smallest available bundles are the safest pair to combine next.",
+    "A number that is merged early can contribute to the cost multiple times later.",
+    "The two smallest available numbers are the safest pair to combine next.",
     "Use a data structure that repeatedly exposes the smallest current size."
   ],
   "followups": [
     "How would you justify the greedy choice formally?",
-    "What changes if only adjacent bundles may be merged?",
+    "What changes if only adjacent numbers may be merged?",
     "How would you handle sizes that arrive in a stream before the final merge starts?"
   ]
 }

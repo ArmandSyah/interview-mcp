@@ -8,12 +8,12 @@
     "longest-prefix-match",
     "trie-terminal-state"
   ],
-  "description": "A rule has the form `[prefix, decision]`. Each prefix occurs once in `rules`, and its decision is either `\"allow\"` or `\"block\"`. A prefix matches a key if the key starts with that prefix. An exact match counts.\n\nFor each string in `keys`, use the decision from its longest matching prefix. If no prefix matches, use `\"allow\"`.\n\nReturn one decision per key in input order. An empty key list gives `[]`.",
+  "description": "Each entry in `rules` is a pair `[prefix, decision]`. For each string in `keys`, return the decision for its longest matching prefix, or `allow` if none matches. A prefix can match the whole key.",
   "constraints": [
-    "0 <= len(rules) <= 100000",
-    "1 <= len(prefix) <= 100 for every rule prefix",
-    "0 <= len(keys) <= 100000",
-    "1 <= len(key) <= 100 for every key",
+    "0 ≤ len(rules) ≤ 100,000",
+    "1 ≤ len(prefix) ≤ 100 for every rule prefix",
+    "0 ≤ len(keys) ≤ 100,000",
+    "1 ≤ len(key) ≤ 100 for every key",
     "Prefixes and keys contain lowercase English letters and digits only.",
     "Each rule decision is exactly \"allow\" or \"block\", and rule prefixes are unique."
   ],
@@ -119,9 +119,9 @@
     ]
   },
   "hints": [
-    "A key may match several prefixes, but only the longest one matters.",
-    "As you scan a key through shared prefix state, keep the most recent rule decision seen so far.",
-    "A trie lets every key follow only its own characters instead of comparing against every rule."
+    "Can a short prefix match before you find a longer match?",
+    "As you read each character, remember the last complete rule you found.",
+    "How could a trie let you look up a key without checking each rule separately?"
   ],
   "followups": [
     "How would you support deleting a prefix rule?",

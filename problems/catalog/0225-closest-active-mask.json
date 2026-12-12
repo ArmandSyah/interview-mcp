@@ -75,8 +75,8 @@
   "id": "0225-closest-active-mask",
   "fallback_hints": [
     "In `mask ^ base_mask`, one differing high bit outweighs every lower bit combined.",
-    "When you must remove active bits, keep the expensive high bits active first.",
-    "When you must add active bits, choose the cheapest low inactive bits first."
+    "If the mask has too many set bits, which ones can you clear for the smallest increase in the XOR?",
+    "If the mask needs more set bits, start with the lowest zero bit."
   ],
   "tags": [
     "bit-manipulation",
@@ -87,7 +87,7 @@
     "How would constraints change for 64-bit masks?",
     "Could the same greedy reasoning handle weighted bit positions that are not powers of two?"
   ],
-  "title": "Closest Mask with a Given Number of Set Bits",
+  "title": "Minimize XOR with a Fixed Number of Set Bits",
   "starter_code": {
     "python": "def closest_active_mask(base_mask: int, required_active: int) -> int:\n    'closest_active_mask(10, 3) returns 11.'\n    pass\n"
   },
@@ -95,7 +95,7 @@
     {
       "input": "base_mask=10, required_active=3",
       "output": "11",
-      "explanation": "The base is 1010 in binary. Setting its lowest zero bit gives 1011. This mask has three one bits and differs by distance 1."
+      "explanation": "10 is 1010 in binary. Setting its lowest zero bit gives 1011, or 11. The mask has three set bits and 10 XOR 11 equals 1."
     },
     {
       "input": "base_mask=0, required_active=3",
@@ -110,10 +110,8 @@
   ],
   "difficulty": "medium",
   "constraints": [
-    "0 <= base_mask < 2^31",
-    "0 <= required_active <= 31",
-    "The answer must be a nonnegative integer using only bit positions 0 through 30.",
-    "XOR distance is compared by normal integer value."
+    "0 ≤ base_mask < 2³¹",
+    "0 ≤ required_active ≤ 31"
   ],
   "suboptimal_solutions": [
     {
@@ -122,5 +120,5 @@
       "description": "Works only for tiny widths and ignores the significance ordering of bits."
     }
   ],
-  "description_md": "The integer `base_mask` uses bit positions 0 through 30. Build a mask using only these positions. Set exactly `required_active` bits to 1. Its distance from the base is the integer value of `mask ^ base_mask`, where `^` means bitwise exclusive OR.\n\nReturn the mask with the smallest distance. If masks tie, choose the smaller mask. If no active bits are required, return `0`."
+  "description_md": "Given `base_mask` and `required_active`, return the 31-bit nonnegative integer `mask` with exactly `required_active` set bits that minimizes the bitwise XOR `mask ^ base_mask`."
 }

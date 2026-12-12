@@ -10,12 +10,13 @@
     "nested-structure",
     "bracket-validation"
   ],
-  "description": "Read `encoded` as a sequence of item weights. Brackets can group items, including groups inside other groups. Read each consecutive run of digits as one nonnegative integer.\n\nEach pair of brackets doubles the total score of its contents, including any nested group scores. An empty group contributes zero.\n\nReturn the sum at the outermost level. If a closing bracket lacks an opening bracket, or an opening bracket remains unclosed, return -1.",
+  "description": "Return the score of `encoded`, where each consecutive run of digits represents a nonnegative integer and each pair of brackets doubles the sum inside it. Nested groups contribute their doubled scores to the enclosing group.\n\nAn empty group scores zero. Return `-1` if any opening or closing bracket has no match.",
   "constraints": [
-    "1 <= len(encoded) <= 100000",
+    "1 ≤ len(encoded) ≤ 100,000",
     "encoded contains only decimal digits, '[' and ']'.",
     "Every item weight fits in a 32-bit signed integer before group multipliers are applied.",
-    "The final score fits in a 64-bit signed integer when the encoding is valid."
+    "The final score fits in a 64-bit signed integer when the encoding is valid.",
+    "In JavaScript and TypeScript, use BigInt for exact results above 9,007,199,254,740,991."
   ],
   "examples": [
     {
@@ -50,7 +51,7 @@
     "csharp": "class Solution {\n    // nested_batch_score(\"2[3[4]5]\") returns 34.\n    public static long nested_batch_score(string encoded) {\n        throw new System.NotImplementedException();\n    }\n}\n",
     "rust": "// nested_batch_score(String::from(\"2[3[4]5]\")) returns 34.\nfn nested_batch_score(encoded: String) -> i64 {\n    todo!()\n}\n",
     "javascript": "// nested_batch_score(\"2[3[4]5]\") returns 34.\nfunction nested_batch_score(encoded) {\n    throw new Error(\"Implement this function\");\n}\n",
-    "typescript": "// nested_batch_score(\"2[3[4]5]\") returns 34.\nfunction nested_batch_score(encoded: string): number {\n    throw new Error(\"Implement this function\");\n}\n"
+    "typescript": "// nested_batch_score(\"2[3[4]5]\") returns 34.\nfunction nested_batch_score(encoded: string): number | bigint {\n    throw new Error(\"Implement this function\");\n}\n"
   },
   "cases": [
     {
@@ -97,7 +98,7 @@
   "hints": [
     "Treat each bracketed group as a subtotal that is not known until the matching close is seen.",
     "Keep unfinished group totals separate from the total just outside that group.",
-    "Do not forget to finish a multi-digit number before processing a bracket."
+    "Add the current number to its group when you reach a bracket or the end of the string."
   ],
   "followups": [
     "How would the parser change if groups used an explicit multiplier before the opening bracket?",

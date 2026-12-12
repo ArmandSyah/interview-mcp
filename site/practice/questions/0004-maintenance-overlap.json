@@ -1,6 +1,6 @@
 {
   "id": "0004-maintenance-overlap",
-  "title": "Do Two Maintenance Windows Overlap?",
+  "title": "Do Any Two Intervals Overlap?",
   "difficulty": "Easy",
   "topics": [
     "array",
@@ -8,9 +8,9 @@
     "intervals",
     "interval-overlap"
   ],
-  "description": "Each entry in `windows` is a maintenance window `[start, end]`. A window includes its start time and excludes its end time. One window can start exactly when another ends.\n\nReturn `True` if any two windows are active at the same time. Otherwise, return `False`. A list with fewer than two windows cannot have an overlap.",
+  "description": "Return whether any two intervals in `windows` overlap. Each interval `[start, end]` excludes its end, so intervals that only touch do not overlap.",
   "constraints": [
-    "0 <= len(windows) <= 100000",
+    "0 ≤ len(windows) ≤ 100,000",
     "Each window has start < end."
   ],
   "examples": [
@@ -21,12 +21,12 @@
     },
     {
       "input": "windows=[[1, 2], [2, 3], [3, 4]]",
-      "output": "false",
+      "output": "False",
       "explanation": "Each window ends exactly when the next one starts. At most one window is active at any time."
     },
     {
       "input": "windows=[[5, 8]]",
-      "output": "false",
+      "output": "False",
       "explanation": "One window alone cannot overlap another window."
     }
   ],
@@ -122,9 +122,9 @@
     ]
   },
   "hints": [
-    "The hard part is avoiding comparison of every pair.",
-    "Sorting by start time makes possible conflicts local.",
-    "With half-open intervals, an end equal to the next start is not a conflict."
+    "Which two intervals would you check first if the list were in start order?",
+    "Compare each start with the previous interval’s end.",
+    "If one interval starts exactly when the other ends, is the comparison strict?"
   ],
   "followups": [
     "How would you support online booking requests?",

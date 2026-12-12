@@ -1,6 +1,6 @@
 {
   "id": "0187-credit-coverage-patches",
-  "title": "Fewest Extra Credits to Cover Every Amount",
+  "title": "Minimum Additions to Cover All Subset Sums",
   "difficulty": "Hard",
   "topics": [
     "array",
@@ -9,12 +9,13 @@
     "coverage-frontier",
     "patching"
   ],
-  "description": "`credits` lists the values of available credits. You may add new credits with positive integer values.\n\nFor every amount from 1 through `target`, some subset of credits must sum to that amount. Use each credit at most once per amount. Different amounts can use the same credit.\n\nReturn the fewest added credits required, or 0 when `target` is zero.",
+  "description": "What is the minimum number of positive integers you must add to `credits` to make every sum from `1` through `target` possible?\n\nFor each sum, you can choose a different subset of the array. You can use each element at most once per subset.",
   "constraints": [
-    "0 <= len(credits) <= 100000",
-    "1 <= credits[i] <= 1000000000",
-    "0 <= target <= 1000000000000000000",
-    "Each credit value, original or added, may be used at most once in a represented amount."
+    "0 ≤ len(credits) ≤ 100,000",
+    "1 ≤ credits[i] ≤ 10⁹",
+    "0 ≤ target ≤ 10¹⁸",
+    "Equal values at different indices can both contribute to the same sum.",
+    "In JavaScript and TypeScript, target is a BigInt."
   ],
   "examples": [
     {
@@ -50,8 +51,8 @@
     "java": "class Solution {\n    // min_credit_patches(new long[]{3L, 1L, 7L}, 12L) returns 1.\n    public static long min_credit_patches(long[] credits, long target) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
     "csharp": "class Solution {\n    // min_credit_patches(new long[]{3L, 1L, 7L}, 12L) returns 1.\n    public static long min_credit_patches(long[] credits, long target) {\n        throw new System.NotImplementedException();\n    }\n}\n",
     "rust": "// min_credit_patches(vec![3, 1, 7], 12) returns 1.\nfn min_credit_patches(credits: Vec<i64>, target: i64) -> i64 {\n    todo!()\n}\n",
-    "javascript": "// min_credit_patches([3, 1, 7], 12n) returns 1.\nfunction min_credit_patches(credits, target) {\n    throw new Error(\"Implement this function\");\n}\n",
-    "typescript": "// min_credit_patches([3, 1, 7], 12n) returns 1.\nfunction min_credit_patches(credits: number[], target: bigint): number {\n    throw new Error(\"Implement this function\");\n}\n"
+    "javascript": "// min_credit_patches([3, 1, 7], BigInt(\"12\")) returns 1.\nfunction min_credit_patches(credits, target) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// min_credit_patches([3, 1, 7], BigInt(\"12\")) returns 1.\nfunction min_credit_patches(credits: number[], target: bigint): number {\n    throw new Error(\"Implement this function\");\n}\n"
   },
   "cases": [
     {
@@ -96,9 +97,9 @@
     ]
   },
   "hints": [
-    "Track the smallest positive amount that is not yet representable.",
+    "Sort the credits and track the smallest positive sum you cannot make with the credits you have used so far.",
     "Suppose you can make all amounts from 1 through 5. What new amounts can you make with a credit worth 4?",
-    "When the next credit is too large, adding the missing amount closes the gap and maximizes new coverage."
+    "If the smallest unused credit exceeds the missing sum, adding that sum extends coverage as far as possible."
   ],
   "followups": [
     "Why is adding the smallest uncovered amount always at least as good as adding a larger value?",

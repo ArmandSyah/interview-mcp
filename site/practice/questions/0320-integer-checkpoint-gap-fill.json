@@ -1,6 +1,6 @@
 {
   "id": "0320-integer-checkpoint-gap-fill",
-  "title": "Add Checkpoints to Minimize the Largest Gap",
+  "title": "Minimize the Largest Gap After Inserting Integers",
   "difficulty": "Medium",
   "topics": [
     "binary-search",
@@ -9,23 +9,23 @@
     "monotone-feasibility",
     "integer-gap-splitting"
   ],
-  "description": "The distinct integers in `positions` locate existing checkpoints. Add at most `max_new` checkpoints at unused integer positions strictly between the original endpoints. Sort all positions and measure each gap as the difference between consecutive positions.\n\nReturn the smallest largest gap. You may leave additions unused, including when every gap already equals 1.",
+  "description": "You can add up to `max_new` distinct integers to `positions`. Each new integer must lie strictly between the original minimum and maximum and differ from every existing value.\n\nReturn the smallest possible maximum gap between consecutive elements of the resulting sorted array.",
   "constraints": [
-    "2 <= len(positions) <= 200000",
-    "-1000000000 <= positions[i] <= 1000000000",
+    "2 ≤ len(positions) ≤ 200,000",
+    "-10⁹ ≤ positions[i] ≤ 10⁹",
     "All original positions are distinct",
-    "0 <= max_new <= 1000000000"
+    "0 ≤ max_new ≤ 10⁹"
   ],
   "examples": [
     {
       "input": "positions=[0,10], max_new=2",
       "output": "4",
-      "explanation": "Add checkpoints at 3 and 6 for gaps of 3, 3, and 4. A largest gap of 3 would require three new checkpoints."
+      "explanation": "Adding 3 and 6 gives gaps of 3, 3, and 4. To make every gap at most 3, you would need three new integers."
     },
     {
       "input": "positions=[-5, 5], max_new=9",
       "output": "1",
-      "explanation": "Place a checkpoint at each integer between −5 and 5. Nine new checkpoints give ten gaps of length one."
+      "explanation": "The nine integers between −5 and 5 divide the gap into ten equal parts of length one."
     }
   ],
   "entrypoint": "integer_checkpoint_gap_fill",
@@ -95,13 +95,13 @@
     ]
   },
   "hints": [
-    "Ask whether a proposed maximum gap can be achieved within the insertion budget.",
-    "A gap of length d must be divided into enough pieces that every piece respects the proposal.",
-    "Feasible gap limits stay feasible as the proposed limit grows."
+    "For a given upper bound, how many new integers do you need?",
+    "How many pieces must you split a gap of length d into to meet that bound?",
+    "If a bound works, every larger bound works too. Can you use binary search?"
   ],
   "followups": [
-    "Why is the required-additions formula different at exact multiples?",
-    "What bounds make the binary search complete?",
-    "How would real-valued checkpoint positions change the contract and verification?"
+    "How many insertions do you need if the gap is an exact multiple of the limit?",
+    "Which values bound the binary search?",
+    "How would you solve the problem if you could add real numbers?"
   ]
 }

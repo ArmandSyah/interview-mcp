@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { mkdtemp, readFile, readdir, unlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { launch } from './desktop';
+import { launch, waitForExampleCatalog } from './desktop';
 import { signedUpdateFixture, type UpdateFixture } from './signed-update-fixture';
 
 test('signed update rejects tampering, retries downloads, and requires confirmation and backup before installer opening', async () => {
@@ -14,12 +14,15 @@ test('signed update rejects tampering, retries downloads, and requires confirmat
   const fixture = await signedUpdateFixture(data);
   const app = await launch(data, '', fixture.entry);
   const state = () =>
-    app.evaluate(
-      () => (globalThis as typeof globalThis & { updateFixture: UpdateFixture }).updateFixture,
-    );
+    app.evaluate(() => {
+      const { held, opened, confirmations, backupsAtOpen } = (
+        globalThis as typeof globalThis & { updateFixture: UpdateFixture }
+      ).updateFixture;
+      return { held, opened, confirmations, backupsAtOpen };
+    });
   try {
     const page = await app.firstWindow();
-    await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
+    await waitForExampleCatalog(page);
     await page
       .getByRole('button', { name: /Longest Lesson Run With a Limit per Category/ })
       .first()
@@ -104,6 +107,26 @@ test('signed update rejects tampering, retries downloads, and requires confirmat
     expect(backups).toHaveLength(2);
     const backup = await readFile(join(data, 'backups', backups[0]!), 'utf8');
     expect(backup).toContain(before.sessions[0]!.attemptId);
+    // The user can leave the confirmation dialog open while the installer changes on disk.
+    await app.evaluate(() => {
+      (globalThis as typeof globalThis & { updateFixture: UpdateFixture }).updateFixture.hold =
+        'consent';
+    });
+    await install.click();
+    await expect.poll(async () => (await state()).held).toBe(true);
+    const replacement = Buffer.from(fixture.bytes);
+    replacement[0] ^= 1;
+    await writeFile(join(data, 'updates', '99.0.0', fixture.installerName), replacement);
+    await app.evaluate(() => {
+      (
+        globalThis as typeof globalThis & { updateFixture: UpdateFixture }
+      ).updateFixture.releaseHeld?.();
+    });
+    await expect(install).toBeEnabled();
+    expect((await state()).opened).toHaveLength(2);
+    await expect(
+      dialog.getByRole('status').filter({ hasText: 'Downloaded installer changed' }),
+    ).toBeVisible();
     expect((await page.evaluate(() => window.interview.snapshot())).sessions).toEqual(
       before.sessions,
     );

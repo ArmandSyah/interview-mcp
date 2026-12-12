@@ -1,6 +1,6 @@
 {
   "id": "0341-required-gateway-cycle",
-  "title": "Shortest Cycle Through the Gateway",
+  "title": "Shortest Cycle Through a Given Vertex",
   "difficulty": "Medium",
   "topics": [
     "graphs",
@@ -10,23 +10,24 @@
     "anchored-cycle",
     "component-collision"
   ],
-  "description": "Look for a cycle among the vertices numbered from 0 through `node_count - 1`. Each pair in `edges` joins two vertices in both directions.\n\nStart at `gateway` and return to it along a cycle of at least three edges. Every vertex before the return must be distinct.\n\nReturn the fewest edges in such a cycle, or `-1` if none includes `gateway`.",
+  "description": "Given an undirected graph with `node_count` vertices and an array `edges` of connected pairs, find the shortest cycle through vertex `gateway`. A cycle must use at least three edges and cannot repeat a vertex except to return to its start.\n\nReturn the number of edges in that cycle, or `-1` if no such cycle exists.",
   "constraints": [
-    "1 <= node_count <= 200000",
-    "0 <= len(edges) <= 300000",
-    "0 <= gateway < node_count",
+    "1 ≤ node_count ≤ 200,000",
+    "0 ≤ len(edges) ≤ 300,000",
+    "Vertices have indices from 0 to node_count - 1.",
+    "0 ≤ gateway < node_count",
     "Each edge contains two distinct valid vertices, and the undirected graph has no duplicate edges."
   ],
   "examples": [
     {
       "input": "node_count=5, edges=[[0,1],[1,2],[2,3],[3,0],[0,4]], gateway=0",
       "output": "4",
-      "explanation": "The shortest qualifying cycle is 0-1-2-3-0. Vertex 4 does not create another route back to the gateway."
+      "explanation": "The cycle 0 → 1 → 2 → 3 → 0 has four edges. Vertex 4 has only one neighbor, so it cannot belong to a cycle."
     },
     {
       "input": "node_count=4, edges=[[0, 1], [1, 2], [2, 3]], gateway=1",
       "output": "-1",
-      "explanation": "The links form a chain. No route can return to gateway 1 as a cycle."
+      "explanation": "The graph is a chain and has no cycles."
     }
   ],
   "entrypoint": "shortest_required_cycle",

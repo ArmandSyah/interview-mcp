@@ -162,7 +162,7 @@
     "How would you compute the minimum number of parallel release rounds?",
     "How would duplicate prerequisite pairs affect your counts?"
   ],
-  "title": "Can All Release Jobs Finish?",
+  "title": "Can All Jobs Finish?",
   "starter_code": {
     "python": "def can_complete_release(job_count: int, prerequisites: list[list[int]]) -> bool:\n    'can_complete_release(3, [[0, 1], [1, 2]]) returns True.'\n    pass\n"
   },
@@ -174,12 +174,12 @@
     },
     {
       "input": "job_count=3, prerequisites=[[0,2],[1,2],[0,2]]",
-      "output": "true",
+      "output": "True",
       "explanation": "Jobs 0 and 1 must both finish before job 2 starts. Job 0 only needs to finish once."
     },
     {
       "input": "job_count=2, prerequisites=[[0, 1], [1, 0]]",
-      "output": "false",
+      "output": "False",
       "explanation": "Job 0 must wait for job 1, and job 1 must wait for job 0. Neither can start."
     }
   ],
@@ -189,7 +189,7 @@
   ],
   "difficulty": "medium",
   "constraints": [
-    "0 <= job_count <= 100000",
+    "0 ≤ job_count ≤ 100,000",
     "Prerequisite pairs contain valid job indices."
   ],
   "suboptimal_solutions": [
@@ -199,5 +199,5 @@
       "description": "Repeatedly searches all prerequisites for ready jobs instead of updating indegrees."
     }
   ],
-  "description_md": "There are `job_count` jobs, numbered from 0 through `job_count - 1`. Each pair `[before, after]` in `prerequisites` means that the first job must finish before the second job starts. Repeated pairs describe the same requirement.\n\nReturn `True` if every job can finish. This includes a release with no jobs. Return `False` if the jobs depend on each other in a cycle."
+  "description_md": "Return whether you can finish all `job_count` jobs in an order that satisfies every pair in `prerequisites`. For each pair `[a, b]`, job `a` must finish before job `b` starts. The jobs are numbered from 0 through `job_count - 1`. Repeated pairs impose the same requirement as a single pair."
 }

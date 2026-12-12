@@ -88,6 +88,16 @@
           2
         ],
         "expected": 0
+      },
+      {
+        "input": [
+          [
+            ".#",
+            ".."
+          ],
+          2
+        ],
+        "expected": 1
       }
     ]
   },
@@ -98,9 +108,9 @@
   ],
   "id": "0134-review-marker-placements",
   "fallback_hints": [
-    "Choose an ordering that prevents the same placement from being counted more than once.",
-    "Used columns are the only cross-row state you need to remember.",
-    "Prune when the remaining rows cannot provide enough markers to reach k."
+    "How can you visit the rows in an order that counts each placement once?",
+    "For each row, keep track of which columns already contain a marker.",
+    "Skip a row or choose one available cell in an unused column. Stop a search if too few rows remain to place the remaining markers."
   ],
   "tags": [
     "backtracking",
@@ -126,6 +136,11 @@
       "input": "board=[\".\"], k=0",
       "output": "1",
       "explanation": "Placing zero markers means leaving the board empty. There is exactly one way to do that."
+    },
+    {
+      "input": "board=[\".#\", \"..\"], k=2",
+      "output": "1",
+      "explanation": "The top row has only one available cell, on the left. The second marker must go in the bottom-right cell."
     }
   ],
   "pattern_tags": [
@@ -135,10 +150,10 @@
   ],
   "difficulty": "medium",
   "constraints": [
-    "0 <= len(board) <= 8",
-    "If board is non-empty, every row has the same length and 0 <= len(board[0]) <= 8.",
+    "0 ≤ len(board) ≤ 8",
+    "If board is non-empty, every row has the same length and 0 ≤ len(board[0]) ≤ 8.",
     "Each board character is '.' or '#'.",
-    "0 <= k <= min(number of rows, number of columns)"
+    "0 ≤ k ≤ min(number of rows, number of columns)"
   ],
   "suboptimal_solutions": [
     {
@@ -147,5 +162,5 @@
       "description": "Generates many impossible placements that violate row or column uniqueness."
     }
   ],
-  "description_md": "Read `board` one row at a time. Each string is one row of the rectangular board. A dot (`.`) marks an available cell and a hash (`#`) marks a blocked cell. Place exactly `k` markers in available cells with at most one marker per row and per column.\n\nReturn the number of distinct sets of occupied cells. With zero markers, there is exactly one placement. If no placement is possible, return `0`."
+  "description_md": "How many ways can you place exactly `k` markers on `board` so that no two share a row or column?\n\nEach string represents one row. A dot (`.`) marks an available cell and a hash (`#`) marks a blocked cell. Count each set of occupied cells once. There is one way to place zero markers."
 }

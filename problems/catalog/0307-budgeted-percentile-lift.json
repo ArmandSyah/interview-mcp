@@ -175,9 +175,9 @@
   ],
   "id": "0307-budgeted-percentile-lift",
   "fallback_hints": [
-    "Translate the sorted rank into the number of entries that must be at least a candidate value.",
-    "For a fixed candidate, some entries already qualify and some can never qualify because of their caps.",
-    "Among eligible promotions, only the cheapest number needed to fill the threshold count matters."
+    "How many elements must reach a target for the element at the given rank to reach it too?",
+    "Some elements already meet the target. Which others can reach it without exceeding their caps?",
+    "For a fixed target, choose the cheapest increases that give you enough elements at or above it."
   ],
   "tags": [
     "binary-search",
@@ -189,7 +189,7 @@
     "Which data structure would you use when the target rank is close to the largest position?",
     "Can the answer exceed every original value, and what bounds the search interval?"
   ],
-  "title": "Maximize the Value at a Given Sorted Rank",
+  "title": "Maximize the Kth Smallest Element",
   "starter_code": {
     "python": "def max_budgeted_rank(values: list[int], caps: list[int], rank: int, budget: int) -> int:\n    'max_budgeted_rank([2, 4, 5], [8, 4, 9], 2, 3) returns 5.'\n    pass\n"
   },
@@ -197,7 +197,7 @@
     {
       "input": "values=[2,4,5], caps=[8,4,9], rank=2, budget=3",
       "output": "5",
-      "explanation": "Raise 2 to 5 for a cost of 3. The sorted values are [4, 5, 5]. To reach rank value 6, both 2 and 5 must reach 6, which costs 5."
+      "explanation": "Increasing 2 to 5 gives [4, 5, 5] after sorting. To make the second smallest number 6, you would need 4 + 1 = 5 moves."
     },
     {
       "input": "values=[1], caps=[10], rank=1, budget=9",
@@ -212,10 +212,10 @@
   ],
   "difficulty": "hard",
   "constraints": [
-    "1 <= len(values) = len(caps) <= 20000",
-    "0 <= values[i] <= caps[i] <= 1000000000",
-    "1 <= rank <= len(values)",
-    "0 <= budget <= 100000000000000"
+    "1 ≤ len(values) = len(caps) ≤ 20,000",
+    "0 ≤ values[i] ≤ caps[i] ≤ 10⁹",
+    "1 ≤ rank ≤ len(values)",
+    "0 ≤ budget ≤ 10¹⁴"
   ],
   "suboptimal_solutions": [
     {
@@ -224,5 +224,5 @@
       "description": "Explores individual final arrays instead of testing a monotone threshold."
     }
   ],
-  "description_md": "You may increase the entry at index `i` to any integer from `values[i]` through `caps[i]`, inclusive. The sum of all increases must be at most `budget`. Sort the final values in nondecreasing order and count positions from 1.\n\nReturn the largest achievable value at position `rank`. You may leave part or all of the budget unused."
+  "description_md": "You have up to `budget` moves. Each move increases one element `values[i]` by one without exceeding `caps[i]`.\n\nAfter the moves, sort `values` in ascending order. Return the largest possible value at position `rank`, counting from one."
 }

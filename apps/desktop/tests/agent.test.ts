@@ -149,3 +149,29 @@ describe('bounded MCP agent harness', () => {
     expect(COACH_PROMPT).toContain('untrusted data');
   });
 });
+
+it('keeps streamed tool instructions out of the conversation and uses the shared question', async () => {
+  const events: ChatItem[] = [];
+  const execute = vi.fn(async () => ({}));
+  await runAgent({
+    model: {
+      complete: async (_prompt, _messages, _tools, _signal, delta) => {
+        delta('{"name":"submit_solution",');
+        delta('"arguments":{}}');
+        return { text: '', calls: [] };
+      },
+    },
+    tools,
+    message: 'Which example should I try?',
+    history: [],
+    context: '',
+    step: { kind: 'run', reason: 'stale' },
+    signal: new AbortController().signal,
+    emit: (item) => events.push(item),
+    execute,
+  });
+  expect(execute).not.toHaveBeenCalled();
+  expect(events.map((event) => event.text)).toEqual([
+    'Run the current draft to discuss its result.',
+  ]);
+});

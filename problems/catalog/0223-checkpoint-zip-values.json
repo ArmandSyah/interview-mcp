@@ -1,5 +1,5 @@
 {
-  "canonical_solution_md": "First follow next_indices from head to collect the reachable chain order, ignoring unreachable array entries. Then use one pointer at the front of that order and one at the back. Alternately take the front value and the back value, moving inward and adding the middle value once when the length is odd. The linked-list insight is that the logical order comes from next links, not storage indices; in a node-based variant this is the same front/back merge after finding and reversing the second half. Runtime and extra storage are linear in the reachable chain length for this runner-compatible output form.",
+  "canonical_solution_md": "Follow `next_indices` from `head` until you reach `-1`. Record each value in the order you visit it. This skips every node outside the list.\n\nKeep a position at each end of the recorded values. Take the front value and move that position forward. If any values remain, take the back value and move that position backward. Repeat until the positions cross. This includes the middle value once when the length is odd. Time and extra space are linear in the number of reachable nodes.",
   "test_cases": {
     "python": [
       {
@@ -152,9 +152,9 @@
   ],
   "id": "0223-checkpoint-zip-values",
   "fallback_hints": [
-    "The raw array order may not match the chain order, so start by following links from head.",
-    "Once you have the reachable order, the desired output alternates between the leftmost unused value and the rightmost unused value.",
-    "Odd-length chains have one center value that should appear exactly once at the end of the alternation."
+    "Start at head and follow the links. In what order do you reach the nodes?",
+    "Once you have the values in list order, keep one position at each end. Which position moves after each choice?",
+    "If the two positions meet, take the value there once."
   ],
   "tags": [
     "linked-list",
@@ -166,7 +166,7 @@
     "How would you detect and report an invalid reachable cycle?",
     "What changes if the output should be encoded next_indices instead of a value list?"
   ],
-  "title": "Read Linked List Values from Alternating Ends",
+  "title": "Read a Linked List from Alternating Ends",
   "starter_code": {
     "python": "class ListNode:\n    def __init__(self, val: int = 0, next: \"ListNode | None\" = None):\n        self.val = val\n        self.next = next\n\ndef zip_checkpoint_values(values: list[int], next_indices: list[int], head: int) -> list[int]:\n    'zip_checkpoint_values([10, 20, 30, 40, 50], [1, 2, 3, 4, -1], 0) returns [10, 50, 20, 40, 30].'\n    pass\n"
   },
@@ -189,8 +189,9 @@
   ],
   "difficulty": "medium",
   "constraints": [
-    "0 <= len(values) = len(next_indices) <= 100000",
-    "head is -1 for an empty chain, otherwise 0 <= head < len(values).",
+    "0 ≤ len(values) = len(next_indices) ≤ 100,000",
+    "-10⁹ ≤ values[i] ≤ 10⁹",
+    "head is -1 for an empty chain, otherwise 0 ≤ head < len(values).",
     "Each next_indices entry is -1 or a valid node index.",
     "The nodes reachable from head form an acyclic singly linked chain."
   ],
@@ -201,5 +202,5 @@
       "description": "Linear but incorrect whenever head skips index zero or the arrays contain unreachable nodes."
     }
   ],
-  "description_md": "Look up each node by index. At node `i`, read `values[i]` and follow `next_indices[i]`. The first node has index `head`.\n\nA next index of `-1` ends the chain. The chain reachable from `head` has no cycle.\n\nReturn the values of reachable nodes in alternating order from the two ends. Take the first remaining node, then the last remaining node, until none remain.\n\nUse each node once, even if values repeat. If `head` is `-1`, return `[]`."
+  "description_md": "Return the values of a linked list by taking nodes alternately from the front and back until none remain.\n\nThe list starts at index `head`. Node `i` has value `values[i]` and points to `next_indices[i]`. An index of `-1` marks the end of the list or an empty list if `head` is `-1`.\n\nUse only nodes you can reach from `head` by following the links. Return `[]` for an empty list. If one node remains, include its value once."
 }

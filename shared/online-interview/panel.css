@@ -48,6 +48,7 @@ dialog.online-interview::backdrop {
   padding: 0.45rem;
 }
 .online-interview pre,
+#online-stage-prompt,
 .online-event p {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -60,4 +61,14 @@ dialog.online-interview::backdrop {
   padding: 0.65rem;
   border: 1px solid var(--border, GrayText);
   border-radius: 4px;
+}
+
+.online-interview [data-online-run] article {
+  border-top: 1px solid var(--border, GrayText);
+  overflow-wrap: anywhere;
+}
+.online-interview [data-online-run] article p {
+  margin: 0.3rem 0;
+  white-space: pre-wrap;
+  font-family: var(--mono, monospace);
 }

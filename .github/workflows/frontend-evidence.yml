@@ -5,6 +5,13 @@ on:
     branches: [main]
     paths:
       - "apps/desktop/**"
+      - "shared/**"
+      - "site/public/config.json"
+      - "site/src/config.js"
+      - "site/practice/catalog.json"
+      - "site/practice/design/briefs.json"
+      - "site/practice/provider-chat.*"
+      - "problems/access.json"
       - "!apps/desktop/**/README.md"
       - "!apps/desktop/README.md"
       - "src/**"
@@ -15,6 +22,13 @@ on:
     branches: [main]
     paths:
       - "apps/desktop/**"
+      - "shared/**"
+      - "site/public/config.json"
+      - "site/src/config.js"
+      - "site/practice/catalog.json"
+      - "site/practice/design/briefs.json"
+      - "site/practice/provider-chat.*"
+      - "problems/access.json"
       - "src/**"
       - ".github/workflows/frontend-evidence.yml"
   workflow_dispatch:
@@ -22,16 +36,23 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
-
 jobs:
   walkthroughs:
+    concurrency:
+      group: ${{ github.workflow }}-${{ matrix.os }}-${{ matrix.shard }}-${{ github.event.pull_request.number || github.run_id }}
+      cancel-in-progress: false
     strategy:
       fail-fast: false
       matrix:
         os: [ubuntu-24.04, windows-latest, macos-15]
+        shard: [1, 2]
+        # The queue and whiteboard recordings take about as long as all the others.
+        # New walkthroughs run in the first group without a change to the list.
+        include:
+          - shard: 1
+            selection: --test-list-invert
+          - shard: 2
+            selection: --test-list
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     defaults:
@@ -68,21 +89,37 @@ jobs:
           PY
       - run: npm ci
       - run: npm run install:electron
-      - run: npm run backend
+      # Source Electron launches server.desktop from .venv. Installer jobs build the backend.
       - run: npm run build
       - name: Record Linux walkthroughs
         if: runner.os == 'Linux'
-        run: npm run record:linux -- node_modules/.bin/playwright test --config playwright.evidence.config.ts
+        run: npm run record:linux -- node_modules/.bin/playwright test --config playwright.evidence.config.ts ${{ matrix.selection }} scripts/long-walkthroughs.txt
       - name: Record native walkthroughs
         if: runner.os != 'Linux'
-        run: npm run test:evidence
+        run: npm run test:evidence -- ${{ matrix.selection }} scripts/long-walkthroughs.txt
       - name: Verify timing and artifacts
         run: npm run verify:evidence
-      - name: Keep screenshots, GIFs, and reports
-        if: always()
+      # The HTML report already contains each trace archive. Raw frames are encoder inputs.
+      - name: Upload the verified recordings, step screenshots and reports
         uses: actions/upload-artifact@v4
         with:
-          name: frontend-evidence-${{ runner.os }}
+          name: frontend-evidence-${{ runner.os }}-${{ matrix.shard }}
+          retention-days: 14
+          if-no-files-found: error
+          compression-level: 0
+          path: |
+            apps/desktop/playwright-evidence-report
+            apps/desktop/test-results-evidence/*.json
+            apps/desktop/test-results-evidence/*/*/manifest.json
+            apps/desktop/test-results-evidence/*/*/*.gif
+            apps/desktop/test-results-evidence/*/*/step-*.png
+            apps/desktop/test-results-evidence/*/*-connection.json
+            !apps/desktop/test-results-evidence/*/attachments/**
+      - name: Upload all diagnostic files after a failure
+        if: failure() || cancelled()
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-evidence-debug-${{ runner.os }}-${{ matrix.shard }}
           retention-days: 14
           if-no-files-found: error
           path: |

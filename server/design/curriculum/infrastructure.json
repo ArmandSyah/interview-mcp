@@ -8,32 +8,32 @@
       "connection-pooling",
       "multi-tenancy"
     ],
-    "brief_md": "A payroll application opens thousands of short database connections on payday. Its database can handle far fewer connections than its application servers open.\n\nDesign a proxy that reuses database connections. A client sends two statements in one transaction. Another client uses a temporary table for the rest of its session.",
+    "brief_md": "Several companies share a payroll app. Each company is a customer and can use many database clients. On payday, thousands of employees open their payslips at once. The payroll app needs more connections than its database can accept. Design a proxy that lets many clients take turns using a smaller pool of database connections.\n\nOne client sends two statements in a transaction. Another needs a temporary table until it signs out. When can the proxy lend each connection to someone else?",
     "requirements": [
-      "Keep each transaction on one database connection.",
-      "Preserve supported session state or explain when the proxy rejects it.",
-      "Keep a busy customer from using every connection."
+      "Run all the statements in a transaction on the same connection.",
+      "Preserve settings and temporary data that clients need between requests. Explain which features the proxy cannot support.",
+      "Prevent one customer from using every connection."
     ],
     "constraints": [
-      "Support 12,000 client connections and at most 600 connections to the primary.",
+      "Support 12,000 client connections and at most 600 connections to the primary database.",
       "A typical transaction holds a connection for 25 milliseconds. Some reporting transactions run for minutes."
     ],
     "scenarios": [
       "The primary fails during COMMIT. What can the client learn about the transaction?",
-      "One customer leaves hundreds of transactions open. Which limits and signals help another customer?"
+      "One customer leaves hundreds of transactions open. How can you spot the problem and reserve connections for other customers?"
     ],
     "hints": [
-      "Separate a client connection from its database connection.",
-      "Mark the first operation that pins a session.",
-      "Consider what must be reset before a connection changes owners."
+      "Which connection does the client see? Which connection reaches the database?",
+      "What would happen if the next statement ran on a different connection?",
+      "What must the proxy clear before another client uses the connection?"
     ],
     "rubric": [
       "When does a client need a dedicated connection?",
-      "How is tenant state cleared on reuse?",
-      "What bounds waiting time?",
-      "What throughput can 600 connections support at 25 milliseconds?",
-      "Which statements can safely be retried?",
-      "How does a client see an uncertain commit?"
+      "How does the client learn that the proxy cannot support a setting?",
+      "Which settings and temporary tables belong to this client?",
+      "How many transactions can 600 connections handle per second if each takes 25 milliseconds?",
+      "How do you limit waiting time without starving a busy customer?",
+      "If the database stops responding during COMMIT, which operations can the client safely retry?"
     ],
     "starter_diagram": {
       "source": "Payroll client",
@@ -41,9 +41,10 @@
       "label": "Begin transaction"
     },
     "worked_design": [
-      "Assign a backend from a tenant-aware pool at transaction start. Return it after commit or rollback only after resetting session settings. Pin sessions that use temporary tables until those tables can no longer affect another client.",
-      "Limit concurrent transactions and queue wait per tenant. If every transaction holds one connection for exactly 25 milliseconds, 600 connections give a theoretical ceiling of 24,000 transactions per second. Longer transactions reduce that ceiling.",
-      "After failover, discard connections to the old primary. A broken connection during COMMIT can leave the outcome unknown. Let the application reconcile using its operation ID. Session pooling is simpler when clients rely heavily on session state, but supports fewer concurrent clients."
+      "Use one database connection for the entire transaction. Keep it for the client while the client needs temporary tables or settings that the proxy cannot restore elsewhere. Save any other required settings and restore them before the client's next statement. Clear private state before lending a connection to another client.",
+      "Limit each customer's total occupied connections, including idle connections reserved between transactions. Leave capacity for other customers and limit how long requests wait. With no delays, 600 connections can finish 24,000 transactions per second at 25 milliseconds each. Longer reports and idle reservations lower that rate.",
+      "After a database failure, close connections to the old primary. COMMIT asks the database to save a transaction. If the reply never arrives, report an uncertain outcome. Some applications save an operation ID and outcome in the same transaction. In that case, check the outcome before considering a retry.",
+      "Reserving a connection until sign-out simplifies support for temporary tables. It also reduces the number of clients that can work at once."
     ]
   },
   {
@@ -55,32 +56,32 @@
       "address-allocation",
       "transactions"
     ],
-    "brief_md": "A cloud team allocates private address ranges to offices. Two administrators request networks while only one suitable range remains.\n\nA branch office disconnects after the allocator approves its range. Design the allocation service and explain when the address space can be reused.",
+    "brief_md": "An office administrator requests 256 consecutive private network addresses for a new building. Another office asks for the same number. Only one suitable block remains. Design a service that assigns each office a range its routers can use.\n\nThe first office disconnects just after approval. When can you give its addresses to someone else?",
     "requirements": [
-      "Allocate aligned, non-overlapping ranges within each routing domain.",
-      "Let an administrator retry the same request and find its result.",
-      "Track removal of old routes before reuse."
+      "Within each network, assign consecutive addresses. The first address number must be a multiple of the block size. No two offices in that network can share an address.",
+      "Let an administrator repeat a request and retrieve the original decision.",
+      "Check that routers have stopped sending traffic to the old office before reusing its addresses."
     ],
     "constraints": [
-      "Manage 500 routing domains, each with its own stock of address ranges.",
-      "Handle 300 allocations per second. Requests range from a 256-address block to a 16-address block."
+      "Manage 500 independent networks, called routing domains. Each has its own set of address ranges.",
+      "Handle 300 allocations per second. Requests range from 16 to 256 addresses. State what the count includes and how you handle a request for 30 addresses."
     ],
     "scenarios": [
       "The allocator has 256 free addresses in separate gaps. Can it grant a single 256-address block?",
-      "An old office router rejoins after its lease expires. How do you prevent traffic from reaching a new owner by mistake?"
+      "An office router comes back online after its right to use a block expires. How do you prevent it from receiving another office’s traffic?"
     ],
     "hints": [
-      "Distinguish free addresses from an aligned free range.",
-      "Record the request ID with the allocated range.",
-      "Identify which component can withdraw a route."
+      "Do requests count total addresses or usable host addresses? How do you choose a block size and starting boundary for 30 addresses?",
+      "Which record links the original request to its assigned range?",
+      "Which routers still send traffic to the old office?"
     ],
     "rubric": [
-      "What makes two ranges conflict?",
-      "What does a failed retry return?",
-      "How is an allocation committed exactly once for a request?",
-      "How do you measure fragmentation?",
-      "What controls when an address can be advertised?",
-      "What must happen before a returning router can use its old range?"
+      "When do two address ranges conflict?",
+      "What result does an administrator get if the first reply was lost?",
+      "How can two simultaneous requests claim the same block only once?",
+      "How many free addresses belong to gaps too small for the requested block?",
+      "What would change if several allocators handled the same network?",
+      "What must a returning router check before using its old range?"
     ],
     "starter_diagram": {
       "source": "Office administrator",
@@ -88,9 +89,9 @@
       "label": "Request address range"
     },
     "worked_design": [
-      "Keep an aligned free-range tree per routing domain. Split the smallest suitable block. Commit ownership, route generation and request ID in one transaction. Merge adjacent free siblings on release.",
-      "Revoke old advertisements and place the range in quarantine until the routing system confirms withdrawal or fences the old advertiser. An unreachable router may delay reuse.",
-      "A single allocator per domain simplifies ordering. A transactional database with exclusion checks can accept requests concurrently for distant ranges. Separate routing domains may intentionally reuse the same private addresses."
+      "In this example, requests count total addresses. Round up to 16, 32, 64, 128 or 256 addresses. Start each block at a multiple of its size. Track free blocks by network and split the smallest suitable block. Save each request ID and decision with any resulting assignment, owner and route version in one operation.",
+      "A lost reply leaves the assignment in force. After release or expiry, withdraw the route and reject announcements with the old version, including when a router reconnects. Verify that all relevant routers have stopped forwarding traffic to the old office. Only then may the allocator merge or reassign the block.",
+      "One allocator per network can process requests in order. A database that rejects overlapping ranges allows simultaneous assignments in different parts of the same network. Separate networks can reuse the same private addresses."
     ]
   },
   {
@@ -102,11 +103,11 @@
       "leases",
       "distributed-systems"
     ],
-    "brief_md": "Several laboratories book time on a shared instrument. A control process must obtain the right to issue commands before it changes an experiment.\n\nA process loses contact with the lock service, pauses, and resumes with an old command. A second process has already taken control. Explain what the instrument accepts.",
+    "brief_md": "Two researchers want to run experiments on the same instrument. Each controls it through a program. Design a lock service that gives one program temporary control, called a lease. Each new owner gets a higher number, called a generation.\n\nThe first program pauses long enough for its lease to expire. When it resumes, how does the instrument distinguish its commands from the new owner’s commands?",
     "requirements": [
-      "Grant one current control generation per instrument.",
-      "Reject commands from earlier owners after a handoff.",
-      "Make a repeated acquire or release safe for the caller."
+      "Give only one program control at a time. Increase the generation each time ownership changes.",
+      "Reject commands from previous owners after control changes.",
+      "Let a program repeat a request to take or release control without changing the outcome."
     ],
     "constraints": [
       "Manage 150,000 instruments and 10,000 lease renewals per second.",
@@ -114,30 +115,30 @@
     ],
     "scenarios": [
       "The new owner obtains generation 42 while an old command for generation 41 is in flight. When may the new owner begin?",
-      "The controller firmware loses power. Which state must it recover before accepting commands?"
+      "The controller loses power. What must it recover before accepting commands?"
     ],
     "hints": [
-      "Separate agreeing on an owner from enforcing ownership.",
-      "Put a generation on every command.",
-      "Decide who can fence an unreachable controller."
+      "Who chooses the next owner? What prevents the instrument from obeying the previous owner?",
+      "What proves the sender still holds a valid lease after 15 seconds, even if no new owner has taken control?",
+      "If the controller loses contact with the lock service, how can it tell when to stop accepting commands?"
     ],
     "rubric": [
-      "Which event completes the handoff?",
-      "What if a lease renewal response is lost?",
-      "What state survives a controller restart?",
-      "How does lease duration affect renewal load?",
-      "What happens when quorum is unavailable?",
-      "Can two valid-looking commands change the instrument after handoff?"
+      "When can the new owner start an experiment?",
+      "What should a program do if the reply to a renewal never arrives?",
+      "Which ownership records survive a restart?",
+      "How does lease duration affect the number of renewals?",
+      "What if too few servers can agree on the next owner?",
+      "How do you handle an old command that has already started?"
     ],
     "starter_diagram": {
       "source": "Lab controller",
       "target": "Instrument",
-      "label": "Install control generation"
+      "label": "Register the new owner’s number"
     },
     "worked_design": [
-      "Use a quorum-backed record to grant increasing generations. On a handoff, the new owner installs its generation at the controller and waits for acknowledgment before use. The controller serializes the generation change with command acceptance.",
-      "Persist the greatest installed generation and reject older commands, including after restart. Fence or drain prior long-running operations separately if the instrument cannot cancel them safely.",
-      "A single instrument gateway can serialize all commands instead of asking each instrument to enforce tokens. It must itself prevent two gateway instances from controlling the hardware. A client-side timer alone cannot revoke a paused process."
+      "Require a majority of lock servers to agree on each grant. Save each grant or release decision with its request ID in the same operation. Release only the specified owner's matching generation. A retry returns the original decision and the current lease status without repeating the change.",
+      "The controller handles commands and changes of owner in order. Save the highest generation across restarts. Before confirming a new generation, finish or safely stop earlier work and record the new owner and generation. The new owner waits for that confirmation.",
+      "Check each command against the recorded owner and generation. Verify that the lease is still valid with the lock service, including after a restart. If verification fails or the lease expires, reject the command. A shared gateway can perform these checks for several instruments. Before a backup takes over, the original gateway must lose access."
     ]
   },
   {
@@ -149,11 +150,11 @@
       "configuration",
       "rollouts"
     ],
-    "brief_md": "A network operator proposes a route and firewall change across several offices. The final configuration looks correct, but an intermediate step could disconnect an office.\n\nDesign a service that checks a proposed change and helps apply it. Operators need to distinguish a proven reachability check from a successful sample probe.",
+    "brief_md": "A network operator wants to let office staff reach a payroll server while blocking visitors. A change to the routers and firewalls could cut off staff partway through the update. Design a service that checks each step before the operator applies it.\n\nOne employee can reach payroll after the change. What does this tell you about access from the other offices?",
     "requirements": [
-      "Check named source, destination and port combinations.",
-      "Report the device and rule that explain a rejected change.",
-      "Keep an operator recovery path during the rollout."
+      "Check each required combination of source, destination and port.",
+      "Show the device and rule that would break access or permit forbidden traffic.",
+      "Make sure the operator can still reach the devices to undo a failed change."
     ],
     "constraints": [
       "Model 6,000 routers and 2 million rules.",
@@ -164,17 +165,17 @@
       "Half the devices accept a change and the other half time out. How does the operator recover access?"
     ],
     "hints": [
-      "Treat the observed configuration as a versioned input.",
-      "Evaluate both required and forbidden paths.",
+      "Which device settings did you use to check the change?",
+      "Which connections must work and which must fail?",
       "Draw the order in which devices receive a change."
     ],
     "rubric": [
-      "Which paths must remain reachable at every step?",
-      "What can the validator say about an unsupported rule?",
-      "Which routing state does a counterexample use?",
-      "How do incremental checks limit work?",
-      "When do live probes complement the model?",
-      "What prevents a stale validation from authorizing a different change?"
+      "What must remain reachable at every step?",
+      "What does an operator see if the service cannot interpret a rule?",
+      "Which device settings caused a rejected connection?",
+      "Which checks can you reuse when only a few devices change?",
+      "When would you test a real connection as well as checking the rules?",
+      "What prevents someone from applying a different change with an earlier approval?"
     ],
     "starter_diagram": {
       "source": "Change proposal",
@@ -182,9 +183,9 @@
       "label": "Check permitted paths"
     },
     "worked_design": [
-      "Compile a versioned snapshot into a forwarding model with rule precedence and address ranges. Compare policy invariants before, after and across proposed rollout stages. Return a concrete packet class and failing hop when possible.",
-      "Pin approval to the snapshot and change digest. Check device versions before writes. Stop on drift, rerun affected checks and keep an independent management path for recovery.",
-      "A staged deployment with probes limits exposure to features the model cannot represent. A passing probe samples one path. Mark unmodeled behavior as uncertain and ask the operator to choose a smaller rollout or add coverage."
+      "Record the current rules and their order on every device. Trace how each device would handle traffic before, during and after the update. For a failure, show a specific source, destination, port and the rule that blocks or allows the connection.",
+      "Approve only the exact change and settings you checked. Compare device versions before each update. Stop if they differ and check the affected paths again. Give operators a separate way to reach devices for recovery.",
+      "Update one device at a time in the order the service checked. If an update times out, verify the active settings before continuing or reversing changes. A successful test covers only the path it took. Flag rules the checker cannot interpret so the operator can add tests or narrow the update."
     ]
   },
   {
@@ -196,32 +197,32 @@
       "edge-networking",
       "consistency"
     ],
-    "brief_md": "A publisher removes an incorrect product photo. Its content delivery network serves copies from many sites. A cache fill that started before removal can finish afterward.\n\nDesign an invalidation service. Define the result when a cache cannot receive the invalidation and a browser requests the old photo.",
+    "brief_md": "A shop removes an incorrect product photo from its main server. Its content delivery network (CDN) stores copies at sites near customers so pages load quickly. Design a service that removes these cached copies, an operation called a purge.\n\nA site starts downloading the photo just before the purge. What can a shopper see if the download finishes afterward, or if the site misses the purge?",
     "requirements": [
-      "Invalidate one URL or a group of related objects.",
+      "Remove the cached copy for one web address or a group of related files.",
       "Show which active sites have applied the request.",
-      "Prevent an old fill from restoring invalidated content."
+      "Prevent an earlier request from putting the old content back into the cache."
     ],
     "constraints": [
-      "Operate 240 edge sites with up to one million cached objects each.",
-      "A connected site should apply a single-URL invalidation within ten seconds."
+      "Operate 240 sites with up to one million cached files each.",
+      "A connected site should remove the copy for a single web address within ten seconds."
     ],
     "scenarios": [
       "A cache restarts from a snapshot made before the purge. When can it serve traffic?",
       "A purge matches 50 million URLs. How do you avoid sending one message per URL to every site?"
     ],
     "hints": [
-      "Separate a purge request from its acknowledgment.",
-      "Include the generation that a fill observed.",
-      "Give a disconnected site an explicit serving policy."
+      "When does the service accept a request? When does each site confirm removal?",
+      "How can the cache tell that a download started before the removal request?",
+      "What can a disconnected site still show?"
     ],
     "rubric": [
       "What does an accepted purge guarantee?",
-      "What is the policy for a partitioned site?",
-      "Which generation protects a fill in progress?",
-      "How do tag sizes affect fan-out?",
-      "How does an edge catch up after a restart?",
-      "Can a stale parent cache repopulate a purged child?"
+      "How does a publisher learn which sites missed a request?",
+      "How does a cache recognize an outdated download?",
+      "How many messages does each group of files require?",
+      "When would you stop serving files at a disconnected site?",
+      "Can a site download the old photo again from another cache?"
     ],
     "starter_diagram": {
       "source": "Publisher",
@@ -229,9 +230,9 @@
       "label": "Withdraw product photo"
     },
     "worked_design": [
-      "Append an idempotent purge record to an ordered log. Each cache tracks per-key or tag generations. On lookup and fill completion, compare the stored generation with the current one. Include parent caches in the same scheme.",
-      "Persist progress and replay missing events before a recovering site serves. For urgent removals, require a fresh permission lease or stop serving the affected namespace when disconnected.",
-      "Versioned asset URLs make routine replacements cheap but cannot revoke copies at an old URL by themselves. Bounded expiry can suit ordinary refreshes. Explain that neither method removes bytes already present in a user's browser."
+      "Record each removal request once, in order. Give each file or group a version number that increases after a purge. A cache checks this number before it serves a file and again before it stores a download. Apply the same check to caches that supply other caches.",
+      "Each site saves its place in the removal log. After a restart or reconnection, it applies missing requests before resuming service. For urgent removals, sites can require permission that expires after a separate agreed interval. A site that cannot renew permission then stops serving the affected files.",
+      "A new web address for each version simplifies routine updates. It leaves the old address available until the old copy expires or the service removes it. Neither approach removes a copy already in a shopper’s browser."
     ]
   },
   {
@@ -243,42 +244,42 @@
       "service-discovery",
       "availability"
     ],
-    "brief_md": "A shopping service starts and stops hundreds of application instances. Its callers need a current list of addresses for healthy instances.\n\nAn instance stops responding while some callers still have its address cached. Design registration, discovery and removal.",
+    "brief_md": "A shopper checks out. The store needs the address of a working payment server, but hundreds of servers start and stop as demand changes. Design a directory that tells the store which servers can accept requests.\n\nA server stops responding, and its replacement takes the same address. How can the directory remove the old server without losing the new one?",
     "requirements": [
-      "Register instances under a service and zone.",
-      "Let callers select a usable endpoint and report failures.",
-      "Remove a stopped instance without removing a replacement that reused its address."
+      "Register each running copy of a service, called an instance, with its address and zone.",
+      "Let clients choose a working instance and report failures.",
+      "Remove a stopped instance even if another instance now uses its address."
     ],
     "constraints": [
       "Track one million live instances across 12 zones.",
       "Instances report health every ten seconds. Once the directory accepts a membership change, connected callers should receive it within five seconds."
     ],
     "scenarios": [
-      "A reconnecting watcher missed events after the directory compacted its log. What should it fetch?",
-      "A zone loses its registry connection while local instances still answer. Which requests continue?"
+      "A client reconnects after the directory has discarded the updates it missed. How can it find the current instances?",
+      "A zone loses contact with the directory. Which requests can still reach working servers in that zone?"
     ],
     "hints": [
-      "Give each registration its own lifetime and identity.",
-      "Separate membership from a caller's current health observations.",
-      "Decide what a watcher stores between updates."
+      "How can two registrations have the same address but different lifetimes?",
+      "Does one failed request mean an instance has stopped?",
+      "What must a client save to resume updates after a disconnection?"
     ],
     "rubric": [
-      "How does a fresh caller bootstrap?",
-      "What confirms the generation of a removal?",
-      "What happens when leases expire together?",
-      "How many health updates arrive per second?",
-      "When do clients use stale endpoints?",
-      "How does a restarted watcher recover a complete view?"
+      "How does a new client find the first set of addresses?",
+      "How does a removal request identify the right registration?",
+      "What happens when many registrations expire together?",
+      "How many health updates arrive each second?",
+      "How long can clients use old addresses?",
+      "How does a client recover if it missed too many updates?"
     ],
     "starter_diagram": {
       "source": "Zone agent",
       "target": "Directory",
-      "label": "Watch membership changes"
+      "label": "Receive address changes"
     },
     "worked_design": [
-      "Use a consistent directory for registration generations and leases. Distribute a snapshot plus ordered changes to per-zone agents. A watcher restarts from a fresh snapshot when its revision has expired.",
-      "Have callers retry another endpoint on a safe failure, and bound retry attempts. Expire unhealthy registrations by generation. Jitter renewals to spread about 100,000 health updates per second. Report suspected failures separately. Heartbeats determine how long failure detection takes before the directory records removal.",
-      "DNS with short TTLs is simpler for clients that tolerate stale membership. A local proxy can react faster and centralize retries. During a partition, an explicit stale-serving limit trades cache freshness for availability."
+      "Give each registration a unique ID and an expiry time. Send each zone a full list of instances followed by numbered changes. If a client misses changes that the directory no longer stores, send it a new list.",
+      "One million instances send about 100,000 health reports per second. Spread reports across each ten-second interval. When a registration expires, remove only that ID. The five-second delivery target starts when the directory accepts the change.",
+      "A client can report a failed request before the registration expires. If the request is safe to repeat, try another address and limit retries. During a disconnection, set a maximum age for local addresses. A longer limit lets more requests proceed but increases the chance of contacting a stopped server."
     ]
   },
   {
@@ -290,42 +291,42 @@
       "capacity",
       "latency"
     ],
-    "brief_md": "A video site serves requests from six regions. Nearby regions are usually quick, but one region sometimes runs out of capacity during a live event.\n\nDesign a router that selects a region for each new request. It must avoid moving so much traffic that a second region fails.",
+    "brief_md": "A viewer starts a live video. The video service runs in six regions, and the nearest one is full. Design a router that finds a region where the video can start quickly.\n\nA customer allows the service to use only two regions. What happens if neither has room for another viewer?",
     "requirements": [
-      "Use latency and available capacity when routing requests.",
-      "Respect a customer's permitted regions.",
-      "Report traffic that the service cannot admit."
+      "Choose a region for each new request based on network delay and spare capacity.",
+      "Use only regions the customer permits.",
+      "Report requests that no region can accept."
     ],
     "constraints": [
-      "Receive one million new requests per second at peak.",
-      "Capacity measurements arrive every five seconds. DNS answers may stay cached for a minute."
+      "Handle one million new requests per second at peak.",
+      "Regions report available capacity every five seconds. Clients can reuse an address from the Domain Name System (DNS) for a minute."
     ],
     "scenarios": [
       "A region withdraws 40% of its capacity while every router still sees the old report. What absorbs the burst?",
-      "Two permitted regions are full. Should the router wait, reject, or send traffic elsewhere?"
+      "Both regions that a customer allows are full. Should the router queue the request or reject it immediately? Why?"
     ],
     "hints": [
-      "Separate region eligibility from scoring.",
-      "Leave room for measurement delay.",
-      "Estimate capacity before inviting retries."
+      "Which regions can serve this customer? Which of those can accept another request?",
+      "How much can demand change between reports?",
+      "Can the region handle both new requests and retries?"
     ],
     "rubric": [
-      "What is a legal destination?",
-      "How does a router use old measurements?",
-      "How is regional headroom allocated across routers?",
-      "What is the largest likely shift per update?",
-      "When is DNS sufficient?",
-      "How do you prevent synchronized retries after a region recovers?"
+      "Which regions can serve each customer?",
+      "How does the router use an old report?",
+      "How do routers divide spare capacity without counting it twice?",
+      "How much traffic can move after one report?",
+      "When can the service rely on DNS alone?",
+      "What stops clients from retrying at the same time after a region recovers?"
     ],
     "starter_diagram": {
       "source": "Edge router",
       "target": "Region",
-      "label": "Forward eligible request"
+      "label": "Forward video request"
     },
     "worked_design": [
-      "Filter by permitted region first. Issue short-lived traffic budgets from measured capacity minus headroom. Routers prefer low latency within their budgets. Regional admission makes the final decision and can shed traffic when reports lag.",
-      "Adjust weights gradually and add jitter to retries. If no permitted region can accept a request, return a bounded wait or rejection as promised. Track the reason separately from route latency.",
-      "DNS steering makes fewer per-request decisions and has a longer reaction time. An anycast front door with proxy routing gives tighter control at the cost of an extra network hop."
+      "Remove regions the customer does not permit. Reserve some spare capacity for changes between reports. Divide the rest among routers and give each router a limit that expires. Each router chooses the fastest eligible region within its limit.",
+      "A region can still reject a request if its capacity falls suddenly. Move traffic gradually and spread retries over time. If no region has room, limit how long a request can wait or reject it. Record the reason for each rejection.",
+      "DNS lets a client reuse an address for many requests. It can take a minute for the client to see a change. Sending every request through a router lets the service react sooner but adds a network step."
     ]
   },
   {
@@ -337,32 +338,32 @@
       "tcp",
       "load-balancing"
     ],
-    "brief_md": "A messaging service keeps TCP connections open for several hours. A deployment changes the set of backends while existing clients continue to exchange data.\n\nDesign a load balancer for new and existing connections. A returning client can start a new connection after a failure, but it cannot move an open TCP socket by itself.",
+    "brief_md": "Two friends exchange messages for hours over an open connection. The messaging team needs to take a server offline for maintenance. New clients can connect elsewhere, but moving an open connection would interrupt the conversation.\n\nThe messaging app uses the Transmission Control Protocol (TCP). Design a load balancer that sends each new TCP connection to a server. How can existing clients finish or reconnect when maintenance starts?",
     "requirements": [
-      "Choose a backend for each new connection.",
-      "Keep both directions of an established connection on a compatible path.",
-      "Drain a backend without sending its open connections to a different server."
+      "Choose a server for each new connection.",
+      "Send data in both directions through the same server for the life of the connection.",
+      "Stop sending new connections to a server before maintenance. Give existing connections up to 15 minutes to finish there. Explain what happens to connections still open at the deadline."
     ],
     "constraints": [
       "Support 8 million simultaneous connections and 40,000 new connections per second.",
-      "A backend may drain for 15 minutes before maintenance must proceed."
+      "Allow up to 15 minutes for existing connections to finish before maintenance starts."
     ],
     "scenarios": [
-      "A load balancer restarts and loses its flow table. Which connections can recover?",
+      "A load balancer restarts and loses its flow table, the list of connections and their assigned servers. Which connections can recover?",
       "A client reconnects after its old connection was cut. How does application code avoid delivering the last message twice?"
     ],
     "hints": [
-      "Identify the connection by more than its client IP.",
-      "Distinguish a new connection from an existing flow.",
-      "Define the last step of a drain."
+      "Can two connections share a client address?",
+      "How does the balancer recognize data for an open connection?",
+      "What happens if a connection is still open after 15 minutes?"
     ],
     "rubric": [
-      "What state binds a connection to a backend?",
-      "How is reverse traffic routed?",
-      "When can old flow state expire?",
-      "How much memory does one flow consume at this scale?",
-      "What happens after a partial load-balancer failure?",
-      "Why can application-level sequence numbers help after reconnect?"
+      "What ties an open connection to a server?",
+      "How do replies reach the client?",
+      "When can the balancer remove a connection record?",
+      "How much memory do 8 million records need?",
+      "What can a second balancer recover if the first one fails?",
+      "How can message numbers prevent duplicate delivery after a client reconnects?"
     ],
     "starter_diagram": {
       "source": "Messaging client",
@@ -370,9 +371,9 @@
       "label": "Open TCP connection"
     },
     "worked_design": [
-      "Use a flow key and a table that pins open connections to a backend. Stop assigning new connections to draining servers. Remove old flows on close or idle timeout. At the drain deadline, clients reconnect and resume using application acknowledgments.",
-      "Replicate flow state or steer the same flow to a surviving balancer. If the binding or backend socket is gone, report a reset and bound the reconnect surge.",
-      "A stable hashing table with backend history can reduce per-flow state. It must preserve mappings across membership changes for established flows. Terminating TCP at a proxy changes who owns each socket and increases proxy memory needs."
+      "Record the addresses and ports at both ends of each TCP connection and its assigned server in the flow table. Use the same record to route replies. Keep it while the connection stays open, even during quiet periods. If an agreed idle limit applies, close the connection before removing its record.",
+      "Before maintenance, stop assigning new connections to the server. At the deadline, close remaining connections. Clients reconnect and resume after the last message they confirmed. Spread retries over time to avoid a sudden rush.",
+      "A second balancer can copy the table and take over if the server still has the connection open. Each copy costs memory. If the balancer loses the record or the server closes the connection, the client must reconnect."
     ]
   },
   {
@@ -384,32 +385,32 @@
       "erasure-coding",
       "scheduling"
     ],
-    "brief_md": "An archive divides each object into eight data fragments and three parity fragments. Any eight valid fragments can rebuild the object. Each fragment sits in a different rack.\n\nA rack goes offline while several disks in other racks report damaged fragments. Design a scheduler that decides what to repair first.",
+    "brief_md": "An archive stores a photographer’s files in pieces on separate racks. Each file has eight pieces of data and three extra pieces for recovery. Any eight intact pieces, called fragments, can restore the file.\n\nOne rack goes offline, and other disks report damaged fragments. Design a scheduler that decides which files to repair first.",
     "requirements": [
-      "Detect missing or corrupt fragments.",
-      "Place replacement fragments in separate failure domains.",
-      "Report objects that no longer have enough valid fragments for recovery."
+      "Detect missing or damaged fragments.",
+      "Place each replacement on a rack that holds no other fragment of the same file.",
+      "Report files with too few valid fragments for recovery."
     ],
     "constraints": [
       "Store 12 billion fragments of 4 MB each.",
       "Limit repair reads to 15% of rack bandwidth during business hours."
     ],
     "scenarios": [
-      "A rack returns after a replacement was written in another rack. Which fragment becomes authoritative?",
-      "An object is deleted during repair. How do you prevent the repair from recreating it?"
+      "A rack comes back online after a repair created a replacement fragment elsewhere. Which copy should readers use?",
+      "A photographer deletes a file during repair. How do you prevent the repair from restoring it?"
     ],
     "hints": [
-      "Count independently valid fragments per object.",
-      "Separate a transient loss of contact from a confirmed loss.",
-      "Bind each repair to an object generation."
+      "How many different fragments of the file can you verify?",
+      "Is a disk damaged or temporarily unreachable?",
+      "Which version of the file did the repair start with?"
     ],
     "rubric": [
-      "Which objects are closest to data loss?",
-      "How do checksums influence source selection?",
-      "What stops a repair from violating rack placement?",
-      "How much read traffic can replacing one 4 MB fragment cause?",
-      "When is waiting for a rack cheaper than rebuilding?",
-      "Can late repair publish into a deleted generation?"
+      "Which files are closest to permanent loss?",
+      "How do you check each fragment before using it?",
+      "How do you choose a rack for a replacement?",
+      "How much data might you read to replace one 4 MB fragment?",
+      "When should you wait for a rack to return?",
+      "What stops a late repair from restoring a deleted file?"
     ],
     "starter_diagram": {
       "source": "Rack monitor",
@@ -417,9 +418,10 @@
       "label": "Report missing fragment"
     },
     "worked_design": [
-      "Track fragment generation, checksum and placement in a durable manifest. Prioritize objects with eight valid survivors before objects with ten. Verify sources before accepting a reconstruction. With ordinary decoding, one repair may read eight 4 MB fragments.",
-      "Write the replacement provisionally, verify it, then conditionally update the current manifest. Skip publication after deletion or version change. Reclaim obsolete fragments independently.",
-      "Background scrubbing detects corruption before a rack fails. Delaying low-risk repairs avoids unnecessary traffic during brief outages. A fixed repair queue is simpler but can leave the least recoverable objects exposed."
+      "For each stored file, or object, record its version and the location of each fragment. Store a checksum, a value that lets the service detect changes in the data. Verify fragments before using them. Report any object with fewer than eight valid fragments.",
+      "Repair objects with eight valid fragments before those with ten. A single repair can read eight fragments of 4 MB each, or 32 MB. Limit reads on each rack during business hours.",
+      "Write the replacement to a separate rack and verify it. Update the file record only if the same version still exists. Readers use the locations in that record, so a returning rack cannot replace a newer copy.",
+      "Check fragments regularly to catch damage early. Waiting for a rack to return saves bandwidth when a file still has enough good copies to survive another loss."
     ]
   },
   {
@@ -431,32 +433,32 @@
       "snapshots",
       "copy-on-write"
     ],
-    "brief_md": "A virtual machine writes to a disk volume while an operator takes a snapshot. A second machine clones the snapshot and writes different data to the same block address.\n\nDesign block mapping for the live volume, snapshot and clone. A snapshot should represent one point in the volume's write order.",
+    "brief_md": "A developer wants a test copy of a disk while a virtual machine still writes to it. The copy must show the disk at one instant. Design a service that saves this view, called a snapshot, and lets another machine start with a writable copy, called a clone.\n\nThe test machine and the original machine change the same block of data. Which version should each machine read?",
     "requirements": [
-      "Create a crash-consistent snapshot without copying every block at creation.",
-      "Isolate later writes in the original and clone.",
-      "Reclaim blocks only after all snapshots and clones release them."
+      "Create a snapshot without copying every block. It must show the writes that would survive a crash at that instant.",
+      "Isolate later writes in the original disk and each clone.",
+      "Reclaim blocks only after the original disk, all snapshots and all clones release them."
     ],
     "constraints": [
       "A volume can hold 16 TB with 4 KB logical blocks.",
       "Create a snapshot in under two seconds and allow chains of up to 100 clones."
     ],
     "scenarios": [
-      "A power loss follows acknowledgment of a snapshot but precedes cleanup of old metadata. What must restart recover?",
-      "An operator deletes the middle snapshot while a descendant clone is writing. Which references remain?"
+      "The service confirms a snapshot and then loses power before it removes old metadata. What must it recover on restart?",
+      "An operator deletes a snapshot in the middle of a chain while a later clone writes data. Which blocks must remain?"
     ],
     "hints": [
-      "Mark the committed mapping at snapshot time.",
-      "Distinguish a volume-consistent image from an application-consistent transaction.",
-      "Track reachability before releasing a block."
+      "Which record tells you where each block was at the time of the snapshot?",
+      "Can the disk tell whether an application has finished a transaction?",
+      "Which disks or snapshots can still read this block?"
     ],
     "rubric": [
-      "What does the snapshot acknowledgment establish?",
-      "How does a read find a block after clone writes?",
-      "When is new data durable relative to its pointer?",
-      "What makes a long clone chain slow?",
-      "How can metadata compaction avoid blocking new writes?",
-      "How does deletion preserve a live descendant?"
+      "What does the service guarantee when it confirms a snapshot?",
+      "How does a clone find a block after a write?",
+      "When is it safe to save a pointer to new data?",
+      "How can a long chain slow reads?",
+      "How can you combine records without blocking new writes?",
+      "What protects later clones when someone deletes an earlier snapshot?"
     ],
     "starter_diagram": {
       "source": "Virtual machine",
@@ -464,9 +466,9 @@
       "label": "Write block"
     },
     "worked_design": [
-      "Store immutable data extents behind a versioned mapping tree. Commit the snapshot's root at a write barrier. Redirect later writes to new extents and publish their mappings only after data is durable.",
-      "A clone starts at the snapshot root and commits its own changes. Mark reachable roots during collection or transact reference counts. Keep roots used by in-flight readers until their reads finish.",
-      "Copy-before-write keeps a different mapping path and moves work to the first overwrite. Both designs must state flush and ordering semantics. Filesystem or application quiescing is a separate request when a volume snapshot alone is insufficient."
+      "Store a map from block addresses to their locations on disk. Arrange the map as a tree so a snapshot can save a single pointer to the top. Finish earlier writes and save that pointer before confirming the snapshot.",
+      "A clone starts with the same map. When either machine writes, store the new data separately before saving a new version of its map. Leave unchanged branches of the tree shared. Reads can follow the tree directly instead of searching every earlier clone.",
+      "After deletion, check which blocks the remaining maps and active readers still use. Free only unused blocks. A disk snapshot can capture an unfinished transaction. For a copy between transactions, coordinate with the application before the snapshot."
     ]
   },
   {
@@ -478,32 +480,32 @@
       "capacity",
       "scheduling"
     ],
-    "brief_md": "A cluster runs a mix of web servers and nightly jobs. Fifteen large jobs are waiting even though the dashboard shows unused CPU across many machines.\n\nDesign a controller that adds or removes machines. It must decide whether a new machine will actually let a waiting job start.",
+    "brief_md": "An engineer submits 15 large jobs overnight. Many machines have spare processor time, but no single machine has enough free memory for the next job. The same machines also run the company’s website.\n\nDesign a service that adds and removes machines as demand changes. How can it tell whether adding a particular machine would let a waiting job start?",
     "requirements": [
-      "Respect CPU, memory and placement constraints.",
-      "Remove a machine only when its workloads can move or safely stop.",
-      "Explain why a pending workload could not trigger scale-up."
+      "Check each job’s processor, memory and location requirements.",
+      "Remove a machine only if its work can move or stop safely.",
+      "Explain why a waiting job did not cause the service to add a machine."
     ],
     "constraints": [
       "Manage 6,000 machines in three zones.",
       "Starting a new machine takes four minutes. A launch request can time out before the provider reports a machine ID."
     ],
     "scenarios": [
-      "A workload needs a GPU in a zone with no remaining quota. Which action can help?",
-      "A machine begins draining and then a placement rule changes. Should removal proceed?"
+      "A workload needs a graphics processing unit (GPU) in a zone with no remaining quota. Which action can help?",
+      "A machine stops accepting new jobs before removal. A rule then changes where existing jobs can run. Can you still remove the machine?"
     ],
     "hints": [
-      "Test placement on an actual machine shape.",
-      "Count requested machines that have not registered yet.",
-      "Recheck drain conditions at removal time."
+      "Could a machine of the proposed type run a waiting job?",
+      "Count machines that the provider has started but that cannot yet accept work.",
+      "Check where each job can run just before you remove a machine."
     ],
     "rubric": [
-      "Which waiting workload can each machine shape satisfy?",
-      "How do you identify an in-flight launch after timeout?",
-      "Who reserves capacity for jobs displaced by a drain?",
-      "How much headroom covers four minutes of demand?",
-      "What stops the controller from oscillating?",
-      "What happens when every shape violates a hard constraint?"
+      "Which waiting jobs can each machine type run?",
+      "How can the service find a machine if the request to start it times out?",
+      "Who reserves room for jobs that must move?",
+      "How much spare capacity covers four minutes of new demand?",
+      "What prevents repeated additions and removals when demand changes slightly?",
+      "What happens if no machine meets a job’s requirements?"
     ],
     "starter_diagram": {
       "source": "Workload scheduler",
@@ -511,9 +513,9 @@
       "label": "Report pending GPU task"
     },
     "worked_design": [
-      "Simulate placement against registered and incoming capacity. Compare eligible shapes by cost, startup time and wasted resources. Record a launch intent with a provider request token before calling the provider. Reconcile that intent with actual machines.",
-      "For removal, stop new placements, respect disruption and storage constraints, and confirm rescheduling before termination. Fall back to a blocked reason when quotas or hard placement prevent progress.",
-      "Scheduled capacity works for predictable peaks. Reactive scaling reduces idle cost for variable loads but needs headroom for slow launch. A percentage-based CPU trigger alone cannot resolve fragmentation or placement failures."
+      "Try to fit each job on existing machines and machines that will start soon. If none fits, compare the cost, startup time and spare resources of suitable machine types. If a limit prevents a launch, tell the engineer which limit applies.",
+      "Assume the provider can look up a launch by the caller's request ID. Save that ID before requesting a machine and check the launch status after a timeout. Before removing a machine, stop new assignments and confirm that each job can move or stop without losing work.",
+      "Start machines early for predictable peaks. For unexpected demand, reserve enough room to run jobs until new machines start. Wait for a sustained drop in demand before removing machines. Average processor use alone cannot show whether a large job fits."
     ]
   },
   {
@@ -525,7 +527,7 @@
       "checkpointing",
       "batch-processing"
     ],
-    "brief_md": "A research team runs simulations on low-cost machines that the provider may reclaim. A simulation writes a checkpoint and restarts on another machine.\n\nDesign checkpoint storage and resumption. The provider sometimes terminates a machine without delivering the usual warning.",
+    "brief_md": "A researcher runs a simulation that takes hours. The provider may take the machine back at short notice. A saved copy of the simulation’s progress, called a checkpoint, lets the researcher resume on another machine.\n\nDesign a service that saves and restores checkpoints. Which copy can the researcher use if a machine stops halfway through an upload without warning?",
     "requirements": [
       "Resume from the last complete checkpoint.",
       "Discard incomplete uploads safely.",
@@ -540,27 +542,27 @@
       "A replacement begins from checkpoint 18 before the old machine finishes checkpoint 19. What may each machine publish?"
     ],
     "hints": [
-      "Separate uploaded pieces from a committed checkpoint.",
-      "Give each simulation attempt a generation.",
-      "Compare periodic upload time with expected recomputation."
+      "How can a replacement tell that all parts of a checkpoint arrived?",
+      "Give each attempt to run a simulation its own number.",
+      "How much work would a failure erase between saves? How long does each save take?"
     ],
     "rubric": [
-      "What defines a complete checkpoint?",
-      "How is a restore matched to compatible program and input versions?",
-      "How do you publish the final result once?",
-      "What bandwidth does one full checkpoint per job per hour require?",
-      "When are incremental checkpoints worth their longer restore?",
+      "What makes a checkpoint complete?",
+      "How do you check that the program and input versions match before you resume?",
+      "How do you publish the final result only once?",
+      "How much bandwidth do you need if each job saves once per hour?",
+      "When is a slower restore worth the savings from uploading only changes?",
       "What happens if the warning never arrives?"
     ],
     "starter_diagram": {
       "source": "Simulation worker",
       "target": "Checkpoint store",
-      "label": "Publish verified manifest"
+      "label": "Confirm a complete checkpoint"
     },
     "worked_design": [
-      "Periodically write immutable chunks with hashes and program metadata. Publish a manifest only after verifying all chunks. Use a conditional generation check to publish a checkpoint or final result. Keep the previous committed manifest until the next is safe.",
-      "A replacement claims a newer attempt generation and starts from the last committed compatible manifest. Garbage collection removes losing uploads after readers finish. Spread periodic uploads to avoid a synchronized transfer wave.",
-      "Frequent complete checkpoints simplify restore but consume roughly 4.4 GB per second across the fleet at one upload per job per hour. Incrementals reduce upload volume and require a bounded chain and a verified base."
+      "Save progress regularly, even if no warning arrives. Upload each part separately, verify its contents and record the versions of the program and input. Make the new checkpoint available only after every part passes verification. Until then, leave the previous checkpoint available.",
+      "Only an unfinished simulation can switch to a higher attempt number. Restore the latest complete checkpoint with matching versions. Accept new checkpoints only from the current attempt. To publish, check that the attempt is current and the simulation is unfinished. Save the result and mark the simulation complete in the same operation as those checks. Remove abandoned uploads when no reader needs them.",
+      "At one full save per job each hour, 8,000 jobs upload 16,000 GB per hour, or about 4.4 GB per second. Spread uploads over the hour. Saving only changes reduces traffic, but a restore then needs a complete copy and every change since that copy."
     ]
   },
   {
@@ -572,42 +574,42 @@
       "routing",
       "multi-tenancy"
     ],
-    "brief_md": "Two businesses ask to connect their private cloud networks. Each controls its own routing table. Other customers share the same network infrastructure.\n\nDesign an approval and routing service for this connection. Consider what happens when both businesses already use the same private addresses.",
+    "brief_md": "A retailer wants its order service to reach a warehouse database on another private network. The owners agree to connect those two networks. Neither owner wants to give other customers access.\n\nDesign a service that sets up this direct connection, called peering. What happens if both networks use the same private addresses?",
     "requirements": [
-      "Require consent from both network owners.",
-      "Advertise only approved prefixes.",
-      "Withdraw access when either owner revokes the connection."
+      "Require approval from both network owners.",
+      "Share routes only for approved address ranges, called prefixes.",
+      "Withdraw access when either owner cancels the connection."
     ],
     "constraints": [
       "Support 50,000 private networks and 200,000 peering links.",
-      "Each link can advertise up to 64 prefixes. A connected router should apply revocation within one minute."
+      "Each link can share up to 64 prefixes. A connected router should apply a cancellation within one minute."
     ],
     "scenarios": [
-      "One customer adds a default route to its export list. How do you prevent accidental transit?",
-      "One owner deletes and recreates its network under the same display name. Which approvals survive?"
+      "One owner offers a route for every destination. How will you keep traffic for other networks from passing through this connection?",
+      "One owner deletes a network and creates another with the same name. Do the original approvals apply to the new network?"
     ],
     "hints": [
-      "Bind approval to the immutable network identity.",
-      "Check overlapping prefixes before route installation.",
-      "Decide how a router treats expired authorization."
+      "A new network can reuse an old name. How can you tell them apart?",
+      "Check for overlapping address ranges before adding a route.",
+      "What does a router do when an approval expires?"
     ],
     "rubric": [
-      "What makes a peering approval valid?",
-      "When is address translation necessary?",
-      "How do you prevent indirect transit through a third network?",
-      "How large can the approved route set grow?",
-      "What limits stale routes after revocation?",
-      "How do diagnostics distinguish a missing return route from a denied connection?"
+      "What must both owners approve?",
+      "When do you need to translate addresses?",
+      "How do you stop traffic from crossing an unapproved third network?",
+      "How many address ranges could all the links share?",
+      "How long could a router use old routes after a cancellation?",
+      "How can an owner tell a missing return route from a denied connection?"
     ],
     "starter_diagram": {
       "source": "Network owner",
       "target": "Peering service",
-      "label": "Approve prefix export"
+      "label": "Approve an address range"
     },
     "worked_design": [
-      "Store both owners' approvals against immutable network IDs and a peering generation. Validate exported prefixes and reject overlap unless the owners choose an explicit translation mapping. Install directional import and export policies.",
-      "Publish desired route generations, track acknowledgments and fence stale exports. Use short authorization lifetimes or a deny rule at enforcement points for bounded revocation. Remove approvals when the network generation disappears.",
-      "Pairwise links isolate policies but grow with network pairs. A transit hub reduces route configuration while requiring explicit per-tenant route tables and prevention of unintended third-party transit."
+      "Record both approvals against permanent network IDs and a version of the connection. For each direction, accept only the approved ranges. A route for every destination is called a default route. Reject it unless both owners explicitly approve it, since it could send unrelated traffic through the other network.",
+      "If addresses overlap, require an agreed translation between distinct addresses or reject the connection. Send each router numbered changes and track which it applies. On cancellation, remove access. Give approvals short lifetimes so a missed update cannot leave access open indefinitely.",
+      "A direct link gives each pair of owners separate rules. With 200,000 links, routers may need to handle up to 12.8 million ranges. A shared router can reduce setup work but must separate customers’ routes and prevent unapproved connections."
     ]
   },
   {
@@ -619,32 +621,32 @@
       "coordination",
       "virtual-machines"
     ],
-    "brief_md": "A customer moves a writable disk volume from a failed virtual machine to a replacement. The old machine can no longer reach the control plane, but its storage connection may still work.\n\nDesign the attach and detach service. The replacement must never write the disk concurrently with the old host.",
+    "brief_md": "An operator replaces a failed virtual machine that writes orders to a disk. The old machine no longer answers the operator, but it can still write to storage. A second writer could damage the order records.\n\nDesign a service that moves a writable disk, called a volume, between machines. When can the replacement safely start writing?",
     "requirements": [
-      "Support one writable attachment per volume.",
-      "Expose pending, attached and failed operations.",
-      "Reconcile operations after a controller restart."
+      "Allow only one machine at a time to write to each volume.",
+      "Show whether an attachment is pending, attached or failed.",
+      "Check unfinished operations against storage after the controller restarts."
     ],
     "constraints": [
       "Manage two million volumes. Handle 2,000 attachment changes per second.",
-      "The storage service can reject sessions by generation. A failed host can rejoin hours later."
+      "Storage can reject an old session based on its version number. A failed machine can reconnect hours later."
     ],
     "scenarios": [
-      "The storage service fences the old host, but the controller crashes before updating the attachment record. What should retry do?",
-      "A live host requests graceful detach while writes remain buffered. What can the service promise on forced detach?"
+      "Storage blocks writes from the old host, but the controller stops before it records the change. What should happen when the caller retries?",
+      "A running host asks to detach a disk while writes are still buffered. What can the service guarantee if it forces the detach?"
     ],
     "hints": [
-      "Draw both control and data paths.",
-      "Give attach operations stable IDs.",
-      "Identify where a stale write can still be rejected."
+      "Show how the operator requests a change and how the machine writes data.",
+      "Give each attachment request a unique ID.",
+      "Where can the service still stop a write from the old machine?"
     ],
     "rubric": [
-      "What proves a replacement can write safely?",
-      "What data may be lost on forced detach?",
-      "Which generation does the storage target enforce?",
-      "What work can proceed independently for unrelated volumes?",
-      "When may read-only attachments coexist?",
-      "How do you distinguish a repeated request from a new owner request?"
+      "What proves the replacement can write safely?",
+      "How does the service distinguish a retry from a change of owner?",
+      "Which session number does storage accept?",
+      "Which operations can run at the same time on different volumes?",
+      "When can another machine read the same volume?",
+      "What data can a forced removal lose?"
     ],
     "starter_diagram": {
       "source": "Replacement host",
@@ -652,9 +654,9 @@
       "label": "Open writable session"
     },
     "worked_design": [
-      "Serialize ownership changes per volume. Record a target host, operation ID and increasing storage generation. Install that generation at every writable storage path and wait for enforcement before issuing the replacement session.",
-      "On restart, compare the desired attachment with the generation that storage recognizes. Retrying a completed fence reuses its generation. Graceful detach drains and flushes writes. Forced detach cannot recover data still in the failed host's memory.",
-      "Powering off the previous host can also fence access in some environments. It requires trustworthy confirmation across every route. A missing heartbeat alone cannot prove that the old writer has stopped."
+      "Process one change at a time for each volume. Record the intended machine, the request ID and a higher session number. Require every storage location that accepts writes to reject older numbers. Wait for all locations to confirm before giving the new machine access.",
+      "Mark the request pending until all locations confirm the new session number. After a restart or retry, compare each location’s number with the saved target. Finish any missing updates using the same target. Report attached when the replacement has access. If the change cannot finish, report failure and withhold access.",
+      "For a planned move, wait for the old machine to send all pending writes to disk. A forced move can lose data that exists only in the old machine’s memory. Silence from the machine does not prove that it has stopped writing."
     ]
   },
   {
@@ -666,32 +668,32 @@
       "object-lifecycle",
       "queues"
     ],
-    "brief_md": "A photo archive moves old originals to slow, low-cost storage. A customer opens an album for the first time in a year and requests its original files.\n\nDesign retrieval, temporary hot copies and status reporting. Several viewers may request the same object while retrieval is already in progress.",
+    "brief_md": "A family opens an old album and requests the original wedding photo. The archive can take hours to retrieve it. Three relatives on the same customer account ask for the same photo before the first copy arrives.\n\nDesign a service that shows each person the progress of the request. How can they share one retrieval and download the photo again without another long wait?",
     "requirements": [
-      "Return a status for delayed retrieval.",
-      "Combine duplicate retrievals of the same object generation.",
-      "Keep a completed hot copy available for the promised access window."
+      "Show the status of a request while the archive retrieves the photo.",
+      "Combine requests from the same account for the same version of a photo.",
+      "Make the completed copy available for the full promised period."
     ],
     "constraints": [
-      "Manage 600 million objects. A recall may take four hours.",
-      "Billing limits allow 200 TB of recall per customer per day. The hot access window is 48 hours after readiness."
+      "Manage 600 million photos. Retrieval can take four hours.",
+      "Each customer can retrieve up to 200 TB per day. The temporary copy must stay available for 48 hours after it becomes ready."
     ],
     "scenarios": [
       "A newer object replaces the archived one before retrieval finishes. Which bytes may a request return?",
-      "Thousands of customers recall albums on the same day. Who waits and what does the status page report?"
+      "Thousands of customers request albums on the same day. Who waits and what does the status page show?"
     ],
     "hints": [
-      "Name the requested version before starting retrieval.",
-      "Reserve recall budget before issuing a costly request.",
-      "Measure the hot window from the promised event."
+      "Which version of the photo did the person request?",
+      "Count the requested bytes against the daily limit before asking the archive to retrieve them.",
+      "If retrieval takes four hours, when can the service remove the temporary copy?"
     ],
     "rubric": [
-      "How does a caller distinguish pending from a missing object?",
-      "What binds a request to a generation?",
-      "How do retries avoid repeated provider charges?",
-      "How long can the hot copy outlive the request queue?",
-      "When is predictive prefetch worth its cost?",
-      "Can a deleted object become visible after a late recall?"
+      "How can a person tell a pending request from a missing photo?",
+      "How does the request identify the photo version?",
+      "What stops retries from causing repeated charges?",
+      "How much space do temporary copies need after retrieval?",
+      "When is it worth retrieving an album before anyone asks?",
+      "Can a deleted photo reappear after a late reply?"
     ],
     "starter_diagram": {
       "source": "Album viewer",
@@ -699,9 +701,9 @@
       "label": "Request original file"
     },
     "worked_design": [
-      "Reserve budget and insert one active recall per customer, object and generation. Record a provider operation ID or idempotency key, poll completion and verify integrity before publishing readiness. Start expiry from readiness.",
-      "Keep a temporary hot copy under that generation and check current access rights on download. A delete or replacement blocks an obsolete publish unless the request explicitly permits that retained version. Reconcile ambiguous provider calls before trying again.",
-      "Bulk album recall can obtain cheaper sequential reads but needs per-object status. Individual recalls prioritize urgent files and can cost more. Separate queue delay from the provider's retrieval time."
+      "Check each person’s access to the requested photo version. Within one account, share any pending retrieval or available copy of that version. For a new retrieval, reserve the bytes once against the account’s daily allowance. Show all authorized relatives the same progress.",
+      "Save the archive’s request ID. If a reply is late, check the request before sending it again. Verify the returned file before starting the 48-hour download period. Check access at download time. Never substitute a newer photo or restore a deleted one without permission.",
+      "Retrieving an entire album can cost less per photo, but a single urgent photo may have to wait. Show the wait in the queue separately from the time the archive spends on each file."
     ]
   },
   {
@@ -713,42 +715,42 @@
       "fairness",
       "qos"
     ],
-    "brief_md": "Six customers share a 100 Gbit/s gateway. Each buys a minimum bandwidth share. An idle customer lets others borrow its share, then starts sending traffic again.\n\nDesign the packet scheduler. A customer with many simultaneous flows must not gain more bandwidth just because it opened more connections.",
+    "brief_md": "Six customers share a network connection that can send 100 gigabits per second (Gbit/s). A customer that backs up files overnight can borrow another customer’s unused share. In the morning, the second customer starts a video call.\n\nDesign a scheduler that gives the second customer its share back. How can it prevent a customer from gaining extra bandwidth by opening more connections?",
     "requirements": [
-      "Enforce a tenant's allocation across its flows.",
-      "Lend unused capacity and reclaim it when demand returns.",
-      "Report dropped or delayed traffic per tenant."
+      "Apply each customer’s share across all their connections.",
+      "Lend unused capacity and return it when demand resumes.",
+      "Report dropped and delayed traffic for each customer."
     ],
     "constraints": [
-      "The sum of minimum guarantees is 80 Gbit/s.",
-      "Packets range from 64 to 9,000 bytes. Keep per-tenant queue delay below 50 milliseconds or start dropping."
+      "The minimum shares total 80 Gbit/s.",
+      "Packets range from 64 to 9,000 bytes. Start dropping packets if the wait in any customer’s queue would reach 50 milliseconds."
     ],
     "scenarios": [
       "A tenant sends millions of tiny packets. Should fairness count packets, bytes or CPU time?",
-      "The gateway fails over to a pair of smaller nodes. Can the old guarantees still hold?"
+      "Two smaller gateways replace the gateway that serves the shared link. What must you know about their capacity and traffic distribution to check each minimum share?"
     ],
     "hints": [
-      "State the resource covered by a guarantee.",
-      "Separate admission control from packet scheduling.",
-      "Bound queued bytes as well as queued packets."
+      "Does a customer’s share cover bytes or packets?",
+      "Check that the gateway can provide all minimum shares before deciding which packet to send next.",
+      "Limit both the number of packets in a queue and their total size."
     ],
     "rubric": [
-      "How do you identify a tenant on the data path?",
-      "What happens when guaranteed load exceeds available capacity?",
-      "Which scheduler returns unused shares?",
-      "How many bytes can queue at a 10 Gbit/s share for 50 milliseconds?",
-      "How do packet size and scheduling quantum affect fairness?",
-      "How are guarantees divided across multiple gateways?"
+      "How do you identify the customer for each packet?",
+      "How do customers learn that the gateway cannot provide every minimum share?",
+      "How does the scheduler return borrowed capacity?",
+      "How many bytes can wait in a queue for 50 milliseconds at 10 Gbit/s?",
+      "How do packet size and the bytes allowed per turn affect fairness?",
+      "How do two gateways divide each customer’s share?"
     ],
     "starter_diagram": {
       "source": "Tenant workload",
       "target": "Gateway scheduler",
-      "label": "Enqueue packet"
+      "label": "Queue a packet"
     },
     "worked_design": [
-      "Classify packets by authenticated tenant before flow classification. Schedule tenant queues with byte-based deficit accounting or weighted fair queuing. Enforce ceilings with token buckets and bound queue occupancy by delay and memory.",
-      "At 10 Gbit/s, 50 milliseconds is about 62.5 MB. Small packets can exhaust packet processing before bandwidth. Enforce a separate service limit for that resource and disclose when guarantees are impossible during failure.",
-      "Dedicated gateway capacity gives stronger isolation but wastes spare bandwidth. A shared hierarchy can lend spare capacity and then restore each active tenant's guaranteed service when the link has sufficient capacity."
+      "Give each customer, or tenant, a queue for all its connections. Verify the tenant’s identity before assigning packets. On each turn, give each active queue a byte allowance based on its share. Carry unused bytes to the next turn if the next packet is too large.",
+      "Distribute spare bandwidth among queues that still have traffic. When an idle customer returns, include its minimum share in the next round. A dedicated connection would simplify this guarantee but leave unused bandwidth idle. After a failure, check which customers each gateway can serve. Divide the guarantees so each gateway can handle its assigned traffic. Report any shortfall to affected customers.",
+      "For example, a customer with a 10 Gbit/s share can send 62.5 MB in 50 milliseconds. Drop packets if the predicted wait reaches 50 milliseconds. Record when each packet enters and leaves the queue. Report the distribution of wait times and the number of drops for each customer. Track processor use separately because tiny packets can exhaust processing capacity."
     ]
   },
   {
@@ -760,11 +762,11 @@
       "nat",
       "capacity"
     ],
-    "brief_md": "Thousands of workloads connect to external services through a small set of public IP addresses. One customer opens many connections to a single external address and port.\n\nDesign a network address translation gateway. Explain why total bandwidth can stay low while new connections start failing.",
+    "brief_md": "Several customers run apps that connect to the same payment provider. The provider accepts connections from only a few public network addresses. A gateway lets thousands of apps share these addresses by translating each private address and port into a public pair.\n\nDesign the gateway so that each reply reaches the right app. Why might new connections fail while the network still has spare bandwidth?",
     "requirements": [
-      "Share public addresses among private workloads.",
+      "Share the assigned public addresses among private apps.",
       "Deliver replies to the correct connection.",
-      "Limit the harm from one tenant exhausting connection resources."
+      "Limit how much one customer can affect others when it runs out of connections."
     ],
     "constraints": [
       "Support two million simultaneous TCP connections through 128 public IPv4 addresses.",
@@ -772,20 +774,20 @@
     ],
     "scenarios": [
       "A single partner receives most connections. How do source port limits affect capacity?",
-      "The active gateway loses its mapping table during failover. What do existing connections observe?"
+      "The standby gateway takes over without a copy of the connection table. What happens to open connections?"
     ],
     "hints": [
-      "List the fields that distinguish translated connections.",
-      "Keep old mappings long enough to handle delayed packets.",
-      "Track the concentration of connections to each destination."
+      "Which addresses and ports identify a connection before and after translation?",
+      "How long could packets still arrive after a connection closes?",
+      "How many connections use the same destination address and port?"
     ],
     "rubric": [
-      "Which keys identify forward and reverse mappings?",
-      "When can a translated port be reused?",
-      "How do you prevent cross-tenant delivery after reuse?",
-      "What limits connections to one remote address and port?",
-      "When should a customer receive a dedicated public address?",
-      "Which sessions can continue after a gateway failure?"
+      "How do you find a connection record for an outgoing request and its reply?",
+      "When can the gateway reuse a public port?",
+      "What stops an old reply from reaching a different customer?",
+      "What limits connections to one destination address and port?",
+      "When should a customer get a dedicated public address?",
+      "Which connections can continue after a gateway failure?"
     ],
     "starter_diagram": {
       "source": "Private workload",
@@ -793,9 +795,9 @@
       "label": "Open external connection"
     },
     "worked_design": [
-      "Track each tenant, private flow and translated tuple in both directions. Allocate source ports uniquely for competing flows to the same destination on one public address. Keep protocol-appropriate retirement state before reuse.",
-      "Distribute flow ownership consistently and enforce per-tenant port and connection quotas. Monitor pressure by destination as well as aggregate rate. If state is lost, reset or time out affected connections and bound reconnects.",
-      "Replicating active mappings improves failover at a memory and update cost. A design that expects clients to reconnect can use fresh mappings if the old public tuple remains quarantined and application retries are safe."
+      "For each connection, record the customer, private address and port, public address and port, and destination address and port. Two connections to the same destination cannot use the same public address and port at once. Reserve the old pair after a connection closes until delayed packets can no longer cause confusion.",
+      "Limit the number of ports and connections each customer can use. Track port use for each destination. A popular payment provider can exhaust the available ports before the network runs out of bandwidth.",
+      "Copying connection records to a standby gateway can preserve connections but costs memory and bandwidth. Without those records, let existing connections expire. For example, reserve some assigned addresses for new connections after a failure. Stop the failed gateway from sending traffic. Keep its entire address pool out of use until old connections and delayed packets can no longer interfere."
     ]
   },
   {
@@ -807,32 +809,32 @@
       "observability",
       "distributed-systems"
     ],
-    "brief_md": "An operator compares events from machines in several regions. One clock is slow, so the dashboard shows a response before its request.\n\nDesign a service that estimates clock error and makes uncertainty visible. A user needs to know when two recorded events cannot be ordered from timestamps alone.",
+    "brief_md": "An operator reads a log that shows a reply before the request. The two machines are in different regions, and one clock runs slowly. Design a service that estimates how far each clock is from the correct time.\n\nIf two events appear a few milliseconds apart, how can the operator tell which happened first?",
     "requirements": [
-      "Estimate each machine's offset and an uncertainty range.",
-      "Detect a clock step and a loss of synchronization.",
-      "Keep elapsed-time measurements valid across wall-clock changes."
+      "Estimate each machine’s clock error and the range of possible errors.",
+      "Detect sudden clock changes and loss of contact with a reliable time source.",
+      "Measure elapsed time correctly even when the displayed time changes."
     ],
     "constraints": [
-      "Monitor 300,000 hosts and sample each every 30 seconds.",
-      "Round-trip probe time varies from 1 to 200 milliseconds. Network paths can be asymmetric."
+      "Monitor 300,000 machines and check each every 30 seconds.",
+      "A request to a time source takes 1 to 200 milliseconds for the round trip. The two directions can have different delays."
     ],
     "scenarios": [
       "The forward and return paths have different delays. How does that affect the estimate?",
-      "A machine restarts while its wall clock moves backward. Which timestamps can still be compared?"
+      "A machine restarts as its clock moves backward. Which times can you still compare?"
     ],
     "hints": [
-      "Record round-trip timing and the time source.",
-      "Separate duration from wall-clock time.",
-      "Keep the host's boot identity with monotonic timestamps."
+      "Record the time source and how long each round trip takes.",
+      "What happens to a stopwatch when you adjust the clock on the wall?",
+      "How can you tell if the machine restarted between two readings?"
     ],
     "rubric": [
-      "What assumptions produce an error bound?",
-      "How does the bound grow between probes?",
-      "What changes when a source becomes unreliable?",
-      "How many probes per second does the fleet need?",
-      "When do causal links solve ordering better than a clock?",
-      "Can two overlapping timestamp intervals prove event order?"
+      "Which assumptions let you put a limit on the error?",
+      "How does the service show uncertainty between checks?",
+      "How do you recognize readings from an unreliable source?",
+      "How many checks must the service make per second?",
+      "When can a request ID tell you more about event order than a clock?",
+      "Can overlapping time ranges prove event order?"
     ],
     "starter_diagram": {
       "source": "Host agent",
@@ -840,9 +842,9 @@
       "label": "Measure clock offset"
     },
     "worked_design": [
-      "Collect multiple timestamped probes to trusted references. Derive a conservative offset interval from round-trip bounds and stated oscillator drift. Track freshness and reject or flag unhealthy references. Avoid treating half the round trip as a proven one-way delay.",
-      "Use monotonic time within a boot for durations. Attach uncertainty and a boot ID to wall-clock observations. Order events by intervals only when the intervals are disjoint. Use recorded dependencies to establish order where available.",
-      "A hardware reference can narrow local bounds but needs calibration and fallback. Software sampling can support wider bounds with lower hardware cost. At this scale the baseline is about 10,000 host samples per second."
+      "Compare each clock with trusted time sources several times. Allow for the full range of network delays. Half the round trip is only an estimate of the delay in one direction. Widen the possible error range as time passes between checks, based on how fast the clock can drift. The service needs about 10,000 machine checks per second. Flag sources that disagree or stop responding.",
+      "Measure durations with a monotonic clock that runs independently of changes to the displayed time. Compare elapsed time with the change in displayed time at each reading. If the difference exceeds the drift allowance, flag a clock jump. Discard error estimates for the affected interval and measure the offset again.",
+      "Record a new ID at each restart and include it with each reading. Compare monotonic readings only within the same run. Use timestamps to order events only when their valid time ranges do not overlap. A matching request and reply can establish order even if the ranges overlap. A dedicated hardware clock can improve accuracy but needs regular checks and a backup source."
     ]
   },
   {
@@ -854,32 +856,32 @@
       "rollouts",
       "availability"
     ],
-    "brief_md": "A storage cluster must install operating system updates and reboot its hosts. Three replicas of each partition live in different racks. Two healthy replicas can serve a partition.\n\nDesign a controller that schedules reboots without taking an unavailable partition below the required number of healthy replicas.",
+    "brief_md": "An operator needs to restart storage machines after a software update. The service divides the data into parts called partitions. It stores three copies of each partition on separate racks and needs two working copies to serve requests.\n\nDesign a controller that schedules restarts. If one copy is already unavailable, which machines can the operator still restart?",
     "requirements": [
-      "Track each host through preparation, reboot and recovery.",
-      "Respect per-partition quorum and rack risk before another reboot.",
-      "Resume a partially completed maintenance run."
+      "Track each machine through preparation, restart and recovery.",
+      "Before each restart, check which racks hold the copies and make sure two working copies of each partition will remain.",
+      "Resume an interrupted update."
     ],
     "constraints": [
-      "Update 12,000 hosts in 48 hours. A normal reboot takes eight minutes.",
-      "Some partitions remain degraded for hours while replacement replicas catch up."
+      "Update 12,000 machines in 48 hours. A normal restart takes eight minutes.",
+      "It can take hours for a replacement copy to receive all the changes it missed."
     ],
     "scenarios": [
       "A host times out during reboot but later rejoins. When can its replicas count as healthy?",
-      "An unrelated rack fails while a batch is rebooting. Which new operations must stop?"
+      "A rack fails while several machines restart. Which other restarts must wait?"
     ],
     "hints": [
-      "Use actual replica placement rather than only counting hosts.",
-      "Treat a reserved maintenance slot as unavailable during admission.",
-      "Include catch-up time after a reboot."
+      "Which machines hold copies of the same partition?",
+      "Which copies will remain available if all planned restarts begin together?",
+      "Allow time for a returning machine to receive missing changes."
     ],
     "rubric": [
-      "What state permits the next reboot?",
-      "Which partitions does one host affect?",
-      "How are simultaneous admissions serialized?",
-      "What minimum average reboot concurrency meets the deadline?",
-      "When can moving a replica unblock maintenance?",
-      "What happens if the deadline conflicts with quorum?"
+      "When can the next restart begin?",
+      "How does the controller find every partition on a machine?",
+      "What stops two simultaneous requests from taking two copies offline?",
+      "How many machines must restart at once on average to meet the deadline?",
+      "When can moving a copy allow maintenance to proceed?",
+      "What happens if meeting the deadline would leave too few working copies?"
     ],
     "starter_diagram": {
       "source": "Maintenance controller",
@@ -887,9 +889,9 @@
       "label": "Request reboot"
     },
     "worked_design": [
-      "Compute affected partitions and reserve disruption capacity before issuing a reboot. Reject admissions that would leave fewer than two healthy replicas, including other approved reboots. Persist host generation and maintenance operation ID.",
-      "Count a returned replica only after health and replication catch-up checks. Stop admissions on unrelated failures and surface the bottleneck. Eight minutes per host over 48 hours requires about 34 simultaneous reboots on average before delays.",
-      "Rack-by-rack maintenance is easy to operate but can be too coarse when replicas are degraded. Smaller placement-aware groups can proceed where safe. A maintenance deadline does not remove the quorum constraint."
+      "List every partition on the selected machine. Count the working copies, also called replicas, that will remain on separate racks after all approved restarts. Approve a restart only if each partition will retain at least two. Check and record each decision in one operation so concurrent approvals cannot remove too many copies.",
+      "Save the update ID and each machine’s progress. Count a returning copy only after the machine passes its checks and receives all missed changes. If a rack fails, pause new restarts and check the remaining copies again.",
+      "The 12,000 machines need 96,000 minutes of restart time in total. Over 48 hours, that averages about 33.3 simultaneous restarts. Allow at least 34 at once, even without delays. Restarting a whole rack is simple but can affect too many partitions. Choose smaller groups when needed. Report a delay if the service cannot preserve two working copies."
     ]
   },
   {
@@ -901,11 +903,11 @@
       "storage",
       "batch-processing"
     ],
-    "brief_md": "A batch job groups records by customer. Map tasks produce pieces for many reduce tasks. A reducer needs exactly one accepted output from each map task.\n\nDesign storage and transfer for the shuffle. A slow map runs twice on different machines and the two attempts finish almost together.",
+    "brief_md": "An analyst wants the total sales for each customer. Many workers read separate parts of the sales records. Each worker groups its records by customer in a map task. A reducer collects the groups for its customers and calculates the totals. Each map puts all groups for one reducer in a partition.\n\nDesign the service that moves these groups between workers. If a slow map task runs twice and both attempts finish together, how can every reducer use the same result?",
     "requirements": [
-      "Publish a complete set of map partitions atomically for an attempt.",
-      "Let reducers fetch only the partitions they need.",
-      "Recover from loss of a machine that holds intermediate data."
+      "Publish all partitions from one successful attempt together. Keep only one current result per map task.",
+      "Let each reducer fetch only the groups it needs.",
+      "Recover if a machine that holds these groups fails."
     ],
     "constraints": [
       "A job reads 80 TB, runs 20,000 maps and has 2,000 reducers.",
@@ -913,30 +915,30 @@
     ],
     "scenarios": [
       "A map output disappears after some reducers consumed it. Which tasks must run again?",
-      "One key dominates the last reducer. When can you split the work without changing the aggregation?"
+      "One customer accounts for most of the work on the last reducer. When can you split the work without changing the result?"
     ],
     "hints": [
-      "Separate a map attempt from its committed map output.",
-      "Track which accepted outputs each reducer consumed.",
-      "Measure object count as well as bytes."
+      "How does a reducer know which attempt won?",
+      "Track which results each reducer used.",
+      "Each map can produce one partition per reducer. How many partitions could the job produce?"
     ],
     "rubric": [
-      "What identifies a complete map output?",
-      "How do speculative attempts avoid duplicate contributions?",
-      "Which data loss forces recomputation?",
-      "How many map-to-reducer segments could one job create?",
-      "When are a combiner or a second reduction stage valid?",
-      "Can a reducer commit a mixture of incompatible job generations?"
+      "What makes a map result complete?",
+      "How do reducers find the accepted attempt?",
+      "Which results must the service recalculate after a loss?",
+      "How many partitions might move between maps and reducers?",
+      "When can workers safely combine partial results?",
+      "What stops a reducer from mixing results from different runs?"
     ],
     "starter_diagram": {
       "source": "Map worker",
       "target": "Shuffle service",
-      "label": "Commit map partitions"
+      "label": "Publish a complete result"
     },
     "worked_design": [
-      "Write immutable segments with offsets, checksums and attempt identity. Publish one accepted manifest per map through a conditional commit. Group segments into larger files to avoid up to 40 million separate objects. Reducers read the committed manifests.",
-      "If a committed local output disappears, reproduce it or invalidate dependent reducers under a new generation. Combine partial aggregates only when the operation permits it. Split a hot key into subgroups and perform a final merge when that merge preserves semantics.",
-      "Remote shuffle storage reduces dependence on worker lifetimes but adds network and storage cost. Local spill files can be faster when recomputation is cheap. Neither option can split every order-sensitive reduction safely."
+      "Store each attempt’s partitions in one file. Record the position, size and checksum of each partition so reducers can fetch and verify their own data. Once the file is complete, publish it only if the map has no current result. Check and publish in one operation.",
+      "With 20,000 maps and 2,000 reducers, a job can produce up to 40 million partitions. Storing a file per attempt avoids a file per partition. A large customer’s sales can be split into subtotals and added later. This approach can fail for calculations that depend on record order.",
+      "Local files reduce transfer costs but can disappear with a worker. Rerun a map to recover its lost result. If the replacement differs, invalidate the old result and every output that depends on it. Publish the complete replacement and rerun affected reducers before releasing totals. Separate storage reduces this risk at extra cost."
     ]
   },
   {
@@ -948,42 +950,42 @@
       "observability",
       "resource-limits"
     ],
-    "brief_md": "A network operator wants to collect a short packet trace from a customer's virtual network. A host can carry traffic for several customers.\n\nDesign a capture service that limits collection to the approved tenant, time, fields and interfaces. A large traffic spike must not stop ordinary packet forwarding.",
+    "brief_md": "A customer reports that requests to an app sometimes fail. An operator has permission to record limited details about traffic to that app. The machine also runs apps for other customers.\n\nDesign a service that records selected network packets for a short time. How can you protect other customers’ data and let normal traffic continue even when there is too much to record?",
     "requirements": [
-      "Start and stop a time-bounded capture under an authorized policy.",
-      "Apply packet and byte limits at the collection point.",
-      "Report dropped samples and the exact observation point."
+      "Start and stop a recording only for the approved customer, time, network interfaces and data fields.",
+      "Limit the number of packets and bytes where the service records them.",
+      "Report where each recording came from and how many samples the service skipped."
     ],
     "constraints": [
-      "Manage 30,000 hosts with links up to 25 Gbit/s.",
-      "Each session can keep 100 MB across all hosts and lasts at most 60 seconds. Stop collection within five seconds of a permission withdrawal. Capture headers only by default."
+      "Manage 30,000 machines with connections of up to 25 gigabits per second (Gbit/s).",
+      "Each session can store 100 MB across all machines and last at most 60 seconds. Stop within five seconds of permission withdrawal. By default, record only the packet headers, which describe how to deliver the data."
     ],
     "scenarios": [
       "A workload moves to another host halfway through capture. What gap or duplicate can the operator see?",
-      "A tenant withdraws capture permission while a host is disconnected. How long can collection continue?"
+      "A customer withdraws permission while a host is offline. How can the host meet the five-second deadline if the stop message never arrives?"
     ],
     "hints": [
-      "Bind the capture to a tenant and interface generation.",
-      "Discard unapproved fields before storage.",
-      "Give the host a bounded lease independent of the stop message."
+      "How can a machine tell whether a network interface still belongs to the same app?",
+      "Remove unapproved fields before storing a sample.",
+      "When should permission expire if a machine loses contact with the service?"
     ],
     "rubric": [
-      "Which authorization covers collection and retrieval?",
-      "What does packet loss in the trace mean?",
-      "Where is tenant membership enforced?",
-      "How quickly can a full-speed link exhaust the byte budget?",
-      "When is sampled flow telemetry a better answer?",
-      "How do you retire a capture after migration or revocation?"
+      "Who can record packets and who can read the results?",
+      "How do you distinguish a skipped sample from a packet that never arrived?",
+      "Where does the service verify which customer owns an interface?",
+      "How quickly could a full connection use the entire byte allowance?",
+      "When would a traffic summary suffice?",
+      "How does recording stop after an app moves or a customer withdraws permission?"
     ],
     "starter_diagram": {
       "source": "Operator",
       "target": "Capture controller",
-      "label": "Request scoped trace"
+      "label": "Request a recording"
     },
     "worked_design": [
-      "Install a filter tied to the authorized interface, tenant and host generation. Truncate disallowed payload before it reaches the buffer. Give the host a permit valid for at most five seconds under a bounded local timer. Refuse renewal after withdrawal. Stop on the first time, byte or packet limit.",
-      "Allocate disjoint byte credits to hosts from the same 100 MB session budget. On migration, issue new credits only from unused central capacity or after the old host acknowledges its final byte count and stops. Track gaps and drops by host generation. Enforce access and expiry in the tenant store.",
-      "Always-on flow summaries cost less and reveal fewer details, but cannot show individual headers. At 25 Gbit/s a full-packet capture would fill 100 MB in roughly 32 milliseconds. Capturing headers changes the rate."
+      "Check the customer, machine and network interface before recording. Stop if the interface changes owners. Remove unapproved fields before saving anything. Check permission on each request and refuse renewals after withdrawal. Stop within five seconds of sending the last approved request, allowing for timer error and shutdown time. Reject late approvals and stop at the 60-second session deadline even if permission remains valid.",
+      "Divide the 100 MB allowance among machines. When an app moves, assign only unallocated bytes until the old machine confirms its final count. Enforce packet and byte limits locally. Report skipped samples and gaps for each machine. Check permission again when someone reads the result.",
+      "Recording every byte at 25 Gbit/s would fill 100 MB in about 32 milliseconds. Headers take less space. Skip samples when recording cannot match the traffic rate. A summary costs less and reveals less detail, but cannot show individual headers."
     ]
   },
   {
@@ -995,32 +997,32 @@
       "control-systems",
       "resource-allocation"
     ],
-    "brief_md": "A data center can run more compute servers than its power feeds can support at peak. Different racks share a feed. Some servers run jobs that cannot slow down.\n\nDesign a controller that admits load and changes server power limits without exceeding the feed's safe operating budget.",
+    "brief_md": "A data center operator wants to start a large job. Several racks of servers share a power supply. They could draw too much power if the job starts while other work is at its peak. Some jobs must run at full speed.\n\nDesign a controller that decides whether a new job can start. How can the operator change server limits without exceeding the capacity of any power supply?",
     "requirements": [
-      "Allocate power across racks and respect each feed limit.",
-      "Preserve declared minimums for admitted critical workloads.",
-      "Give a rack a safe local limit when the controller is unreachable."
+      "Divide power among racks without exceeding the limit of each supply, called a feed.",
+      "Reserve the promised minimum power for each critical job the controller accepts.",
+      "Give each rack a safe local limit if it loses contact with the controller."
     ],
     "constraints": [
-      "Manage 500 racks with a total contracted budget of 12 MW.",
-      "Meter samples arrive once per second. Applying a server limit can take five seconds."
+      "Manage 500 racks with a total power limit of 12 megawatts (MW).",
+      "Meters report once per second. A new server limit can take five seconds to apply."
     ],
     "scenarios": [
-      "A feed fails and available capacity falls by one third. Which load must shed first?",
-      "A rack reports implausibly low draw while its independent feed meter rises. Which observation should the controller trust?"
+      "A power feed fails and available capacity falls by one third. Which workloads should the controller reduce or stop first?",
+      "A rack reports a sudden fall in power use, but a separate meter on its feed shows a rise. Which reading should the controller trust?"
     ],
     "hints": [
-      "Map each rack to the feeds it can draw from.",
-      "Distinguish a measured value from a hard cap.",
-      "Keep headroom for actuation delay and failed meters."
+      "Which feeds supply each rack?",
+      "Does a low reading limit what a server can draw in the next second?",
+      "How much spare capacity do you need while a new limit takes effect or a meter is unavailable?"
     ],
     "rubric": [
-      "What makes a minimum power promise feasible?",
-      "Where is the last enforceable limit?",
-      "How do stale readings affect new admissions?",
-      "What reserve absorbs five seconds of delayed actuation?",
-      "When do static allocations beat dynamic borrowing?",
-      "What happens if admitted minimums exceed remaining capacity after failure?"
+      "When can the controller promise minimum power to a job?",
+      "How does a rack confirm that a new limit applies?",
+      "How do old readings affect decisions about new jobs?",
+      "What reserve covers the five seconds before a limit takes effect?",
+      "When are fixed shares better than borrowing spare power?",
+      "What if a failure leaves too little power for the promised minimums?"
     ],
     "starter_diagram": {
       "source": "Facility controller",
@@ -1028,9 +1030,9 @@
       "label": "Apply rack power limit"
     },
     "worked_design": [
-      "Reserve critical minimums against each physical feed. Give racks enforceable caps whose sum, plus safety margin and ungoverned load, stays within capacity. Reassign unused allocations only after the old cap is reduced or safely expires.",
-      "Use independent feed telemetry to detect disagreement. Stop growth on stale data and fall back to conservative local limits. Define emergency shedding order when a physical failure makes all earlier promises impossible.",
-      "Static rack budgets simplify safety but strand power in idle racks. Dynamic borrowing can increase utilization when local enforcement and return acknowledgments are dependable. Physical protective equipment remains the last stop for rapid faults."
+      "Include each critical job’s minimum in its rack limit. For each feed, add rack limits, other equipment and a safety margin. Before accepting work, check the total against each feed’s capacity, including loads that could shift after a failure. Losing one third of 12 MW leaves 8 MW. In this design, each surviving feed must support the old limits for five seconds while new limits take effect. Reject work that would require a faster reduction.",
+      "Compare rack readings with independent feed meters. If readings disagree or stop, allow no increase and keep the last safe local limits. After a failure, reduce or stop lower priority jobs first. Report any shortfall if a further loss makes critical minimums impossible.",
+      "Fixed shares are simple to check but leave spare power unused on idle racks. To move spare capacity, lower one rack’s limit and wait for confirmation before raising another. A single low meter reading cannot replace that confirmation."
     ]
   },
   {
@@ -1042,11 +1044,11 @@
       "streams",
       "recovery"
     ],
-    "brief_md": "An exchange publishes price changes to trading desks through a private network. A desk observes sequence numbers 520, 521 and 524 and needs to recover the missing updates.\n\nDesign distribution and recovery for clients at different speeds. A fresh client needs an initial book that agrees with the subsequent updates.",
+    "brief_md": "A trader sees price updates 520, 521 and 524. Without 522 and 523, the desk’s list of buy and sell orders, called an order book, may show the wrong prices.\n\nDesign a service that sends live updates to trading desks on a private network. How can one desk recover missing updates while others continue? How does a new desk get a complete order book and the updates that follow it?",
     "requirements": [
-      "Deliver ordered updates within each market channel.",
-      "Let a client detect and recover gaps.",
-      "Give a joining client a snapshot with a known sequence number."
+      "Deliver updates in order within each market channel.",
+      "Let each desk detect and recover missing updates.",
+      "Give a new desk a copy of the order book with the last update number it includes."
     ],
     "constraints": [
       "Send 250,000 updates per second across 40 channels.",
@@ -1054,30 +1056,30 @@
     ],
     "scenarios": [
       "An outage causes 4,000 clients to request the same missing range at once. How does recovery avoid overwhelming live delivery?",
-      "A client's gap predates replay retention. How can it rejoin correctly?"
+      "A client missed updates more than ten minutes ago. How can it recover once those updates are no longer available for replay?"
     ],
     "hints": [
-      "Assign sequence numbers at the publisher.",
-      "Attach a channel and cutoff to each snapshot.",
-      "Keep recovery bandwidth separate from the live path."
+      "Number the updates at the source.",
+      "Record the channel and the last update number with each copy of the order book.",
+      "Reserve separate bandwidth for recovery."
     ],
     "rubric": [
-      "Which ordering is guaranteed across channels?",
-      "How does a client detect a restarted publisher?",
-      "Which updates follow a snapshot?",
-      "How many updates fit in ten minutes at the stated rate?",
-      "When is reliable unicast simpler than multicast?",
-      "What should a client display while its book is incomplete?"
+      "What order can a desk rely on across channels?",
+      "How does a desk detect that the sender restarted?",
+      "Which update comes after a new copy of the order book?",
+      "How many updates arrive in ten minutes?",
+      "When is it simpler to send separate copies to each desk?",
+      "What should a desk display while its order book is incomplete?"
     ],
     "starter_diagram": {
       "source": "Market publisher",
       "target": "Trading desk",
-      "label": "Send sequenced update"
+      "label": "Send a numbered update"
     },
     "worked_design": [
-      "Sequence and journal each channel under a publisher epoch. Fan out live updates independently of slow clients. A receiver buffers later packets while requesting the exact gap, deduplicates by epoch and sequence, then advances its contiguous watermark.",
-      "Serve common replay ranges from caches with separate capacity. If a gap is older than retention, install a snapshot at sequence S and apply contiguous updates after S. Mark the local book incomplete until then.",
-      "Reliable unicast can simplify small deployments, but every recipient consumes sender bandwidth. Multicast lowers repeated transmission and requires explicit gap recovery. Ten minutes at peak covers about 150 million updates across channels."
+      "Number and save each channel’s updates separately. Give the sender a new ID on restart so that a reused number cannot look like an old update. Send live updates without waiting for replies. A desk that sees 524 after 521 saves 524, asks for 522 and 523, then applies all three in order. Ignore duplicates.",
+      "For a new desk or an older gap, subscribe to live updates and buffer them before requesting a current copy. Check the copy’s channel, sender ID and last update number. Apply later updates from that session in order. Compare with the sender’s latest number and request any gaps, even if no later packet arrived. If the session changes, request a fresh copy. Mark the book incomplete until the desk catches up.",
+      "Ten minutes of history holds up to 150 million updates. Serve common requests from a separate cache so recovery cannot slow live traffic. With few desks, sending a separate copy to each desk simplifies delivery. With many desks, the network can distribute one copy to many recipients, a technique called multicast. Each desk must then detect and recover its own gaps."
     ]
   }
 ]

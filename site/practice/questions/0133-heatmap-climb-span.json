@@ -10,12 +10,12 @@
     "grid-dp",
     "directed-acyclic-state"
   ],
-  "description": "The numbers in `grid` are heat readings, one per cell. Start at any cell.\n\nMove only to an adjacent cell with a strictly higher reading. You may move up, down, left, or right.\n\nReturn the largest number of cells you can visit, including the starting cell. If the grid has no cells, return `0`.",
+  "description": "Return the number of cells in the longest strictly increasing path through `grid`. You may start at any cell and move up, down, left or right to a larger value. An empty grid has no path and returns `0`.",
   "constraints": [
-    "0 <= len(grid) <= 1000",
+    "0 ≤ len(grid) ≤ 1,000",
     "If grid is non-empty, all rows have the same length.",
-    "The grid contains at most 100000 cells.",
-    "Each grid value is an integer between -1000000000 and 1000000000."
+    "The grid contains at most 100,000 cells.",
+    "Each grid value is an integer between -10⁹ and 10⁹."
   ],
   "examples": [
     {

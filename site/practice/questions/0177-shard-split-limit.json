@@ -1,6 +1,6 @@
 {
   "id": "0177-shard-split-limit",
-  "title": "Minimize the Largest Chunk After Splits",
+  "title": "Minimize the Largest Value After Splits",
   "difficulty": "Medium",
   "topics": [
     "binary-search",
@@ -10,12 +10,12 @@
     "monotonic-feasibility",
     "load-splitting"
   ],
-  "description": "Each entry in `workloads` gives the positive integer size of a shard. One split replaces one chunk by two positive integer chunks with the same combined size. You can split a resulting chunk again.\n\nReturn the smallest size of the largest chunk after at most `extra_splits` splits across all shards. With no splits, return the largest original workload.",
+  "description": "In one operation, replace a positive integer in `workloads` with two positive integers that sum to it. You can split either of the new values again.\n\nReturn the smallest possible maximum value after at most `extra_splits` operations.",
   "constraints": [
-    "1 <= len(workloads) <= 100000",
-    "1 <= workloads[i] <= 1000000000",
-    "0 <= extra_splits <= 1000000000",
-    "Every produced chunk must have a positive integer size."
+    "1 ≤ len(workloads) ≤ 100,000",
+    "1 ≤ workloads[i] ≤ 10⁹",
+    "0 ≤ extra_splits ≤ 10⁹",
+    "Every produced number must have a positive integer size."
   ],
   "examples": [
     {
@@ -26,12 +26,12 @@
     {
       "input": "workloads=[7, 17], extra_splits=4",
       "output": "5",
-      "explanation": "A limit of 5 needs four total splits, but a limit of 4 needs too many."
+      "explanation": "Split 7 into 5 and 2, and split 17 into 5, 5, 5, and 2. A limit of 4 would require five splits."
     },
     {
       "input": "workloads=[10, 10, 10], extra_splits=3",
       "output": "5",
-      "explanation": "Split each chunk of 10 into two chunks of 5. Three splits give six equal chunks."
+      "explanation": "Split each number of 10 into two numbers of 5. Three splits give six equal numbers."
     }
   ],
   "entrypoint": "minimum_chunk_limit",
@@ -112,8 +112,8 @@
     ]
   },
   "hints": [
-    "Ask whether a proposed maximum chunk size can be checked directly.",
-    "The split budget needed for one workload depends on how many chunks that workload must become under the proposed limit.",
+    "If no value can exceed 4, how many pieces do you need for 11?",
+    "Each split adds one piece. How many splits do you need to get `p` pieces from one value?",
     "Once one limit is feasible, every larger limit is also feasible."
   ],
   "followups": [

@@ -233,8 +233,11 @@ export async function pasteAccountDraft(page: Page, code: string) {
       new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }),
     );
   }, code);
+  // The editor saves after 400 ms. Default polling jumps from 350 to 850 ms.
   await expect
-    .poll(async () => (await page.evaluate(() => window.interview.snapshot())).sessions[0].code)
+    .poll(async () => (await page.evaluate(() => window.interview.snapshot())).sessions[0].code, {
+      intervals: [250, 200],
+    })
     .toBe(code);
   await expect(page.getByText('Draft saved', { exact: true })).toBeVisible();
 }

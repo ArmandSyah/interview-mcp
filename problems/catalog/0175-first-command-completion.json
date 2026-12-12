@@ -1,5 +1,5 @@
 {
-  "canonical_solution_md": "Insert every distinct command into a trie. While inserting, update each visited node with the smallest command seen in that node's subtree. The root stores the best command for an empty prefix. A query walks the prefix characters; if traversal fails, the matching answer is empty, otherwise the stored best command at the final node is the answer. This avoids catalog scans per query. Runtime is linear in the total input text length, aside from the cost of comparing command strings during metadata updates.",
+  "canonical_solution_md": "Build a prefix tree, also called a trie, from the commands. For each command, visit the root and each node on its path. Keep a reference to the alphabetically first command at each node. A command that ends at a node comes before any longer command that shares that prefix.\n\nFollow each prefix from the root. Return an empty string for a missing path or an empty tree. Otherwise, use the command at the last node you reach. An empty prefix ends at the root.\n\nThe tree takes one step per input character and one per command or query, plus the time to compare commands. Repeated results can share a reference in memory. Writing the results takes time proportional to the number of answers plus their total length, counting repeated matches each time.",
   "test_cases": {
     "python": [
       {
@@ -144,9 +144,9 @@
   ],
   "id": "0175-first-command-completion",
   "fallback_hints": [
-    "Each prefix query needs the best command below one prefix node.",
-    "Store a lexicographic best value while inserting commands into the trie.",
-    "An empty prefix can be answered from metadata stored at the root."
+    "Can a command that equals the prefix come before all longer matches?",
+    "In a prefix tree, also called a trie, store the alphabetically first matching command at each node.",
+    "Store a reference to the command so several nodes can share it. The root gives the first match for an empty prefix."
   ],
   "tags": [
     "trie",
@@ -158,7 +158,7 @@
     "What changes if each query asks for the first three completions?",
     "How would uppercase letters or locale-specific ordering affect the trie metadata?"
   ],
-  "title": "First Alphabetical Command for Each Prefix",
+  "title": "First Alphabetical Match for Each Prefix",
   "starter_code": {
     "python": "class TrieNode:\n    def __init__(self):\n        self.children: dict[str, \"TrieNode\"] = {}\n        self.best: str | None = None\n\ndef first_command_completions(commands: list[str], prefixes: list[str]) -> list[str]:\n    \"first_command_completions(['deploy', 'delete', 'debug', 'describe'], ['de', 'deb', 'des', 'x']) returns ['debug', 'debug', 'describe', ''].\"\n    pass\n"
   },
@@ -181,10 +181,11 @@
   ],
   "difficulty": "medium",
   "constraints": [
-    "0 <= len(commands) <= 100000",
-    "0 <= len(prefixes) <= 100000",
+    "0 ≤ len(commands) ≤ 100,000",
+    "0 ≤ len(prefixes) ≤ 100,000",
     "Each command and prefix contains only lowercase English letters.",
-    "The total length of all commands and prefixes is at most 300000."
+    "The total length of all commands and prefixes is at most 300,000.",
+    "The test cases return at most 300,000 characters in total per call. Each repeated match counts toward this limit."
   ],
   "suboptimal_solutions": [
     {
@@ -193,5 +194,5 @@
       "description": "Simple but too slow when the catalog and query list are both large."
     }
   ],
-  "description_md": "`commands` contains catalog names. For each entry in `prefixes`, find all names that start with that prefix.\n\nReturn the alphabetically first matching name for each prefix, in query order. Use the empty string when no name matches. An empty prefix matches every name, and duplicate names have no effect."
+  "description_md": "For each string in `prefixes`, find the alphabetically first string in `commands` that starts with it. Return the matches in query order, using an empty string where there is no match. An empty prefix matches every string."
 }

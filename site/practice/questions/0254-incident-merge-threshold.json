@@ -1,6 +1,6 @@
 {
   "id": "0254-incident-merge-threshold",
-  "title": "Merge the Two Smallest Scores Until All Meet the Threshold",
+  "title": "Merge the Two Smallest Values to Reach a Threshold",
   "difficulty": "Medium",
   "topics": [
     "heap",
@@ -10,23 +10,22 @@
     "threshold-merge",
     "greedy-combine"
   ],
-  "description": "`loads` contains nonnegative scores. A merge removes the two smallest remaining scores, `a` and `b`, with `a <= b`. It adds one score equal to `a + 2*b`.\n\nA merge requires at least two scores.\n\nReturn the fewest merges that leave a nonempty list in which every score is at least `threshold`. If the input is empty or the final score is still too small, return `-1`. A nonempty list that already meets the threshold needs zero merges.",
+  "description": "In one operation, remove the two smallest values `a <= b` from `loads` and insert `a + 2*b`.\n\nReturn the minimum number of operations needed to leave a nonempty array in which every value is at least `threshold`. If the array is empty or you cannot reach the threshold, return `-1`.",
   "constraints": [
-    "0 <= len(loads) <= 100000",
-    "0 <= each load <= 1000000000",
-    "1 <= threshold <= 1000000000",
-    "A merge can be performed only when at least two scores remain."
+    "0 ≤ len(loads) ≤ 100,000",
+    "0 ≤ each load ≤ 10⁹",
+    "1 ≤ threshold ≤ 10⁹"
   ],
   "examples": [
     {
       "input": "loads=[2, 4, 5, 14], threshold=12",
       "output": "2",
-      "explanation": "Merge 2 and 4 into 10. Then merge 5 and 10 into 25. The remaining scores are 14 and 25."
+      "explanation": "Merge 2 and 4 to get 10. Then merge 5 and 10 to get 25. Both remaining values, 14 and 25, meet the threshold."
     },
     {
       "input": "loads=[1], threshold=2",
       "output": "-1",
-      "explanation": "The score is below 2 and there is no second score to merge with it."
+      "explanation": "The only value is below 2, and there is no second value to merge with it."
     }
   ],
   "entrypoint": "min_merges_to_reach_threshold",
@@ -97,13 +96,13 @@
     ]
   },
   "hints": [
-    "The smallest current score determines whether more work is needed.",
-    "When the smallest score is too low, it has to participate in the next merge.",
-    "A min-heap gives fast access to the two scores that should be merged next."
+    "The smallest current value determines whether more work is needed.",
+    "When the smallest value is too low, it has to participate in the next merge.",
+    "A min-heap gives fast access to the two values that should be merged next."
   ],
   "followups": [
     "How would the strategy change if the merge formula were symmetric?",
     "How would you handle a stream of new loads arriving between merge operations?",
-    "Suppose you could choose any two scores. Would the required merge order still minimize the number of merges?"
+    "Suppose you could choose any two values. Would the required merge order still minimize the number of merges?"
   ]
 }

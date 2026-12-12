@@ -1,3 +1,5 @@
+import { hasVariants, mixedPractice, variants } from '../../../../shared/coaching/catalog';
+import { questionAccess } from './question-access';
 import { matchesQuestionSearch } from './question-search';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { Search, X } from 'lucide-react';
@@ -13,13 +15,40 @@ type Props = {
   onSelect: (id: string) => void;
 };
 
+export function VariantNote({
+  snapshot,
+  id,
+  disabled,
+  onSelect,
+}: Pick<Props, 'snapshot' | 'onSelect'> & { id: string; disabled: boolean }) {
+  const variant = variants.get(id);
+  const primary = variant && snapshot.problems.find((p) => p.id === variant.primary);
+  if (!primary) return null;
+  const main = questionAccess(snapshot, primary);
+  return (
+    <small className="variant-note">
+      Variant of{' '}
+      <button
+        disabled={disabled || main.locked}
+        aria-label={`Open main question ${main.label}`}
+        onClick={() => onSelect(primary.id)}
+      >
+        {main.label}
+      </button>
+      . {variant.difference}
+    </small>
+  );
+}
+
 function topicLabel(value: string) {
   return value.replace(/[-_]/g, ' ');
 }
 
 export function QuestionCatalog({ snapshot, busy, error, onClose, onSelect }: Props) {
+  const unavailable = busy || snapshot.connection !== 'connected';
   const searchInput = useRef<HTMLInputElement>(null);
   useLayoutEffect(() => searchInput.current?.focus(), []);
+  const [includeVariants, setIncludeVariants] = useState(false);
   const [search, setSearch] = useState('');
   const [topic, setTopic] = useState('');
   const [level, setLevel] = useState('');
@@ -38,12 +67,14 @@ export function QuestionCatalog({ snapshot, busy, error, onClose, onSelect }: Pr
   });
   const topics = [...new Set(rows.flatMap((row) => row.topics))].sort();
   const topicRows = topic ? rows.filter((row) => row.topics.includes(topic)) : rows;
-  const visible = topicRows.filter(
+  const matches = topicRows.filter(
     ({ problem, status }) =>
       (!level || problem.difficulty === level) &&
       (!progress || status === progress) &&
       matchesQuestionSearch(problem, search),
   );
+  const focused = Boolean(search.trim() || topic || progress);
+  const visible = focused ? matches : mixedPractice(matches, (row) => row.problem, includeVariants);
   const reset = () => {
     setSearch('');
     setTopic('');
@@ -137,6 +168,11 @@ export function QuestionCatalog({ snapshot, busy, error, onClose, onSelect }: Pr
         <span role="status">
           {visible.length} {visible.length === 1 ? 'question' : 'questions'}
         </span>
+        {!focused && hasVariants(matches.map((row) => row.problem)) && (
+          <button className="catalog-clear" onClick={() => setIncludeVariants(!includeVariants)}>
+            {includeVariants ? 'Hide variants' : 'Show variants'}
+          </button>
+        )}
         {(search || topic || level || progress) && (
           <button className="catalog-clear" onClick={reset}>
             Clear filters
@@ -155,23 +191,34 @@ export function QuestionCatalog({ snapshot, busy, error, onClose, onSelect }: Pr
               </tr>
             </thead>
             <tbody>
-              {visible.map(({ problem, status }) => (
-                <tr key={problem.id}>
-                  <td>
-                    <button
-                      disabled={busy || snapshot.connection !== 'connected'}
-                      onClick={() => onSelect(problem.id)}
-                    >
-                      {problem.title}
-                    </button>
-                    <small>{topics.map(topicLabel).join(' · ')}</small>
-                  </td>
-                  <td>
-                    <span className={`difficulty ${problem.difficulty}`}>{problem.difficulty}</span>
-                  </td>
-                  <td>{status}</td>
-                </tr>
-              ))}
+              {visible.map(({ problem, status, topics }) => {
+                const access = questionAccess(snapshot, problem);
+                return (
+                  <tr key={problem.id}>
+                    <td>
+                      <button
+                        disabled={unavailable || access.locked}
+                        onClick={() => onSelect(problem.id)}
+                      >
+                        {access.label}
+                      </button>
+                      <VariantNote
+                        snapshot={snapshot}
+                        id={problem.id}
+                        disabled={unavailable}
+                        onSelect={onSelect}
+                      />
+                      <small>{topics.map(topicLabel).join(' · ')}</small>
+                    </td>
+                    <td>
+                      <span className={`difficulty ${problem.difficulty}`}>
+                        {problem.difficulty}
+                      </span>
+                    </td>
+                    <td>{status}</td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         ) : (

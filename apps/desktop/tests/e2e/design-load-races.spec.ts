@@ -2,11 +2,11 @@ import { expect, test, type Page } from '@playwright/test';
 import { mkdtemp } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { launchFullDesignWorkspace as launch } from './desktop';
+import { launchFullDesignWorkspace as launch, waitForExampleCatalog } from './desktop';
 import { gateIpc } from './ipc-gate';
 
 async function savedDesign(page: Page) {
-  await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
+  await waitForExampleCatalog(page);
   await page.getByRole('button', { name: 'System design', exact: true }).click();
   await page
     .getByRole('button', { name: /Design a URL Shortener/ })

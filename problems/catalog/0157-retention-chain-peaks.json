@@ -159,6 +159,29 @@
         "expected": [
           8
         ]
+      },
+      {
+        "input": [
+          [
+            4,
+            99,
+            4,
+            1
+          ],
+          [
+            3,
+            -1,
+            0,
+            -1
+          ],
+          2,
+          1
+        ],
+        "expected": [
+          4,
+          4,
+          1
+        ]
       }
     ]
   },
@@ -169,9 +192,9 @@
   ],
   "id": "0157-retention-chain-peaks",
   "fallback_hints": [
-    "The chain order is the order reached from head, not the order of indices in the arrays.",
-    "What is the largest score among the next lookahead nodes? Compare the current score with that value.",
-    "Scanning from right to left lets one monotonic structure represent the next lookahead values."
+    "What sequence do you get when you follow the links from `head`?",
+    "What is the largest value among the next `lookahead` nodes? Compare it with the current value.",
+    "Scan the reachable values from right to left. Use a deque to track the largest value in the next window."
   ],
   "tags": [
     "linked-list",
@@ -183,7 +206,7 @@
     "How would you return the indices of the peaks in chain order?",
     "What if lookahead updates arrived online after the chain was built?"
   ],
-  "title": "Find Scores That Match or Beat the Next Scores",
+  "title": "Find Local Peaks in a Linked List",
   "starter_code": {
     "python": "class ListNode:\n    def __init__(self, val: int = 0, next: \"ListNode | None\" = None):\n        self.val = val\n        self.next = next\n\ndef retention_chain_peaks(values: list[int], next_indices: list[int], head: int, lookahead: int) -> list[int]:\n    'retention_chain_peaks([5, 1, 4, 3, 6], [1, 2, 3, 4, -1], 0, 2) returns [5, 6].'\n    pass\n"
   },
@@ -196,7 +219,12 @@
     {
       "input": "values=[4, 1, 3], next_indices=[1, 2, -1], head=0, lookahead=0",
       "output": "[4, 1, 3]",
-      "explanation": "With zero following scores to check, every visited score qualifies."
+      "explanation": "With no following nodes to check, every reachable node qualifies."
+    },
+    {
+      "input": "values=[4, 99, 4, 1], next_indices=[3, -1, 0, -1], head=2, lookahead=1",
+      "output": "[4, 4, 1]",
+      "explanation": "The links visit indices 2, 0, and 3. The first 4 ties the second, and the second 4 exceeds 1. The last value always qualifies. The links skip 99."
     }
   ],
   "pattern_tags": [
@@ -206,11 +234,11 @@
   ],
   "difficulty": "medium",
   "constraints": [
-    "0 <= len(values) == len(next_indices) <= 100000",
-    "head is -1 for an empty chain, otherwise 0 <= head < len(values).",
+    "0 ≤ len(values) == len(next_indices) ≤ 100,000",
+    "head is -1 for an empty chain, otherwise 0 ≤ head < len(values).",
     "Each next_indices entry is -1 or a valid node index.",
     "The nodes reachable from head form an acyclic singly linked chain.",
-    "0 <= lookahead <= 100000"
+    "0 ≤ lookahead ≤ 100,000"
   ],
   "suboptimal_solutions": [
     {
@@ -219,5 +247,5 @@
       "description": "Works for short chains but repeatedly scans overlapping windows, where r is the reachable length."
     }
   ],
-  "description_md": "To visit a node, read its score from `values` and the next index from `next_indices`. Use the same index in both arrays. Start at `head` and follow next indices until -1. Ignore unreachable nodes.\n\nA node is a peak if its score equals or exceeds every score in the next `lookahead` nodes. Compare only the nodes that remain before the chain ends. Return the peak scores in chain order.\n\nThe last node always qualifies. A lookahead of zero includes every reachable node. If `head` is -1, return `[]`."
+  "description_md": "Start at index `head` and follow the linked list. Node `i` holds `values[i]` and points to `next_indices[i]`. Stop at `-1` and ignore nodes you never reach. If `head` is `-1`, return `[]`.\n\nCompare each value with the next `lookahead` values in the original list. If fewer values follow, compare with all of them. Keep the current value if none of those values is larger. Keep ties and the last value.\n\nReturn the values you kept in the order you visited them. If `lookahead` is zero, keep every value you visit."
 }

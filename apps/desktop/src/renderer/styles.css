@@ -35,7 +35,7 @@
 }
 .design-requirements {
   padding: 12px 18px;
-  font-size: 12px;
+  font-size: var(--body-size);
   line-height: 1.65;
 }
 .design-requirements h2 {
@@ -44,7 +44,7 @@
 }
 .design-requirements h3 {
   margin: 20px 0 8px;
-  font-size: 12px;
+  font-size: var(--body-size);
   color: var(--heading);
 }
 .design-requirements ul {
@@ -53,13 +53,21 @@
 .design-requirements li {
   margin-bottom: 7px;
 }
+.wording-report textarea {
+  width: 100%;
+  padding: 6px;
+}
+.wording-report select {
+  padding: 6px;
+}
+.wording-report summary,
 .design-requirements summary,
 .design-attempts summary {
   cursor: pointer;
 }
 .design-attempts {
   padding: 16px;
-  font-size: 12px;
+  font-size: var(--control-size);
 }
 .design-attempts button {
   display: block;
@@ -156,7 +164,7 @@
 .design-notes label {
   display: block;
   color: var(--text);
-  font-size: 12px;
+  font-size: var(--control-size);
   margin-bottom: 18px;
 }
 .design-notes textarea {
@@ -167,17 +175,17 @@
   margin-top: 8px;
   padding: 9px;
   line-height: 1.6;
-  font-size: 12px;
+  font-size: var(--body-size);
 }
 .design-review {
-  font-size: 12px;
+  font-size: var(--body-size);
   line-height: 1.6;
 }
 .design-review h2 {
   font-size: 18px;
 }
 .design-review h3 {
-  font-size: 12px;
+  font-size: var(--body-size);
 }
 .design-review section {
   border-top: 1px solid var(--border);
@@ -197,11 +205,8 @@
 .review-status {
   display: block;
   font-weight: normal;
-  font-size: 11px;
-  color: var(--caution);
-}
-.review-status.discussed {
-  color: var(--positive);
+  font-size: 12px;
+  color: var(--muted);
 }
 .design-warning {
   padding: 8px;
@@ -285,7 +290,7 @@ textarea,
 select {
   background: var(--control);
   color: var(--text);
-  border: 1px solid var(--outline);
+  border: 1px solid var(--field-border);
   border-radius: 5px;
 }
 input::placeholder,
@@ -392,6 +397,8 @@ svg {
   color: var(--text);
   padding: 6px;
   border-radius: 4px;
+  min-width: 32px;
+  min-height: 32px;
 }
 .icon-button:hover {
   color: var(--text);
@@ -445,6 +452,11 @@ svg {
 .sidebar.reading-question {
   width: clamp(238px, 25vw, 384px);
 }
+@media (min-width: 1280px) {
+  .sidebar.reading-question {
+    width: clamp(340px, 27vw, 480px);
+  }
+}
 .question-navigation {
   display: flex;
   flex-wrap: wrap;
@@ -457,7 +469,6 @@ svg {
 .question-navigation .secondary,
 .question-toggle {
   padding: 6px;
-  font-size: 12px;
 }
 .question-toggle {
   border: 0;
@@ -474,7 +485,6 @@ svg {
 }
 .question-reader .problem-description {
   padding: 16px;
-  font-size: 13px;
   overflow-wrap: anywhere;
 }
 .question-reader .description-meta {
@@ -484,6 +494,17 @@ svg {
 .question-reader .markdown h1 {
   font-size: 21px;
   line-height: 1.3;
+}
+.problem-description .markdown {
+  font-size: var(--body-size);
+  line-height: 1.5;
+}
+.problem-description .markdown h2 {
+  font-size: 1.125rem;
+  margin-top: 1.5rem;
+}
+.problem-description .markdown code {
+  font-size: var(--control-size);
 }
 .problem-description .markdown p {
   white-space: pre-line;
@@ -519,7 +540,7 @@ svg {
   display: flex;
   gap: 7px;
   align-items: center;
-  border: 1px solid var(--outline);
+  border: 1px solid var(--field-border);
   border-radius: 5px;
   padding: 7px 8px;
   color: var(--secondary);
@@ -530,7 +551,7 @@ svg {
   min-width: 0;
   border: 0;
   background: transparent;
-  font-size: 13px;
+  font-size: var(--control-size);
   padding: 0;
 }
 .difficulty-filters {
@@ -540,7 +561,7 @@ svg {
   margin: 0 13px 15px;
 }
 .difficulty-filters button {
-  font-size: 11px;
+  font-size: var(--detail-size);
   text-transform: capitalize;
   border: 1px solid var(--outline);
   background: transparent;
@@ -559,7 +580,7 @@ svg {
   padding: 5px 0;
   background: transparent;
   border: 0;
-  color: #c9b8e2;
+  color: var(--link);
   font-size: 12px;
   text-decoration: underline;
   text-underline-offset: 3px;
@@ -663,7 +684,7 @@ svg {
 }
 .sidebar-bottom .tiny {
   color: var(--secondary);
-  font-size: 8px;
+  font-size: var(--detail-size);
 }
 .progress-track {
   background: var(--hover);
@@ -739,7 +760,7 @@ svg {
   border-top: 2px solid transparent;
   background: transparent;
   padding: 0 16px;
-  font-size: 11px;
+  font-size: var(--control-size);
   color: var(--text);
 }
 .file-tabs button.active {
@@ -778,7 +799,7 @@ svg {
   align-items: center;
   gap: 5px;
   color: var(--secondary);
-  font-size: 11px;
+  font-size: var(--detail-size);
   min-width: 0;
 }
 .breadcrumb span {
@@ -792,8 +813,19 @@ svg {
 .toolbar-actions {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   flex-shrink: 0;
+}
+.toolbar-actions select,
+.toolbar-actions .small,
+.coach-heading .small,
+.question-navigation button,
+.guided-design button {
+  min-height: 2.25rem;
+  font-size: var(--control-size);
+}
+.toolbar-actions select {
+  padding: 4px 8px;
 }
 .primary,
 .secondary {
@@ -821,17 +853,23 @@ svg {
 }
 .secondary:hover {
   background: var(--hover);
+  border-color: var(--link);
+  color: var(--text);
 }
 .small {
-  font-size: 11px;
+  font-size: var(--control-size);
   padding: 6px 9px;
 }
 .offline-runner-note {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
   margin: 0;
   padding: 7px 14px;
   border-bottom: 1px solid var(--border);
   color: var(--secondary);
-  font-size: 12px;
+  font-size: var(--control-size);
 }
 .editor-area {
   flex: 1;
@@ -854,7 +892,7 @@ svg {
   margin-bottom: 20px;
 }
 .tag {
-  font-size: 11px;
+  font-size: var(--detail-size);
   color: var(--secondary);
   background: var(--hover);
   padding: 3px 7px;
@@ -931,7 +969,7 @@ svg {
   background: var(--canvas);
 }
 .results-tabs {
-  height: 38px;
+  height: 42px;
   border-bottom: 1px solid var(--outline);
   display: flex;
   align-items: stretch;
@@ -946,8 +984,8 @@ svg {
   border-bottom: 1px solid transparent;
   background: transparent;
   color: var(--text);
-  font-size: 11px;
-  letter-spacing: 0.7px;
+  font-size: var(--control-size);
+  letter-spacing: 0.02em;
   margin-right: 15px;
   padding: 0 2px;
 }
@@ -956,7 +994,7 @@ svg {
   border-bottom-color: var(--link);
 }
 .result-pill {
-  font-size: 11px;
+  font-size: var(--detail-size);
   letter-spacing: 0;
   background: var(--hover);
   color: var(--negative);
@@ -969,7 +1007,7 @@ svg {
 }
 .results-shortcut {
   color: var(--secondary);
-  font-size: 11px;
+  font-size: var(--detail-size);
   margin-left: auto;
   align-self: center;
   padding-right: 15px;
@@ -988,7 +1026,7 @@ svg {
   color: var(--secondary);
 }
 .tests-empty p {
-  font-size: 11px;
+  font-size: var(--control-size);
   color: var(--secondary);
   margin: 12px 0 6px;
 }
@@ -1001,7 +1039,7 @@ svg {
   align-items: center;
   gap: 10px;
   padding-bottom: 12px;
-  font-size: 12px;
+  font-size: var(--control-size);
   flex-wrap: wrap;
 }
 .test-summary > span {
@@ -1047,18 +1085,19 @@ svg {
   align-items: center;
   gap: 10px;
   padding: 8px 10px;
-  font-size: 12px;
+  font-size: var(--control-size);
   cursor: pointer;
   background: var(--hover);
+  min-height: 2.25rem;
 }
 .test-case summary > span:nth-of-type(2) {
   color: var(--text);
-  font-size: 11px;
+  font-size: var(--detail-size);
 }
 .test-time {
   margin-left: auto;
   color: var(--secondary);
-  font-size: 11px;
+  font-size: var(--detail-size);
 }
 .test-case.passed summary svg {
   color: var(--positive);
@@ -1091,7 +1130,7 @@ svg {
   min-width: 0;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-  font-size: 12px;
+  font-size: var(--control-size);
   color: var(--text);
 }
 .test-detail .test-error {
@@ -1123,7 +1162,7 @@ svg {
   color: var(--link);
 }
 .coach-heading h2 {
-  font-size: 12px;
+  font-size: var(--control-size);
   font-weight: 550;
   margin: 0;
 }
@@ -1132,8 +1171,8 @@ svg {
   display: flex;
   align-items: center;
   gap: 7px;
-  font-size: 8px;
-  letter-spacing: 0.9px;
+  font-size: var(--detail-size);
+  letter-spacing: 0.02em;
   color: var(--secondary);
   border-bottom: 1px solid var(--outline);
   flex-shrink: 0;
@@ -1164,8 +1203,8 @@ svg {
   letter-spacing: -0.4px;
 }
 .coach-welcome > p:not(.tiny) {
-  font-size: 11px;
-  line-height: 20px;
+  font-size: var(--control-size);
+  line-height: 1.5;
   color: var(--secondary);
   margin: 0 0 23px;
 }
@@ -1180,7 +1219,7 @@ svg {
   background: var(--hover);
   padding: 10px 11px;
   color: var(--secondary);
-  font-size: 13px;
+  font-size: var(--control-size);
   text-align: left;
   margin-bottom: 8px;
 }
@@ -1207,7 +1246,7 @@ svg {
   gap: 5px;
   align-items: center;
   color: var(--link);
-  font-size: 8px;
+  font-size: var(--detail-size);
   letter-spacing: 1.2px;
   font-weight: 600;
   margin-bottom: 10px;
@@ -1216,7 +1255,7 @@ svg {
   color: var(--link);
 }
 .chat-message .markdown {
-  font-size: 12px;
+  font-size: var(--control-size);
   line-height: 21px;
 }
 .chat-message .markdown > :first-child {
@@ -1295,7 +1334,7 @@ svg {
   color: var(--link);
 }
 .chat-composer form {
-  border: 1px solid var(--outline);
+  border: 1px solid var(--field-border);
   background: var(--control);
   border-radius: 7px;
   overflow: hidden;
@@ -1310,8 +1349,8 @@ svg {
   background: transparent;
   resize: vertical;
   padding: 13px 12px 5px;
-  font-size: 11px;
-  line-height: 18px;
+  font-size: var(--control-size);
+  line-height: 1.5;
 }
 .composer-footer {
   display: flex;
@@ -1321,17 +1360,18 @@ svg {
 }
 .composer-footer > span {
   color: var(--secondary);
-  font-size: 8px;
+  font-size: var(--detail-size);
 }
 .send-button {
-  height: 27px;
-  width: 27px;
+  height: 32px;
+  width: 32px;
   border-radius: 4px;
   background: var(--action);
   color: var(--on-action);
   border: 0;
   display: grid;
   place-items: center;
+  flex-shrink: 0;
 }
 .send-button.stop {
   background: var(--selection);
@@ -1369,7 +1409,7 @@ svg {
   align-items: center;
   gap: 10px;
   padding: 8px 14px;
-  font-size: 11px;
+  font-size: var(--control-size);
   color: var(--negative);
 }
 .error-bar > span {
@@ -1378,7 +1418,7 @@ svg {
 }
 .markdown {
   color: var(--text);
-  font-size: 12px;
+  font-size: var(--control-size);
   line-height: 1.8;
   overflow-wrap: anywhere;
 }
@@ -1635,7 +1675,12 @@ svg {
     display: none;
   }
 }
-@container editor (max-width: 520px) {
+@container editor (max-width: 500px) {
+  .results-shortcut {
+    display: none;
+  }
+}
+@container editor (max-width: 540px) {
   .editor-toolbar {
     flex-wrap: wrap;
     height: auto;
@@ -1815,4 +1860,51 @@ svg {
 .guided-prediction button[aria-pressed='true'] {
   border-color: var(--link);
   color: var(--link);
+}
+.custom-case textarea {
+  display: block;
+  margin: 6px 0;
+  width: 100%;
+  padding: 6px;
+  font: var(--editor-size) var(--editor-font);
+  resize: vertical;
+}
+.custom-case small {
+  color: var(--secondary);
+  margin-left: 8px;
+}
+.custom-case button + button {
+  margin-left: 8px;
+}
+.debug-current-line {
+  background: color-mix(in srgb, var(--link) 14%, transparent);
+  border-left: 3px solid var(--link);
+}
+.debug-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.debug-controls input {
+  width: 6em;
+}
+.debug-steps table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.debug-steps th,
+.debug-steps td {
+  padding: 4px 8px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+}
+.debug-steps p {
+  margin: 6px 0;
+}
+.debug-steps code,
+.debug-steps pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }

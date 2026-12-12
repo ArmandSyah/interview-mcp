@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { mkdtemp, readFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { launch } from './desktop';
+import { launch, waitForExampleCatalog } from './desktop';
 
 test('a settings write failure preserves the connection and credentials, and permits a retry', async () => {
   const data = await mkdtemp(join(tmpdir(), 'interview-settings-write-'));
@@ -21,7 +21,7 @@ test('a settings write failure preserves the connection and credentials, and per
     let page = await app.firstWindow();
     const errors: string[] = [];
     page.on('pageerror', (error) => errors.push(error.message));
-    await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
+    await waitForExampleCatalog(page);
     await page.getByRole('button', { name: /Merge Nearby Delivery Holds/ }).click();
     await expect(page.getByRole('button', { name: 'Open settings' })).toBeEnabled();
     const before = await page.evaluate(() => window.interview.snapshot());
@@ -82,7 +82,7 @@ test('a settings write failure preserves the connection and credentials, and per
     await app.close();
     app = await launch(data);
     page = await app.firstWindow();
-    await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
+    await waitForExampleCatalog(page);
     const reopened = await page.evaluate(() => window.interview.snapshot());
     expect(reopened.settings.provider).toBe('ollama');
     expect(reopened.sessions).toEqual(before.sessions);

@@ -157,7 +157,7 @@
     "What validation would be needed if the reachable chain could contain a cycle?",
     "How would the output change if positions were grouped by modulo three instead of parity?"
   ],
-  "title": "List Chain Values From Odd Positions First",
+  "title": "Odd Positions First in a Linked List",
   "starter_code": {
     "python": "class ListNode:\n    def __init__(self, val: int = 0, next: \"ListNode | None\" = None):\n        self.val = val\n        self.next = next\n\ndef odd_even_checkpoint_values(values: list[int], next_indices: list[int], head: int) -> list[int]:\n    'odd_even_checkpoint_values([10, 20, 30, 40, 50], [1, 2, 3, 4, -1], 0) returns [10, 30, 50, 20, 40].'\n    pass\n"
   },
@@ -180,8 +180,8 @@
   ],
   "difficulty": "medium",
   "constraints": [
-    "0 <= len(values) == len(next_indices) <= 100000",
-    "head is -1 for an empty chain, otherwise 0 <= head < len(values).",
+    "0 ≤ len(values) == len(next_indices) ≤ 100,000",
+    "head is -1 for an empty chain, otherwise 0 ≤ head < len(values).",
     "Each next_indices entry is -1 or a valid node index.",
     "The nodes reachable from head form an acyclic singly linked chain."
   ],
@@ -192,5 +192,5 @@
       "description": "Appears efficient but is incorrect whenever head is not zero or nodes are unreachable."
     }
   ],
-  "description_md": "Look up node `i` in both arrays: `values[i]` is its value and `next_indices[i]` is the next node index. Start at `head` and follow the chain until -1. Number the visited positions from 1.\n\nReturn their values with odd positions first and even positions second. Keep chain order within each group and omit unreachable nodes. An empty chain gives `[]`."
+  "description_md": "Return the values at odd positions in the linked list followed by the values at even positions. Count the head as position 1 and preserve traversal order within each group.\n\nStart at `head`. Node `i` has value `values[i]` and points to `next_indices[i]`. Stop at `-1` and omit unreachable nodes. An empty list gives `[]`."
 }

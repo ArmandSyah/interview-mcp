@@ -22,7 +22,7 @@ from server.http import create_app
 
 
 @pytest.fixture
-def remote_app(monkeypatch: pytest.MonkeyPatch, tmp_path: Path):
+def remote_app(asyncio_wakeup, monkeypatch: pytest.MonkeyPatch, tmp_path: Path):
     engine = create_engine(f"sqlite:///{tmp_path / 'test.sqlite'}")
     monkeypatch.setattr(base, "engine", engine)
     monkeypatch.setattr(base, "SessionLocal", sessionmaker(bind=engine))

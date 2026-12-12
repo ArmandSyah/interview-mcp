@@ -23,7 +23,7 @@ export type Prediction = {
 export type Comparison = { index: number; text: string; passed: boolean };
 export type CoachStep<T extends CoachCase> =
   | { kind: "run"; reason: "missing" | "stale" }
-  | { kind: "passed"; question: string; comparison?: Comparison }
+  | { kind: "passed"; question: string; index?: number; comparison?: Comparison }
   | {
       kind: "offer" | "predict" | "review";
       index: number;
@@ -163,28 +163,90 @@ function resultPrompt(expected: unknown, actual: unknown): Prompt {
   return generalPrompt;
 }
 
+// A saved pass without a counter predates the rotation and counts as the first run.
+export function passingRuns(count: unknown, previousPassed: boolean): number {
+  return typeof count === "number" && Number.isSafeInteger(count) && count > 0
+    ? count
+    : Number(previousPassed);
+}
+
+type PassingContext = { count?: number; followups?: string[] };
+
+function passingStep(questionId: string, rows: CoachCase[], context: PassingContext) {
+  const prompts = context.followups ?? [];
+  const position = (passingRuns(context.count, true) - 1) % (rows.length + prompts.length);
+  if (position >= rows.length) return { question: prompts[position - rows.length] };
+  const row = rows[position];
+  return { question: passingQuestion(questionId, row), index: row.index };
+}
+
+function passingQuestion(questionId: string, row: CoachCase): string {
+  const input = row.inputText ?? JSON.stringify(row.input);
+  const output = row.expectedText ?? JSON.stringify(row.expected);
+  // Use only values from the graded case. Never ship worked answers inside the coach.
+  const [values, size] = row.input;
+  if (questionId === "0008-alert-leaderboard" && Array.isArray(values) && Array.isArray(row.expected)) {
+    const [first, second] = row.expected;
+    const a = values.findIndex(pair => pair?.[1] === first);
+    const b = values.findIndex(pair => pair?.[1] === second);
+    if (a === values.length - 1 && b >= 0 && b < a && values[a][0] === values[b][0])
+      return `IDs ${second} and ${first} both score ${values[a][0]}. Why does ID ${first} come first even though it arrives last?`;
+    if (values.length === 2 && typeof size === "number" && size > values.length && a >= 0 && b >= 0)
+      return `With k = ${size}, ID ${values[0][1]} scores ${values[0][0]} and ID ${values[1][1]} scores ${values[1][0]}. Why does the result contain just [${first}, ${second}]?`;
+  }
+  if (questionId === "0002-peak-signal-window" && size === 2 && Array.isArray(values) && input.length <= 100) {
+    const readings = "[" + values.join(", ") + "]";
+    return Number(output) < 0
+      ? `For ${readings}, why would a starting maximum of zero miss the best pair?`
+      : `Which pair in ${readings} gives the sum ${output}, and when does your loop check it?`;
+  }
+  const example = input.length <= 100 ? `the input ${input}` : `case ${row.index + 1}`;
+  if (output === "[]") return `Why does ${example} produce an empty list?`;
+  if (output === "true" || output === "false")
+    return `Which condition makes your code return ${output} for ${example}?`;
+  if (Array.isArray(row.expected) && row.expected.length > 1 && output.length <= 64)
+    return `For ${example}, how does your code choose the first item in ${output}?`;
+  if (output && output.length <= 64)
+    return `How does your code arrive at ${output} for ${example}?`;
+  return `For ${example}, which step determines the final result?`;
+}
+
+// Older predictions can lack a case key. Only the original saved report can supply it.
+function predictionKey(prediction: Prediction, history?: PredictionRecord[]) {
+  if (prediction.caseKey !== undefined) return prediction.caseKey;
+  const saved = history?.find(item => item.runId === prediction.runId &&
+    item.index === prediction.index && item.text === prediction.text);
+  return saved && JSON.stringify([saved.input, saved.expected]);
+}
+
+function matchingCase(rows: CoachCase[], index: number, key?: string) {
+  if (!key) return;
+  const original = rows.find(row => row.index === index);
+  if (original && caseKey(original) === key) return original;
+  // When an update moves the example, compare it only if the match is unique.
+  const matches = rows.filter(row => caseKey(row) === key);
+  return matches.length === 1 ? matches[0] : undefined;
+}
+
 export function nextCoachStep<T extends CoachCase>(
   questionId: string,
   runId: string,
   rows: T[],
   prediction?: Prediction | null,
-  passingQuestion?: string,
+  context: PassingContext & { history?: PredictionRecord[] } = {},
   readValues: (row: T) => { expected: unknown; actual: unknown } = (row) => ({
     expected: row.expectedText === undefined ? row.expected : undefined,
     actual: row.actualText === undefined ? row.actual : undefined,
   }),
 ): CoachStep<T> {
   if (!runId || !rows.length) return { kind: "run", reason: "stale" };
+  const key = prediction ? predictionKey(prediction, context.history) : undefined;
   const previous =
     prediction?.answered === true &&
     typeof prediction.text === "string" &&
     prediction.text.trim() &&
     prediction.runId !== runId
-      ? rows.find(
-          (row) =>
-            row.index === prediction.index &&
-            caseKey(row) === prediction.caseKey,
-        )
+      ? matchingCase(rows, prediction.index, key)
       : undefined;
   const compared =
     previous && prediction
@@ -200,7 +262,7 @@ export function nextCoachStep<T extends CoachCase>(
   if (!row) {
     return {
       kind: "passed",
-      question: passingQuestion || "Which boundary case would you test next?",
+      ...passingStep(questionId, rows, context),
       ...compared,
     };
   }
@@ -209,7 +271,9 @@ export function nextCoachStep<T extends CoachCase>(
     prediction?.runId === runId &&
     prediction.index === row.index &&
     typeof prediction.text === "string" &&
-    (prediction.caseKey === undefined || prediction.caseKey === caseKey(row));
+    (key === undefined || key === caseKey(row));
+  const readings = questionId === "0002-peak-signal-window" && Array.isArray(row.input);
+  const values = readValues(row);
   let prompt: Prompt;
   if (row.error) {
     prompt = {
@@ -219,9 +283,19 @@ export function nextCoachStep<T extends CoachCase>(
         "Trace that operation with the example input. Compare the first error with your prediction.",
     };
   } else if (
-    questionId === "0002-peak-signal-window" &&
-    Array.isArray(row.input) &&
-    row.input[1] === 2
+    readings && Number.isInteger(row.input[1]) &&
+    comparableNumber(values.expected) && values.expected < 0 &&
+    (values.actual === 0 || values.actual === 0n) &&
+    !(currentPrediction && prediction.promptId === "last-adjacent-pair")
+  ) {
+    prompt = {
+      promptId: "negative-window-sum",
+      question: `Predict the largest sum you can get from exactly ${row.input[1]} consecutive readings.`,
+      followup:
+        "If every possible sum is negative, return the one closest to zero. Check whether any window produced the zero in your run.",
+    };
+  } else if (
+    readings && row.input[1] === 2
   ) {
     prompt = {
       promptId: "last-adjacent-pair",
@@ -236,7 +310,6 @@ export function nextCoachStep<T extends CoachCase>(
     // Reopening a prediction created by an earlier version must show its original question.
     prompt = generalPrompt;
   } else {
-    const values = readValues(row);
     prompt = resultPrompt(values.expected, values.actual);
   }
   const bound = currentPrediction && prediction.promptId === prompt.promptId;
@@ -294,4 +367,28 @@ export function coachGuidance(step: CoachStep<CoachCase>): string {
     case "review":
       return `For case ${step.index + 1}, the learner saved a prediction. ${step.followup}`;
   }
+}
+
+export type PredictionRecord = {
+  runId: string; revision: string; index: number; text: string;
+  input: string; expected: string; original: string;
+  outcomes: Array<{runId: string; revision: string; passed: boolean; actual: string}>;
+};
+export function savePredictionRecord(history: PredictionRecord[], prediction: Prediction | undefined,
+  runId: string | undefined, revision: string | undefined, row: CoachCase | undefined): void {
+  if (!prediction?.answered || !row || !runId || !revision || prediction.runId !== runId ||
+      history.some(item => item.runId === runId) || prediction.index !== row.index ||
+      (prediction.caseKey !== undefined && prediction.caseKey !== caseKey(row))) return;
+  history.push({runId, revision, index: row.index, text: prediction.text, outcomes: [],
+    input: row.inputText ?? JSON.stringify(row.input), expected: row.expectedText ?? JSON.stringify(row.expected),
+    original: row.error || (row.actualText ?? JSON.stringify(row.actual) ?? "No value")});
+}
+export function savePredictionOutcome(history: PredictionRecord[], prediction: Prediction, runId: string,
+  revision: string, row: CoachCase): void {
+  const item = history.find(item => item.runId === prediction.runId);
+  if (!item || item.index !== prediction.index || item.text !== prediction.text ||
+      JSON.stringify([item.input, item.expected]) !== caseKey(row) ||
+      item.outcomes.some(outcome => outcome.runId === runId)) return;
+  item.outcomes.push({runId, revision, passed: row.passed,
+    actual: row.error || (row.actualText ?? JSON.stringify(row.actual) ?? "No value")});
 }

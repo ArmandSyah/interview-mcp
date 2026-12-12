@@ -118,9 +118,9 @@
   ],
   "id": "0354-review-batch-variation-cost",
   "fallback_hints": [
-    "Focus on the final batch in an optimal partition of a prefix.",
-    "A prefix state can try every allowed final-batch length and combine that batch with an earlier prefix optimum.",
-    "As the possible final batch grows backward, maintain its minimum and maximum incrementally so each transition stays constant-time."
+    "Which subarray can come last in a partition of the first i elements?",
+    "For each possible length of the last subarray, add its cost to the minimum cost for the preceding elements.",
+    "Try longer subarrays by moving the start one position to the left. Update the minimum and maximum at each step."
   ],
   "tags": [
     "1-D Dynamic Programming",
@@ -128,11 +128,11 @@
     "Arrays"
   ],
   "follow_up_questions": [
-    "How would the recurrence change if exactly k batches were required?",
-    "Can memory be reduced when only the final answer is needed?",
-    "What data structure might help if the batch-size cap were much larger?"
+    "What if you needed exactly k subarrays?",
+    "How much memory do you need if you only return the cost?",
+    "How could you handle a much larger length limit?"
   ],
-  "title": "Minimum Cost to Divide Review Scores into Batches",
+  "title": "Minimum Cost to Partition an Array by Range",
   "starter_code": {
     "python": "def minimum_review_batch_variation_cost(\n    scores: list[int], max_batch_size: int, batch_overhead: int\n) -> int:\n    'minimum_review_batch_variation_cost([4, 9, 5, 12], 3, 4) returns 13.'\n    pass\n"
   },
@@ -140,17 +140,17 @@
     {
       "input": "scores=[4, 9, 5, 12], max_batch_size=3, batch_overhead=4",
       "output": "13",
-      "explanation": "The scores in [4, 9, 5] range from 4 to 9, so this batch costs 4 + 5 = 9. The single score [12] costs 4. The total is 13."
+      "explanation": "The subarray [4, 9, 5] costs 4 + (9 − 4) = 9, and [12] costs 4. Together they cost 13."
     },
     {
       "input": "scores=[8, 8, 8], max_batch_size=2, batch_overhead=5",
       "output": "10",
-      "explanation": "Two batches are required by the size cap, and each has zero variation plus overhead 5."
+      "explanation": "The size limit requires at least two subarrays. All scores are equal, so each subarray costs 5."
     },
     {
       "input": "scores=[7], max_batch_size=1, batch_overhead=4",
       "output": "4",
-      "explanation": "A single score has range zero. The only cost is the fixed batch charge of 4."
+      "explanation": "The only subarray has one element, so its cost is 4."
     }
   ],
   "pattern_tags": [
@@ -160,10 +160,10 @@
   ],
   "difficulty": "medium",
   "constraints": [
-    "0 <= len(scores) <= 5000",
-    "1 <= max_batch_size <= 200",
-    "1 <= batch_overhead <= 1000000000",
-    "Every score is an integer between -1000000000 and 1000000000",
+    "0 ≤ len(scores) ≤ 5,000",
+    "1 ≤ max_batch_size ≤ 200",
+    "1 ≤ batch_overhead ≤ 10⁹",
+    "Every score is an integer between -10⁹ and 10⁹",
     "The expected algorithm may use O(len(scores) * max_batch_size) time"
   ],
   "suboptimal_solutions": [
@@ -178,5 +178,5 @@
       "description": "Use prefix dynamic programming but rescan every candidate batch to find its range, which can take cubic time."
     }
   ],
-  "description_md": "Each entry in `scores` gives one review score in time order. Divide all scores into consecutive, nonempty batches of at most `max_batch_size` scores each.\n\nEvery score belongs to exactly one batch. Each batch costs `batch_overhead` plus the difference between its largest and smallest scores.\n\nReturn the smallest total cost. For an empty list, return 0."
+  "description_md": "Partition `scores` into nonempty subarrays of length at most `max_batch_size`. Each subarray costs `batch_overhead` plus the difference between its largest and smallest elements.\n\nReturn the minimum total cost, or `0` if the array is empty."
 }

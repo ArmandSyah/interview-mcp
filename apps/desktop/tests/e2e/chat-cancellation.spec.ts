@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { mkdtemp } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { launchFullDesignWorkspace as launch } from './desktop';
+import { launchFullDesignWorkspace as launch, waitForExampleCatalog } from './desktop';
 import { gateIpc } from './ipc-gate';
 import { controlledCoach, openCoach } from './chat-fixture';
 
@@ -136,7 +136,8 @@ for (const stage of ['stream', 'approval', 'queued'] as const) {
       expect(coach.requests).toHaveLength(stage === 'queued' ? 0 : 1);
       if (stage !== 'queued')
         expect(snapshot.sessions[0].chat.some((item) => item.text === 'Coach stopped.')).toBe(true);
-      if (stage === 'stream') expect(coach.requests[0].closed).toBe(true);
+      // The HTTP server can observe the disconnect after Electron signals that it can close.
+      if (stage === 'stream') await expect.poll(() => coach.requests[0].closed).toBe(true);
       await expect(page.getByRole('dialog', { name: 'Approve submission?' })).toHaveCount(0);
       await chat?.restore();
       chat = undefined;
@@ -145,7 +146,7 @@ for (const stage of ['stream', 'approval', 'queued'] as const) {
       await app.close();
       app = await launch(data);
       page = await app.firstWindow();
-      await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
+      await waitForExampleCatalog(page);
       const reopened = await page.evaluate(() => window.interview.snapshot());
       expect(reopened.sessions[0].submitted).toBe(false);
       expect(reopened.sessions[0].chat).toEqual(snapshot.sessions[0].chat);

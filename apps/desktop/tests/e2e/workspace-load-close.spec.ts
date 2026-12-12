@@ -1,9 +1,10 @@
 import { expect, test } from '@playwright/test';
-import { mkdtemp, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
+import { emptyDesignDraft } from '../../src/shared/design';
 import { LocalStore } from '../../src/main/storage';
-import { launch } from './desktop';
+import { launch, waitForExampleCatalog } from './desktop';
 import { observeWindowsClose } from './windows-close';
 
 type LoadFailureHost = typeof globalThis & {
@@ -104,3 +105,121 @@ loaded._compile(fs.readFileSync(original, 'utf8'), original);
     }
   });
 }
+
+test('a damaged profile recovers an exported solution and design as fresh offline attempts', async () => {
+  test.skip(
+    Boolean(process.env.INTERVIEW_DESKTOP_EXECUTABLE),
+    'The fixture controls native dialogs before startup.',
+  );
+  const root = await mkdtemp(join(tmpdir(), 'interview-recover-'));
+  const backups = join(root, 'backups');
+  await mkdir(backups);
+  const file = join(backups, 'pre-update-test.json');
+  const code = '# my unsent solution\nraise RuntimeError("Never run on recovery")';
+  const customInput = '[[[7, 9]], ';
+  const design = emptyDesignDraft();
+  design.notes.requirements = 'My saved requirements';
+  const original = await launch(root);
+  try {
+    const page = await original.firstWindow();
+    await waitForExampleCatalog(page);
+    await original.evaluate(({ dialog }, filePath) => {
+      dialog.showSaveDialog = async () => ({ canceled: false, filePath });
+    }, file);
+    await page.evaluate(
+      async ({ code, design, customInput }) => {
+        const api = window.interview;
+        const { problems, designProblems } = await api.snapshot();
+        await api.startProblem(problems[0].id, 'python');
+        await api.saveCode(problems[0].id, code);
+        const { workspaceId, sessions } = await api.snapshot();
+        await api.saveCustomInput(workspaceId, sessions[0].attemptId, customInput);
+        await api.startDesign(designProblems[0].id);
+        await api.saveDesignDraft((await api.snapshot()).activeDesignSessionId!, design);
+        await api.checkpointDesign('Keep history in the backup');
+        await api.setMode('coding');
+        await api.exportWorkspace();
+      },
+      { code, design, customInput },
+    );
+  } finally {
+    await original.close();
+  }
+  const backup = await readFile(file, 'utf8');
+  const saved = JSON.parse(backup);
+  expect(saved.workspace.sessions[0].code).toBe(code);
+  expect(saved.workspace.sessions[0].customInput).toBe(customInput);
+  expect(saved.designs[0].checkpoints).toHaveLength(1);
+  const path = join(root, 'workspace.json');
+  const damaged = '{"credentials":{"apiKey":"original-vault-entry"},';
+  await writeFile(path, damaged);
+  const entry = join(root, 'recover-entry.cjs');
+  await writeFile(
+    entry,
+    `
+const {dialog}=require('electron');
+dialog.showMessageBox=async (_parent,options)=>{
+  if (options.title === 'Cannot open workspace') return {response:options.buttons.indexOf('Recover drafts from backup…')};
+  globalThis.recoveryMessage=options.message;
+  return new Promise(()=>{});
+};
+dialog.showOpenDialog=async () => ({canceled:false,filePaths:[${JSON.stringify(file)}]});
+require(${JSON.stringify(resolve('dist/main/index.cjs'))});
+`,
+  );
+  const recovery = await launch(root, '', entry);
+  try {
+    await expect
+      .poll(
+        () =>
+          recovery.evaluate(
+            () => (globalThis as typeof globalThis & { recoveryMessage?: string }).recoveryMessage,
+          ),
+        { timeout: 20_000 },
+      )
+      .toContain('Drafts recovered: 2');
+  } finally {
+    await recovery.close();
+  }
+  const recovered = await launch(root);
+  try {
+    const page = await recovered.firstWindow();
+    await expect
+      .poll(() => page.evaluate(async () => (await window.interview.snapshot()).connection), {
+        timeout: 20_000,
+      })
+      .toBe('connected');
+    const snapshot = await page.evaluate(() => window.interview.snapshot());
+    expect(snapshot.settings).toMatchObject({
+      offlineMode: true,
+      hasApiKey: false,
+      hasMcpKey: false,
+    });
+    expect(snapshot.sessions).toHaveLength(1);
+    expect(snapshot.sessions[0]).toMatchObject({
+      code,
+      customInput,
+      result: null,
+      submitted: false,
+    });
+    expect(snapshot.sessions[0].attemptId).not.toBe(saved.workspace.sessions[0].attemptId);
+    expect(snapshot.activeProblemId).toBe(saved.workspace.activeProblemId);
+    expect(snapshot.mode).toBe('coding');
+    expect(snapshot.activeDesignSessionId).not.toBe(saved.designs[0].sessionId);
+    const loaded = await page.evaluate(async (id) => {
+      await window.interview.activateDesign(id);
+      return window.interview.loadDesignDraft(id);
+    }, snapshot.activeDesignSessionId!);
+    expect(loaded.notes.requirements).toBe(design.notes.requirements);
+    expect(await page.evaluate(() => window.interview.designCheckpoints())).toEqual([]);
+  } finally {
+    await recovered.close();
+  }
+  expect(await readFile(path, 'utf8')).toBe(damaged);
+  expect(await readFile(file, 'utf8')).toBe(backup);
+  const copy = JSON.parse(
+    await readFile(join(root, 'Recovered workspace', 'workspace.json'), 'utf8'),
+  );
+  expect(copy.credentials).toEqual({});
+  expect(copy.accountScopes).toBeUndefined();
+});

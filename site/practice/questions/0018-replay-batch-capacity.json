@@ -1,6 +1,6 @@
 {
   "id": "0018-replay-batch-capacity",
-  "title": "Minimum Capacity for Replay Batches",
+  "title": "Minimize the Largest Sum After Splitting an Array",
   "difficulty": "Medium",
   "topics": [
     "array",
@@ -8,23 +8,23 @@
     "binary-search-on-answer",
     "greedy-feasibility"
   ],
-  "description": "Divide the event durations in `events` into at most `sessions` nonempty batches. Keep events in replay order. Each event must belong to exactly one batch.\n\nA batch needs capacity equal to the sum of its durations. Return the smallest capacity that is enough for every batch. If there are no events, return 0.",
+  "description": "Split `events` into at most `sessions` nonempty consecutive parts. Minimize the largest part sum and return that sum, or 0 if the array is empty.",
   "constraints": [
-    "0 <= len(events) <= 100000",
-    "1 <= sessions <= 100000",
-    "0 <= events[i] <= 1000000000",
-    "The order of events must be preserved, and every event must belong to exactly one batch."
+    "0 ≤ len(events) ≤ 100,000",
+    "1 ≤ sessions ≤ 100,000",
+    "0 ≤ events[i] ≤ 10⁹",
+    "Use all values in their original order."
   ],
   "examples": [
     {
       "input": "events=[6, 3, 8, 2, 4], sessions=2",
       "output": "14",
-      "explanation": "Split after the second event. The batches total 9 and 14. Every other split gives a larger maximum."
+      "explanation": "Split after the second value. The two sums are 9 and 14. Every other split gives a larger maximum."
     },
     {
       "input": "events=[1, 2, 3], sessions=5",
       "output": "3",
-      "explanation": "Each item can have its own batch. The item of size 3 still needs a capacity of at least 3."
+      "explanation": "Each value can have its own part. The largest value is 3, so the maximum cannot be smaller than 3."
     }
   ],
   "entrypoint": "minimum_replay_capacity",
@@ -98,9 +98,9 @@
     ]
   },
   "hints": [
-    "Think about testing whether a proposed capacity is large enough before trying to construct the perfect split directly.",
-    "If a capacity works, larger capacities cannot make the schedule harder.",
-    "Use a greedy scan to count how many contiguous batches a proposed capacity would require."
+    "How can you test whether a proposed maximum sum works?",
+    "If a maximum works, what happens when you increase it?",
+    "For a fixed maximum, add values to each part until the next value would exceed it. Count the parts you need."
   ],
   "followups": [
     "How would you recover one optimal batch split?",

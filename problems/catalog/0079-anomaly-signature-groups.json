@@ -140,7 +140,7 @@
     {
       "input": "labels=[\"listen\",\"silent\",\"enlist\",\"google\",\"gogole\",\"abc\"]",
       "output": "[3,3,3,2,2,1]",
-      "explanation": "The first three labels share one signature, google and gogole share another, and abc is alone."
+      "explanation": "The first three strings are anagrams. The next two form a second group. Only abc belongs to the last group."
     },
     {
       "input": "labels=[\"a\", \"b\", \"a\"]",
@@ -154,8 +154,8 @@
   ],
   "difficulty": "easy",
   "constraints": [
-    "0 <= len(labels) <= 100000",
-    "1 <= len(label) <= 100 for every label",
+    "0 ≤ len(labels) ≤ 100,000",
+    "1 ≤ len(label) ≤ 100 for every label",
     "Labels contain lowercase English letters only",
     "The output order must match the original input order"
   ],
@@ -171,5 +171,5 @@
       "description": "Correct and often acceptable, but less direct than fixed letter-count signatures under the stated alphabet."
     }
   ],
-  "description_md": "Two labels are anagrams when you can rearrange the letters of one to get the other. Every letter must occur equally often in both.\n\nFor each entry in `labels`, count its anagrams in the entire list. Include the entry itself and any identical copies.\n\nReturn the counts in input order. Return `[]` if the list is empty."
+  "description_md": "For each string in `labels`, count how many entries have exactly the same letters with the same frequencies, in any order. Include the string itself and all identical copies."
 }

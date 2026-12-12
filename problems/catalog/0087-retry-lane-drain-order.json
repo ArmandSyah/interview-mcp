@@ -170,9 +170,9 @@
   ],
   "id": "0087-retry-lane-drain-order",
   "fallback_hints": [
-    "There are two orderings in the problem: when jobs become available and which available job should run next.",
-    "Sort by ready time, but choose among ready jobs with a priority queue.",
-    "When the priority queue is empty, jump time to the next unprocessed ready_time instead of advancing one unit at a time."
+    "Which jobs are ready when the current job ends?",
+    "Sort by ready time. Use a priority queue to choose the shortest ready job.",
+    "When the queue is empty, jump to the next ready time."
   ],
   "tags": [
     "heap",
@@ -207,10 +207,10 @@
   ],
   "difficulty": "medium",
   "constraints": [
-    "0 <= len(jobs) <= 100000",
+    "0 ≤ len(jobs) ≤ 100,000",
     "Each job is a list [ready_time, duration].",
-    "0 <= ready_time <= 1000000000",
-    "1 <= duration <= 1000000000",
+    "0 ≤ ready_time ≤ 10⁹",
+    "1 ≤ duration ≤ 10⁹",
     "The worker runs at most one job at a time and never preempts a job after it starts."
   ],
   "suboptimal_solutions": [
@@ -225,5 +225,5 @@
       "description": "Processes jobs chronologically but fails when multiple ready jobs require duration and index tie-breaking."
     }
   ],
-  "description_md": "For each job in `jobs`, `[ready_time, duration]` tells you when it becomes available and how long it takes to finish. Its zero-based index identifies it.\n\nA single worker runs each job to completion. A job can start at or after its ready time.\n\nWhen the worker is free, choose the ready job with the shortest duration. Break ties by smallest index. If none is ready, wait for the next ready time.\n\nReturn the job indices in completion order. An empty job list gives `[]`."
+  "description_md": "Return the zero-based indices of `jobs` in completion order. Each job `[ready_time, duration]` runs to completion on a single worker.\n\nWhenever the worker is free, take the shortest ready job and break ties by smallest index. If none is ready, wait for the next arrival."
 }

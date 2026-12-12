@@ -1,5 +1,5 @@
 {
-  "canonical_solution_md": "Build one trie containing both lists. A postorder pass records whether each subtree contains any required terminal and any forbidden terminal.\n\nWhenever a non-root subtree contains required strings and no forbidden string, its root prefix can cover all required terminals below it with one choice. Selecting that shallow safe prefix is never worse than selecting multiple deeper prefixes. If the current node itself is required while its subtree also contains a forbidden terminal, coverage is impossible because every prefix that covers the required string also covers that longer forbidden string.\n\nSubtrees containing both kinds must be split across their children, and their minimum counts are added. The work and storage are linear in the total input characters.",
+  "canonical_solution_md": "Build a prefix tree (trie) for both lists. Work from the leaves to the root. For each node, record whether any required or forbidden strings end at that node or below it.\n\nStart the count at the children of the root because the root represents the empty prefix. Skip any subtree with no required strings. If a subtree has required strings and no forbidden strings, choose its prefix once. No smaller count can cover those strings.\n\nIf a required string ends at a node with a forbidden string below it, return `-1`. Every prefix of that required string also matches the forbidden string. Otherwise, when a subtree contains both kinds of strings, add the counts from its children.\n\nReturn the sum across the children of the root. Time and space grow linearly with the total number of input characters.",
   "test_cases": {
     "python": [
       {
@@ -115,9 +115,9 @@
   ],
   "id": "0367-safe-prefix-cover",
   "fallback_hints": [
-    "Put required and forbidden strings into the same prefix structure.",
-    "Ask what can be concluded when a whole prefix subtree contains required strings but no forbidden string.",
-    "A required terminal with a forbidden descendant cannot be safely covered by any prefix."
+    "Where do the required and forbidden strings share prefixes?",
+    "Build a prefix tree (trie) for both lists. The root represents the empty prefix, so start with its children. Which prefixes match only required strings?",
+    "Can one such prefix cover all the required strings below it? What if a required string is a prefix of a forbidden one?"
   ],
   "tags": [
     "trie",
@@ -129,7 +129,7 @@
     "What changes if selected prefixes have different costs?",
     "How could the trie be compressed when long single-child paths dominate?"
   ],
-  "title": "Fewest Prefixes That Cover Only the Required Names",
+  "title": "Minimum Prefixes to Match Required Strings",
   "starter_code": {
     "python": "class TrieNode:\n    def __init__(self) -> None:\n        self.children: dict[str, 'TrieNode'] = {}\n        self.is_required = False\n        self.is_forbidden = False\n\ndef minimum_safe_prefixes(required: list[str], forbidden: list[str]) -> int:\n    \"minimum_safe_prefixes(['api', 'app', 'bat'], ['ape', 'bar']) returns 3.\"\n    pass\n"
   },
@@ -137,12 +137,12 @@
     {
       "input": "required=['api', 'app', 'bat'], forbidden=['ape', 'bar']",
       "output": "3",
-      "explanation": "The prefix ap also starts ape, and ba also starts bar. Use api, app, and bat to cover all three required names without covering a forbidden name."
+      "explanation": "The prefix \"ap\" also matches \"ape\", and \"ba\" also matches \"bar\". The three full strings \"api\", \"app\", and \"bat\" work."
     },
     {
       "input": "required=[\"a\"], forbidden=[\"ab\"]",
       "output": "-1",
-      "explanation": "The only nonempty prefix of a is a. It also matches the forbidden name ab, so no valid choice covers a."
+      "explanation": "The only nonempty prefix of \"a\" also matches \"ab\", so no choice works."
     }
   ],
   "pattern_tags": [
@@ -152,12 +152,12 @@
   ],
   "difficulty": "medium",
   "constraints": [
-    "1 <= required.length <= 100000",
-    "0 <= forbidden.length <= 100000",
-    "1 <= each string length <= 200",
+    "1 ≤ required.length ≤ 100,000",
+    "0 ≤ forbidden.length ≤ 100,000",
+    "1 ≤ each string length ≤ 200",
     "All strings contain only lowercase English letters",
     "Strings are distinct within each list and the two lists are disjoint",
-    "The total number of input characters is at most 200000"
+    "The total number of input characters is at most 200,000"
   ],
   "suboptimal_solutions": [
     {
@@ -171,5 +171,5 @@
       "description": "Enumerate subsets of all possible prefixes, which ignores the laminar structure of trie subtrees."
     }
   ],
-  "description_md": "`required` and `forbidden` contain names. A prefix consists of the first one or more letters of a name.\n\nChoose prefixes so that every required name starts with at least one chosen prefix. No forbidden name may start with any chosen prefix. A prefix can be shorter than every name it covers.\n\nReturn the smallest number of prefixes needed, or -1 if no choice meets both conditions."
+  "description_md": "Choose a set of nonempty prefixes so that each string in `required` starts with at least one of them. No string in `forbidden` can start with any chosen prefix.\n\nReturn the minimum number of prefixes, or `-1` if no such set exists."
 }

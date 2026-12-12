@@ -192,7 +192,7 @@
     "Why does the proof depend on every selected window having the same unit cost?",
     "What changes when each window has a different selection cost?"
   ],
-  "title": "Fewest Windows to Cover All Checkpoints",
+  "title": "Fewest Intervals to Cover All Points",
   "starter_code": {
     "python": "def min_windows_for_checkpoints(checkpoints: list[int], windows: list[list[int]]) -> int:\n    'min_windows_for_checkpoints([2, 4, 7], [[1, 4], [4, 8]]) returns 2.'\n    pass\n"
   },
@@ -215,10 +215,9 @@
   ],
   "difficulty": "medium",
   "constraints": [
-    "0 <= len(checkpoints), len(windows) <= 200000",
-    "Checkpoint positions and both endpoints range from -1000000000 to 1000000000. Each window has start <= end.",
-    "Window endpoints are inclusive",
-    "Repeated checkpoint values represent one coverage requirement"
+    "0 ≤ len(checkpoints), len(windows) ≤ 200,000",
+    "Checkpoint positions and both endpoints range from -10⁹ to 10⁹. Each window has start ≤ end.",
+    "Window endpoints are inclusive"
   ],
   "suboptimal_solutions": [
     {
@@ -227,5 +226,5 @@
       "description": "Exhaustive selection ignores the leftmost-uncovered checkpoint's greedy exchange structure."
     }
   ],
-  "description_md": "Cover the positions listed in `checkpoints`. Every position is an integer. Each pair `[start, end]` in `windows` covers every position from `start` through `end`, inclusive.\n\nSelect windows to cover all distinct checkpoints. Repeated positions need coverage only once, and gaps without checkpoints need none.\n\nReturn the fewest windows required. Return `0` if there are no checkpoints, or `-1` if some checkpoint cannot be covered."
+  "description_md": "Given integer positions `checkpoints` and inclusive intervals `[start, end]` in `windows`, return the fewest intervals needed to cover all the positions.\n\nOnly the listed positions need coverage. If any position lies outside every interval, return `-1`."
 }

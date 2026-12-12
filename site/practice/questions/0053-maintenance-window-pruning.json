@@ -1,6 +1,6 @@
 {
   "id": "0053-maintenance-window-pruning",
-  "title": "Fewest Maintenance Windows to Remove",
+  "title": "Minimum Removals for Nonoverlapping Intervals",
   "difficulty": "Medium",
   "topics": [
     "greedy",
@@ -8,11 +8,11 @@
     "activity-selection",
     "minimum-removals"
   ],
-  "description": "A maintenance window is one entry `[start, end]` in `windows`. The list can have any order.\n\nA window includes its start time and excludes its end time. Windows can meet at an endpoint without overlap.\n\nReturn the fewest windows to remove so that no two remaining windows overlap. Each list entry counts as one window, including repeated entries. If there is no overlap, return `0`.",
+  "description": "Return the fewest intervals you must remove from `windows` so that no two remaining intervals overlap. Intervals that meet only at an endpoint can both stay. Count duplicate entries separately.",
   "constraints": [
-    "0 <= len(windows) <= 100000",
+    "0 ≤ len(windows) ≤ 100,000",
     "Each window is a pair [start, end] with start < end.",
-    "-1000000000 <= start < end <= 1000000000",
+    "-10⁹ ≤ start < end ≤ 10⁹",
     "Windows may be provided in any order.",
     "A window can end exactly when another window begins."
   ],
@@ -133,9 +133,9 @@
     ]
   },
   "hints": [
-    "Minimizing removals is equivalent to maximizing how many windows remain.",
-    "A window that ends earlier leaves more room for future compatible windows.",
-    "Endpoint-touching half-open windows are allowed to both remain."
+    "How many intervals could you keep instead?",
+    "Which interval leaves more room for the next one?",
+    "Try keeping intervals in order of increasing end time. When can you keep the next interval?"
   ],
   "followups": [
     "How would the answer change if intervals were closed instead of half-open?",

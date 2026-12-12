@@ -1,3 +1,4 @@
+import { solutionEditor } from "./solution-editor.mjs";
 // Run manually against the built website. All service calls stay on loopback.
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
@@ -156,7 +157,7 @@ try {
   await page.goto(base + "#0002-peak-signal-window/javascript");
   const code =
     "function peak_signal_window() { return 3; } // private demo draft";
-  await page.getByLabel("Solution code").fill(code);
+  await solutionEditor(page).fill(code);
   await click("Run examples");
   await page
     .getByRole("button", { name: "Discuss failed example", exact: true })
@@ -185,7 +186,7 @@ try {
   await page
     .getByText("Your prediction: The loop stopped one pair early.")
     .waitFor();
-  await page.getByLabel("Solution code").fill(code + "\n");
+  await solutionEditor(page).fill(code + "\n");
   await page.getByText("This question belongs to an earlier run.").waitFor();
   await page.getByText("Coaching account", { exact: true }).click();
   await click("Sign out");

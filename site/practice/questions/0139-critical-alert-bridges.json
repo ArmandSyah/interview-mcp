@@ -1,6 +1,6 @@
 {
   "id": "0139-critical-alert-bridges",
-  "title": "Find Critical Links in a Network",
+  "title": "Find Bridges in an Undirected Graph",
   "difficulty": "Hard",
   "topics": [
     "graph",
@@ -9,11 +9,11 @@
     "low-link",
     "bridge-finding"
   ],
-  "description": "Work with `n` services in a network. Their IDs run from 0 through `n - 1`. Each pair in `links` connects two services in both directions.\n\nA link is critical if removing it disconnects two services that previously had a route between them. Test each removal against the original network, including separate components.\n\nReturn the critical pairs with the smaller index first. Sort the pairs by first index, then second index.\n\nIf no link is critical, return `[]`.",
+  "description": "Return all edges whose removal increases the number of connected components in the original graph. The graph has `n` vertices numbered from `0`, and each pair in `links` represents an undirected edge.\n\nPut the smaller endpoint first in each pair and sort the pairs by their first endpoint, then their second.",
   "constraints": [
-    "0 <= n <= 100000",
-    "0 <= len(links) <= 200000",
-    "Each link is [u, v] with 0 <= u < v < n.",
+    "0 ≤ n ≤ 100,000",
+    "0 ≤ len(links) ≤ 200,000",
+    "Each link is [u, v] with 0 ≤ u < v < n.",
     "There are no duplicate undirected links and no self-links.",
     "The graph may be disconnected."
   ],
@@ -26,7 +26,7 @@
     {
       "input": "n=4, links=[[0, 1], [1, 2], [2, 3], [0, 3]]",
       "output": "[]",
-      "explanation": "All four services form a cycle. After removing any one link, an alternate route still connects its endpoints."
+      "explanation": "All four vertices form a cycle. After removing any one link, an alternate route still connects its endpoints."
     }
   ],
   "entrypoint": "critical_alert_bridges",
@@ -139,7 +139,7 @@
   "hints": [
     "A critical link is one that has no alternate route around it.",
     "During a depth-first search, can a child's subtree reach an ancestor without using the link to its parent?",
-    "Disconnected graphs need the same reasoning started from each unvisited service."
+    "Disconnected graphs need the same reasoning started from each unvisited vertex."
   ],
   "followups": [
     "How would duplicate links change the bridge definition and implementation?",

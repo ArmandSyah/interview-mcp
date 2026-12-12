@@ -1,6 +1,6 @@
 {
   "id": "0224-equal-load-buckets",
-  "title": "Split Workloads into K Equal Loads",
+  "title": "Partition into K Equal Sum Subsets",
   "difficulty": "Medium",
   "topics": [
     "array",
@@ -9,23 +9,22 @@
     "partitioning",
     "duplicate-state-pruning"
   ],
-  "description": "Each entry in `loads` gives the positive load of one workload. Assign every workload to exactly one of `k` buckets. Two workloads can have the same load. Assign both, using each exactly once.\n\nReturn `True` if all buckets can have the same total load. Otherwise, return `False`. Bucket order does not affect the answer.",
+  "description": "Given an array `loads` of positive integers, return whether you can divide all its elements into `k` nonempty subsets with equal sums.",
   "constraints": [
-    "1 <= len(loads) <= 16",
-    "1 <= k <= len(loads)",
-    "1 <= loads[i] <= 100000",
-    "The total load fits in a 32-bit signed integer."
+    "1 ≤ len(loads) ≤ 16",
+    "1 ≤ k ≤ len(loads)",
+    "1 ≤ loads[i] ≤ 100,000"
   ],
   "examples": [
     {
       "input": "loads=[7, 1, 6, 2, 4, 4], k=3",
       "output": "True",
-      "explanation": "Each bucket needs load 8. Group the loads as [7, 1], [6, 2], and [4, 4]."
+      "explanation": "The subsets [7, 1], [6, 2], and [4, 4] each sum to 8."
     },
     {
       "input": "loads=[5, 4, 1, 2], k=3",
       "output": "false",
-      "explanation": "The total is 12, so each group would need load 4. The item of size 5 cannot fit any group."
+      "explanation": "Each subset would need a sum of 4, but one value is already 5."
     }
   ],
   "entrypoint": "can_split_equal_load_buckets",
@@ -101,13 +100,13 @@
     ]
   },
   "hints": [
-    "All buckets must share one target sum, so check divisibility before searching.",
-    "Place larger workloads earlier so impossible assignments fail quickly.",
-    "Two buckets with the same total offer the same choice for the next load."
+    "Each subset needs the same sum. What does that imply about the total?",
+    "Try placing larger values first to detect impossible assignments early.",
+    "Two subsets with the same sum offer the same choice for the next value."
   ],
   "followups": [
     "How would a bitmask dynamic-programming approach compare for n up to 16?",
-    "How would the answer change if buckets had different target capacities?",
+    "How would you handle a different target sum for each subset?",
     "What additional pruning helps when many loads have the same value?"
   ]
 }

@@ -16,6 +16,10 @@ Do not make the Piston port available to internet clients.
 
 ## First-time local setup
 
+The sandbox exposes two CPUs to keep Go compilation within the process limit.
+The desktop app detects a single CPU automatically.
+For manual setup on a single CPU, run `export INTERVIEW_PISTON_CPUSET=0` first.
+
 Start Docker before this procedure.
 Enter these commands from the repository root in your WSL shell:
 

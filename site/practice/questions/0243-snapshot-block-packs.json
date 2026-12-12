@@ -1,6 +1,6 @@
 {
   "id": "0243-snapshot-block-packs",
-  "title": "Fewest Packs for an Exact Block Count",
+  "title": "Minimum Number of Packs for an Exact Sum",
   "difficulty": "Medium",
   "topics": [
     "array",
@@ -9,18 +9,18 @@
     "unbounded-choice",
     "min-count"
   ],
-  "description": "Each entry in `pack_sizes` gives the number of snapshot blocks in one pack. You can take several packs of the same size. Listing a size twice gives you no additional size to choose from.\n\nReturn the fewest packs whose sizes sum to exactly `target_blocks`. A target of zero requires zero packs. If no combination gives the exact target, return `-1`.",
+  "description": "Given an unlimited supply of each size in `pack_sizes`, return the fewest packs whose sizes sum to `target_blocks`, or `-1` if no combination works.",
   "constraints": [
-    "1 <= len(pack_sizes) <= 100",
-    "1 <= pack_sizes[i] <= 100000",
-    "0 <= target_blocks <= 100000",
+    "1 ≤ len(pack_sizes) ≤ 100",
+    "1 ≤ pack_sizes[i] ≤ 100,000",
+    "0 ≤ target_blocks ≤ 100,000",
     "Pack sizes may contain duplicates."
   ],
   "examples": [
     {
       "input": "pack_sizes=[1, 5, 7], target_blocks=11",
       "output": "3",
-      "explanation": "Two packs of size 5 and one pack of size 1 allocate exactly 11 blocks."
+      "explanation": "Two packs of size 5 and one of size 1 give a total of 11."
     },
     {
       "input": "pack_sizes=[4, 6], target_blocks=5",
@@ -96,9 +96,9 @@
     ]
   },
   "hints": [
-    "A greedy largest-pack choice can fail when a smaller pack unlocks an exact total.",
-    "Think of every capacity up to the target as a smaller exact-fill subproblem.",
-    "Unreachable capacities need a marker so they do not accidentally improve later capacities."
+    "What if the largest pack leaves a remainder you cannot make?",
+    "For each sum up to the target, consider every possible last pack.",
+    "How do you keep an impossible sum from contributing to a later answer?"
   ],
   "followups": [
     "How would the solution change if every pack size had limited inventory?",

@@ -1,6 +1,6 @@
 {
   "id": "0069-mirror-link-reversals",
-  "title": "Fewest Link Reversals From a Starting Service",
+  "title": "Minimum Edge Reversals to Reach Each Node",
   "difficulty": "Medium",
   "topics": [
     "graph",
@@ -9,19 +9,19 @@
     "zero-one-bfs",
     "edge-reversal-costs"
   ],
-  "description": "The network contains `node_count` services. Their IDs range from `0` through `node_count - 1`. Each entry `[u, v]` in `links` allows a step from `u` to `v` at no cost. A step in the reverse direction costs one reversal.\n\nReturn one count per service, in ID order.\n\nFor each destination, count the fewest reversals on any route from `start`. Compute each route independently. Use `0` for `start` and `-1` for an unreachable service.",
+  "description": "Each pair `[u, v]` in `links` represents an edge from `u` to `v`. For each node, find the fewest edges you must reverse to reach it from `start`.\n\nReturn the counts in order from node 0 to node `node_count - 1`. Count reversals independently for each destination. Use -1 for any node you cannot reach even after reversing edges.",
   "constraints": [
-    "1 <= node_count <= 100000",
-    "0 <= len(links) <= 200000",
-    "Each link is [u, v] with 0 <= u, v < node_count and u != v.",
-    "0 <= start < node_count",
+    "1 ≤ node_count ≤ 100,000",
+    "0 ≤ len(links) ≤ 200,000",
+    "Each link is [u, v] with 0 ≤ u, v < node_count and u != v.",
+    "0 ≤ start < node_count",
     "Multiple links between the same ordered pair may appear."
   ],
   "examples": [
     {
       "input": "node_count=5, links=[[0,1],[2,1],[2,3],[4,3]], start=0",
       "output": "[0, 0, 1, 1, 2]",
-      "explanation": "To reach service 2, follow the link from 2 to 1 in reverse. To reach service 4, also follow the link from 4 to 3 in reverse."
+      "explanation": "To reach node 2, reverse the edge from 2 to 1. To reach node 4, also reverse the edge from 4 to 3."
     },
     {
       "input": "node_count=3, links=[[1, 0], [2, 1]], start=0",
@@ -132,9 +132,9 @@
     ]
   },
   "hints": [
-    "Think of each directed link as offering two traversal choices with different costs.",
-    "Because every move cost is either zero or one, a full priority queue is more than you need.",
-    "Track the best reversal count per node and process zero-cost moves before cost-one moves."
+    "How much does it cost to follow an edge in each direction?",
+    "You only need to distinguish moves of cost zero and one.",
+    "Use a deque to process a free move before a move that requires a reversal."
   ],
   "followups": [
     "How would the solution change if reversing different links had different positive costs?",

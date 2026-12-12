@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import { mkdtemp } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { launchFullDesignWorkspace as launch } from './desktop';
+import { launchFullDesignWorkspace as launch, waitForExampleCatalog } from './desktop';
 import { controlledCoach, openCoach } from './chat-fixture';
 import { reviewJSON } from '../grading-fixture';
 import { gateIpc } from './ipc-gate';
@@ -67,7 +67,7 @@ test('coding AI review captures one draft, preserves new edits and unsent text, 
     await app.close();
     app = await launch(data);
     page = await app.firstWindow();
-    await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
+    await waitForExampleCatalog(page);
     await expect(page.getByRole('heading', { name: 'AI practice review' })).toBeVisible();
     expect((await page.evaluate(() => window.interview.snapshot())).sessions[0]!.code).toBe(
       '# New candidate edit during AI review.',
@@ -223,7 +223,7 @@ test('native window close cancels AI review and retains the draft for restart', 
     await app.close();
     app = await launch(data);
     page = await app.firstWindow();
-    await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
+    await waitForExampleCatalog(page);
     const after = await page.evaluate(() => window.interview.snapshot());
     expect(after.sessions[0]!.code).toBe('# Saved candidate work before close.');
     expect(after.sessions[0]!.chat.some((item) => item.text === 'AI review stopped.')).toBe(true);

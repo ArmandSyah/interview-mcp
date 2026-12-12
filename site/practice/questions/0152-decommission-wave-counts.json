@@ -9,10 +9,10 @@
     "tree-height",
     "postorder-aggregation"
   ],
-  "description": "`level_order` describes a service tree. Its first entry gives the root.\n\nFor each present node in breadth-first order, the next two entries give its left and right children, when available. A `None` entry represents an absent child and consumes no further entries.\n\nIn each wave, remove every node that has no children at the start of that wave.\n\nReturn the number of nodes removed in each wave, starting with the first wave. Node values do not affect removal. If the list is empty or begins with `None`, return `[]`.",
+  "description": "Remove all leaves of a binary tree at the same time and repeat until the tree is empty. Return the number of nodes removed in each round.\n\nThe array `level_order` lists the root, then the left and right children of each present node in breadth-first order. Missing children appear as `None` and have no entries of their own. Return `[]` for an empty tree.",
   "constraints": [
-    "0 <= len(level_order) <= 200000",
-    "Each non-null entry is an integer in the range [-1000000000, 1000000000].",
+    "0 ≤ len(level_order) ≤ 200,000",
+    "Each non-null entry is an integer in the range [−10⁹, 10⁹].",
     "The list uses queue-style level-order encoding, not complete-array child indexes.",
     "Only the child links affect the removal wave. The nodes can have any permitted value."
   ],

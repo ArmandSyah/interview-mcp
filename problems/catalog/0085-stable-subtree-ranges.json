@@ -108,9 +108,9 @@
   ],
   "id": "0085-stable-subtree-ranges",
   "fallback_hints": [
-    "A node's stability depends on the extreme values across its whole subtree.",
-    "Let each child subtree report just its minimum value, maximum value, and stable count.",
-    "After both children are summarized, the current node has enough information to decide whether it is stable."
+    "Which two values determine whether a subtree qualifies?",
+    "What is the range of a subtree with one node?",
+    "Combine the minimum and maximum from each child with the current node’s value."
   ],
   "tags": [
     "tree",
@@ -144,9 +144,9 @@
   ],
   "difficulty": "medium",
   "constraints": [
-    "0 <= len(values) <= 200000",
-    "Each non-missing value is an integer between -1000000000 and 1000000000.",
-    "0 <= limit <= 2000000000",
+    "0 ≤ len(values) ≤ 200,000",
+    "Each non-missing value is an integer between -10⁹ and 10⁹.",
+    "0 ≤ limit ≤ 2 × 10⁹",
     "Every present node other than the root has a present parent."
   ],
   "suboptimal_solutions": [
@@ -161,5 +161,5 @@
       "description": "A root path summary does not describe all descendants inside a node's subtree."
     }
   ],
-  "description_md": "Read the tree from `values`. Index 0 holds the root. A node at index `i` has child positions `2*i + 1` and `2*i + 2`. A position outside the array or containing `None` has no node.\n\nA node's subtree includes the node and all its descendants. A node is stable when the largest and smallest values in its subtree differ by at most `limit`.\n\nReturn the number of stable nodes. Every leaf counts. An empty tree gives `0`."
+  "description_md": "Count the nodes whose subtree has a maximum and minimum value that differ by at most `limit`. Each subtree includes its root and all descendants.\n\nThe array `values` stores the root at index 0 and the children of node `i` at `2*i + 1` and `2*i + 2`. A missing index or `None` means there is no node."
 }

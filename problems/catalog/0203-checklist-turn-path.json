@@ -103,6 +103,16 @@
           2
         ],
         "expected": false
+      },
+      {
+        "input": [
+          [
+            "A"
+          ],
+          "a",
+          0
+        ],
+        "expected": false
       }
     ]
   },
@@ -127,7 +137,7 @@
     "What if each cell had a cost and the path also had a total budget?",
     "How would you count all valid paths instead of only checking existence?"
   ],
-  "title": "Find a Word with a Limited Number of Turns",
+  "title": "Word Search with Limited Turns",
   "starter_code": {
     "python": "def exists_checklist_turn_path(board: list[str], target: str, max_turns: int) -> bool:\n    \"exists_checklist_turn_path(['LEAF', 'DUST', 'MORN'], 'LEUSR', 3) returns True.\"\n    pass\n"
   },
@@ -139,13 +149,18 @@
     },
     {
       "input": "board=[\"A\"], target=\"A\", max_turns=0",
-      "output": "true",
+      "output": "True",
       "explanation": "The single A matches the entire word. No move or turn is needed."
     },
     {
       "input": "board=[\"AB\", \"CD\"], target=\"\", max_turns=0",
-      "output": "true",
+      "output": "True",
       "explanation": "An empty word needs no cells or turns. It matches before the first move."
+    },
+    {
+      "input": "board=[\"A\"], target=\"a\", max_turns=0",
+      "output": "False",
+      "explanation": "The only cell contains uppercase A. The target requires lowercase a."
     }
   ],
   "pattern_tags": [
@@ -155,11 +170,11 @@
   ],
   "difficulty": "medium",
   "constraints": [
-    "0 <= len(board) <= 6",
-    "If board is non-empty, all rows have the same length and 0 <= len(board[0]) <= 6.",
-    "0 <= len(target) <= number of cells on the board",
-    "0 <= max_turns <= len(target)",
-    "Board and target characters are visible ASCII letters."
+    "0 ≤ len(board) ≤ 6",
+    "If board is non-empty, all rows have the same length and 0 ≤ len(board[0]) ≤ 6.",
+    "0 ≤ len(target) ≤ number of cells on the board",
+    "0 ≤ max_turns ≤ len(target)",
+    "The board and target contain only English letters, uppercase or lowercase."
   ],
   "suboptimal_solutions": [
     {
@@ -168,5 +183,5 @@
       "description": "Finds many paths that could have been rejected as soon as they exceeded the turn budget."
     }
   ],
-  "description_md": "Read `board` as rows of letters, one string per row. Start at any cell and visit adjacent cells up, down, left, or right without reusing a cell. The visited letters must spell `target` in order.\n\nA change of direction between successive moves counts as one turn. The first move counts as zero turns. Return `True` if a path uses at most `max_turns` turns, otherwise `False`.\n\nAn empty target always gives `True`."
+  "description_md": "Return `True` if a path on the grid `board` spells `target` with at most `max_turns` changes of direction. Otherwise, return `False`. Uppercase and lowercase letters differ.\n\nStart at any cell. Move one cell up, down, left, or right at a time. You cannot visit a cell twice. The first move sets the direction. Each later change of direction counts as one turn. An empty word matches even on an empty board."
 }

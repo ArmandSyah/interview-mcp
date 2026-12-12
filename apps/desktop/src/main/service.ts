@@ -1,4 +1,6 @@
-import { sessionKey, solutionFile, type Language } from '../shared/languages';
+import { installedRuntime } from './local-execution';
+import { pistonPackages } from '../shared/piston-runtimes';
+import { languages, sessionKey, solutionFile, type Language } from '../shared/languages';
 import { createHash, randomUUID } from 'node:crypto';
 import { z } from 'zod';
 import { defaultSettings, LocalStore } from './storage';
@@ -14,10 +16,12 @@ import type {
   ReflectionDraft,
   ReflectionInput,
 } from '../shared/practice';
+import { runCoachTurn } from '@interview-workbench/coach';
 import { runAgent, DESIGN_COACH_PROMPT, discussFailedCase } from './agent';
 import {
-  answerPrediction,
-  startPrediction,
+  passingRuns,
+  savePredictionRecord,
+  savePredictionOutcome,
   coachGuidance,
 } from '../../../../shared/coaching/harness';
 import { DISCUSS_FAILED_CASE, desktopCoachStep } from '../shared/coach';
@@ -36,7 +40,9 @@ import { gradeEvidence } from './grading';
 import type {
   AppEvent,
   ChatItem,
+  DebugRecording,
   PracticeSession,
+  RunnerInfo,
   Problem,
   Settings,
   SettingsUpdate,
@@ -66,6 +72,7 @@ export const settingsSchema = z
   .strict();
 
 type Scaffold = {
+  followups?: string[];
   attempt_id: string;
   mode: string;
   files_to_create: { relative_path: string; contents: string; sha256: string }[];
@@ -87,12 +94,12 @@ function coachTestEvidence(session: PracticeSession): string {
   try {
     const report = parseTestReport(session.result, session.attemptId, session.problem.id);
     const counts = `${report.tests_passed}/${report.tests_total} passed`;
-    if (session.resultStale !== false)
+    const step = desktopCoachStep(session);
+    if (step.kind === 'run')
       return `${counts} (draft match unconfirmed). Run tests on the current draft before diagnosing a failure.`;
     const source =
       report.execution_source === 'local_report' ? ' (local report, not server verified)' : '';
-    const summary =
-      counts + source + '\nCoaching step: ' + coachGuidance(desktopCoachStep(session));
+    const summary = counts + source + '\nCoaching step: ' + coachGuidance(step);
     const failure = report.tests.find((item) => !item.passed);
     if (!failure) return summary;
     const label = `Case ${failure.index + 1}: ${failure.error ? 'execution error' : 'wrong answer'}`;
@@ -107,6 +114,8 @@ function coachTestEvidence(session: PracticeSession): string {
   }
 }
 
+declare const __PRO_QUESTIONS__: { coding: Problem[]; design: DesignSummary[] };
+
 export class WorkbenchService {
   private apiKey = '';
   private mcpKey = '';
@@ -120,6 +129,7 @@ export class WorkbenchService {
   private readonly designs: DesignStore;
   private progress = '';
   private agent: AbortController | null = null;
+  private customRequest?: AbortController;
   private localCoachDiscovery = new AbortController();
   private agentId: string | null = null;
   private approvals = new Map<string, (allow: boolean) => void>();
@@ -244,17 +254,30 @@ export class WorkbenchService {
 
   snapshot(): Snapshot {
     const workspace = this.store.workspace(this.scope);
+    const pro =
+      typeof __PRO_QUESTIONS__ !== 'undefined' &&
+      this.connection === 'connected' &&
+      this.connectionSettings.connection === 'local'
+        ? __PRO_QUESTIONS__
+        : undefined;
     return structuredClone({
       workspaceId: this.scope,
       mode: workspace.mode,
       installedPacks: this.installedPacks,
-      designProblems: this.designProblems,
+      designProblems: pro?.design.length
+        ? [
+            ...this.designProblems.filter((q) => !pro.design.some((p) => p.id === q.id)),
+            ...pro.design,
+          ]
+        : this.designProblems,
       designSessions: workspace.designSessions,
       activeDesignSessionId: workspace.activeDesignSessionId,
       designSessionVerified: this.designVerified.has(workspace.activeDesignSessionId ?? ''),
       designStatusRevision: this.designStatusRevision,
       settings: this.settings(),
-      problems: this.problems,
+      problems: pro?.coding.length
+        ? [...this.problems.filter((q) => !pro.coding.some((p) => p.id === q.id)), ...pro.coding]
+        : this.problems,
       sessions: workspace.sessions,
       activeProblemId: workspace.activeProblemId,
       welcomeChat: workspace.chat,
@@ -263,6 +286,8 @@ export class WorkbenchService {
       error: this.error,
       busy: this.busy,
       chatId: this.agentId,
+      customRunning: !!this.customRequest,
+      customRunner: this.customRunner(),
       workspacePath: this.store.root,
     });
   }
@@ -676,6 +701,8 @@ export class WorkbenchService {
         language: selected,
         attemptId: result.attempt_id,
         code: artifact.contents,
+        starterCode: artifact.contents,
+        followups: z.array(z.string()).safeParse(result.followups).data,
         description,
         chat: [],
         result: null,
@@ -770,6 +797,18 @@ export class WorkbenchService {
       }
       // Equal memory values do not prove that an earlier disk write succeeded.
       await this.store.saveCode(this.scope, session);
+    });
+  }
+
+  async saveCustomInput(workspaceId: string, attemptId: string, input: string): Promise<void> {
+    await this.draftWrite(async () => {
+      if (workspaceId !== this.scope) throw new Error('Workspace changed. Retry the draft save.');
+      const session = this.store
+        .workspace(this.scope)
+        .sessions.find((s) => s.attemptId === attemptId);
+      if (!session) throw new Error('No saved attempt for this input.');
+      session.customInput = input;
+      await this.store.persist();
     });
   }
 
@@ -1059,6 +1098,7 @@ export class WorkbenchService {
     } else if (name !== 'get_design_brief')
       throw new Error('The design coach only has read/review tools');
     const result = await this.mcp.call(name, input, signal);
+    signal?.throwIfAborted();
     if (name === 'get_design_hint')
       session.hintDepth = Math.max(session.hintDepth, input.depth as number);
     if (name === 'evaluate_design') session.review = result as DesignReview;
@@ -1185,23 +1225,187 @@ export class WorkbenchService {
         if (session.runId !== runId || this.store.workspace(this.scope).mode !== 'coding')
           throw new Error('The test run changed. Reopen the current case.');
         const step = desktopCoachStep(session);
-        let prediction;
-        if (answer === undefined) {
-          prediction = startPrediction(step, runId);
-        } else {
-          if (step.kind !== 'predict' || !session.prediction)
-            throw new Error('Open the prediction for the current failed case first.');
-          prediction = answerPrediction(session.prediction, answer);
-        }
+        const { prediction } = await runCoachTurn({
+          step,
+          prediction: { runId, previous: session.prediction, answer },
+          signal: new AbortController().signal,
+        });
+        if (!prediction) throw new Error('Run the current draft before starting a prediction.');
+        if (prediction === session.prediction) return;
         const next = structuredClone(this.store.state);
         const target = next.workspaces[this.scope].sessions.find(
           (item) => item.attemptId === session.attemptId,
         )!;
         target.prediction = prediction;
+        if (prediction.answered && step.kind === 'predict') {
+          savePredictionRecord(
+            (target.predictionHistory ??= []),
+            prediction,
+            runId,
+            target.testedRevision,
+            step.row,
+          );
+        }
         await this.store.persist(next);
         session.prediction = prediction;
+        session.predictionHistory = target.predictionHistory;
       }),
     );
+  }
+
+  async runnerInfo(): Promise<RunnerInfo> {
+    const denied = { run: false, submit: false, custom: false };
+    const session = this.active();
+    if (!session || this.connection !== 'connected')
+      return { ...denied, message: 'Reconnect the workspace to run code.' };
+    const language = session.language ?? 'python';
+    const label = languages[language][0];
+    const local = this.connectionSettings.connection === 'local';
+    const available = {
+      run: this.mcp.tools.some((tool) => tool.name === 'run_tests'),
+      submit: this.mcp.tools.some((tool) => tool.name === 'submit_solution'),
+      custom: Boolean(this.customRunner()),
+    };
+    if (local && language === 'python' && this.mcp.hasBundledPython)
+      return { ...available, message: 'Bundled Python · Runs on this device, including offline.' };
+    if (this.offlineMode)
+      return {
+        ...denied,
+        message:
+          language === 'python'
+            ? 'Install the desktop download to run Python offline. You can still edit and save.'
+            : 'The desktop download runs Python tests offline. You can edit and save ' +
+              label +
+              ' here.',
+      };
+    if (!local && !this.mcp.usesLocalExecution) {
+      const actions = [available.run && 'tests', available.submit && 'submission'].filter(Boolean);
+      return {
+        ...available,
+        message: actions.length
+          ? 'Remote server · ' +
+            label +
+            ' code goes to the connected server for ' +
+            actions.join(' and ') +
+            '.'
+          : 'The connected server does not offer grading. Switch to a local workspace in Settings.',
+      };
+    }
+    const shared = local ? '' : ' Your account receives the test report.';
+    if (this.connectionSettings.managedSandbox)
+      return {
+        ...available,
+        message:
+          'Local Piston · Starts on demand. The first run may download ' + label + '.' + shared,
+      };
+    try {
+      if (await installedRuntime(this.connectionSettings.pistonUrl, language))
+        return {
+          ...available,
+          message:
+            'Local Piston · ' +
+            label +
+            ' ' +
+            pistonPackages[language].version +
+            ' installed.' +
+            shared,
+        };
+      return {
+        ...denied,
+        setup: true,
+        message: 'Local Piston needs ' + label + ' ' + pistonPackages[language].version + '.',
+      };
+    } catch {
+      return {
+        ...denied,
+        setup: true,
+        message: 'Local Piston unavailable. Start the sandbox to run ' + label + '.',
+      };
+    }
+  }
+
+  private customRunner(): Snapshot['customRunner'] {
+    const session = this.active();
+    if (
+      !session ||
+      this.connectionSettings.connection !== 'local' ||
+      !this.mcp.tools.some((tool) => tool.name === 'run_custom_case')
+    )
+      return undefined;
+    if ((session.language ?? 'python') === 'python' && this.mcp.hasBundledPython) return 'bundled';
+    return this.offlineMode ? undefined : 'piston';
+  }
+
+  cancelCustomCase(): void {
+    this.customRequest?.abort();
+  }
+
+  async runCustomCase(input: string, trace = false): Promise<DebugRecording | undefined> {
+    this.idle();
+    const session = this.requiredSession();
+    if (!this.customRunner())
+      throw new Error('Custom input needs a local runner for this language.');
+    if (Buffer.byteLength(input, 'utf8') > 100_000 || !Array.isArray(JSON.parse(input)))
+      throw new Error('Enter a JSON array of arguments up to 100 KB.');
+    const code = session.code;
+    const revision = (session.draftRevision ??= randomUUID());
+    const request = new AbortController();
+    this.customRequest = request;
+    this.busy = true;
+    this.error = null;
+    this.publish();
+    try {
+      const response = await this.execute(
+        'run_custom_case',
+        { input_json: input, ...(trace ? { trace: true } : {}) },
+        session,
+        code,
+        request.signal,
+      );
+      request.signal.throwIfAborted();
+      if (trace) {
+        const lines = code.split(/\r\n?|\n/).length;
+        const local = z.object({ name: z.string().max(160), value: z.string().max(320) });
+        const frame = z.object({
+          line: z.number().int().min(1).max(lines),
+          locals: z.array(local).max(12),
+        });
+        const data = z
+          .object({
+            trace: z.object({ steps: z.array(frame).max(200), truncated: z.boolean() }),
+            output: z.string(),
+            error: z.string().nullable(),
+            stderr: z.string(),
+          })
+          .safeParse(response);
+        if (!data.success) throw new Error('The runner returned an invalid recording.');
+        if (session.code !== code || session.draftRevision !== revision)
+          throw new Error('The draft changed. Debug the current draft again.');
+        const { trace: recording, ...outcome } = data.data;
+        return { ...recording, ...outcome };
+      }
+      const result = z
+        .object({
+          output: z.string(),
+          stdout: z.string(),
+          stderr: z.string(),
+          line: z.number().int().positive().nullish(),
+          error: z.string().nullable(),
+        })
+        .parse(response);
+      this.customRequest = undefined;
+      session.previousCustomRun = result.error ? session.customRun : undefined;
+      session.customRun = { code, revision, input, ...result };
+      await this.store.persist();
+      return undefined;
+    } catch (error) {
+      this.error = request.signal.aborted ? 'Custom run canceled.' : this.sanitize(error);
+      throw new Error(this.error);
+    } finally {
+      this.customRequest = undefined;
+      this.busy = false;
+      this.publish();
+    }
   }
 
   async runTests(submit: boolean): Promise<void> {
@@ -1265,11 +1469,12 @@ export class WorkbenchService {
     draftRevision = session && (session.draftRevision ??= randomUUID()),
   ): Promise<unknown> {
     const input = { ...args };
-    if (['get_problem_description', 'get_hint', 'run_tests', 'submit_solution'].includes(name)) {
+    const runsCode = ['run_tests', 'submit_solution', 'run_custom_case'].includes(name);
+    if (runsCode || name === 'get_problem_description' || name === 'get_hint') {
       if (!session) throw new Error('Choose a problem first');
       input.attempt_id = session.attemptId;
     }
-    if (['run_tests', 'submit_solution'].includes(name)) input.code = code;
+    if (runsCode) input.code = code;
     if (name === 'get_hint') {
       input.current_code = code;
       const depth = z
@@ -1286,15 +1491,18 @@ export class WorkbenchService {
       this.connectionSettings.connection === 'local' &&
       this.mcp.hasBundledPython &&
       (session?.language ?? 'python') === 'python';
-    if (this.offlineMode && ['run_tests', 'submit_solution'].includes(name) && !bundledPython)
+    if (this.offlineMode && runsCode && !bundledPython)
       throw new Error(
         (session?.language ?? 'python') === 'python'
           ? 'Install the desktop download to use the bundled Python runner offline.'
           : 'Offline grading supports Python. You can edit and save this language offline.',
       );
-    const invoke = () => this.mcp.call(name, input, signal);
+    const invoke = () => {
+      signal?.throwIfAborted();
+      return this.mcp.call(name, input, signal);
+    };
     const value =
-      ['run_tests', 'submit_solution'].includes(name) &&
+      runsCode &&
       !bundledPython &&
       (this.connectionSettings.connection === 'local' || this.mcp.usesLocalExecution) &&
       this.connectionSettings.managedSandbox
@@ -1302,20 +1510,70 @@ export class WorkbenchService {
             ? this.sandbox.withExecution(invoke, session?.language)
             : Promise.reject(new Error('The app-managed sandbox is unavailable')))
         : await invoke();
+    signal?.throwIfAborted();
     if (session && (name === 'run_tests' || name === 'submit_solution')) {
       const submission =
         name === 'submit_solution'
           ? parseSubmission(value, session.attemptId, session.problem.id)
           : null;
-      session.result = submission
+      const result = submission
         ? submission.test_run
         : parseTestReport(value, session.attemptId, session.problem.id);
+      if (session.prediction?.answered) {
+        const original = session.result?.tests.find(
+          (row) => row.index === session.prediction?.index,
+        );
+        savePredictionRecord(
+          (session.predictionHistory ??= []),
+          session.prediction,
+          session.runId,
+          session.testedRevision,
+          original,
+        );
+      }
+      const previous = passingRuns(
+        session.passingRuns,
+        session.result?.all_passed === true && !session.resultStale,
+      );
+      session.previousRun =
+        !result.all_passed && session.result
+          ? {
+              result: session.result,
+              testedCode: session.testedCode,
+              testedRevision: session.testedRevision,
+            }
+          : undefined;
+      session.result = result;
       session.testedRevision = draftRevision;
+      session.testedCode = code;
       session.runId = randomUUID();
       session.resultStale = session.code !== code || session.draftRevision !== draftRevision;
       if (!session.resultStale) delete session.examplesUpdated;
+      if (!session.resultStale && session.result.all_passed) session.passingRuns = previous + 1;
+      const step = desktopCoachStep(session);
+      if (step.kind !== 'run' && step.comparison && session.prediction && session.testedRevision) {
+        const row = session.result.tests.find((row) => row.index === step.comparison?.index);
+        if (row)
+          savePredictionOutcome(
+            (session.predictionHistory ??= []),
+            session.prediction,
+            session.runId,
+            session.testedRevision,
+            row,
+          );
+      }
       if (submission) {
         session.submitted ||= submission.completed;
+        // Preserve provider replies. Replace only the two fixed MCP and Supabase defaults.
+        const reply = submission.followup_questions;
+        if (
+          !reply ||
+          reply ===
+            '1. What is the time and space complexity of your solution, and which input size drives that cost?\n2. What edge case or changed constraint would make you reconsider this approach?' ||
+          reply ===
+            '1. What are the time and space costs of your solution?\n2. Which changed constraint would change your approach?'
+        )
+          submission.followup_questions = step.kind === 'passed' ? step.question : null;
         if (submission.followup_questions)
           this.record(session, {
             id: randomUUID(),
@@ -1324,8 +1582,11 @@ export class WorkbenchService {
             timestamp: Date.now(),
           });
       }
-      this.progress = await this.mcp.call<string>('get_progress', {});
+      const progress = await this.mcp.call<string>('get_progress', {}, signal);
+      signal?.throwIfAborted();
+      this.progress = progress;
       this.publish();
+      if (submission) return submission;
     }
     if (session && name === 'get_hint')
       session.hintDepth = Math.max(session.hintDepth, input.depth as number);
@@ -1492,27 +1753,28 @@ export class WorkbenchService {
     if (this.connection !== 'connected')
       throw new Error('Reconnect to the MCP before starting the coach');
     const design = this.store.workspace(this.scope).mode === 'design' ? this.designSession() : null;
-    const checkpoint = design
-      ? await this.designAction(() => this.captureDesign(design, 'Coach context'))
-      : null;
     const session = this.active();
     const code = session?.code;
     const revision = session && (session.draftRevision ??= randomUUID());
     const history = [...(design?.chat ?? session?.chat ?? this.store.workspace(this.scope).chat)];
     const record = (item: ChatItem) =>
       design ? this.recordDesign(design, item) : this.record(session, item);
-    record({
-      id: randomUUID(),
-      role: 'user',
-      text: text.trim(),
-      timestamp: Date.now(),
-    });
     this.busy = true;
     this.error = null;
-    this.agent = new AbortController();
+    const controller = new AbortController();
+    this.agent = controller;
     this.agentId = randomUUID();
     this.publish();
+    let checkpoint: DesignCheckpoint | null = null;
     try {
+      if (design) checkpoint = await this.captureDesign(design, 'Coach context');
+      record({
+        id: randomUUID(),
+        role: 'user',
+        text: text.trim(),
+        timestamp: Date.now(),
+      });
+      controller.signal.throwIfAborted();
       const context = design
         ? `Pinned system design question:\n${JSON.stringify(design.brief)}\nImmutable checkpoint evidence:\n${JSON.stringify(checkpoint)}\nThis is not a correctness grade. Only refer to this checkpoint, even if the live canvas changes.`
         : session
@@ -1525,7 +1787,8 @@ export class WorkbenchService {
           : new OllamaModel(settings.ollamaUrl, settings.model));
       await this.store.persist();
       if (!design && session && text === DISCUSS_FAILED_CASE) {
-        const reply = await discussFailedCase(model, context, this.agent.signal);
+        const reply = await discussFailedCase(model, context, controller.signal);
+        controller.signal.throwIfAborted();
         record({ id: randomUUID(), role: 'assistant', text: reply, timestamp: Date.now() });
         return;
       }
@@ -1549,10 +1812,19 @@ export class WorkbenchService {
               ].includes(tool.name),
         ),
         ...(design ? { prompt: DESIGN_COACH_PROMPT } : {}),
+        step: design
+          ? {
+              kind: 'design',
+              check: design.brief.title,
+              reference: design.brief.scenarios?.[0] ?? 'What should happen if a dependency fails?',
+            }
+          : session
+            ? desktopCoachStep(session)
+            : undefined,
         message: text.trim(),
         history,
         context,
-        signal: this.agent.signal,
+        signal: controller.signal,
         emit: record,
         execute: async (name, args, signal) => {
           if (name === 'start_problem') throw new Error('Open problems from the sidebar');
@@ -1564,14 +1836,16 @@ export class WorkbenchService {
         },
       });
     } catch (error) {
-      const message = this.agent.signal.aborted ? 'Coach stopped.' : this.sanitize(error);
+      const message = controller.signal.aborted ? 'Coach stopped.' : this.sanitize(error);
+      if (!controller.signal.aborted) this.error = message;
+      // A failed capture never accepted the message. Let the composer restore it.
+      if (design && !checkpoint) throw new Error(message);
       record({
         id: randomUUID(),
         role: 'system',
         text: message,
         timestamp: Date.now(),
       });
-      if (!this.agent.signal.aborted) this.error = message;
     } finally {
       this.agent = null;
       this.agentId = null;
@@ -1642,6 +1916,7 @@ export class WorkbenchService {
   async close({ save = true }: { save?: boolean } = {}): Promise<void> {
     this.localCoachDiscovery.abort();
     this.cancelChat();
+    this.cancelCustomCase();
     for (const approve of this.approvals.values()) approve(false);
     try {
       if (save) await this.prepareClose();

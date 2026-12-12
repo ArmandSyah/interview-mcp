@@ -1,6 +1,6 @@
 {
   "id": "0124-audit-cross-score",
-  "title": "Largest Cross of Open Cells",
+  "title": "Largest Cross in a Binary Grid",
   "difficulty": "Medium",
   "topics": [
     "dynamic-programming",
@@ -9,10 +9,10 @@
     "directional-counts",
     "grid"
   ],
-  "description": "Look for a cross in the rectangular `grid`. A 1 marks an open cell and a 0 marks a blocked cell. A cross has an open center and four straight arms of equal length pointing up, down, left, and right.\n\nEvery cell on each arm must be open. The score is one plus the length of one arm. An open cell alone scores 1.\n\nReturn the highest score, or `0` if the grid has no open cells.",
+  "description": "Return the largest order of a cross made entirely of ones in `grid`. A cross of order `k` has a center cell and four arms of `k - 1` cells each, extending up, down, left and right.\n\nA single one forms a cross of order `1`. If the grid has no ones, return `0`.",
   "constraints": [
-    "0 <= number of rows <= 500",
-    "0 <= number of columns <= 500",
+    "0 ≤ number of rows ≤ 500",
+    "0 ≤ number of columns ≤ 500",
     "Every row has the same number of columns.",
     "Each grid value is either 0 or 1."
   ],
@@ -20,12 +20,12 @@
     {
       "input": "grid=[[1,1,1],[1,1,1],[1,1,1]]",
       "output": "2",
-      "explanation": "The center cell has one open cell in each direction. Its score is 1 + 1 = 2."
+      "explanation": "Each of the four neighbors of the center cell is also 1. Each arm has length 1, so the cross has order 2."
     },
     {
       "input": "grid=[[1, 0], [0, 1]]",
       "output": "1",
-      "explanation": "Neither open cell has an open neighbor in all four directions. A single open center gives order one."
+      "explanation": "The two ones lie diagonally across from each other. Either one alone forms a cross of order 1."
     }
   ],
   "entrypoint": "largest_audit_cross",
@@ -110,7 +110,7 @@
   "hints": [
     "At one center, which of the four available arm lengths limits the size of the cross?",
     "Directional run lengths can be built with simple passes over rows and columns.",
-    "Blocked cells reset the run length in every direction that crosses them."
+    "Reset the run length to zero whenever you encounter a zero."
   ],
   "followups": [
     "How would you reduce memory while preserving the same result?",

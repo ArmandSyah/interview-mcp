@@ -83,9 +83,9 @@
   ],
   "id": "0119-review-bundle-ceiling",
   "fallback_hints": [
-    "Focus on the last bundle in an optimal grouping.",
-    "The last bundle can have several possible sizes, but only up to the configured limit.",
-    "Track the best cost for each prefix and combine it with the maximum duration inside the chosen final bundle."
+    "Where could the last group start?",
+    "As you extend the last group to the left, how does its maximum change?",
+    "For each possible last group, add its maximum to the minimum cost of grouping the preceding entries."
   ],
   "tags": [
     "dynamic-programming",
@@ -96,7 +96,7 @@
     "How would you recover the actual grouping, not just its cost?",
     "What optimizations would matter if max_bundle_size were as large as len(durations)?"
   ],
-  "title": "Minimum Sum of Batch Maximums",
+  "title": "Minimum Sum of Group Maximums",
   "starter_code": {
     "python": "def min_bundle_review_cost(durations: list[int], max_bundle_size: int) -> int:\n    'min_bundle_review_cost([2, 100, 2, 2], 2) returns 102.'\n    pass\n"
   },
@@ -109,12 +109,12 @@
     {
       "input": "durations=[3,1,4], max_bundle_size=1",
       "output": "8",
-      "explanation": "Each group contains one task. The costs sum to 3 + 1 + 4 = 8."
+      "explanation": "Each group contains one number. The costs sum to 3 + 1 + 4 = 8."
     },
     {
       "input": "durations=[9, 1, 8], max_bundle_size=5",
       "output": "9",
-      "explanation": "All three entries fit in one batch. Its maximum is 9, which a split cannot reduce."
+      "explanation": "All three entries fit in one group. Its maximum is 9, which a split cannot reduce."
     }
   ],
   "pattern_tags": [
@@ -124,10 +124,10 @@
   ],
   "difficulty": "medium",
   "constraints": [
-    "1 <= len(durations) <= 1000",
-    "1 <= max_bundle_size <= 50",
-    "1 <= durations[i] <= 100000",
-    "Bundles must be non-empty, contiguous, and cover every task exactly once."
+    "1 ≤ len(durations) ≤ 1,000",
+    "1 ≤ max_bundle_size ≤ 50",
+    "1 ≤ durations[i] ≤ 100,000",
+    "Each group must contain consecutive entries. Each entry belongs to exactly one group."
   ],
   "suboptimal_solutions": [
     {
@@ -141,5 +141,5 @@
       "description": "Fast but can place boundaries poorly around large durations."
     }
   ],
-  "description_md": "`durations` lists the task lengths in order. Divide it into batches of consecutive tasks.\n\nEach batch must contain between 1 and `max_bundle_size` tasks. Use every task exactly once and keep their order.\n\nA batch costs as much as its longest task. Return the smallest sum of the batch costs. If each batch can contain only one task, the total cost is the sum of all durations."
+  "description_md": "Partition `durations` into contiguous groups of one to `max_bundle_size` elements. Return the smallest possible sum of the largest element in each group."
 }

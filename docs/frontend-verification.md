@@ -39,8 +39,13 @@ The output is in `apps/desktop/test-results-evidence`.
 The HTML test report is in `apps/desktop/playwright-evidence-report`.
 These directories are ignored by Git. Review captures before distribution.
 The normal `npm run test:desktop` command keeps its existing test behavior.
-The `Frontend visual evidence` workflow runs these recordings on Linux and Windows.
-It retains screenshots, GIFs, manifests, traces, and reports for 14 days.
+The `Frontend visual evidence` workflow records each session on Linux, Windows and macOS.
+Each platform runs two groups in separate queues. The groups record full sessions at the original speed.
+Download both `frontend-evidence-<OS>-1` and `frontend-evidence-<OS>-2`. Extract each archive into a separate directory.
+GitHub stores screenshots, GIFs, manifests, traces, and reports for 14 days.
+Open `playwright-evidence-report/index.html` for the test results and attached Electron traces.
+Run `node scripts/verify-visual-evidence.mjs /path/to/test-results-evidence` from `apps/desktop` to check a downloaded recording.
+After a failure, the diagnostic archive includes the raw frames and any incomplete traces.
 These walkthroughs use temporary local data and require no account credentials.
 
 ## Coverage inventory

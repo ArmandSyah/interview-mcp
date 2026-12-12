@@ -9,10 +9,10 @@
     "palindrome-partitioning",
     "memoization"
   ],
-  "description": "Cut `label` into exactly `groups` pieces. Keep all characters in their original order, with at least one character in each piece. Each piece must read the same forward and backward. Count two splits separately when they place a cut at different positions.\n\nReturn the number of qualifying splits. Return 0 when none qualify, including when there are more groups than characters.",
+  "description": "Return the number of ways to split `label` into exactly `groups` nonempty substrings that each read the same forward and backward. Two splits differ if at least one cut occurs at a different position.",
   "constraints": [
-    "1 <= len(label) <= 24",
-    "1 <= groups <= len(label) + 1",
+    "1 ≤ len(label) ≤ 24",
+    "1 ≤ groups ≤ len(label) + 1",
     "`label` contains only lowercase English letters.",
     "The answer fits in a signed 64-bit integer."
   ],

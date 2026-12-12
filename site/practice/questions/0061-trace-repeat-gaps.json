@@ -1,6 +1,6 @@
 {
   "id": "0061-trace-repeat-gaps",
-  "title": "Sum the Distances Between Equal IDs",
+  "title": "Sum of Distances Between Equal Values",
   "difficulty": "Medium",
   "topics": [
     "array",
@@ -8,10 +8,10 @@
     "frequency-accumulation",
     "index-sum"
   ],
-  "description": "`ids` contains trace IDs in time order. Two positions `i < j` with the same ID contribute a gap of `j - i`.\n\nReturn the sum of the gaps for all such pairs. Count every pair, including pairs with another matching ID between them. If no ID repeats, return `0`.",
+  "description": "Return the sum of `j - i` over all pairs of indices `i < j` for which `ids[i] == ids[j]`.",
   "constraints": [
-    "0 <= len(ids) <= 200000",
-    "-1000000000 <= ids[i] <= 1000000000",
+    "0 ≤ len(ids) ≤ 200,000",
+    "-10⁹ ≤ ids[i] ≤ 10⁹",
     "The answer fits in a signed 64-bit integer.",
     "Pairs are based on positions, so duplicate values at different indices are distinct occurrences."
   ],
@@ -93,9 +93,9 @@
     ]
   },
   "hints": [
-    "Repeated IDs do not interact with other IDs, so group the accounting by value.",
-    "When a new occurrence appears, only its distances to earlier occurrences of the same ID are newly added.",
-    "Keep both an occurrence count and a sum of earlier indices for each ID."
+    "Which earlier values pair with the current entry?",
+    "If a value has appeared three times, how many new distances do you add?",
+    "Keep the count and the sum of earlier indices for each value."
   ],
   "followups": [
     "How would the answer change if gaps were measured by timestamps rather than positions?",

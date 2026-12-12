@@ -1,0 +1,104 @@
+name: Cloudflare Pages staging
+
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish this build to the review branch of the staging project
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages-staging
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: site
+    env:
+      WRANGLER_SEND_METRICS: 'false'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: |
+            site/package-lock.json
+            site/staging/package-lock.json
+      - run: npm ci && npm ci --prefix staging --ignore-scripts
+      - run: npm test
+      - name: Build with public staging settings only
+        env:
+          IWB_STAGING_CONFIG: ${{ vars.IWB_STAGING_CONFIG }}
+        run: npm run build:staging
+      - name: Compile the Pages Function
+        run: staging/node_modules/.bin/wrangler pages functions build --outdir .wrangler/compiled --build-output-directory dist-staging
+      - run: npx playwright install --with-deps chromium
+      - name: Check the Pages runtime, sign-in redirect and private routes
+        run: |
+          staging/node_modules/.bin/wrangler pages dev dist-staging --ip 127.0.0.1 --port 4389 --local-protocol https --binding WORKBENCH_ORIGIN=https://127.0.0.1:4389 > /tmp/pages-local.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          curl -kfsS --retry 8 --retry-delay 1 --retry-connrefused https://127.0.0.1:4389/config.json > /dev/null || { tail -50 /tmp/pages-local.log; exit 1; }
+          node test/pages-runtime.mjs
+      - name: Check links, saved work, and runner consent
+        run: |
+          python3 -m http.server 4173 --bind 127.0.0.1 --directory dist-staging > /tmp/staging-http.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid"' EXIT
+          curl -fsS --retry 5 --retry-connrefused http://127.0.0.1:4173/ > /dev/null
+          node test/work-transfer-browser.mjs dist-staging
+          node test/full-app-browser.mjs
+          node test/runner-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: inputs.publish
+        with:
+          name: verified-staging
+          path: site/dist-staging
+          retention-days: 1
+          if-no-files-found: error
+
+  publish:
+    needs: verify
+    if: inputs.publish && github.ref == 'refs/heads/main'
+    environment: workbench-staging
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: site
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/download-artifact@v4
+        with:
+          name: verified-staging
+          path: site/dist-staging
+      - run: npm ci --prefix staging --ignore-scripts
+      - name: Deploy the verified assets and the reviewed function to staging
+        env:
+          WRANGLER_SEND_METRICS: 'false'
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_STAGING_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_STAGING_API_TOKEN }}
+        run: node staging/deploy.mjs
+      - name: Compare the review site with the verified build
+        run: |
+          # The review alias can still point to the previous build just after upload.
+          if node staging/smoke.mjs; then exit 0; fi
+          sleep 10
+          node staging/smoke.mjs

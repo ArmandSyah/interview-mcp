@@ -177,9 +177,9 @@
   ],
   "id": "0296-nested-counter-replay",
   "fallback_hints": [
-    "Separate what is currently visible from what has been permanently committed.",
-    "When a transaction opens, which counter value would you need to restore if it rolls back?",
-    "A commit keeps the visible changes. A rollback undoes changes in the current frame. Check the peak after additions and rollbacks."
+    "Which value do you need to remember for each open transaction?",
+    "If you commit an inner transaction, which value must an outer rollback restore?",
+    "Use a stack of saved values. Both commit and rollback remove the top value, but only rollback restores it. Track the highest counter value separately."
   ],
   "tags": [
     "stack",
@@ -214,10 +214,10 @@
   ],
   "difficulty": "medium",
   "constraints": [
-    "0 <= len(operations) = len(values) <= 200000",
+    "0 ≤ len(operations) = len(values) ≤ 200,000",
     "operations[i] is one of begin, add, commit, or rollback",
-    "The operation sequence is valid: every close matches an open transaction and no transaction remains open at the end",
-    "-1000000000 <= values[i] <= 1000000000, and totals fit in a signed 64-bit integer"
+    "Each commit or rollback closes an open transaction. All transactions close before the sequence ends.",
+    "-10⁹ ≤ values[i] ≤ 10⁹, and totals fit in a signed 64-bit integer"
   ],
   "suboptimal_solutions": [
     {
@@ -226,5 +226,5 @@
       "description": "Summing the whole stack after each operation repeats work already represented by a running visible total."
     }
   ],
-  "description_md": "Before any operation, the counter is zero. Read `operations` in order. An `add` at index `i` adds `values[i]` to the visible counter.\n\nOther operations ignore that value. A `begin` opens a transaction and saves the current counter. Transactions can nest.\n\nA `commit` closes the innermost transaction and keeps the current counter. A `rollback` closes it and restores its saved counter, including undoing any nested commits.\n\nAdds outside transactions affect the committed counter directly. Every transaction closes before the sequence ends.\n\nReturn `[final_committed_total, maximum_visible_total]`, including the initial 0 when finding the maximum."
+  "description_md": "Start a counter at zero and process `operations` in order. At index `i`, `add` changes the counter by `values[i]`, whether or not a transaction is open. Other operations ignore `values[i]`.\n\nA `begin` saves the counter and opens a transaction. A `commit` closes the innermost transaction and keeps the current value. A `rollback` closes it and restores its saved value, undoing even the changes committed inside that transaction.\n\nReturn `[final_committed_total, maximum_visible_total]`. The maximum includes the initial zero and any values you later roll back."
 }

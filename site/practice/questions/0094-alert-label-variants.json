@@ -1,6 +1,6 @@
 {
   "id": "0094-alert-label-variants",
-  "title": "Uppercase and Lowercase Label Variants",
+  "title": "Letter Case Permutations",
   "difficulty": "Medium",
   "topics": [
     "backtracking",
@@ -9,9 +9,9 @@
     "case-toggle",
     "lexicographic-output"
   ],
-  "description": "Work with a label made of lowercase English letters and digits. The input string is `label`. For each letter, choose uppercase or lowercase independently. Keep every digit in place.\n\nReturn a sorted list of all distinct results, using Python string order. A label with no letters has one result, the original label. This includes the empty string.",
+  "description": "Return all distinct strings you can form by choosing uppercase or lowercase independently for each letter of `label`. Keep digits unchanged.\n\nSort the results in lexicographic order, with uppercase letters before lowercase letters. If there are no letters, return a list containing the original string.",
   "constraints": [
-    "0 <= len(label) <= 12",
+    "0 ≤ len(label) ≤ 12",
     "label contains only lowercase English letters and digits.",
     "Return every distinct variant exactly once.",
     "The returned list must be sorted lexicographically."
@@ -92,7 +92,7 @@
   "hints": [
     "Each digit has one possible contribution, while each letter has two.",
     "Build the answer one character position at a time.",
-    "The output order matters, so make the traversal order or final ordering deterministic."
+    "Try the uppercase letter before the lowercase letter at each position. In what order do the strings appear?"
   ],
   "followups": [
     "How would the output size change if labels could include uppercase letters too?",

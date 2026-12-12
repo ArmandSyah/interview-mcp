@@ -139,9 +139,9 @@
   ],
   "id": "0266-balanced-replay-cuts",
   "fallback_hints": [
-    "Moving a cut by one position changes the side counts of only one event code.",
-    "Consider tracking how many codes violate the balance rule instead of comparing two complete maps.",
-    "Remove the moving code's old validity contribution, change its left count, then add its new contribution."
+    "When you move the split one position to the right, which value changes sides?",
+    "Count how many values have frequencies that differ by more than one.",
+    "Compare the frequencies of the value that changed sides before and after the move. Does it now meet the rule?"
   ],
   "tags": [
     "arrays",
@@ -153,7 +153,7 @@
     "Can the same method report only the earliest balanced cut without storing all answers?",
     "How would updates to an event code after construction affect the data structure choice?"
   ],
-  "title": "Find Cuts That Nearly Balance Every Code Count",
+  "title": "Split an Array into Two Parts with Nearly Equal Frequencies",
   "starter_code": {
     "python": "def balanced_replay_cuts(events: list[int]) -> list[int]:\n    'balanced_replay_cuts([1, 2, 2, 1, 2, 1]) returns [2, 3, 4].'\n    pass\n"
   },
@@ -176,10 +176,9 @@
   ],
   "difficulty": "medium",
   "constraints": [
-    "0 <= len(events) <= 200000",
-    "Each event code is an integer between -1000000000 and 1000000000.",
-    "A candidate cut c must satisfy 1 <= c < len(events).",
-    "A code absent from one side has count zero on that side."
+    "0 ≤ len(events) ≤ 200,000",
+    "Each event code is an integer between -10⁹ and 10⁹.",
+    "A candidate cut c must satisfy 1 ≤ c < len(events)."
   ],
   "suboptimal_solutions": [
     {
@@ -188,5 +187,5 @@
       "description": "Rechecks labels whose counts did not change when the cut moved."
     }
   ],
-  "description_md": "Make a cut at index `c` in `events`, leaving at least one event on each side. The first part contains entries before `c`. The second starts at `c`.\n\nFor each event code, compare its counts in the two parts, using zero for an absent code.\n\nReturn all cut indices where every code's counts differ by at most one. Return the indices in increasing order. If fewer than two entries exist or no cut qualifies, return `[]`."
+  "description_md": "A split at index `c` divides `events` into two nonempty parts, one before `c` and the other starting at `c`.\n\nReturn all split indices where each value’s frequencies in the two parts differ by at most one. List the indices in increasing order."
 }

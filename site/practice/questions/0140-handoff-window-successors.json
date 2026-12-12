@@ -1,6 +1,6 @@
 {
   "id": "0140-handoff-window-successors",
-  "title": "Find the Next Window for Each End Time",
+  "title": "Find the Next Interval",
   "difficulty": "Medium",
   "topics": [
     "intervals",
@@ -8,10 +8,10 @@
     "sorting",
     "successor-query"
   ],
-  "description": "A handoff window `[start, end]` in `windows` starts at `start`. It is no longer active at `end`.\n\nFor each window, find the earliest start time at or after its end. Among windows with that start time, choose the smallest original index. A window with equal endpoints can qualify as its own successor.\n\nReturn the zero-based successor indices in input order. Use -1 for a window without a successor.",
+  "description": "For each interval `[start, end]` in `windows`, find the interval with the smallest start time greater than or equal to `end`. Break ties by choosing the smallest original index. A zero-length interval can be its own successor.\n\nReturn the zero-based indices in input order, using `-1` for each interval without a successor.",
   "constraints": [
-    "0 <= len(windows) <= 100000",
-    "Each window is [start, end] with -1000000000 <= start <= end <= 1000000000.",
+    "0 ≤ len(windows) ≤ 100,000",
+    "Each window is [start, end] with -10⁹ ≤ start ≤ end ≤ 10⁹.",
     "Windows are not necessarily sorted.",
     "A zero-length window may select itself if its own start is the earliest valid successor."
   ],
@@ -149,8 +149,8 @@
     ]
   },
   "hints": [
-    "The successor depends only on start times, not on the full interval shape.",
-    "Keep original indices attached when sorting starts.",
+    "For a window ending at `end`, which start times qualify?",
+    "Sort the pairs `(start, original_index)` so that equal start times appear in index order.",
     "A lower-bound search on the current end time gives the earliest valid start."
   ],
   "followups": [

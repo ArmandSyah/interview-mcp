@@ -1,6 +1,6 @@
 {
   "id": "0117-alert-run-compactor",
-  "title": "Remove Consecutive Alerts at Their Count Limit",
+  "title": "Remove Consecutive Duplicates by Count",
   "difficulty": "Medium",
   "topics": [
     "stack",
@@ -9,11 +9,11 @@
     "run-length-stack",
     "chain-reaction-removal"
   ],
-  "description": "Start with an empty list of alerts. Append the codes from `events` one at a time, in order. After each append, count the consecutive copies of that code at the end of the list.\n\nIf the count reaches `limits[code]`, remove those copies immediately. The next event may then join earlier copies of its code. Return the remaining codes in order, or `[]` if none remain.",
+  "description": "Read the codes in `events` from left to right. Whenever the last `limits[code]` entries are all equal to `code`, remove them before you read the next entry.\n\nReturn the remaining codes in order. After a removal, a later code can join a run that started earlier.",
   "constraints": [
-    "0 <= len(events) <= 200000",
+    "0 ≤ len(events) ≤ 200,000",
     "Every event code in events appears as a key in limits.",
-    "2 <= limits[code] <= 100000 for every provided code.",
+    "2 ≤ limits[code] ≤ 100,000 for every provided code.",
     "Event codes are non-empty ASCII strings of length at most 16.",
     "Return the remaining codes in their final order."
   ],
@@ -31,7 +31,7 @@
     {
       "input": "events=[\"a\", \"a\", \"b\", \"b\", \"a\"], limits={\"a\": 3, \"b\": 2}",
       "output": "[]",
-      "explanation": "First remove both b alerts. The remaining three a alerts become consecutive and also disappear."
+      "explanation": "First remove both b codes. The remaining three a codes become consecutive and also disappear."
     }
   ],
   "entrypoint": "compact_alert_runs",

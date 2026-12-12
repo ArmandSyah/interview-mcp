@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { createServer, type Server } from 'node:http';
 import type { Snapshot } from '../../src/shared/types';
 import deliveryHolds from '../../../../problems/examples/0015-delivery-hold-clusters.json' with { type: 'json' };
-import { launchFullDesignWorkspace as launch } from './desktop';
+import { launchFullDesignWorkspace as launch, waitForExampleCatalog } from './desktop';
 
 async function pasteCode(page: Page, text: string): Promise<void> {
   const editor = page.locator('.monaco-editor textarea');
@@ -29,7 +29,7 @@ test('the welcome action opens the matching question before the editor', async (
   const app = await launch(await mkdtemp(join(tmpdir(), 'interview-first-practice-')));
   try {
     const page = await app.firstWindow();
-    await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
+    await waitForExampleCatalog(page);
     const welcome = page.locator('.welcome');
     const title = await welcome.getByRole('heading', { level: 2 }).innerText();
     await welcome.getByRole('button', { name: 'Read practice problem' }).click();
@@ -49,7 +49,7 @@ test('real desktop: browse, edit, hints, save/reopen, and a model-to-MCP tool lo
     let page = await app.firstWindow();
     const consoleErrors: string[] = [];
     page.on('pageerror', (error) => consoleErrors.push(error.message));
-    await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
+    await waitForExampleCatalog(page);
     await expect(page.getByRole('heading', { name: /Your next interview/ })).toBeVisible();
     expect(
       await page.evaluate(() => ({
@@ -157,7 +157,7 @@ test('real desktop: browse, edit, hints, save/reopen, and a model-to-MCP tool lo
     await app.close();
     app = await launch(data);
     page = await app.firstWindow();
-    await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
+    await waitForExampleCatalog(page);
     const restored = await page.evaluate(() => window.interview.snapshot());
     expect(restored.activeProblemId).toBe('0015-delivery-hold-clusters');
     expect(restored.sessions[0].code).toContain('# immediate close saved');
@@ -181,7 +181,7 @@ test('offline design canvas: components, notes, immutable reviews, history and f
     page.on('request', (request) => {
       if (/^https?:/.test(request.url())) external.push(request.url());
     });
-    await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
+    await waitForExampleCatalog(page);
     await page.getByRole('button', { name: 'System design', exact: true }).click();
     await expect(page.getByText(/^MCP connected · \d+ system design questions$/)).toBeVisible();
     await page
@@ -215,15 +215,19 @@ test('offline design canvas: components, notes, immutable reviews, history and f
     await page.getByRole('button', { name: 'Checkpoint', exact: true }).click();
     await page.getByRole('button', { name: 'Review', exact: true }).click();
     await expect(
-      page.getByRole('heading', { name: 'Discussion coverage', exact: true }),
+      page.getByRole('heading', { name: 'Checkpoint notes', exact: true }),
     ).toBeVisible();
     await expect(
-      page.getByText('A reflection checklist, not a correctness score or hiring grade.'),
+      page.getByText(
+        'Compare your notes and diagram with each question. This review gives no score.',
+      ),
     ).toBeVisible();
     const state = await page.evaluate(() => window.interview.snapshot());
     expect(state.settings.provider).toBe('disabled');
     const reviewed = state.designSessions[0].review!;
-    expect(reviewed.items[0].status).toBe('discussed');
+    expect(reviewed.items[0].status).toBe('notes_saved');
+    await expect(page.getByText('Notes saved', { exact: true })).toHaveCount(2);
+    await expect(page.getByText('No notes', { exact: true })).toHaveCount(4);
     await expect(page.getByRole('button', { name: 'Finish practice', exact: true })).toBeEnabled();
     // Non-evidence changes must not make an immutable review stale.
     await page.getByLabel('Practice mode').selectOption('mock');
@@ -296,7 +300,7 @@ test('practice queue: coding/design recall, final-close draft save, self-rating,
   let app = await launch(data);
   try {
     let page = await app.firstWindow();
-    await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
+    await waitForExampleCatalog(page);
     await page.getByRole('button', { name: /Merge Nearby Delivery Holds/ }).click();
     await expect(page.getByTestId('code-editor')).toBeVisible();
     await expect
@@ -320,7 +324,7 @@ test('practice queue: coding/design recall, final-close draft save, self-rating,
     await app.close();
     app = await launch(data);
     page = await app.firstWindow();
-    await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
+    await waitForExampleCatalog(page);
     await page.getByRole('button', { name: 'Practice queue', exact: true }).click();
     dialog = page.getByRole('dialog', { name: 'Practice queue', exact: true });
     await dialog.getByRole('button', { name: 'Recall & reflect', exact: true }).click();
@@ -386,7 +390,7 @@ test('sandbox onboarding stays optional and refuses a remote Docker context', as
   const app = await launch(await mkdtemp(join(tmpdir(), 'interview-sandbox-ui-')));
   try {
     const page = await app.firstWindow();
-    await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
+    await waitForExampleCatalog(page);
     expect(await page.evaluate(() => window.interview.sandboxInfo())).toMatchObject({
       phase: 'unchecked',
       managed: false,
@@ -422,7 +426,8 @@ test('sandbox onboarding stays optional and refuses a remote Docker context', as
   }
 });
 
-test('desktop run/submit against a real local Piston sandbox', async ({}, testInfo) => {
+const runAndSubmit = 'desktop run/submit against a real local Piston sandbox';
+test(runAndSubmit, { tag: '@piston' }, async ({}, testInfo) => {
   test.skip(
     process.env.INTERVIEW_DESKTOP_TEST_PISTON !== '1',
     'Real Docker/Piston execution is enabled in desktop CI',
@@ -430,7 +435,7 @@ test('desktop run/submit against a real local Piston sandbox', async ({}, testIn
   const app = await launch(await mkdtemp(join(tmpdir(), 'interview-desktop-piston-')));
   const page = await app.firstWindow();
   try {
-    await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
+    await waitForExampleCatalog(page);
     await page.getByRole('button', { name: /Merge Nearby Delivery Holds/ }).click();
     await pasteCode(page, 'def merge_delivery_holds(holds, grace_days): return []');
     await page.getByRole('button', { name: 'Run tests', exact: true }).click();

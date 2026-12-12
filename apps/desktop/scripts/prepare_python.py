@@ -48,9 +48,21 @@ def prepare(root: Path) -> None:
                     name = item.filename.removeprefix("lib/python3.12/")
                     library.writestr(name, source.read(item))
     shutil.copyfile(root / "apps/desktop/licenses/cpython-3.12.12.txt", dest / "CPython-LICENSE")
-    wasm = distribution("wasmtime")
-    license_path = next(p for p in wasm.files or () if p.parts[-2:] == ("licenses", "LICENSE"))
-    shutil.copyfile(wasm.locate_file(license_path), dest / "Wasmtime-LICENSE")
+    for package in (
+        "wasmtime",
+        "tree-sitter",
+        "tree-sitter-cpp",
+        "tree-sitter-c-sharp",
+        "tree-sitter-go",
+        "tree-sitter-java",
+        "tree-sitter-javascript",
+        "tree-sitter-rust",
+        "tree-sitter-typescript",
+    ):
+        dependency = distribution(package)
+        license_path = next(p for p in dependency.files or () if p.name == "LICENSE")
+        label = "Wasmtime" if package == "wasmtime" else package
+        shutil.copyfile(dependency.locate_file(license_path), dest / f"{label}-LICENSE")
 
 
 if __name__ == "__main__":

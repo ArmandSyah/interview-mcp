@@ -16,6 +16,7 @@ export const allowedTools = new Set([
   'get_saved_question_display',
   'get_hint',
   'run_tests',
+  'run_custom_case',
   'submit_solution',
   'get_progress',
   'list_design_problems',
@@ -156,7 +157,11 @@ export class McpConnection {
         // The authenticated server supplies identity. Never decode an unverified JWT.
         this.accountIdentity = { userId: identity.user_id, issuer: identity.issuer };
       }
-      this.tools = advertised.filter((tool) => allowedTools.has(tool.name));
+      this.tools = advertised.filter(
+        (tool) =>
+          allowedTools.has(tool.name) &&
+          (settings.connection === 'local' || tool.name !== 'run_custom_case'),
+      );
       this.localExecution =
         !!this.accountIdentity &&
         ['get_local_execution_plan', 'record_local_execution'].every((name) =>

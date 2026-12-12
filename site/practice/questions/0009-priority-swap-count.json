@@ -8,9 +8,9 @@
     "partition",
     "opposing-pointers"
   ],
-  "description": "`scores` lists the priority scores in line order. A score is high if it is at least `threshold`. One swap exchanges the scores at any two positions.\n\nReturn the fewest swaps that put all high scores before all lower scores. The order within either group can change. If the line already satisfies the rule, return 0.",
+  "description": "Return the fewest swaps needed to move every score at or above `threshold` ahead of all lower scores in `scores`. You can swap any two entries without preserving their original order.",
   "constraints": [
-    "0 <= len(scores) <= 100000",
+    "0 ≤ len(scores) ≤ 100,000",
     "Scores and threshold are integers.",
     "One swap may exchange any two positions in the list."
   ],
@@ -18,7 +18,7 @@
     {
       "input": "scores=[2, 9, 1, 8, 3], threshold=5",
       "output": "1",
-      "explanation": "Swap the scores 2 and 8. The resulting line [8, 9, 1, 2, 3] starts with both high scores."
+      "explanation": "Swap 2 and 8 to get [8, 9, 1, 2, 3]. Both scores above the threshold now come first."
     },
     {
       "input": "scores=[1, 2, 3], threshold=5",
@@ -97,9 +97,9 @@
     ]
   },
   "hints": [
-    "You only care about whether a score belongs on the high side or low side.",
-    "Look for a misplaced low score near the front and a misplaced high score near the back.",
-    "One swap can fix two misplaced positions."
+    "How many positions must the high scores occupy?",
+    "Count the low scores in those positions.",
+    "How many misplaced low scores can one swap remove from that group?"
   ],
   "followups": [
     "How would the answer change if the partition had to be stable?",

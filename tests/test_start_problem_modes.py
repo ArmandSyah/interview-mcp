@@ -33,7 +33,7 @@ SAMPLE_PROBLEM: ProblemWrite = {
     "canonical_solution_md": "",
     "fallback_hints": [],
     "common_mistakes": [],
-    "follow_up_questions": [],
+    "follow_up_questions": ["What if the same price occurs twice?"],
     "suboptimal_solutions": [],
 }
 
@@ -68,6 +68,7 @@ def test_start_problem_remote_returns_artifact_without_writing(
     result = main.start_problem("0001-pair-budget-match")
 
     assert result.mode == "remote"
+    assert result.followups == SAMPLE_PROBLEM["follow_up_questions"]
     assert result.files_written == []
     assert len(result.files_to_create) == 1
 
@@ -89,7 +90,10 @@ def test_get_problem_description_uses_attempt_id(
 
     assert "# Pair Budget Match" in description
     assert "Return indices" in description
-    assert "prices=[4,9,1,8]" in description
+    assert (
+        "### Example 1\n\nInput: `prices=[4,9,1,8], budget=10`\n\n"
+        "Output: `[1, 2]`\n\nExplanation: 9 + 1 = 10."
+    ) in description
     assert "Return any valid pair." in description
 
 
@@ -101,6 +105,12 @@ def test_saved_question_requires_compatible_contract(monkeypatch: pytest.MonkeyP
     original = main.get_problem_description(started.attempt_id)
     revised = deepcopy(SAMPLE_PROBLEM)
     revised["description_md"] = "Revised public description."
+    revised["examples"][0]["explanation"] = "The prices at indices 1 and 2 sum to 10."
+    repo.upsert_problem(revised)
+    reworded = main.get_saved_question_display(started.attempt_id)
+    assert reworded is not None
+    assert "The prices at indices 1 and 2 sum to 10." in reworded.description
+    assert not reworded.examples_changed
     revised["examples"].append({"input": "prices=[], budget=0", "output": "[]", "explanation": ""})
     repo.upsert_problem(revised)
     display = main.get_saved_question_display(started.attempt_id)

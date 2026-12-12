@@ -255,9 +255,9 @@
   ],
   "id": "0319-best-translation-overlap",
   "fallback_hints": [
-    "A single aligned source-target pair uniquely determines a translation.",
-    "Let every possible point pair vote for its required translation vector.",
-    "If two shifts match the same number of points, how do you choose between their coordinates?"
+    "Which shift maps one particular source point to a given target point?",
+    "Count how many pairs of points require the same shift.",
+    "When two shifts have the same count, compare their x and y coordinates in that order."
   ],
   "tags": [
     "math",
@@ -277,7 +277,7 @@
     {
       "input": "source=[[0,0],[1,0],[0,1]], target=[[2,3],[3,3],[5,5]]",
       "output": "[2,2,3]",
-      "explanation": "Translation (2,3) aligns the first two source points with target points."
+      "explanation": "A shift of (2, 3) moves (0, 0) to (2, 3) and (1, 0) to (3, 3). The third point moves to (2, 4), which is absent from target."
     },
     {
       "input": "source=[[0, 0], [1, 0]], target=[[0, 0], [1, 0], [2, 0]]",
@@ -292,9 +292,9 @@
   ],
   "difficulty": "medium",
   "constraints": [
-    "1 <= len(source), len(target) <= 1000",
-    "len(source) * len(target) <= 1000000",
-    "-1000000000 <= x, y <= 1000000000 for every point",
+    "1 ≤ len(source), len(target) ≤ 1,000",
+    "len(source) * len(target) ≤ 10⁶",
+    "-10⁹ ≤ x, y ≤ 10⁹ for every point",
     "Points are distinct within each input set"
   ],
   "suboptimal_solutions": [
@@ -304,5 +304,5 @@
       "description": "Builds each candidate translation and independently checks all point memberships."
     }
   ],
-  "description_md": "Both `source` and `target` contain coordinate pairs `[x, y]`. Neither list repeats a point within itself. Choose one pair of integers `dx, dy` and add it to every source coordinate pair.\n\nCount the translated source points that coincide with target points. Return `[overlap, dx, dy]` for the largest count. For ties, choose the smaller `dx`, then the smaller `dy`."
+  "description_md": "Given two sets of points `source` and `target`, shift every point `[x, y]` in `source` to `[x + dx, y + dy]`. Choose integers `dx` and `dy` to maximize the number of shifted points in `target`.\n\nReturn `[overlap, dx, dy]`, where `overlap` is that maximum count. For ties, choose the smallest `dx` and then the smallest `dy`."
 }

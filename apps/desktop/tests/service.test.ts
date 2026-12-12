@@ -3,6 +3,10 @@ import { mkdtemp, readFile, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { expect, it, vi } from 'vitest';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { QuestionCatalog } from '../src/renderer/QuestionCatalog';
+import { writeExport } from '../src/main/export-file';
 import { WorkbenchService, type Vault } from '../src/main/service';
 import { LocalStore, defaultSettings } from '../src/main/storage';
 import type { McpConnection } from '../src/main/mcp';
@@ -91,6 +95,69 @@ async function fixture(
   await service.initialize(undefined, discoverCoach);
   return { service, store, mcp, events };
 }
+
+it('checks bundled Python in offline mode without contacting Piston or running a draft', async () => {
+  const { service, mcp } = await fixture();
+  const request = vi.fn();
+  try {
+    await service.setOfflineMode(true);
+    await service.startProblem(problem.id);
+    mcp.call.mockClear();
+    vi.stubGlobal('fetch', request);
+    expect(await service.runnerInfo()).toMatchObject({
+      run: false,
+      submit: false,
+      custom: false,
+      message: expect.stringContaining('Install the desktop download'),
+    });
+    Object.assign(mcp, { hasBundledPython: true });
+    expect(await service.runnerInfo()).toMatchObject({
+      run: false,
+      submit: true,
+      custom: false,
+      message: expect.stringContaining('Bundled Python'),
+    });
+    expect(request).not.toHaveBeenCalled();
+    expect(mcp.call).not.toHaveBeenCalled();
+  } finally {
+    vi.unstubAllGlobals();
+    await service.close();
+  }
+});
+
+it('distinguishes remote execution from a local run with an account report', async () => {
+  const { service, mcp } = await fixture();
+  const request = vi.fn(async () => Response.json([{ language: 'python', version: '3.12.0' }]));
+  try {
+    await service.updateSettings({
+      ...defaultSettings,
+      connection: 'remote',
+      mcpUrl: 'https://fixture.invalid/mcp',
+    });
+    await service.startProblem(problem.id);
+    mcp.call.mockClear();
+    vi.stubGlobal('fetch', request);
+    expect(await service.runnerInfo()).toMatchObject({
+      run: false,
+      submit: true,
+      custom: false,
+      message: expect.stringContaining('Remote server'),
+    });
+    expect(request).not.toHaveBeenCalled();
+    Object.assign(mcp, { usesLocalExecution: true });
+    expect(await service.runnerInfo()).toMatchObject({
+      run: false,
+      submit: true,
+      custom: false,
+      message: expect.stringMatching(/Local Piston.*account receives the test report/),
+    });
+    expect(request).toHaveBeenCalledTimes(1);
+    expect(mcp.call).not.toHaveBeenCalled();
+  } finally {
+    vi.unstubAllGlobals();
+    await service.close();
+  }
+});
 
 it('keeps the interview server connected when only the coach changes', async () => {
   const { service, store, mcp } = await fixture();
@@ -673,6 +740,11 @@ it('grounds a coach turn in one current failing case and excludes stale or forei
     expect(current).toContain('1/2 passed (local report, not server verified)');
     expect(current).toContain('Case 2: wrong answer. {"input":[9],"expected":7,"actual":3}');
     expect(current).not.toMatch(/private-log|unneeded-passing-case/);
+    const savedSession = store.workspace(store.scope()).sessions[0];
+    const testedRevision = savedSession.testedRevision;
+    savedSession.testedRevision = 'foreign-revision';
+    expect(await ask()).not.toContain('Case 2:');
+    savedSession.testedRevision = testedRevision;
 
     await service.saveCode(problem.id, '# edited after the run');
     const stale = await ask();
@@ -714,6 +786,8 @@ it('omits oversized case values and keeps runtime errors distinct from wrong ans
     report.tests[0].input = ['oversized-value'.repeat(150)];
     report.tests[0].error = 'private error detail';
     session.result = report;
+    session.runId = 'current-run';
+    session.testedRevision = session.draftRevision = 'current-revision';
     await service.chat('Help');
     const context = vi.mocked(model.complete).mock.lastCall![1].at(-1)!.text;
     expect(context).toContain('Case 1: execution error. Case values omitted for size.');
@@ -1601,6 +1675,47 @@ it.each([false, true])('agent submission requires explicit approval (allow=%s)',
   await service.close();
 });
 
+it.each([false, true])(
+  'replays the first submission result for retries in the same turn (allow=%s)',
+  async (allow) => {
+    const submit = (id: string) => ({ id, name: 'submit_solution', args: {} });
+    const replies: { id?: string; text: string }[] = [];
+    let round = 0;
+    const model: Model = {
+      complete: async (_system, messages) => {
+        if (++round === 1) return { text: '', calls: [submit('first'), submit('duplicate')] };
+        if (round === 2) return { text: '', calls: [submit('retry')] };
+        for (const message of messages)
+          if (message.role === 'tool') replies.push({ id: message.callId, text: message.text });
+        return { text: 'Your turn.', calls: [] };
+      },
+    };
+    const { service, mcp, events } = await fixture(model, memoryVault, undefined, (event) => {
+      if (event.type === 'approval') service.approve(event.approval.id, allow);
+    });
+    try {
+      await service.startProblem(problem.id);
+      await service.updateSettings({ ...defaultSettings, provider: 'ollama' });
+      await service.chat('Submit this draft.');
+      expect(events.filter((event) => event.type === 'approval')).toHaveLength(1);
+      expect(mcp.call.mock.calls.filter(([name]) => name === 'submit_solution')).toHaveLength(
+        allow ? 1 : 0,
+      );
+      expect(replies.map(({ id }) => id)).toEqual(['first', 'duplicate', 'retry']);
+      expect(JSON.parse(replies[0].text)).toMatchObject(
+        allow ? { completed: true } : { error: 'Submission approval is necessary' },
+      );
+      expect(replies.every(({ text }) => text === replies[0].text)).toBe(true);
+
+      round = 0;
+      await service.chat('Submit my draft again.');
+      expect(events.filter((event) => event.type === 'approval')).toHaveLength(2);
+    } finally {
+      await service.close();
+    }
+  },
+);
+
 it.each(['deadline', 'cancellation'] as const)(
   'approval %s resolves once without submission and rejects a late decision',
   async (reason) => {
@@ -1875,6 +1990,76 @@ it('refreshes the saved question on local reconnect and selection without changi
   }
 });
 
+it('opens only saved Pro attempts offline after a tier change and exports the original grade', async () => {
+  const { service, store, mcp } = await fixture();
+  await service.startProblem(problem.id);
+  await service.saveCode(problem.id, '# My saved solution');
+  await service.hint();
+  await service.runTests(true);
+  await service.saveCode(problem.id, '# A later edit');
+  const original = service.snapshot().sessions[0];
+  expect(original).toMatchObject({
+    chat: expect.arrayContaining([expect.objectContaining({ text: 'One small hint' })]),
+    result: { all_passed: true },
+    submitted: true,
+    resultStale: true,
+    testedCode: '# My saved solution',
+  });
+  await service.close();
+
+  // The new installer lists these questions but has no new local copies.
+  vi.stubGlobal('__PRO_QUESTIONS__', {
+    coding: [
+      { ...problem, tier: 'pro' },
+      { ...problem, id: 'other', title: 'Other', tier: 'pro' },
+    ],
+    design: [],
+  });
+  const reopened = new WorkbenchService(
+    new LocalStore(store.root),
+    mcp as unknown as McpConnection,
+    memoryVault,
+    () => {},
+  );
+  try {
+    mcp.call.mockClear().mockImplementationOnce(async () => []);
+    await reopened.initialize(undefined, undefined, true);
+    const snapshot = reopened.snapshot();
+    expect(snapshot.settings.offlineMode).toBe(true);
+    const html = renderToStaticMarkup(
+      createElement(QuestionCatalog, {
+        snapshot,
+        busy: false,
+        error: '',
+        onClose: vi.fn(),
+        onSelect: vi.fn(),
+      }),
+    );
+    expect(html).toContain('<button>Test · Pro · Saved copy</button>');
+    expect(html).toContain('<button disabled="">Other · Pro</button>');
+    await reopened.startProblem(problem.id);
+    expect(reopened.snapshot().sessions).toEqual([original]);
+    await expect(reopened.startProblem('other')).rejects.toThrow('not in the connected catalog');
+    await expect(reopened.startProblem(problem.id, 'rust')).rejects.toThrow(
+      'not in the connected catalog',
+    );
+    mcp.call.mockImplementationOnce(async () => ({ design_checkpoints: [] }));
+    const backup = JSON.parse(await reopened.exportWorkspace());
+    expect(backup.workspace.sessions).toEqual([original]);
+    const path = join(store.root, 'export.py');
+    await writeExport(path, reopened.snapshot().sessions[0].code);
+    expect(await readFile(path, 'utf8')).toBe('# A later edit');
+    expect(mcp.call.mock.calls.map(([name]) => name)).toEqual([
+      'list_problems',
+      'get_progress',
+      'export_practice_data',
+    ]);
+  } finally {
+    vi.unstubAllGlobals();
+    await reopened.close();
+  }
+});
+
 it('keeps remote credentials and drafts separate during offline practice and restart', async () => {
   const vault: Vault = {
     available: () => true,
@@ -1987,6 +2172,56 @@ it('keeps the active connection when it cannot save the offline choice', async (
   await service.close();
 });
 
+it('compares a reordered case after a rerun and restores its original prediction history', async () => {
+  const { service, store, mcp } = await fixture();
+  try {
+    await service.startProblem(problem.id);
+    await service.runTests(false);
+    const run = service.snapshot().sessions[0].runId!;
+    const text = 'The second value is missing.';
+    await service.recordPrediction(run);
+    await service.recordPrediction(run, text);
+    const report = testReport('owned-attempt', problem.id, true);
+    const original = report.tests[0];
+    const rerun = async (tests: typeof report.tests) => {
+      mcp.call.mockResolvedValueOnce({
+        ...report,
+        tests,
+        tests_total: tests.length,
+        tests_passed: tests.filter((row) => row.passed).length,
+        all_passed: tests.every((row) => row.passed),
+      });
+      await service.runTests(false);
+      return service.snapshot().sessions[0];
+    };
+    for (const change of [{ input: [3] }, { expected: 3 }]) {
+      const changed = await rerun([{ ...original, ...change, actual: 0, passed: false }]);
+      const step = desktopCoachStep(changed);
+      expect(step.kind).toBe('offer');
+      expect(step).not.toHaveProperty('comparison');
+      expect(changed.predictionHistory?.[0].outcomes).toEqual([]);
+    }
+    const moved = await rerun([
+      { ...original, input: [3], expected: 3, actual: 0, passed: false },
+      { ...original, index: 1 },
+    ]);
+    const comparison = { index: 1, passed: true, text };
+    expect(desktopCoachStep(moved)).toMatchObject({ kind: 'offer', index: 0, comparison });
+    const reopened = new LocalStore(store.root);
+    await reopened.load();
+    const saved = reopened.workspace(reopened.scope()).sessions[0];
+    expect(saved.predictionHistory).toMatchObject([
+      { index: 0, text, outcomes: [{ runId: moved.runId, actual: '2', passed: true }] },
+    ]);
+    delete saved.prediction!.caseKey;
+    expect(desktopCoachStep(saved)).toMatchObject({ comparison });
+    delete saved.predictionHistory;
+    expect(desktopCoachStep(saved)).not.toHaveProperty('comparison');
+  } finally {
+    await service.close();
+  }
+});
+
 it('saves a prediction locally, rejects stale answers and compares the same case after another run', async () => {
   const { service, store, mcp } = await fixture();
   try {
@@ -1999,6 +2234,8 @@ it('saves a prediction locally, rejects stale answers and compares the same case
     await service.recordPrediction(runId);
     await expect(service.recordPrediction(runId, '   ')).rejects.toThrow('prediction');
     await service.recordPrediction(runId, 'The count starts at zero.');
+    await service.recordPrediction(runId, 'The count starts at zero.');
+    expect(session().predictionHistory).toHaveLength(1);
     expect(mcp.call).not.toHaveBeenCalled();
     const reopened = new LocalStore(store.root);
     await reopened.load();
@@ -2017,9 +2254,271 @@ it('saves a prediction locally, rejects stale answers and compares the same case
       kind: 'passed',
       comparison: { index: 0, text: 'The count starts at zero.', passed: true },
     });
+    expect(session().predictionHistory).toMatchObject([
+      {
+        runId,
+        text: 'The count starts at zero.',
+        outcomes: [{ runId: session().runId, passed: true }],
+      },
+    ]);
     await expect(service.recordPrediction(runId)).rejects.toThrow('test run changed');
     expect(session().hintDepth).toBe(0);
     expect(session().submitted).toBe(false);
+  } finally {
+    await service.close();
+  }
+});
+
+it('saves argument edits only for their workspace and attempt without grading them', async () => {
+  const { service, store, mcp } = await fixture();
+  try {
+    await service.startProblem(problem.id);
+    await service.runTests(true);
+    const {
+      workspaceId,
+      sessions: [original],
+    } = service.snapshot();
+    mcp.call.mockClear();
+    await expect(service.saveCustomInput('other', original.attemptId, '[1]')).rejects.toThrow(
+      'Workspace changed',
+    );
+    await expect(service.saveCustomInput(workspaceId, 'other', '[2]')).rejects.toThrow(
+      'No saved attempt',
+    );
+    expect(service.snapshot().sessions).toEqual([original]);
+    await service.saveCustomInput(workspaceId, original.attemptId, '[3, ');
+    expect(service.snapshot().sessions).toEqual([{ ...original, customInput: '[3, ' }]);
+    await service.saveCustomInput(workspaceId, original.attemptId, '');
+    const reopened = new LocalStore(store.root);
+    await reopened.load();
+    expect(reopened.workspace(workspaceId).sessions).toEqual([{ ...original, customInput: '' }]);
+    expect(mcp.call).not.toHaveBeenCalled();
+  } finally {
+    await service.close();
+  }
+});
+
+it('keeps a custom run on its captured draft without changing the grade', async () => {
+  const { service, mcp } = await fixture();
+  const gate = deferred();
+  try {
+    await service.startProblem(problem.id);
+    await service.runTests(false);
+    const before = service.snapshot().sessions[0];
+    mcp.tools.push({ name: 'run_custom_case', inputSchema: { type: 'object' } });
+    mcp.call.mockImplementationOnce(async () => {
+      await gate.promise;
+      return { output: '42', stdout: 'trace', stderr: '', error: null };
+    });
+    const result = service.runCustomCase('[1,2]');
+    expect(mcp.call).toHaveBeenLastCalledWith(
+      'run_custom_case',
+      {
+        attempt_id: before.attemptId,
+        code,
+        input_json: '[1,2]',
+      },
+      expect.any(AbortSignal),
+    );
+    await service.saveCustomInput(service.snapshot().workspaceId, before.attemptId, '[4, ');
+    await service.saveCode(problem.id, '# new draft');
+    gate.resolve();
+    await result;
+    const after = service.snapshot().sessions[0];
+    expect(after.result).toEqual(before.result);
+    expect(after.runId).toBe(before.runId);
+    expect(after.submitted).toBe(false);
+    expect(after.customInput).toBe('[4, ');
+    expect(after.customRun).toMatchObject({ code, output: '42', input: '[1,2]' });
+    expect(after.customRun?.revision).not.toBe(after.draftRevision);
+    expect(after.code).toBe('# new draft');
+  } finally {
+    gate.resolve();
+    await service.close();
+  }
+});
+
+it('returns local variables only to the debugger and rejects invalid or obsolete recordings', async () => {
+  const { service, mcp, store, events } = await fixture();
+  const gate = deferred();
+  try {
+    await service.startProblem(problem.id);
+    mcp.tools.push({ name: 'run_custom_case', inputSchema: { type: 'object' } });
+    await service.runTests(false);
+    const before = service.snapshot().sessions[0];
+    const step = { line: 1, locals: [{ name: 'value', value: 'private-value-417' }] };
+    const recording = { steps: [step], truncated: false };
+    const output = { output: '42', stderr: '', error: null };
+    const reply = { trace: recording, ...output };
+    mcp.call.mockResolvedValueOnce(reply);
+    await expect(service.runCustomCase('[1]', true)).resolves.toEqual({ ...recording, ...output });
+    expect(mcp.call).toHaveBeenLastCalledWith(
+      'run_custom_case',
+      { attempt_id: before.attemptId, code, input_json: '[1]', trace: true },
+      expect.any(AbortSignal),
+    );
+    expect(service.snapshot().sessions[0]).toEqual(before);
+    expect(JSON.stringify([events, store.state])).not.toContain('private-value-417');
+    for (const steps of [[{ ...step, line: 2 }], Array(201).fill(step)]) {
+      mcp.call.mockResolvedValueOnce({ ...output, trace: { ...recording, steps } });
+      await expect(service.runCustomCase('[1]', true)).rejects.toThrow('invalid recording');
+    }
+    mcp.call.mockImplementationOnce(async () => {
+      await gate.promise;
+      return reply;
+    });
+    const running = service.runCustomCase('[1]', true);
+    await service.saveCode(problem.id, '# edited during recording');
+    gate.resolve();
+    await expect(running).rejects.toThrow('draft changed');
+    expect(service.snapshot().customRunning).toBe(false);
+    expect(service.snapshot().sessions[0].customRun).toBeUndefined();
+  } finally {
+    gate.resolve();
+    await service.close();
+  }
+});
+
+it('keeps the prior tests and custom input after execution errors and a restart', async () => {
+  const { service, store, mcp } = await fixture();
+  try {
+    mcp.tools.push({ name: 'run_custom_case', inputSchema: { type: 'object' } });
+    await service.startProblem(problem.id);
+    await service.runTests(true);
+    mcp.call.mockResolvedValueOnce({ output: '42', stdout: '', stderr: '', error: null });
+    await service.runCustomCase('[1]');
+    const before = service.snapshot().sessions[0];
+    await service.saveCode(problem.id, '# changed');
+    const report = testReport(before.attemptId, problem.id);
+    report.tests[0].error = 'Compile error';
+    mcp.call.mockResolvedValueOnce(report);
+    await service.runTests(false);
+    mcp.call.mockResolvedValueOnce({ output: '', stdout: '', stderr: '', error: 'Timeout' });
+    await service.runCustomCase('[2]');
+    const reopened = new LocalStore(store.root);
+    await reopened.load();
+    expect(reopened.workspace(reopened.scope()).sessions[0]).toMatchObject({
+      code: '# changed',
+      result: report,
+      previousRun: {
+        result: before.result,
+        testedCode: code,
+        testedRevision: before.testedRevision,
+      },
+      customRun: { input: '[2]', error: 'Timeout' },
+      previousCustomRun: before.customRun,
+      submitted: true,
+    });
+  } finally {
+    await service.close();
+  }
+});
+
+it('rejects canceled custom output and retains the last custom result', async () => {
+  const { service, mcp } = await fixture();
+  const gate = deferred();
+  try {
+    await service.startProblem(problem.id);
+    await expect(service.runCustomCase('[]')).rejects.toThrow(/needs a local runner/);
+    mcp.tools.push({ name: 'run_custom_case', inputSchema: { type: 'object' } });
+    mcp.call.mockResolvedValueOnce({ output: '42', stdout: '', stderr: '', error: null });
+    await service.runCustomCase('[1]');
+    mcp.call.mockImplementationOnce(async () => {
+      await gate.promise;
+      return { output: '7', stdout: '', stderr: '', error: null };
+    });
+    const running = service.runCustomCase('[2]');
+    expect(service.snapshot().customRunning).toBe(true);
+    await service.saveCode(problem.id, '# edited during the run');
+    service.cancelCustomCase();
+    gate.resolve();
+    await expect(running).rejects.toThrow('Custom run canceled');
+    expect(service.snapshot().sessions[0]).toMatchObject({
+      code: '# edited during the run',
+      customRun: { code, input: '[1]', output: '42' },
+    });
+    expect(service.snapshot().customRunning).toBe(false);
+    expect(service.snapshot().busy).toBe(false);
+  } finally {
+    gate.resolve();
+    await service.close();
+  }
+});
+
+it.each(['get_hint', 'run_tests'])(
+  'a late %s result cannot change a stopped chat',
+  async (name) => {
+    const requested = deferred();
+    const release = deferred();
+    const finished = deferred();
+    const complete = vi.fn<Model['complete']>(async () => ({
+      text: '',
+      calls: [{ id: 'request', name, args: {} }],
+    }));
+    const { service, mcp, events } = await fixture({ complete });
+    try {
+      if (name === 'run_tests') mcp.tools.push({ name, inputSchema: { type: 'object' } });
+      await service.updateSettings({ ...defaultSettings, provider: 'ollama' });
+      await service.startProblem(problem.id);
+      const original = mcp.call.getMockImplementation()!;
+      mcp.call.mockImplementation(async (tool, args) => {
+        if (tool !== name) return original(tool, args);
+        requested.resolve();
+        await release.promise;
+        const result = await original(tool, args);
+        finished.resolve();
+        return result;
+      });
+      const pending = service.chat('Help with this input');
+      await requested.promise;
+      service.cancelChat(service.snapshot().chatId!);
+      release.resolve();
+      await Promise.all([pending, finished.promise]);
+      await new Promise((resolve) => setImmediate(resolve));
+      const session = service.snapshot().sessions[0]!;
+      expect(session.hintDepth).toBe(0);
+      expect(session.result).toBeNull();
+      expect(session.chat.find((item) => item.role === 'tool')).toMatchObject({
+        tool: name,
+        status: 'error',
+        text: 'Coach stopped before the tool returned.',
+      });
+      expect(session.chat.at(-1)?.text).toBe('Coach stopped.');
+      expect(events.some((e) => e.type === 'chat' && e.item.status === 'done')).toBe(false);
+      expect(complete).toHaveBeenCalledOnce();
+    } finally {
+      release.resolve();
+      await service.close();
+    }
+  },
+);
+
+it('replaces the fixed Supabase questions and preserves a provider reply and earlier history', async () => {
+  const { service, mcp } = await fixture();
+  try {
+    await service.startProblem(problem.id);
+    const original = mcp.call.getMockImplementation()!;
+    let reply =
+      '1. What are the time and space costs of your solution?\n2. Which changed constraint would change your approach?';
+    mcp.call.mockImplementation(async (name, args) => {
+      const result = await original(name, args);
+      return name === 'submit_solution'
+        ? { ...(result as object), followup_questions: reply }
+        : result;
+    });
+    await service.runTests(true);
+    const first = service.snapshot().sessions[0];
+    expect(first.chat.at(-1)?.text).toBe('How does your code arrive at 2 for the input [2]?');
+    await service.runTests(false);
+    expect(service.snapshot().sessions[0].passingRuns).toBe(1);
+    reply =
+      '1. What are the time and space costs of your solution?\n2. Does searching the sorted input change either cost?';
+    await service.runTests(true);
+    const second = service.snapshot().sessions[0];
+    expect(second.passingRuns).toBe(2);
+    expect(second.chat[0]).toEqual(first.chat[0]);
+    expect(second.chat.at(-1)?.text).toBe(reply);
+    expect(second.result).toEqual(first.result);
   } finally {
     await service.close();
   }

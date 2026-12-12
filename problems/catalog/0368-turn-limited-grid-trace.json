@@ -116,7 +116,7 @@
     "What changes if diagonal moves are allowed and directions still determine turns?",
     "Can any part of the state be memoized safely on a one-dimensional board?"
   ],
-  "title": "Spell a Word on a Grid Within a Turn Limit",
+  "title": "Word Search with a Turn Limit",
   "starter_code": {
     "python": "def has_turn_limited_trace(board: list[str], word: str, max_turns: int) -> bool:\n    \"has_turn_limited_trace(['LQF', 'BNR', 'DSK'], 'LQFRKS', 2) returns True.\"\n    pass\n"
   },
@@ -139,12 +139,12 @@
   ],
   "difficulty": "medium",
   "constraints": [
-    "1 <= board.rows, board.columns <= 6",
+    "1 ≤ board.rows, board.columns ≤ 6",
     "All rows have the same length",
     "board contains only uppercase English letters",
-    "1 <= word.length <= board.rows * board.columns",
+    "1 ≤ word.length ≤ board.rows * board.columns",
     "word contains only uppercase English letters",
-    "0 <= max_turns < word.length"
+    "0 ≤ max_turns < word.length"
   ],
   "suboptimal_solutions": [
     {
@@ -158,5 +158,5 @@
       "description": "Copy the entire visited grid on every recursive step instead of marking and restoring one cell."
     }
   ],
-  "description_md": "Read the letter grid from `board`, one row per string. All letters are uppercase. Start at any cell.\n\nMove one cell up, down, left, or right at each step. Use each cell at most once.\n\nReturn `True` if the cells can spell `word` in order with at most `max_turns` changes of direction. Otherwise return `False`.\n\nThe first move uses no turns. A word with one letter needs only a matching cell."
+  "description_md": "Given a grid of letters `board`, return `True` if a path spells `word` with at most `max_turns` changes of direction, and `False` otherwise.\n\nYou can start in any cell and move one cell up, down, left, or right without revisiting a cell. A turn occurs when two consecutive moves have different directions."
 }

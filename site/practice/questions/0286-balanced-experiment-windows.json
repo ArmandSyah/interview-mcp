@@ -1,6 +1,6 @@
 {
   "id": "0286-balanced-experiment-windows",
-  "title": "Count Balanced Windows with a Divisible Cost",
+  "title": "Count Balanced Subarrays with a Divisible Sum",
   "difficulty": "Medium",
   "topics": [
     "arrays",
@@ -10,24 +10,24 @@
     "frequency-map",
     "modular-arithmetic"
   ],
-  "description": "For event `i`, `outcomes[i]` is either 0 or 1. The cost to process that event is `costs[i]`. A window contains one or more consecutive events. It qualifies if it has equal counts of zeros and ones and its total cost is divisible by `modulus`.\n\nReturn the number of qualifying windows. Count each pair of start and end positions once.\n\nA total cost of zero is divisible by every allowed modulus. An empty log gives `0`.",
+  "description": "Each element of the binary array `outcomes` has a corresponding cost in `costs`. Count the nonempty subarrays with equally many zeros and ones and a total cost divisible by `modulus`.",
   "constraints": [
-    "0 <= len(outcomes) = len(costs) <= 200000",
+    "0 ≤ len(outcomes) = len(costs) ≤ 200,000",
     "Each outcomes[i] is either 0 or 1.",
-    "0 <= costs[i] <= 1000000000",
-    "1 <= modulus <= 1000000000",
+    "0 ≤ costs[i] ≤ 10⁹",
+    "1 ≤ modulus ≤ 10⁹",
     "The answer fits in a signed 64-bit integer."
   ],
   "examples": [
     {
       "input": "outcomes=[1, 0, 1, 0], costs=[2, 3, 1, 2], modulus=4",
       "output": "2",
-      "explanation": "Indices 1 through 2 contain one zero and one one, with cost 4. The whole list contains two of each, with cost 8. Both costs are divisible by 4."
+      "explanation": "Indices 1 through 2 contain a zero and a one, with total cost 4. The full array has two of each and costs 8. Both totals are divisible by 4."
     },
     {
       "input": "outcomes=[1, 0], costs=[5, 1], modulus=3",
       "output": "1",
-      "explanation": "The full window has one event of each type. Its cost is 6, which is divisible by 3."
+      "explanation": "The full array contains a zero and a one. Its total cost is 6, a multiple of 3."
     }
   ],
   "entrypoint": "count_balanced_experiment_windows",
@@ -113,9 +113,9 @@
     ]
   },
   "hints": [
-    "Describe both requirements using measurements of prefixes rather than inspecting every window.",
-    "Equal counts can be represented by one signed balance, while divisible cost can be represented by a remainder.",
-    "Two matching prefix states mark a valid window. Count earlier occurrences of each state."
+    "For each prefix, subtract the number of zeros from the number of ones. When do two prefixes give the same difference?",
+    "Also track the remainder when you divide the total cost of each prefix by modulus.",
+    "When both numbers match those of an earlier prefix, the subarray between them meets both conditions. Include the empty prefix."
   ],
   "followups": [
     "How would the state change if outcomes had three categories that must occur equally often?",

@@ -8,42 +8,42 @@
       "identity",
       "statistics"
     ],
-    "brief_md": "A product team compares two checkout screens. A buyer sees a screen on Monday and returns on Thursday. The team must know which experience the buyer actually saw.\n\nThe team increases the experiment from 10% to 30% of buyers. Explain how earlier participants keep their screen and how a researcher counts exposure.",
+    "brief_md": "An online shop wants to compare two checkout screens. A buyer who saw the new screen yesterday should see it again today. The shop first includes 10% of buyers in the test, then increases that share to 30%.\n\nHow would you choose a screen for each buyer without changing earlier choices? How can the shop tell which screen a buyer actually saw?",
     "requirements": [
-      "Assign each eligible buyer consistently.",
-      "Grow enrollment without changing prior assignments.",
-      "Record actual exposure separately from eligibility."
+      "Decide which buyers can join the test. Show each returning participant the same screen.",
+      "Add more buyers without changing the screen for anyone already in the test.",
+      "Record when a screen appears. A buyer can qualify for the test and still leave before the screen appears."
     ],
     "constraints": [
-      "Serve 50,000 assignment reads per second.",
-      "The added latency budget for a checkout is five milliseconds."
+      "Answer 50,000 requests per second to choose a checkout screen.",
+      "The choice can add at most five milliseconds to checkout."
     ],
     "scenarios": [
-      "A visitor signs in after seeing the control screen anonymously. Which unit is in the analysis?",
-      "An assignment succeeds but the checkout page fails to display. Does it count as exposure?"
+      "A visitor sees the original screen before signing in. How do you count this visit if the account has a different assignment?",
+      "The service chooses a screen but the page fails to load. How should that visit affect the results?"
     ],
     "hints": [
-      "Choose the randomization unit before choosing a key.",
-      "Distinguish enrollment buckets from treatment buckets.",
-      "Separate retrying an exposure from a second visit."
+      "Does the shop choose a screen for a person, an account or a device?",
+      "Can the shop change who joins the test without changing which screen they get?",
+      "How do you tell a repeated report of one visit from a second visit?"
     ],
     "rubric": [
-      "Which population does the result describe?",
-      "What does the assignment endpoint return to the renderer?",
-      "How are experiment versions and units recorded?",
-      "How many network calls fit in the latency budget?",
-      "When is a stored assignment preferable to a stable hash?",
-      "Could reassignment create a biased group?"
+      "Which buyers do the results describe?",
+      "What does the checkout page need to know before it displays a screen?",
+      "How do you record the test version and the buyer it applies to?",
+      "How many network requests can checkout make within five milliseconds?",
+      "When would you store a buyer’s assignment instead of calculating it for each visit?",
+      "Could moving buyers between screens make the comparison unfair?"
     ],
     "starter_diagram": {
       "source": "Checkout app",
       "target": "Assignment service",
-      "label": "Assign a buyer to a screen"
+      "label": "Choose a checkout screen"
     },
     "worked_design": [
-      "Use independent stable buckets for enrollment and treatment. Increasing the enrollment range admits more buyers while existing treatment decisions stay fixed. Cache a versioned policy close to checkout.",
-      "For an account-randomized trial, enroll only signed-in buyers. Mark prior anonymous exposure as a crossover and define its analysis before launch. Record actual displays with an event ID. Retry a lost receipt without counting a second exposure.",
-      "Stored assignments can preserve complicated enrollment exceptions. Deterministic assignment avoids a hot read store if all callers share the same identity and policy version."
+      "Use a buyer’s account ID and the test ID to calculate two independent scores that stay the same on every visit. The first decides who joins. The second chooses the screen. Raising the first cutoff from 10% to 30% leaves the second decision unchanged.",
+      "For an account test, include signed-in buyers only. Record assignments by visit, including visits with no display. Compare load failures by assigned screen and distinguish known departures from failures. Record the screen shown and give each display an ID so retries count once. Flag visits where the buyer saw a different screen before signing in. Decide how to analyze them before the test.",
+      "Store a copy of the test rules near checkout to meet the five-millisecond limit. Calculating a choice avoids a database lookup if every checkout uses the same rules. Saving choices makes it easier to support exceptions."
     ]
   },
   {
@@ -55,42 +55,43 @@
       "constraints",
       "optimization"
     ],
-    "brief_md": "Three observatories share a list of targets. Each target is visible for a limited interval and requires a particular instrument. Moving the telescope between targets takes time.\n\nClouds cover one observatory during a scheduled observation. Replan the remaining night and explain what the scientific team can expect from a partially completed exposure.",
+    "brief_md": "Astronomers at three observatories share a list of objects to photograph. A star may be visible for only part of the night. Each request needs a suitable instrument, and moving the telescope between objects takes time.\n\nClouds cover one site halfway through a photograph. How would you reschedule the rest of the night and tell the astronomers what the telescope captured?",
     "requirements": [
-      "Respect visibility windows and instrument compatibility.",
-      "Allocate observing time across approved proposals.",
-      "Record actual exposures and unobserved work."
+      "Schedule each object only when the site can see it and has the right instrument.",
+      "Divide observing time among approved research projects.",
+      "Record how long the telescope collected light for each image. This is the exposure time. Show any work that remains."
     ],
     "constraints": [
       "Schedule 4,000 requests across three sites per night.",
-      "Publish an updated next-hour plan within 60 seconds of a weather alert."
+      "Publish a revised plan for the next hour within 60 seconds of a weather alert."
     ],
     "scenarios": [
       "An urgent observation displaces a scheduled target whose window is closing. Who loses time?",
-      "A site loses connectivity after the central scheduler issues a new plan. Which plan may it execute?"
+      "A site loses its connection just as the scheduler sends a new plan. Which observations can the site start?"
     ],
     "hints": [
-      "Separate hard physical limits from prioritization preferences.",
-      "Include setup time when moving between targets.",
-      "Give each site a clear authority window."
+      "Which requests are impossible tonight, and which are simply less urgent?",
+      "How much time does the telescope need to turn and prepare for the next object?",
+      "How long can a site follow its last plan without contacting the scheduler?"
     ],
     "rubric": [
-      "Which constraints can never be violated?",
-      "What constitutes an accepted observation?",
-      "Which records distinguish planned and actual exposures?",
-      "How much of the plan can be recomputed in a minute?",
-      "When would a greedy plan beat a global optimizer?",
-      "Can a site execute conflicting plan generations?"
+      "Which conditions must hold before the telescope can start an observation?",
+      "How does a site confirm that it will carry out a request?",
+      "Where do you record the planned and actual exposure times?",
+      "How much of the schedule can you revise in one minute?",
+      "When should you choose the next available observation instead of recalculating the whole night?",
+      "How do you prevent two sites from carrying out conflicting versions of the same plan?"
     ],
     "starter_diagram": {
       "source": "Observatory operator",
       "target": "Observation scheduler",
-      "label": "Schedule a target window"
+      "label": "Reserve time to observe a star"
     },
     "worked_design": [
-      "Precompute feasible intervals for each target and instrument. Select observations subject to slew time and allocation policy. Publish a versioned plan with a short committed horizon. Record actual exposure time independently.",
-      "Keep actual exposures, including partial ones for scientific review. Give an isolated site authority over committed requests until lease expiry. Confirm handoff or wait for expiry before assigning one elsewhere. Reconcile what the site actually observed.",
-      "A rolling greedy scheduler reacts quickly to weather. A longer-horizon optimizer can improve total scientific value when reliable forecasts and extra compute justify it."
+      "For each object, list the times and sites where a suitable instrument can observe it. Include time to turn and prepare the telescope. Choose observations within each project’s share of the night. Give each site a numbered plan with separate deadlines to start and finish each observation.",
+      "If clouds interrupt an image, save the partial image and the actual exposure time for the research team. Schedule another attempt if the team still needs one and the object remains visible.",
+      "An offline site follows only its last confirmed plan. Start an exposure only if it can finish by its deadline. The start deadline can pass during an exposure. In this design, wait for the site to confirm cancellation or report what it completed before reassigning any remaining work. This may cost a visibility window.",
+      "Choosing the next available observation helps crews respond quickly to clouds. Revising the whole night can fit more valuable requests when forecasts are reliable and there is time to compare plans."
     ]
   },
   {
@@ -102,42 +103,42 @@
       "offline",
       "accounting"
     ],
-    "brief_md": "A commuter taps the same transit card on buses and trains. They pay per journey until they reach a daily cap. Some readers upload taps hours after travel.\n\nTrace how the app displays a provisional charge and how the commuter eventually sees the correct total for the travel day.",
+    "brief_md": "A commuter pays for bus and train trips by tapping one card. The limit applies to the final total for each travel day. Temporary charges can exceed it until the service checks all trips. The commuter has paid $5 toward a $6 limit. A bus reader reconnects and reports a $3 trip from that same travel day.\n\nHow should the service calculate the final fare? What should the commuter see before and after the last trip arrives?",
     "requirements": [
-      "Accept signed tap records from offline readers.",
-      "Apply the fare cap once per card and travel day.",
-      "Show adjustments to an earlier provisional fare."
+      "Accept tap records from readers that work offline. Check each reader’s digital signature.",
+      "Apply one daily limit per card across buses and trains.",
+      "Show the initial charge and any later refund or extra charge on the commuter’s statement."
     ],
     "constraints": [
       "Process 20 million taps per day.",
-      "Readers can be disconnected for 12 hours. The travel day starts at 04:00 local time."
+      "Readers can be offline for 12 hours. Each travel day starts at 04:00 local time."
     ],
     "scenarios": [
       "Two readers assign the same local sequence number. How do records stay distinct?",
-      "The cap is $6. A $5 charge has settled. A late $3 fare arrives. What adjustment is due if the reader already charged $3? What if it did not?"
+      "With a $6 daily limit and $5 already paid, what changes if the bus reader collected the full $3? What if it collected nothing?"
     ],
     "hints": [
-      "Use the defined travel day rather than upload time.",
-      "Give each tap a durable source identity.",
-      "Keep payment settlement separate from journey calculation."
+      "Which day should include a trip that started before 04:00 but reached the server after 04:00?",
+      "A reader numbers its taps in order. What else identifies the tap if that reader starts numbering from zero again?",
+      "How much does the commuter owe for the day, and how much has the card already paid?"
     ],
     "rubric": [
-      "What makes a charge provisional or final?",
-      "Can a reader safely upload its batch twice?",
-      "Which version of the fare rules applies?",
-      "How much history must a late recomputation read?",
-      "When can a card carry part of its own balance?",
-      "How do you correct a fare without charging twice?"
+      "When can the commuter treat the displayed fare as final?",
+      "What happens if a reader sends the same group of taps twice?",
+      "Which day’s fare rules apply when a reader reports a trip late?",
+      "How many trips must you check again after a late tap?",
+      "When could the card itself track part of the daily total?",
+      "How can you correct an earlier fare without charging the commuter twice?"
     ],
     "starter_diagram": {
       "source": "Transit reader",
       "target": "Fare service",
-      "label": "Upload signed taps"
+      "label": "Send the day’s card taps"
     },
     "worked_design": [
-      "Identify each tap by reader and sequence generation. Assign a travel day using the event time and local rules. Recompute the affected card-day and record the difference as a new adjustment. Preserve the taps behind each charge.",
-      "Settle only the difference. With $5 settled and an uncharged $3 fare, collect $1 to reach the $6 cap. If both full fares settled, credit $2. Use stable operation IDs and show each adjustment.",
-      "On-card counters can improve offline feedback. They need reconciliation for lost cards, out-of-order travel and the final account balance."
+      "Give each tap a reader ID, a counter and a record of when the counter last restarted. Check the signature and count each tap once. Use the time of travel and the local 04:00 boundary to find the correct day.",
+      "Recalculate that card’s fares for the travel day and apply the limit once. If the reader collected nothing, charge $1 more to bring $5 to $6. If it collected $3, the temporary total is $8. Refund $2 to bring it back to $6. Give each adjustment an ID and show the commuter the trips behind it.",
+      "Storing a running total on the card helps offline readers estimate the next fare. The service still needs to check the final balance if a card goes missing or trips arrive out of order."
     ]
   },
   {
@@ -149,11 +150,11 @@
       "compute",
       "developer-tools"
     ],
-    "brief_md": "A researcher edits a shared notebook out of cell order. A colleague wants to reproduce a published figure six months later with the exact code, data and dependency versions.\n\nThe colleague should be able to tell whether the run was reproduced or whether it used a replacement input.",
+    "brief_md": "A researcher wants to reproduce a chart that a colleague published through your service six months ago. The colleague used a notebook, a document with blocks of code called cells. During exploration, the author ran some cells out of order.\n\nWhat should the service save at publication so the researcher can repeat the run with the original data and software? How would the researcher know if an input had changed?",
     "requirements": [
-      "Capture immutable inputs for a published run.",
-      "Execute from a clean environment in a defined order.",
-      "Store outputs with a readable execution record."
+      "Save the exact code, input files and software versions for each published run. Later edits must leave this record intact.",
+      "Start each run in a fresh environment and run the cells in a recorded order.",
+      "Store the results with a record that shows how the notebook produced the chart."
     ],
     "constraints": [
       "Run 10,000 notebooks per day with up to 2 GB of input each.",
@@ -161,30 +162,31 @@
     ],
     "scenarios": [
       "A dependency's registry removes the original package. Which runs still work?",
-      "A cell calls today's exchange-rate API. How would you mark or capture that input?"
+      "A cell looks up today’s exchange rate. How could a researcher rerun it using the rate from publication day?"
     ],
     "hints": [
-      "Distinguish interactive state from published source.",
-      "Pin identities for code, environment and data.",
-      "Describe deterministic replay separately from numerical agreement."
+      "Which values could come from an earlier cell that the author later deleted?",
+      "A dependency is a software package the notebook needs. How can you identify the exact copy a run used?",
+      "Can two runs use the same inputs and still produce slightly different numbers?"
     ],
     "rubric": [
-      "Which result may be called reproduced?",
-      "What does a rerun reference?",
-      "What provenance belongs beside a figure?",
-      "Which large artifacts can safely be shared?",
-      "When is recording inputs better than blocking all network access?",
-      "Can missing input silently change a run?"
+      "How closely must the new chart match the published chart?",
+      "How does a researcher select the exact run to repeat?",
+      "Which inputs and steps would you show beside the chart?",
+      "Which large files can several runs share without changing one another’s results?",
+      "When could you save a reply from an external service and reuse it during a run?",
+      "How does the system report that an original file is missing?"
     ],
     "starter_diagram": {
       "source": "Researcher",
       "target": "Notebook runner",
-      "label": "Reproduce a published figure"
+      "label": "Reproduce a published chart"
     },
     "worked_design": [
-      "Publish a notebook revision, ordered execution plan, environment digest and input manifest. Run in a clean isolated environment. Record runtime, seeds and output digests or an explicit numerical tolerance.",
-      "Snapshot permitted volatile inputs or mark the run non-reproducible. If a pinned artifact is unavailable, report that dependency instead of substituting a current copy.",
-      "Storing complete machine images simplifies environment recovery but increases storage. Content-addressed environments and input bundles share data at the cost of dependency management."
+      "Before publication, rerun the notebook in a fresh environment in the stated cell order. If the chart depends on an earlier interactive edit, ask the author to include that step. Save the exact notebook, package files and versions, input files, random seeds and results.",
+      "Record the order and duration of each step. Compare the new files with the originals using checksums. For numerical results, record how much difference the researchers will accept.",
+      "Where permitted, save replies such as the original exchange rate. If an older chart lacks the original code, inputs or packages, identify what is missing. A fresh run cannot verify reproduction without those materials. Mark the result incomplete and start a separate run for any replacement input.",
+      "Saving the whole environment makes it easy to repeat the work but uses more space. Storing identical files once saves space if every run can still find its original copies."
     ]
   },
   {
@@ -196,32 +198,32 @@
       "data-model",
       "validation"
     ],
-    "brief_md": "Researchers collect surveys on tablets in areas without coverage. A supervisor publishes a revised questionnaire while some teams still use the old one.\n\nUpload completed forms without changing the meaning of an earlier answer. An unanswered old question must remain distinguishable from a question that never existed on that form.",
+    "brief_md": "A field interviewer records answers on a tablet without a network connection. While the interviewer is away, a supervisor adds a question to the survey. When the old forms arrive, that question has no answer.\n\nHow will an analyst know whether the interviewer skipped the question or never saw it? How can the team combine answers that still mean the same thing?",
     "requirements": [
-      "Capture forms against a specific revision.",
-      "Resume interrupted uploads without duplicate responses.",
-      "Let analysts compare answers across declared compatible revisions."
+      "Save the version of the questionnaire with each completed form.",
+      "Resume uploads after a lost connection without counting a form twice.",
+      "Let analysts compare answers across versions only when the team agrees that the questions have the same meaning."
     ],
     "constraints": [
-      "Deploy 8,000 tablets collecting 60 forms per day each.",
+      "Support 8,000 tablets that each collect 60 forms per day.",
       "A tablet may be offline for 14 days."
     ],
     "scenarios": [
-      "A single-choice question becomes multi-choice. Can older answers still be aggregated?",
-      "A tablet loses power after the server accepted its upload but before it saved the receipt. What does it retry?"
+      "A form now allows several answers to a question that once allowed only one. Which results can analysts compare?",
+      "The server saves a form, but the tablet loses power before it records the confirmation. What should the tablet send next?"
     ],
     "hints": [
-      "Identify a form separately from a survey revision.",
-      "Use stable field IDs rather than question positions.",
-      "Decide who approves a cross-version mapping."
+      "Can two people answer different copies of the same questionnaire version?",
+      "What identifies a question if a supervisor moves it to another page?",
+      "Who decides whether the old and new answers are comparable?"
     ],
     "rubric": [
-      "What edits preserve the meaning of a field?",
-      "Which receipt allows the tablet to discard its local copy?",
-      "What represents an absent field versus an unanswered one?",
-      "How many forms must one offline tablet retain?",
-      "When can a central migration be safely applied?",
-      "Can retrying one captured response count the same form twice?"
+      "Which changes to a question leave the meaning of its answers intact?",
+      "What confirmation lets a tablet delete its copy of a form?",
+      "How does the data distinguish a skipped question from one that was absent?",
+      "How many forms must a tablet store during the longest outage?",
+      "When could the server convert earlier answers into the new format?",
+      "How do you prevent a repeated upload from changing the survey totals?"
     ],
     "starter_diagram": {
       "source": "Field tablet",
@@ -229,9 +231,9 @@
       "label": "Upload a completed form"
     },
     "worked_design": [
-      "Bundle the questionnaire revision and stable field IDs on each tablet. Save a generated response ID with the completed form before sending. Validate against that original revision and return a durable receipt for retries.",
-      "Keep raw responses immutable. Publish versioned field mappings for compatible analysis. Record missing-by-design separately from a skipped answer.",
-      "Requiring all devices to upgrade simplifies analysis but interrupts offline collection. Supporting several revisions preserves field work and requires explicit comparison rules."
+      "Store the questionnaire version and a stable ID for each question on the tablet. Give every completed form its own ID before the first upload. Check its answers against that version. If the same form arrives again, return the original confirmation.",
+      "Save the original answers. Analysts can link equivalent questions across approved versions. Use the questionnaire version to show whether a question was absent or whether the interviewer left it blank.",
+      "One tablet needs space for 840 forms during a 14-day outage. Requiring the latest questionnaire would simplify comparisons but interrupt field work. Accepting older forms lets interviewers continue while supervisors review which answers can be combined."
     ]
   },
   {
@@ -243,42 +245,43 @@
       "release-engineering",
       "monitoring"
     ],
-    "brief_md": "A team wants to promote a trained model after offline evaluation and a small live trial. Different models may use different feature definitions.\n\nTrace a promotion from a candidate artifact to serving traffic. Explain which combination of model and features a rollback restores.",
+    "brief_md": "A delivery team wants to try a new model that predicts when parcels will arrive. The old model uses trip distance in miles. The new one expects kilometers. Both the model and the code that prepares its inputs must change together.\n\nHow would you test the new version on past trips, then try it on a small share of live requests? If estimates get worse, how would you switch back?",
     "requirements": [
-      "Pin model weights, preprocessing and feature versions together.",
-      "Record approval and measured trial results.",
-      "Roll back the entire serving configuration."
+      "Release the trained model and its input rules together. The numbers a model learns are its weights. An input such as distance is a feature. Its definition includes the units.",
+      "Record who approved the release and what the trial measured.",
+      "Restore the previous model, its input rules and the settings that direct requests to it when you roll back."
     ],
     "constraints": [
-      "Store 40 candidates per day and serve 12 active model families.",
-      "A rollback must reach 99% of connected serving replicas within two minutes."
+      "Store 40 new model versions per day. Support 12 active model families, each with its own versions.",
+      "Each server that runs a copy of a model is a replica. A rollback must reach 99% of connected replicas within two minutes."
     ],
     "scenarios": [
       "One replica loads the new weights but cannot load the feature definition. Can it serve?",
-      "Metrics for the live trial arrive late. How should the promotion decision use them?"
+      "The delivery team has to decide whether to send all requests to the new model. Some trial results are late. Which results should it wait for?"
     ],
     "hints": [
-      "Treat an evaluated model as more than a weights file.",
-      "Distinguish configured traffic from observed traffic.",
-      "Define a readiness signal for the entire bundle."
+      "Could a model produce the wrong prediction even if it loaded the correct weights?",
+      "How can the team tell how many requests actually used the new model?",
+      "What must a server check before it can take its first request?"
     ],
     "rubric": [
-      "Which evidence permits promotion?",
-      "What does a replica acknowledge after an update?",
-      "What identifies the exact evaluated bundle?",
-      "How much spare memory does a staged rollout need?",
-      "When would parallel shadow serving be worthwhile?",
-      "How is a partially loaded change kept out of production?"
+      "Which trial results and approvals allow the new version to serve everyone?",
+      "How does each server confirm that it can answer requests with the new version?",
+      "Which record ties the test results to the exact model and input rules?",
+      "How much memory does a server need to hold both versions during the trial?",
+      "When would you run both versions on the same request but show users only the old prediction?",
+      "What happens when a server loads only part of a release?"
     ],
     "starter_diagram": {
-      "source": "Release owner",
-      "target": "Model promotion service",
-      "label": "Promote an evaluated bundle"
+      "source": "Release manager",
+      "target": "Model service",
+      "label": "Start a trial of the new model"
     },
     "worked_design": [
-      "Create an immutable bundle manifest with weights, transforms and feature contracts. Attach evaluation results to its digest. Load each candidate alongside the last healthy bundle. Change routing only after readiness checks cover all components.",
-      "Count real requests by served bundle. Wait for the trial window and late metrics before promotion. During rollback measure ready replicas serving the entire previous bundle. Report any replica still on another version after two minutes.",
-      "Shadow traffic reveals prediction differences without controlling user outcomes. A randomized canary can measure downstream effects but needs stronger rollback and cohort bookkeeping."
+      "Give the weights, input definitions and preparation code one release ID. Save the test results, approver and routing settings with each release. Compare both models on past trips using each model’s own input rules. Keep the last working version available. Check the entire new release before directing requests to it.",
+      "Start with a small group of requests. Record which version answered each one. Wait for the agreed trial period and any required late results. Compare predicted arrival times with actual deliveries before expanding the trial.",
+      "Restore the previous release, its input rules and its saved routing settings. Each connected replica reports the active release ID and routing version even when idle. Within two minutes, check that at least 99% of connected replicas confirm both versions. List replicas with missing or incorrect confirmations.",
+      "Running both versions while showing only the old estimate lets the team compare predictions without changing what users see. Showing the new estimate to a random group also reveals how people respond, but the team must track who saw each version."
     ]
   },
   {
@@ -290,32 +293,32 @@
       "versioning",
       "quality"
     ],
-    "brief_md": "A laboratory discovers a temperature sensor read two degrees high for part of last month. Analysts need corrected charts and the original values used in an earlier published report.\n\nKeep raw samples and calibration decisions separate. Show how a chart identifies the version it used.",
+    "brief_md": "A lab analyst learns that a temperature sensor read two degrees too high for part of last month. An earlier report already included those readings. The analyst needs a corrected chart and a way to explain the original report.\n\nHow would you apply the correction only to the affected readings? How could a reader see which values and correction rule each chart used?",
     "requirements": [
-      "Preserve the recorded sensor value.",
-      "Apply an approved calibration for its effective interval.",
-      "Let a published report pin both its calibration revision and its input snapshot."
+      "Store the original reading even after a correction.",
+      "A calibration describes how to correct a sensor’s readings. Apply each approved rule only during the period it covers.",
+      "For every published report, preserve the exact set of readings and the version of the calibration rules."
     ],
     "constraints": [
-      "Ingest 200,000 readings per second.",
-      "A correction can cover a 90-day interval for one sensor model."
+      "Accept 200,000 readings per second.",
+      "A correction can cover a 90-day period for one sensor model."
     ],
     "scenarios": [
       "Two calibrations overlap for the same serial number. Which one is valid?",
-      "A late sample arrives for a period already corrected. What does each report show?"
+      "A reading arrives late for a day that the lab already corrected. What appears in a new chart and in the earlier report?"
     ],
     "hints": [
-      "Distinguish measurement time from approval time.",
-      "Define the precedence of sensor and model rules.",
-      "Specify whether derived data can be rebuilt."
+      "Which matters when applying a rule, the time of the reading or the time of approval?",
+      "If a rule for one sensor conflicts with a rule for its entire model, which should apply?",
+      "Could you rebuild a chart from the original readings and the approved rules?"
     ],
     "rubric": [
-      "Which historical values may change?",
-      "How does the caller ask for the old view?",
-      "Where are units and calibration formulas recorded?",
-      "How much output changes after a model-wide correction?",
-      "When should the query calculate values on demand?",
-      "What happens when no valid calibration covers a reading?"
+      "Which historical values can the analyst correct?",
+      "How does a reader request the chart as it appeared in an earlier report?",
+      "Where do you record the units and formula for each correction?",
+      "How many readings could a correction for an entire model affect?",
+      "When would you calculate corrected values each time a reader opens the chart?",
+      "What does the reader see if no approved rule covers a reading?"
     ],
     "starter_diagram": {
       "source": "Analyst",
@@ -323,9 +326,9 @@
       "label": "Read corrected measurements"
     },
     "worked_design": [
-      "Store raw values with serial number, units and measurement time. Publish a calibration revision containing validated nonconflicting intervals and precedence rules. Resolve readings against the revision requested by each query.",
-      "Pin the input snapshot or ingestion watermark as well as the calibration revision when publishing a report. A new query may include a late sample that the original report never saw. Mark samples without valid calibration explicitly.",
-      "Query-time conversion provides immediate corrections without rewriting history. Materialized corrected series reduce repeated query cost but need reliable invalidation."
+      "Record the original value, unit, sensor serial number, model and measurement time with each reading. Save each approved set of rules under its own version. For example, subtract two degrees only for the affected sensor and period. Reject conflicting rules unless the lab specifies which one takes priority.",
+      "Save the list of readings and the rule version with each report. A new chart can include a late reading. An earlier report still shows the values its author used. Flag readings with no applicable rule.",
+      "Applying corrections when someone opens a chart makes new rules available immediately. Saving the corrected values speeds up repeated requests, but the service must update affected values whenever a rule changes."
     ]
   },
   {
@@ -337,42 +340,42 @@
       "stream-processing",
       "uncertainty"
     ],
-    "brief_md": "A delivery van sends sparse GPS points. Two parallel roads lie within the GPS error radius. Dispatch needs a live approximate position and a more accurate route after the trip.\n\nDesign both views. Explain how a later point can revise an earlier road choice without giving dispatch the impression that the van drove backward.",
+    "brief_md": "A dispatcher follows a delivery van on a map. The van’s GPS readings put it close to two parallel roads. A later reading shows that the van took an exit available from only one road.\n\nHow would you show the van’s likely position during the trip, then correct its earlier route without making it look as if the van reversed?",
     "requirements": [
-      "Ingest time-stamped points and their accuracy estimates.",
-      "Return a provisional road position for a moving van.",
-      "Publish a versioned final route."
+      "Record where and when the van measured its position and how accurate the device says the reading is.",
+      "Show the most likely road while the van is moving. Explain how the dispatcher can recognize an uncertain estimate.",
+      "After the trip, use all available readings to publish a final route. Give each correction a version number."
     ],
     "constraints": [
-      "Track 150,000 vans with a point every five seconds.",
-      "Show an update within two seconds of receiving a point. Points can arrive 30 seconds out of order."
+      "Track 150,000 vans. Each van sends a reading every five seconds.",
+      "Update the map within two seconds of receiving a reading. Readings can arrive 30 seconds out of order."
     ],
     "scenarios": [
       "A van enters a tunnel and exits on a different road. How is the gap represented?",
-      "The road map changes after a trip. Can an operator reproduce yesterday's final route?"
+      "Someone updates the road map after a trip. How can the dispatcher still reproduce yesterday’s route?"
     ],
     "hints": [
-      "Use road connectivity as well as point distance.",
-      "Keep event time and arrival time.",
-      "Represent uncertainty explicitly."
+      "Could the van reach the next road in the time between readings?",
+      "How can you tell when the van recorded its location and when the server received it?",
+      "What should the map show where two roads are equally likely?"
     ],
     "rubric": [
-      "What does a provisional position guarantee?",
-      "How is a correction identified to the client?",
-      "Which map revision produced a route?",
-      "How many candidate roads can one update examine?",
-      "When does whole-trip matching justify its delay?",
-      "Can an impossible path appear as a confirmed route?"
+      "How should a dispatcher interpret a live estimate?",
+      "How does the map recognize a correction to an earlier part of the route?",
+      "Which version of the road map did the service use?",
+      "How many nearby roads can the service compare within two seconds?",
+      "When is it worth waiting for the entire trip before choosing a route?",
+      "How can you avoid showing an impossible route as certain?"
     ],
     "starter_diagram": {
       "source": "Van",
       "target": "Route service",
-      "label": "Report a GPS observation"
+      "label": "Send a GPS reading"
     },
     "worked_design": [
-      "Index road segments spatially, then rank feasible paths using uncertainty, connectivity and travel time. Maintain a short per-van history for live estimates. Publish confidence and position revision alongside the estimate.",
-      "Reprocess late points in order and publish a revision for each changed interval. Pin the input trajectory, matching algorithm and road map for the final route. Mark unsupported gaps rather than inventing a precise path.",
-      "Nearest-road matching is fast and suitable for isolated roads. Sequence-based matching improves ambiguous urban routes but uses more state and may revise results."
+      "Save each position, its measurement time, arrival time and reported accuracy. Group roads by location to limit the search to nearby roads. Compare recent readings and their accuracy with road connections and travel times. Show the best estimate with its version and a measure of confidence.",
+      "When a reading arrives late, put it in order by measurement time. Update the affected stretch of the route and mark the change as a correction to the past. Leave the current marker at the latest position. Show a gap where no route has enough evidence.",
+      "After the trip, recalculate the route from all readings in measurement order. Use the exit to identify which parallel road the van took earlier. Publish a new route version and save the readings, map version and method version. Comparing several readings costs more than picking the nearest road but can resolve earlier uncertainty."
     ]
   },
   {
@@ -384,32 +387,32 @@
       "versioning",
       "collaboration"
     ],
-    "brief_md": "An editor comments on a sentence in a report. The author then moves that paragraph and rewrites part of the sentence. Show how the next reviewer finds the right comment.\n\nWhen the sentence disappears, keep the discussion accessible without attaching it to unrelated text.",
+    "brief_md": "An editor highlights a sentence in a report and asks the author to check a date. The author moves the paragraph, rewrites part of it and later deletes the sentence.\n\nHow would you show the comment beside the right text after each edit? Where could the author find the discussion after the sentence disappears?",
     "requirements": [
-      "Anchor comments to the submitted revision.",
-      "Map comments forward across edits when the match is unambiguous.",
-      "Preserve resolved and unplaced threads."
+      "Save the document version and the passage the reviewer selected.",
+      "Move a comment to a later version only when you can identify the same passage without ambiguity.",
+      "Let reviewers read completed discussions and comments that no longer have a matching passage."
     ],
     "constraints": [
       "Store 100 million comments across two million documents.",
-      "Support revisions with up to 200,000 words."
+      "Support versions with up to 200,000 words each."
     ],
     "scenarios": [
       "Two identical paragraphs contain the same sentence. Which one receives the old comment?",
-      "An author reverts an edit after a reviewer resolved the thread. Does the discussion reopen?"
+      "The reviewer marks a discussion as resolved. The author then undoes an edit. Should the discussion reopen?"
     ],
     "hints": [
-      "Store the original quoted text and context.",
-      "Separate thread status from anchor location.",
-      "Prefer an unplaced comment to a misleading match."
+      "What text around the highlighted sentence could help identify it later?",
+      "Does moving a comment change whether the reviewer resolved it?",
+      "Where should the comment appear if two passages look equally likely?"
     ],
     "rubric": [
-      "Which matches may be automatic?",
-      "What does a reviewer confirm when moving an anchor?",
-      "What survives after the original passage is deleted?",
-      "How much of a large document needs rechecking?",
-      "When are persistent text element IDs worth their cost?",
-      "Can duplicated text move a comment to the wrong person’s work?"
+      "When can the editor move a comment automatically?",
+      "What does a reviewer confirm when choosing a new passage for a comment?",
+      "Which parts of the discussion survive deletion of the original passage?",
+      "How much of a long document must you check again after one edit?",
+      "When is it worth giving paragraphs permanent IDs?",
+      "How can you prevent copied text from attracting a comment about someone else’s work?"
     ],
     "starter_diagram": {
       "source": "Editor",
@@ -417,9 +420,9 @@
       "label": "Comment on a selected passage"
     },
     "worked_design": [
-      "Save the source revision, range, surrounding quote and thread ID. Map ranges through recorded edit operations where possible. Use context matching only when unique. Keep unresolved anchors visible beside the original revision.",
-      "Version manual reattachment decisions. Resolution changes the thread, not the document location. A content rollback must not silently undo a review decision.",
-      "Persistent element IDs improve tracking through moves in controlled editors. Imported documents may have only text snapshots and require conservative diff-based mapping."
+      "Save the original document version, selected text, position, nearby words and discussion ID. Follow recorded edits when the author moves a paragraph. If you have only the new text, use the surrounding words to find a unique match.",
+      "When the sentence disappears or several passages match, show the comment beside the original passage in the review history. Let the reviewer choose a new passage and record that choice. Track resolution separately so that undoing a document edit cannot reopen a discussion by accident.",
+      "Permanent paragraph IDs make moves easy to follow in an editor you control. Imported files may lack those IDs. Compare the versions and ask a reviewer about uncertain matches."
     ]
   },
   {
@@ -431,42 +434,42 @@
       "ordering",
       "accessibility"
     ],
-    "brief_md": "A speaker's live captions first appear as a partial sentence. The captioner corrects a name and then marks the sentence final. Viewers join midway through the talk.\n\nDesign the updates so a correction replaces the intended words and a late viewer can catch up with the current sentence.",
+    "brief_md": "A viewer joins a live talk halfway through a sentence. The person typing the captions corrects a speaker’s name just as the viewer connects.\n\nHow would you show the new viewer the current sentence and replace the incorrect name on screens that already displayed it?",
     "requirements": [
-      "Deliver provisional and final caption segments.",
-      "Allow a captioner to correct an identified segment.",
-      "Keep a final transcript tied to the media timeline."
+      "Show words as the captioner types and indicate when each part of the sentence is final.",
+      "Let the captioner correct a specific part of the text without changing other words.",
+      "Save the final transcript with the time each part belongs in the recording."
     ],
     "constraints": [
       "Serve 500 simultaneous talks with up to 40,000 viewers per talk.",
-      "Display provisional updates within one second of receipt."
+      "Display unfinished captions within one second of receiving them."
     ],
     "scenarios": [
       "A viewer reconnects after missing a correction. What state restores the screen?",
-      "A translated caption arrives after the original segment was corrected. Which text is it based on?"
+      "A translation arrives after the captioner corrects the original text. How do you tell which version the translator used?"
     ],
     "hints": [
-      "Name the segment independently from its text.",
-      "Version edits and language tracks.",
-      "Use media time for transcript placement."
+      "How can you identify the same line after its text changes?",
+      "Which edit should a player show when updates arrive out of order?",
+      "Which time tells you where a line belongs in the recording?"
     ],
     "rubric": [
-      "What may change after a caption is final?",
-      "How does a subscriber resume from a missing update?",
-      "Which version is the source for a translation?",
-      "What fan-out does the largest talk require?",
-      "When should the service send snapshots instead of deltas?",
-      "Can delayed provisional text overwrite a final correction?"
+      "Who can change a caption after the captioner marks it final?",
+      "How does a player recover a missing update?",
+      "How do you link a translation to the original wording it used?",
+      "How many copies of each update must the service deliver for the largest talk?",
+      "When should you send the whole sentence instead of individual changes?",
+      "Could an earlier draft arrive late and replace a final correction?"
     ],
     "starter_diagram": {
       "source": "Captioner",
       "target": "Caption service",
-      "label": "Revise a segment"
+      "label": "Correct a caption"
     },
     "worked_design": [
-      "Assign segment IDs and increasing revisions per language track. Broadcast time-stamped deltas through regional fan-out. Keep current segment state and a brief replay log so new viewers can load a snapshot and resume.",
-      "Reject stale revisions. Once final, a segment accepts only an explicit authorized correction naming its current revision. A provisional update cannot replace it. Mark translations of superseded revisions stale and rebuild the final transcript.",
-      "Frequent full snapshots simplify clients and loss recovery. Deltas reduce bandwidth during rapid partial updates and require revision-aware clients."
+      "Give each caption an ID and a position in the recording. Number edits in order for each talk and language. Send changes through regional servers. Return the current sentence and its last edit number together. Subscribe from that number to replay all later edits before continuing live. If history expires, fetch a fresh copy and resume from its number.",
+      "Apply edits in order and ignore repeats. Use the caption ID to replace only the corrected text. Once a caption is final, accept a correction only from an authorized editor who names the current version. Update the transcript and flag any translations that used the earlier wording.",
+      "Sending the whole caption after each change simplifies recovery if a viewer misses an update. Sending only the words that changed uses less bandwidth, but viewers need a way to detect and recover missing edits."
     ]
   }
 ]

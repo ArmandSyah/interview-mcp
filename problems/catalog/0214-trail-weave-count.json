@@ -1,5 +1,5 @@
 {
-  "canonical_solution_md": "Use a dynamic table where a state represents how many characters have already been consumed from the two trails. The next target position is determined by the sum of those consumed counts. A state receives contributions from the prior state that used the next left character when it matches, and from the prior state that used the next right character when it matches. Add contributions under the fixed modulus. If the target length is not the sum of the two trail lengths, the count is zero. The table has product-sized state space, and it can be compressed to one row.",
+  "canonical_solution_md": "Return zero if the lengths do not add up. Let `ways[i][j]` count ways to form the first `i + j` target letters from `i` left letters and `j` right letters. Start with one way to form the empty target prefix and zero for all other counts.\n\nFor each nonempty prefix, consider its last letter. If `i > 0` and `left[i - 1]` matches that letter, add `ways[i - 1][j]`. If `j > 0` and `right[j - 1]` matches, add `ways[i][j - 1]`. Count both choices when both match. Reduce the sum modulo 1,000,000,007.\n\nThe final entry counts all ways to form the target. Each pair of prefix lengths takes constant time. You can reuse one row of the table.",
   "test_cases": {
     "python": [
       {
@@ -78,14 +78,14 @@
   },
   "common_mistakes": [
     "Solving only the boolean interleaving decision problem instead of counting all pick sequences.",
-    "Treating identical characters from different trails as the same choice.",
+    "Treating identical characters from different strings as the same choice.",
     "Forgetting to reject target strings with the wrong total length."
   ],
   "id": "0214-trail-weave-count",
   "fallback_hints": [
-    "A state should know how many characters have been consumed from each input trail.",
-    "Repeated letters can create multiple valid pick sequences, so a boolean reachable state is not enough.",
-    "The target position is determined by the total number of consumed characters."
+    "How many ways can you form a prefix of the target from prefixes of the two strings?",
+    "If the next letter matches both strings, how do you combine the counts?",
+    "The two prefix lengths add up to the current position in the target."
   ],
   "tags": [
     "string",
@@ -93,8 +93,8 @@
   ],
   "follow_up_questions": [
     "How would you reduce the memory usage to one row?",
-    "How would the problem change if the two trails were arrays of tokens instead of strings?",
-    "What if there were three input trails instead of two?"
+    "What if you had to interleave two arrays of words?",
+    "How would you interleave three strings?"
   ],
   "title": "Count Ways to Interleave Two Strings",
   "starter_code": {
@@ -119,10 +119,9 @@
   ],
   "difficulty": "medium",
   "constraints": [
-    "0 <= len(left), len(right) <= 1000",
-    "0 <= len(target) <= 2000",
-    "left, right, and target contain lowercase English letters.",
-    "Use modulo 1000000007 for the returned count."
+    "0 ≤ len(left), len(right) ≤ 1,000",
+    "0 ≤ len(target) ≤ 2,000",
+    "left, right, and target contain lowercase English letters."
   ],
   "suboptimal_solutions": [
     {
@@ -131,5 +130,5 @@
       "description": "Branches on matching characters and repeats the same prefix states many times."
     }
   ],
-  "description_md": "Each character is an event in an audit trail. The two trails are `left` and `right`. Each pick takes the next unused character from one trail and appends it to the output. Use every character exactly once.\n\nReturn the number of pick sequences that produce `target`, modulo `1000000007`. Picking from different trails counts as different choices, even when the characters match.\n\nIf the lengths cannot match or the target is impossible, return `0`. Three empty strings give one empty sequence."
+  "description_md": "Return the number of ways to interleave `left` and `right` to form `target`, modulo 1,000,000,007.\n\nAn interleaving uses every character from both strings and preserves the order within each string. Choosing a character from a different string counts as a different way, even if the letters match.\n\nReturn `0` if the target length differs from the sum of the two source lengths. Return `1` if all three strings are empty."
 }

@@ -1,0 +1,148 @@
+{
+  "id": "0373-single-trade-profit",
+  "difficulty": "easy",
+  "title": "Maximum Profit From One Stock Trade",
+  "tags": [
+    "array",
+    "greedy"
+  ],
+  "pattern_tags": [
+    "running-minimum"
+  ],
+  "description_md": "Return the largest profit you can make by buying one share and selling it on a later day. The array `prices` gives the share price each day. If no trade earns a profit, return `0`.",
+  "constraints": [
+    "1 ≤ len(prices) ≤ 100,000",
+    "0 ≤ prices[i] ≤ 10⁹"
+  ],
+  "examples": [
+    {
+      "input": "prices=[9, 4, 6, 2, 8, 3]",
+      "output": "6",
+      "explanation": "Buy at 2 and sell at 8 for a profit of 6."
+    },
+    {
+      "input": "prices=[8, 6, 6, 1]",
+      "output": "0",
+      "explanation": "The price never rises, so no trade makes money."
+    },
+    {
+      "input": "prices=[3, 11, 1, 6]",
+      "output": "8",
+      "explanation": "Buying at 3 and selling at 11 earns 8. The price falls to 1 only after that sale."
+    }
+  ],
+  "starter_code": {
+    "python": "def max_trade_profit(prices: list[int]) -> int:\n    \"max_trade_profit([9, 4, 6, 2, 8, 3]) returns 6.\"\n    pass\n"
+  },
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            9,
+            4,
+            6,
+            2,
+            8,
+            3
+          ]
+        ],
+        "expected": 6
+      },
+      {
+        "input": [
+          [
+            8,
+            6,
+            6,
+            1
+          ]
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            3,
+            11,
+            1,
+            6
+          ]
+        ],
+        "expected": 8
+      },
+      {
+        "input": [
+          [
+            5
+          ]
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            0,
+            1000000000
+          ]
+        ],
+        "expected": 1000000000
+      },
+      {
+        "input": [
+          [
+            1,
+            1,
+            1
+          ]
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            2,
+            10,
+            3,
+            13
+          ]
+        ],
+        "expected": 11
+      },
+      {
+        "input": [
+          [
+            10,
+            0,
+            11,
+            0,
+            6
+          ]
+        ],
+        "expected": 11
+      }
+    ]
+  },
+  "fallback_hints": [
+    "If you sell today, which earlier price would give you the most profit?",
+    "What information about earlier days do you need to keep?",
+    "For each sale price, compare the profit from the lowest earlier price with the best profit so far."
+  ],
+  "common_mistakes": [
+    "Choosing a sale date before the purchase",
+    "Adding the profits from multiple trades",
+    "Returning a loss when all prices fall"
+  ],
+  "follow_up_questions": [
+    "How would a fixed fee on each sale change your result?",
+    "What would you track to return the purchase and sale dates?"
+  ],
+  "canonical_solution_md": "Start with a best profit of zero and the first price as the lowest price. For each later price, subtract the lowest earlier price to find the best profit for that sale date. Update the best profit, then update the lowest price.\n\nEach possible sale date has one best purchase price, so a single pass covers every profitable choice. This takes O(n) time and O(1) extra space.",
+  "suboptimal_solutions": [
+    {
+      "name": "Check each purchase and sale date",
+      "complexity": "O(n²) time",
+      "description": "Two sale dates share most of their possible purchase dates. Scanning them again repeats work."
+    }
+  ]
+}

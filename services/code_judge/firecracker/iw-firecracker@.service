@@ -1,0 +1,14 @@
+[Unit]
+Description=Isolated Firecracker case
+
+[Service]
+Type=exec
+ExecStart=/usr/bin/python3 -I /usr/local/libexec/iw-firecracker/launch.py
+EnvironmentFile=/etc/iw-firecracker/jail.env
+StandardInput=socket
+StandardOutput=socket
+StandardError=journal
+RuntimeMaxSec=28s
+MemoryMax=1536M
+TasksMax=64
+UMask=0022

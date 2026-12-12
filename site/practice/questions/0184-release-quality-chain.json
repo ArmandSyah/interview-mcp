@@ -1,6 +1,6 @@
 {
   "id": "0184-release-quality-chain",
-  "title": "Longest Increasing Sequence of Release Scores",
+  "title": "Longest Increasing Subsequence",
   "difficulty": "Medium",
   "topics": [
     "dynamic-programming",
@@ -10,18 +10,18 @@
     "patience-sorting",
     "subsequence"
   ],
-  "description": "`scores` lists release scores in chronological order. Choose a sequence of entries in their original order. You may skip entries, and each chosen score after the first must exceed the preceding chosen score.\n\nReturn the largest number of entries you can choose. An empty history gives 0.",
+  "description": "Given an integer array `scores`, return the length of its longest strictly increasing subsequence.\n\nYou can form a subsequence by removing any number of elements without changing the order of the remaining elements.",
   "constraints": [
-    "0 <= len(scores) <= 100000",
-    "-1000000000 <= scores[i] <= 1000000000",
-    "The chain must be strictly increasing, not merely nondecreasing.",
+    "0 ≤ len(scores) ≤ 100,000",
+    "-10⁹ ≤ scores[i] ≤ 10⁹",
+    "Equal values cannot follow one another in the subsequence.",
     "The answer fits in a 32-bit signed integer."
   ],
   "examples": [
     {
       "input": "scores=[4, 2, 5, 3, 7]",
       "output": "3",
-      "explanation": "One best chain is 2, 3, 7."
+      "explanation": "One longest increasing subsequence is [2, 3, 7]."
     },
     {
       "input": "scores=[1, 2, 2, 3]",
@@ -95,9 +95,9 @@
     ]
   },
   "hints": [
-    "For a fixed chain length, a smaller ending score leaves more room for future releases.",
-    "You do not need to store every possible chain, only the best tail value for each length.",
-    "Use a lower-bound style search so equal scores replace a tail rather than extending a strict chain."
+    "For two increasing subsequences of the same length, which one is easier to extend with a later value?",
+    "For each length, store the smallest possible last value of an increasing subsequence.",
+    "Find the first stored value greater than or equal to the current score. Replace that value, or append the score if none qualifies."
   ],
   "followups": [
     "How would you reconstruct one actual chain, not just its length?",

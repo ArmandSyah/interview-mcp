@@ -1,6 +1,6 @@
 {
   "id": "0126-prefix-traffic-counts",
-  "title": "Count Command Names With Each Prefix",
+  "title": "Count Strings With Each Prefix",
   "difficulty": "Medium",
   "topics": [
     "tries",
@@ -9,12 +9,12 @@
     "counting",
     "string-queries"
   ],
-  "description": "Read the registered command names from `catalog`, one name per entry.\n\nFor each prefix in `queries`, count the catalog entries that start with that prefix. Count repeated registrations separately. An empty prefix matches every entry.\n\nReturn the counts in query order, using `0` for a prefix with no matches.",
+  "description": "For each prefix in `queries`, count the strings in `catalog` that start with it. Return the counts in query order.\n\nCount duplicate strings separately. An empty prefix matches every string.",
   "constraints": [
-    "0 <= len(catalog) <= 100000",
-    "0 <= len(queries) <= 100000",
+    "0 ≤ len(catalog) ≤ 100,000",
+    "0 ≤ len(queries) ≤ 100,000",
     "Catalog entries and query prefixes contain only lowercase English letters.",
-    "The total number of characters across catalog entries and queries is at most 200000."
+    "The total number of characters across catalog entries and queries is at most 200,000."
   ],
   "examples": [
     {
@@ -118,11 +118,11 @@
   "hints": [
     "Think about which work repeats across many prefix queries.",
     "Each prefix can store how many catalog entries share it.",
-    "Remember that duplicate catalog entries and the empty query prefix both need explicit semantics."
+    "If you use a prefix tree, count every insertion along its path, including at the root. Which prefix does the root represent?"
   ],
   "followups": [
     "How would you support deleting a catalog entry?",
-    "How would the design change if command names could include uppercase letters and digits?",
+    "How would the design change if strings could include uppercase letters and digits?",
     "What metadata would you add if each query needed the most common matching command?"
   ]
 }

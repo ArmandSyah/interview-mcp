@@ -10,12 +10,12 @@
     "ratio-order",
     "weighted-completion-time"
   ],
-  "description": "Two inputs describe task `i`: its duration is `durations[i]` and its weight is `penalties[i]`. All tasks are ready at time 0.\n\nComplete every task once, one at a time, without interruptions or idle time. A task finishing at time `C` costs its weight multiplied by `C`.\n\nReturn the smallest total cost over all task orders.",
+  "description": "Run all tasks once, one at a time, starting at time `0` without pauses or gaps. Task `i` takes `durations[i]` time units and costs `penalties[i] * t` if it finishes at time `t`.\n\nReturn the minimum total cost over all possible task orders.",
   "constraints": [
-    "1 <= len(durations) == len(penalties) <= 200000",
-    "1 <= durations[i] <= 1000000000",
-    "1 <= penalties[i] <= 1000000000",
-    "All tasks must be completed exactly once, without preemption or idle time."
+    "1 ≤ len(durations) == len(penalties) ≤ 200,000",
+    "1 ≤ durations[i] ≤ 10⁹",
+    "1 ≤ penalties[i] ≤ 10⁹",
+    "In JavaScript and TypeScript, use BigInt for exact results above 9,007,199,254,740,991."
   ],
   "examples": [
     {
@@ -105,8 +105,8 @@
   },
   "hints": [
     "Ignore the rest of the schedule and compare two adjacent tasks in both possible orders.",
-    "The earlier elapsed time cancels, leaving a comparison between duration and penalty products.",
-    "Sort with the pairwise product rule, then accumulate completion times in that order."
+    "If task A runs first, it delays task B by the duration of A. How much does that delay cost?",
+    "Compare the duration of A times the penalty of B with the duration of B times the penalty of A. Which order costs less?"
   ],
   "followups": [
     "Why do equal ratios permit either relative order?",

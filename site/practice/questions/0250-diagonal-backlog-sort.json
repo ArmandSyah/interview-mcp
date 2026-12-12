@@ -10,12 +10,12 @@
     "min-heap",
     "matrix-rewrite"
   ],
-  "description": "The backlog scores form a rectangular grid called `matrix`. Moving one row down and one column right follows a diagonal. Each cell belongs to exactly one such diagonal.\n\nReturn a matrix of the same dimensions with each diagonal sorted in nondecreasing order from top left to bottom right.\n\nKeep every value on its original diagonal. Preserve empty rows when the matrix has no columns. An empty matrix gives `[]`.",
+  "description": "Given a rectangular array `matrix`, return a matrix of the same shape with each diagonal sorted in nondecreasing order from top left to bottom right.\n\nEach diagonal starts in the top row or leftmost column and continues one row down and one column right at a time.",
   "constraints": [
-    "0 <= len(matrix) <= 200",
+    "0 ≤ len(matrix) ≤ 200",
     "If matrix is non-empty, all rows have the same length.",
-    "0 <= len(matrix) * len(matrix[0]) <= 10000",
-    "-1000000000 <= matrix[r][c] <= 1000000000"
+    "The matrix contains at most 10,000 entries.",
+    "-10⁹ ≤ matrix[r][c] ≤ 10⁹"
   ],
   "examples": [
     {

@@ -1,6 +1,6 @@
 {
   "id": "0285-toggle-distance-segments",
-  "title": "Count Segments That Change Exactly K Bits",
+  "title": "Count Subarrays Whose XOR Has K Set Bits",
   "difficulty": "Medium",
   "topics": [
     "bit-manipulation",
@@ -10,24 +10,24 @@
     "prefix-state-pairs",
     "bounded-mask-enumeration"
   ],
-  "description": "Read the toggle for each step from `toggles`. Its mask has `bit_width` bits. A one bit toggles the corresponding feature. The net change for a consecutive segment is the bitwise exclusive OR (XOR) of its entries.\n\nReturn the number of nonempty segments with exactly `exact_bits` one bits in the net change. Count different index ranges separately.\n\nWith `exact_bits == 0`, count segments with no net change. An empty list gives `0`.",
+  "description": "The array `toggles` contains unsigned integers of width `bit_width`. Return the number of nonempty subarrays whose bitwise XOR has exactly `exact_bits` set bits.",
   "constraints": [
-    "0 <= len(toggles) <= 50000",
-    "1 <= bit_width <= 10",
-    "0 <= toggles[i] < 2^bit_width",
-    "0 <= exact_bits <= bit_width",
+    "0 ≤ len(toggles) ≤ 50,000",
+    "1 ≤ bit_width ≤ 10",
+    "0 ≤ toggles[i] < 2^bit_width",
+    "0 ≤ exact_bits ≤ bit_width",
     "The answer fits in a signed 64-bit integer."
   ],
   "examples": [
     {
       "input": "toggles=[1, 2, 4], bit_width=3, exact_bits=1",
       "output": "3",
-      "explanation": "Only the three single-event segments have a one-bit net effect."
+      "explanation": "Only the three single-element subarrays have an XOR with one set bit."
     },
     {
       "input": "toggles=[0, 0], bit_width=3, exact_bits=0",
       "output": "3",
-      "explanation": "Each zero changes no bits. Both single entries and the two-entry segment meet the requested count of zero."
+      "explanation": "Both individual zeros and the full array have XOR zero, with no set bits."
     }
   ],
   "entrypoint": "count_toggle_distance_segments",
@@ -104,9 +104,9 @@
     ]
   },
   "hints": [
-    "How can the XOR of two prefixes give the net change for the segment between their ends?",
+    "How can you get the XOR of a subarray from two prefix XORs?",
     "When you compare two prefix masks, how many bit positions differ?",
-    "The bit universe is small enough to enumerate every difference mask with the desired number of set bits."
+    "How many masks of the given width have exactly the required number of bits set?"
   ],
   "followups": [
     "How does the running time vary with exact_bits?",

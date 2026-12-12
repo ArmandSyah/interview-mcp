@@ -220,9 +220,9 @@
   ],
   "difficulty": "medium",
   "constraints": [
-    "0 <= n <= 100000",
-    "0 <= len(dependencies) <= 200000",
-    "Each dependency is [a, b] with 0 <= a, b < n.",
+    "0 ≤ n ≤ 100,000",
+    "0 ≤ len(dependencies) ≤ 200,000",
+    "Each dependency is [a, b] with 0 ≤ a, b < n.",
     "Every failed service id is between 0 and n - 1."
   ],
   "suboptimal_solutions": [
@@ -232,5 +232,5 @@
       "description": "Repeats graph traversal for each starting service and then reconciles overlapping visits."
     }
   ],
-  "description_md": "The services have IDs from 0 through `n - 1`. Each pair `[a, b]` in `dependencies` means that a failure in `a` reaches `b` in the next wave.\n\nThe distinct services in `failed` form wave 0. Count each service only in the first wave that reaches it.\n\nReturn the counts in wave order through the last nonempty wave. If `failed` is empty, return `[]`."
+  "description_md": "A failure spreads from service `a` to service `b` in the next wave for each pair `[a, b]` in `dependencies`. Starting with the distinct services in `failed` as wave zero, return the number of new failures in each wave through the last nonempty wave.\n\nThe `n` services have IDs from `0` to `n - 1`. Count each service only when it first fails. If no service fails initially, return `[]`."
 }

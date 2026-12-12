@@ -1,6 +1,6 @@
 {
   "id": "0164-progressive-command-chain",
-  "title": "Longest Command With Every Prefix in the Catalog",
+  "title": "Longest Word With All Prefixes Present",
   "difficulty": "Medium",
   "topics": [
     "trie",
@@ -10,12 +10,12 @@
     "prefix-closure",
     "lexicographic-tie-break"
   ],
-  "description": "The available command names are the strings in `commands`. A command qualifies if every nonempty prefix, including the full name, also appears in the catalog.\n\nReturn the longest qualifying name. If several names tie, return the first in alphabetical order. If none qualify, return the empty string.",
+  "description": "Return the longest string in `commands` for which every nonempty prefix also appears in `commands`. Break ties alphabetically and return the empty string if no word qualifies.",
   "constraints": [
-    "0 <= len(commands) <= 100000",
-    "1 <= len(commands[i]) <= 100",
+    "0 ≤ len(commands) ≤ 100,000",
+    "1 ≤ len(commands[i]) ≤ 100",
     "commands contain unique lowercase English strings.",
-    "The total number of characters across all commands is at most 200000."
+    "The total number of characters across all commands is at most 200,000."
   ],
   "examples": [
     {

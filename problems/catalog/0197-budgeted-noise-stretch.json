@@ -1,5 +1,5 @@
 {
-  "canonical_solution_md": "Use a sliding window because costs are nonnegative and adding a new right endpoint can only increase total cost and possibly distinct-label count. Track the current cost sum plus a frequency table of labels. Whenever either limit is exceeded, advance the left boundary until both limits hold again. At that moment the current span is the longest valid span ending at the current right boundary, so updating the best length is sound. Each position enters and leaves the window at most once, giving linear runtime and space bounded by the number of labels in the current window.",
+  "canonical_solution_md": "Keep a window of consecutive entries. Track its total cost and the count of each label. Add each new entry on the right. While either limit fails, remove entries from the left. Delete a label from the table when its count reaches zero.\n\nExtending a window cannot reduce its cost or its number of distinct labels. A start that failed earlier still fails at the new right end. The first start that works therefore gives the longest valid window ending there. Keep the largest length seen, starting at zero.\n\nEach entry enters and leaves at most once. With a hash table, the expected time is linear in the number of entries plus the total length of all labels. This includes hashing and comparing their characters. The table needs one count per distinct label in the window.",
   "test_cases": {
     "python": [
       {
@@ -159,9 +159,9 @@
   ],
   "id": "0197-budgeted-noise-stretch",
   "fallback_hints": [
-    "When a run exceeds its cost limit, can adding another event lower its cost?",
+    "If a subarray costs more than the budget, can adding another label reduce the cost?",
     "Track both total cost and label frequencies, and shrink until both constraints are valid.",
-    "After repairing the window for a right endpoint, its current length is safe to compare with the best."
+    "For each right endpoint, how far left can the subarray start and still meet both limits?"
   ],
   "tags": [
     "array",
@@ -173,7 +173,7 @@
     "How would you also report the earliest longest stretch?",
     "How would the approach change if max_distinct were replaced by per-label quotas?"
   ],
-  "title": "Longest Event Run Within Both Limits",
+  "title": "Longest Subarray Within a Budget and a Distinct Value Limit",
   "starter_code": {
     "python": "def longest_budgeted_label_span(labels: list[str], costs: list[int], max_distinct: int, budget: int) -> int:\n    \"longest_budgeted_label_span(['a', 'b', 'a', 'c', 'b', 'b'], [2, 1, 2, 3, 1, 1], 2, 6) returns 3.\"\n    pass\n"
   },
@@ -186,7 +186,7 @@
     {
       "input": "labels=[\"a\", \"b\", \"c\"], costs=[1, 1, 1], max_distinct=0, budget=10",
       "output": "0",
-      "explanation": "Every nonempty run contains at least one event type. A limit of zero rules them all out."
+      "explanation": "Every nonempty subarray contains at least one label. None can satisfy a limit of zero distinct labels."
     }
   ],
   "pattern_tags": [
@@ -196,11 +196,12 @@
   ],
   "difficulty": "medium",
   "constraints": [
-    "0 <= len(labels) == len(costs) <= 100000",
-    "0 <= costs[i] <= 1000000",
-    "0 <= max_distinct <= len(labels)",
-    "0 <= budget <= 1000000000000",
-    "Each label is a non-empty lowercase string."
+    "0 ≤ len(labels) == len(costs) ≤ 100,000",
+    "0 ≤ costs[i] ≤ 10⁶",
+    "0 ≤ max_distinct ≤ len(labels)",
+    "0 ≤ budget ≤ 10¹²",
+    "Each label is a non-empty lowercase string.",
+    "When you estimate the running time, include the cost of reading each label, even repeated labels."
   ],
   "suboptimal_solutions": [
     {
@@ -209,5 +210,5 @@
       "description": "Scans many overlapping stretches and ignores the monotonic repair property."
     }
   ],
-  "description_md": "Read `labels[i]` and `costs[i]` together. They give the label and noise cost of event `i`. Choose consecutive events with at most `max_distinct` distinct labels and total cost at most `budget`.\n\nReturn the greatest number of events you can choose. If no nonempty run qualifies, return 0."
+  "description_md": "Each element `labels[i]` has a cost of `costs[i]`. Return the length of the longest contiguous subarray with at most `max_distinct` different labels and a total cost of at most `budget`.\n\nIf no nonempty subarray meets both limits, return `0`."
 }

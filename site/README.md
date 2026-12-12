@@ -1,14 +1,26 @@
 # Interview Workbench website
 
+[Editor shortcuts, custom inputs, and runner availability](../docs/coding-editor.md)
+
 Choose a coding question, run its worked examples, and resume your draft in the same browser profile. For system design, draw components and save checkpoints.
 [Coding practice](https://armandsyah.github.io/interview-mcp/practice/) · [System design studio](https://armandsyah.github.io/interview-mcp/practice/design/)
 
-Python, JavaScript, and TypeScript run on your device. For C++, C#, Go, Java, and Rust, the browser asks before sending code and example inputs to Wandbox.
-The source catalog contains 370 coding questions and the system design curriculum. Public Pages serves the catalog from its deployed revision.
+Sign in and confirm the run before the browser sends code to the Workbench server. Each case requires a fresh microVM. Static hosting alone supports browsing, editing, and saving drafts. [Runner setup](practice/runner/README.md)
+The source catalog contains 380 coding questions and the system design curriculum. Public Pages serves the catalog from its deployed revision.
 [Browser and hosting guide](../docs/browser-practice.md)
 
 Public browser practice works without an account. The repository also includes a separate site template with Supabase sign-in and Paddle sandbox checkout.
 The public configuration connects both clients to the Interview Workbench Supabase project. In a question, select **Online interview** to sign in. Select **Create account** to request email confirmation. Account creation requires Supabase Auth to allow signups and deliver confirmation emails. Billing remains a separate operator setting.
+
+See [Google and GitHub sign-in](../docs/provider-sign-in.md) for provider setup, redirect URLs, and account linking.
+
+## Move saved work
+
+Select **Transfer saved work** in either question library.
+Download the file on the old website. Import the file on the new website.
+Keep the file private because it contains your code and notes.
+The app preserves existing drafts when the two versions differ.
+See the [Cloudflare staging and rollback guide](staging/README.md) for tests, deployment settings, and recovery.
 
 ## Build and preview
 

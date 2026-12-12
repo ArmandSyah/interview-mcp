@@ -117,9 +117,9 @@
   ],
   "id": "0040-first-unique-scan",
   "fallback_hints": [
-    "The first unique code after a prefix must be a code that has appeared exactly once so far.",
-    "Keep candidates in their original arrival order and discard stale candidates only when they reach the front.",
-    "A frequency map tells whether the current front candidate is still unique."
+    "Can a value become unique again after its second occurrence?",
+    "Keep candidates in order of first appearance.",
+    "Track frequencies and remove repeated candidates from the front until the first is unique."
   ],
   "tags": [
     "array",
@@ -131,7 +131,7 @@
     "How would the output change if the scanner needed the first code with frequency at most two?",
     "How would you expose the current answer after each online update?"
   ],
-  "title": "First Unique Badge Code After Each Scan",
+  "title": "First Unique Value in Each Prefix",
   "starter_code": {
     "python": "def first_unique_scan(codes: list[int]) -> list[int]:\n    'first_unique_scan([2, 3, 2, 4, 3]) returns [2, 2, 3, 3, 4].'\n    pass\n"
   },
@@ -144,7 +144,7 @@
     {
       "input": "codes=[1, 1, 2, 2]",
       "output": "[1, -1, 2, -1]",
-      "explanation": "A second scan removes the last unique code twice: first code 1, then code 2."
+      "explanation": "When 1 repeats, no unique value remains. The same thing happens when 2 repeats."
     }
   ],
   "pattern_tags": [
@@ -154,10 +154,10 @@
   ],
   "difficulty": "medium",
   "constraints": [
-    "0 <= len(codes) <= 200000",
-    "0 <= codes[i] <= 1000000000",
-    "The answer must contain exactly one report for each input code.",
-    "`-1` is reserved as the no-unique report and will not appear as an input code."
+    "0 ≤ len(codes) ≤ 200,000",
+    "0 ≤ codes[i] ≤ 10⁹",
+    "Return one result per input value.",
+    "Input values cannot equal -1."
   ],
   "suboptimal_solutions": [
     {
@@ -171,5 +171,5 @@
       "description": "Loses the earliest-order requirement when multiple codes are unique."
     }
   ],
-  "description_md": "Read the badge codes in `codes` in scan order. After each scan, find the first code that has appeared exactly once so far.\n\nReturn one code per scan. If every code seen so far has appeared more than once, use -1 for that scan. If there are no scans, return `[]`."
+  "description_md": "For each nonempty prefix of `codes`, return the first value that occurs exactly once in that prefix, or -1 if none does. List the answers in order of increasing prefix length."
 }

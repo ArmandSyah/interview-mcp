@@ -1,546 +1,697 @@
 {
   "design-link-aliases": {
-    "data": "The alias record binds a destination and enabled state to an owner. An atomic uniqueness check can prevent two publishers claiming /summer.",
-    "interfaces": "A redirect includes the destination. A disable response should say when cached visitors will stop reaching it."
+    "scope": "Only the publisher who owns /summer can edit or disable it. The team can block a malicious redirect within one minute, even if the owner refuses to act. I would use the same deadline for owner requests. Visitors would see the same message for blocked, disabled, unknown or expired links. I would leave click reports out of the first release.",
+    "data": "Save the owner, destination and status of each short link. Keep the team’s block separate so the owner cannot override it. If two people claim /summer, only one can save it.",
+    "interfaces": "When a visitor opens the short link, the browser receives the destination. When the owner disables it, show when saved redirects will expire."
   },
   "design-request-admission": {
-    "data": "One authority can spend the last unit for a customer. Regional budgets also work if their combined allowances stay within the limit.",
-    "interfaces": "When two servers request the last unit, at most one can return an admission under a strict quota."
+    "scope": "I would allow each customer up to 100 requests in any one second across all 100 servers. If two requests compete for the last place, accept one. Ask the other caller to retry when the oldest request leaves that one-second window. An operator can change one customer’s limit without affecting other customers.",
+    "data": "One server could decide which request gets the last slot. Alternatively, reserve 60 slots for one server and 40 for another, all from the same customer’s 100 slots. Wait a full second after each use before reusing that slot. Both servers must stop using their slots when their reservations expire. Wait a full second after expiry before assigning those slots elsewhere.",
+    "interfaces": "If two servers receive requests when the customer has one left, at most one can approve its request. What does the other caller receive?"
   },
   "design-notification-delivery": {
-    "data": "Keep one delivery record per notification, recipient and channel. Store provider acceptance separately from confirmed delivery.",
-    "interfaces": "Return a request ID when work is accepted. A provider timeout leaves the delivery outcome uncertain."
+    "scope": "If a customer allows only email, the store sees the service accept the email request and skip the mobile alert. A missing reply leaves delivery uncertain until the provider confirms what happened. I would limit retries and warn the store that a customer could still get a duplicate.",
+    "data": "For each recipient, track delivery separately for each channel. A provider can accept a notification before it reaches the recipient.",
+    "interfaces": "Give the sender a request ID to check delivery. If the provider takes too long to reply, report that the outcome is still unknown."
   },
   "design-following-feed": {
-    "data": "A post needs a stable ordering key for equal timestamps. The follow relationship and current visibility determine who can read it.",
-    "interfaces": "A cursor names a position in the chosen order. Explain how an unfollow or deletion affects the next page."
+    "scope": "Readers see the newest posts from accounts they currently follow, without ads or ranking by popularity. I would show private posts only to followers the author approves. For posts with the same time, I would use their IDs to break ties so both appear across pages. The next page excludes deleted posts and anything the reader no longer has permission to see.",
+    "data": "When two posts have the same timestamp, use their IDs to put them in a consistent order. Check who still follows the author and can see each post.",
+    "interfaces": "A page token tells the service where the last page ended. What should the reader see next if they unfollow someone or a post disappears?"
   },
   "design-object-vault": {
-    "data": "An upload manifest can name verified parts. A completed object version points only to a complete set of bytes.",
-    "interfaces": "A client that loses a completion receipt can ask for the result of that upload ID before sending more bytes."
+    "scope": "A customer whose upload stops during part three can resume after the first two verified parts. Customers can list completed files, download them with permission and delete them. I would make a deleted file unavailable immediately and exclude recovery of deleted files from the first release.",
+    "data": "The service records which parts of a file it has checked. It can show the finished file only when it has all the parts.",
+    "interfaces": "If the client loses the final reply, it can check the upload ID before it sends any data again."
   },
   "design-proxy-auctions": {
-    "data": "Keep the highest accepted maximum for each buyer and the acceptance order that breaks ties.",
+    "scope": "Of the buyers who bid $25, $40 and $40 in order, the second wins by reaching $40 first. The other $40 bid ties the winner’s maximum, so the price stops at $40 instead of rising another dollar.",
+    "data": "Record each buyer’s highest accepted bid limit. If two limits tie, the order in which the auction accepted them determines the winner.",
     "interfaces": "Repeating a bid ID with the same terms returns the first receipt, even if bidding has since closed."
   },
   "design-retail-returns": {
-    "data": "Track authorized quantity per order line, physical receipt, inspection and refund. One authorization can remain open while a different shirt from that line gets refunded.",
-    "interfaces": "After a response is lost, the client can look up the authorization for the same return request."
+    "scope": "The store lets the shopper mail one shirt for inspection and records its arrival separately from the shirt returned in person. Staff inspect each shirt before approving a refund. The shopper can see the refund paid for one shirt while the other is still in the mail.",
+    "data": "If a shopper bought two identical shirts, the store can refund one while the other is still in the mail. Track how many it approved, received, inspected and refunded.",
+    "interfaces": "If the reply never arrives, the shopper can use the original request ID to check whether the store approved the return."
   },
   "design-restaurant-waitlist": {
-    "data": "Track party size and which active offer holds a usable table until expiry.",
-    "interfaces": "Two parties accepting the same table need a single decision. An expired offer cannot confirm the table."
+    "scope": "Assume the restaurant cannot join tables. The first party sees an estimated wait for a table that seats five and retains its place in line. The party of two gets three minutes to accept the smaller table.",
+    "data": "Record how many guests need seats, which table the host offered them and when the offer expires.",
+    "interfaces": "The first party’s three minutes expire. The host offers the table to a second party. If the first party accepts late, show that its offer expired. The second offer stays valid until its own deadline."
   },
   "design-podcast-editions": {
-    "data": "A playback position belongs to a specific edition. New audio can invalidate a time offset saved against an older edition.",
-    "interfaces": "An explicit restart can move progress backward. A delayed save from an old playback session should not undo it."
+    "scope": "If the publisher cuts the saved passage, I would tell the listener and resume at the next passage I can identify. Without a reliable match, I would offer the beginning or the old playback time if it still exists.",
+    "data": "Save the episode version with the listener’s position. An edit can move the same passage to a different time.",
+    "interfaces": "If a listener starts over, a late update from an earlier session must not move them back to the old position."
   },
   "design-localization-releases": {
-    "data": "Store expected placeholders with the message revision. Approval of old text does not authorize changed placeholders.",
-    "interfaces": "A locale lookup should select a compatible approved release for the requesting app version."
+    "scope": "I would show the last approved text the app can fill in. An older app can display “3 items” without a date. If no translation fits the count, show the wording that came with the app.",
+    "data": "The app fills in fields such as the item count and delivery date. Record which fields each message version needs. A new field needs a new review.",
+    "interfaces": "When an app asks for French text, return an approved translation that accepts the fields that version of the app supplies."
   },
   "design-marketplace-disputes": {
-    "data": "Pin evidence revisions to the case so later changes cannot silently change the basis of a decision.",
-    "interfaces": "A timely response gets a durable receipt. A retry can recover that receipt after the deadline."
+    "scope": "I would let the buyer, seller and assigned reviewer see only the evidence accepted for their case. A photo must finish verification before the 72-hour deadline. If it arrives exactly at the deadline, the buyer sees a late notice and the reviewer decides without it.",
+    "data": "Record the exact version of each file the reviewer used. A later upload must leave the original evidence available.",
+    "interfaces": "A buyer who responds on time gets a receipt. If the reply gets lost, the buyer can request the same receipt after the deadline."
   },
   "design-baggage-custody": {
-    "data": "A scan records bag, journey, place and event time. Keep corrections linked to the original scan.",
-    "interfaces": "Replaying a scan can confirm its previous receipt without inventing another physical handoff."
+    "scope": "The passenger sees the arrival scan at the second airport as the last confirmed location. Staff can see the delayed scan from the first airport in the history. Its late arrival does not mean the bag traveled back.",
+    "data": "Each scan shows which bag and trip it belongs to, where the scan took place and when. Link a correction to the original scan.",
+    "interfaces": "If a device sends the same scan twice, return the original receipt and show the scan once. Record a handoff only if the scan reports that the bag changed hands."
   },
   "design-recall-notices": {
-    "data": "A receipt can contain two kettles of one model from different lots. Keep the available lot evidence for each item.",
-    "interfaces": "A receipt lookup can report one confirmed match and one item that needs a lot check. Identify the notice revision used for each answer."
+    "scope": "The receipt lists two K2 kettles. Ask the shopper to read the serial number on the bottom of each kettle. The shopper should return 71234 and keep 85432. Only 71234 starts with 71 or 72.",
+    "data": "Two kettles on the same receipt can have different results. Store each kettle’s model and serial number separately. Leave the number blank if the store did not record it.",
+    "interfaces": "For the original recall, ask the buyer to return kettle 71234. If the store has no serial number for the second kettle, ask the buyer to read it from the bottom."
   },
   "design-library-loans": {
-    "data": "Track the ten licenses for this title. State when each loan or outstanding hold releases a license to the next eligible reader.",
-    "interfaces": "An offer that expired before acceptance must not consume a license already allocated to the next reader."
+    "scope": "Assume the reading app can trust the device clock. A downloaded book opens offline during the 14-day loan and stops opening when the loan expires. After an early return, I would wait for all devices to confirm or the loan to expire before lending again.",
+    "data": "The library can lend ten copies of this title. When does a return or an expired hold free a copy for the next reader?",
+    "interfaces": "If a hold expires and another reader borrows the copy, the first reader can no longer accept that offer."
   },
   "design-loyalty-redemption": {
-    "data": "Track which unexpired credits each redemption consumes so a reversal can account for the same units.",
-    "interfaces": "Repeating the checkout ID and amount should recover the original decision. A different amount needs conflict handling."
+    "scope": "The store spends all 80 points that expire tonight and 20 of the 50 that expire next month. The shopper has 30 points left, all due to expire next month.",
+    "data": "Record which unexpired points the shopper spends at checkout. If the purchase is reversed, the store can trace the same points.",
+    "interfaces": "A retry with the same checkout ID and amount returns the original decision. If the amount differs, report a conflict."
   },
   "design-group-purchases": {
-    "data": "Record the quantity fixed for each buyer when the group closes, separately from that buyer’s payment state.",
+    "scope": "I would tell buyers that at least 100 boxes need valid payment approval at noon. Allow five minutes for reports about those approvals before charging buyers. If one approval expires at noon and the group ordered exactly 100 boxes, cancel without charging anyone. If later charges fail and fewer than 100 boxes remain paid for, cancel and refund buyers who paid.",
+    "data": "When the group order closes, record how many items each buyer ordered. Track payment separately for each buyer.",
     "interfaces": "Confirm which quantity change or cancellation was accepted before noon. A retry after closing returns the earlier decision if it was already recorded."
   },
   "design-event-admission": {
-    "data": "An offline scanner needs a durable record of tickets it consumed. Disjoint admission rights can bound duplicate entries.",
+    "scope": "During an outage, I would direct each guest to one assigned scanner to prevent a second entry. That scanner admits a guest with a valid unused ticket once, even if it later restarts. Guests at the other entrance must change lanes or ask staff for help.",
+    "data": "Each scanner must remember which tickets it accepted even after a restart. If scanners cannot communicate, how can each one tell which tickets it may accept?",
     "interfaces": "A repeated scan at one gate must report the earlier use even after the scanner restarts."
   },
   "design-moderation-appeals": {
-    "data": "Keep the content revision and evidence that the reviewer saw, with separate rights for authors and reporters.",
+    "scope": "The reviewer sees the version the moderator removed and the rules that applied then. A successful appeal reverses that removal only. The original can reappear if no other restriction applies, while a later edit still needs a separate decision.",
+    "data": "Save the version of the post and the evidence the reviewer saw. Authors and people who filed reports may see different parts of the case.",
     "interfaces": "The author can retrieve their appeal decision without seeing another person’s private report."
   },
   "design-digital-gifts": {
-    "data": "The purchased gift has one redemption state even if the delivery address and message change.",
+    "scope": "I would start the gift month when the subscriber’s current paid period ends. Redeeming the gift today extends the end date by one month without using up any paid days.",
+    "data": "The buyer can correct the recipient’s email address until someone claims the gift. A correction disables the earlier link. Record the latest address and whether anyone has claimed the gift.",
     "interfaces": "A resend can issue a new delivery link while preserving one redeemable gift."
   },
   "design-course-prerequisites": {
-    "data": "An enrollment decision can store the rule revision, transcript facts and any approved exception.",
-    "interfaces": "If a bundle requires two courses together, the response must describe one outcome for the entire bundle."
+    "scope": "A preview tells the student whether they qualify for Robotics II under the rules that apply to their year. It reserves no seat. If those rules require a lab, enrollment confirms both places together or explains why the student got neither.",
+    "data": "For each enrollment, record which rules applied, what the student’s transcript showed and which exceptions the school approved.",
+    "interfaces": "If a student must take two courses together, tell them whether they got into both or neither."
   },
   "design-tournament-brackets": {
-    "data": "Each downstream slot identifies its source match and the accepted result revision.",
-    "interfaces": "A score correction names the prior result. A stale correction must not overwrite a newer ruling silently."
+    "scope": "A pending result leaves the next place open until the winner is confirmed. If a corrected semifinal changes the winner, update the finalists automatically only before the final starts. Once it starts, mark the final disputed and show the original players until an organizer rules.",
+    "data": "For each place in the next round, record which match supplied the winner and which version of the result the organizer accepted.",
+    "interfaces": "A score correction identifies the result it changes. If another official has already changed that result, tell the caller before replacing it."
   },
   "design-home-exchanges": {
-    "data": "Track participants and overlapping stay intervals for each accepted exchange.",
+    "scope": "Ana, Ben and Cam have a proposed exchange until all three agree to the same dates and terms. Confirm all three homes together only if they are still available and everyone agrees before the 48-hour deadline. If one household declines, nobody gets a booking.",
+    "data": "For each accepted exchange, record which households agreed to which dates. Check whether those dates overlap another booking.",
     "interfaces": "Confirm the exchange only after all households accept the same dates and terms. A temporary hold can expire while a household considers the proposal."
   },
   "design-media-claims": {
-    "data": "Store a claim’s effective dates separately from when it was submitted or corrected.",
-    "interfaces": "A rights lookup must identify territory and effective date. A retrospective correction can change a later lookup."
+    "scope": "In May and July each country has one clear owner. In June both countries show “under review” because the claims overlap. For a date with no active claim, report that no rights holder is on record.",
+    "data": "Record the dates when a rights claim applies separately from the dates when someone submits or corrects it.",
+    "interfaces": "A caller asks who owns the rights in a specific territory on a given date. A correction for that date can change the answer."
   },
   "design-sports-stat-corrections": {
-    "data": "Store the goal’s revision and contribution so the old contribution can be removed from each affected total.",
-    "interfaces": "Replaying the same correction should produce one revised score."
+    "scope": "I would label the goal for player 12 as provisional until the referee confirms the scorer. Within five seconds of the official correction, connected viewers see the goal move from player 12 to player 9. The team score stays the same.",
+    "data": "For each goal, record which version counted and which totals it changed. A correction can then remove its old effect before adding the new one.",
+    "interfaces": "If a scorer sends the same correction twice, the score changes only once."
   },
   "design-community-grants": {
-    "data": "A restricted eligibility record can authorize a ballot without exposing the voter in the public tally.",
-    "interfaces": "Define which ballot revision counts at close. A retried receipt must not grant a second vote."
+    "scope": "I would give first choice three points, second choice two and third choice one. If A and B tie with $10,000 left, assume the order published before voting puts A first. Funding A for $7,000 leaves $3,000, so skip B if it needs $4,000 and consider the next proposal.",
+    "data": "A private record shows whether a resident can vote. The public count can omit the voter’s identity.",
+    "interfaces": "Which ballot counts if a resident changes their vote before the deadline? Asking for the same receipt twice must not add a vote."
   },
   "design-container-registry": {
-    "data": "Manifests and pending uploads can keep a content layer live. Cleanup must account for concurrent publication.",
-    "interfaces": "A client can resume a named upload and verify the final digest before attaching a tag."
+    "scope": "While the last layer uploads, I would let the operator download the previous complete image under that tag. If the tag is new, it remains unavailable until every layer is ready. The operator never receives a mix of the two images.",
+    "data": "Several container images can share the same file layer. Before deleting a layer, check whether a published image or an upload in progress still needs it.",
+    "interfaces": "A client can resume by upload ID. The registry checks each stored layer against its expected digest. It publishes the tag only when every layer in the manifest is available."
   },
   "design-test-scheduling": {
-    "data": "A test result belongs to a specific job attempt. A late worker must not replace a decision from a newer attempt.",
-    "interfaces": "Cancellation can stop new claims immediately. State how an already-running test learns it should stop."
+    "scope": "The remaining tests in the 6,000-test release suite can wait so the developer’s one-minute check can start. At five short checks per minute, at least 95% must start within 20 seconds.",
+    "data": "Record which attempt produced each test result. A worker that finishes an older attempt late must not replace the newer result.",
+    "interfaces": "After cancellation, workers cannot start new attempts. How does a worker that already started the test learn that it should stop?"
   },
   "design-code-search": {
-    "data": "An indexed hit should identify repository, commit, path and location. Access is evaluated for the current caller.",
-    "interfaces": "A hit that disappeared from the branch can still name the indexed commit, subject to current permissions."
+    "scope": "An engineer can search for exact names such as calculateTax or text fragments on branches they can read. Each result shows the file, matching lines and the exact revision searched. If access ends, the next search hides those matches and earlier links no longer open the code.",
+    "data": "A search result identifies the repository, commit, file and matching line. Check that the person searching can still read the code.",
+    "interfaces": "Check access again when someone opens a result. If the reader still has access, show the exact revision even if the branch has changed. If the repository no longer has that revision, tell the authorized reader it is unavailable."
   },
   "design-change-data-capture": {
-    "data": "A deletion needs a key and log position even when the row no longer exists.",
-    "interfaces": "A resume token should identify a committed position. State what happens when that position has expired."
+    "scope": "Readers first receive a copy of the database at one point in time. They then receive later transactions in the order the database made them final, including edits made during the copy. The new invoice total and its line items appear together.",
+    "data": "After a row disappears, its deletion record still needs the row’s key and its position in the change log.",
+    "interfaces": "A reader can resume after the last complete transaction it saved. What should it do if the log no longer contains that position?"
   },
   "design-data-backfills": {
-    "data": "An explicit publication record can pick one fully validated output version while another version is being built.",
-    "interfaces": "A backfill request names the date range and input revision. A worker retry identifies the original run and partition to recover the correct output."
+    "scope": "I would count each invoice on its issue date and subtract each refund on its refund date. Only entries in the selected date range and input version count, so a late invoice waits for the next version. The monthly chart changes only when every day is ready.",
+    "data": "When a team recalculates past results, readers can still use the last version that passed all checks. Record which version readers should see.",
+    "interfaces": "A request specifies the dates and the version of the source data. A retry identifies the same run and the part that failed."
   },
   "design-data-erasure": {
-    "data": "Tie a deletion request to the account generation. A later account using the same identifier is a different subject.",
-    "interfaces": "A retry continues the original scope and reports outstanding work. It must not erase the new account."
+    "scope": "Within 30 days, the customer should receive confirmation that all active systems removed their records, including search results and reports. Offline backups expire after 90 days, and a restore must never expose the deleted records. I would confirm separately when the last backup expires.",
+    "data": "A customer can close an account and later reuse its public name. Link the deletion request to the original account’s unique identity.",
+    "interfaces": "On a retry, report which records still need deletion. Leave the new account untouched."
   },
   "design-schema-registry": {
-    "data": "An immutable schema ID should continue to resolve to the exact definition used to encode old records.",
-    "interfaces": "Registration returns the accepted definition ID and reports an incompatibility without replacing the old definition."
+    "scope": "Assume the store still supports every billing app that requires the field named total. Those apps must read total in new orders even after newer apps start using amount. A change that removes total fails review until the last supported app can read amount.",
+    "data": "A schema lists the fields in a record. When the billing app opens an older order, its schema ID must still return the original definition.",
+    "interfaces": "When an author registers a definition, return its ID. If the new definition conflicts with an existing one, explain why and leave the old one available."
   },
   "design-audit-trail": {
-    "data": "A transaction ID and stable event ID bind the audit record to the business change.",
-    "interfaces": "Define whether success means both the change and its audit evidence are durably committed."
+    "scope": "An auditor can see who authorized the customer to edit the report, which request prompted it and when access began. I would allow editing while the history service is offline only if that evidence survives a restart. An auditor must be able to detect any later changes to it.",
+    "data": "An audit record shows who changed what. The transaction ID connects it to the change, and an event ID identifies that record on retries.",
+    "interfaces": "When a caller sees a successful response, can they rely on both the change and its audit record surviving a restart?"
   },
   "design-data-lineage": {
-    "data": "An edge can identify an actual input version used to produce a particular output version.",
-    "interfaces": "An emitter retry should update or return the same run without adding another dependency for identical evidence."
+    "scope": "To explain yesterday’s revenue, find the exact data and code versions that produced it. A table name alone cannot tell us which columns a report used. Show confirmed column use separately from possible use and flag gaps in the records.",
+    "data": "For each output, record the input versions and columns the run used. Include columns used to filter rows or join tables even if the report never displays them.",
+    "interfaces": "If a job sends the same report twice, return or update its existing run. List each input only once."
   },
   "design-distributed-cron": {
-    "data": "A schedule revision and intended firing time identify an occurrence across scheduler restarts.",
-    "interfaces": "Pausing a schedule can block future dispatch. State whether a worker already holding an occurrence may finish."
+    "scope": "I would schedule one report per day at 9 a.m. in the customer’s time zone, even when the clocks change. I would use a delivery service that sends one report per run ID even if two workers request delivery. After an outage, I would send only the latest missed report and show which earlier ones were skipped.",
+    "data": "A scheduled run has a schedule version and a time when it should start. A restart must identify that same run.",
+    "interfaces": "A pause can prevent new work from starting. Can a worker finish a job it already received?"
   },
   "design-analytics-ingest": {
-    "data": "Retain accepted event IDs for the promised retry window and state the behavior after expiry.",
-    "interfaces": "A partial acknowledgment identifies the rows accepted so the sender can retry the rest."
+    "scope": "The phone reports the same purchase twice after 11, so the previous hour gains one checkout within two minutes of receipt. Earlier totals can change while first reports can still arrive. The seven-day retry limit sets no deadline for first reports.",
+    "data": "How long can a sender retry an event? Save accepted event IDs for that period and explain what happens after it ends.",
+    "interfaces": "When the service accepts only some rows, tell the sender which ones succeeded so it can retry the rest."
   },
   "design-dataset-versions": {
-    "data": "A published manifest identifies the exact shard versions in a training dataset. If required data must be removed, record which revisions became unavailable.",
-    "interfaces": "A reader opening a published revision must see a consistent manifest even while a later revision uploads."
+    "scope": "Record which revision each run used. A colleague can repeat the run if they have the same code and files. If the team deletes an image, mark each revision that needs it as unavailable.",
+    "data": "A revision lists each file and its exact version. If the team must delete a file, record which revisions become unavailable.",
+    "interfaces": "A reader who opens a published version should see the same file list throughout the download, even while someone uploads the next version."
   },
   "design-offline-maps": {
-    "data": "Use a manifest generation to select one compatible set of tiles. Partially downloaded files stay outside the active set.",
-    "interfaces": "Resume a missing tile by its expected digest. Switch the visible map when every required tile is verified."
+    "scope": "The cyclist can open the last complete map offline, check its version and follow directions that match its streets. If the battery dies halfway through an update, the previous map still opens after restart.",
+    "data": "Each map version lists which tiles belong together. A tile is one piece of the map. Show the old map until the new set is complete.",
+    "interfaces": "A device can request a missing tile by the hash of its expected contents. Switch maps after the device checks every required tile."
   },
   "design-geospatial-alerts": {
-    "data": "Preserve the location observation time and the alert boundary version used to classify a recipient.",
-    "interfaces": "A cancellation names the warning and its revision. A delayed older update cannot reactivate that warning after the cancellation takes effect."
+    "scope": "Assume that locations on the boundary count along with those inside it. A subscriber with a home on the boundary and a workplace inside receives one warning for that version.",
+    "data": "To explain why a subscriber received a warning, record when the service observed the registered location and which version of the warning area it used.",
+    "interfaces": "A cancellation identifies the warning and its version. If an earlier update arrives later, it must not restart the warning."
   },
   "design-online-features": {
-    "data": "Pair each entity key with a feature definition and observation time. A value can be present but too old to use.",
-    "interfaces": "Distinguish a missing feature from a measured zero, and identify the version used to serve the request."
+    "scope": "A historical lookup returns the count and calculation version that the model used for the score. The original count stays at four even after the late purchase arrives.",
+    "data": "A feature is a value a model uses, such as a customer’s hourly transaction count. Record who it describes, how you calculated it and when. Older counts may be too stale to use.",
+    "interfaces": "Tell the caller which version of the calculation supplied the result. Show a missing measurement separately from a measured zero."
   },
   "design-key-rotation": {
-    "data": "Record which database credential versions each service can use. Track cached authentication and open connections separately from newly authenticated sessions.",
-    "interfaces": "A repeated rotation request should report the same target version and progress."
+    "scope": "The database must reject new connections with the old credential within 60 seconds in an emergency. During a routine change, both credentials work for 30 minutes. Assume existing connections stay open until an operator closes them.",
+    "data": "Record which database credentials each service can use. A service may still have a saved login or an open connection after new connections use the replacement.",
+    "interfaces": "If an operator repeats a request to replace credentials, show the same target version and its progress."
   },
   "design-dns-resolver": {
-    "data": "Key cached responses by name, type and class, with expiry for both positive and negative results.",
-    "interfaces": "A timeout is not evidence that a name does not exist. Define what the client receives if no usable cache entry remains."
+    "scope": "Students can look up a website address or learn that the requested name or record does not exist. Assume expired answers cannot be reused. A timeout or a loop between names then produces a temporary error if no valid answer remains.",
+    "data": "A domain lookup can return an address or confirm that the name does not exist. Save either result by name, record type and class until it expires.",
+    "interfaces": "If the lookup times out and no saved answer is valid, what error does the caller receive?"
   },
   "design-certificate-issuance": {
-    "data": "An order binds a domain, public key and time-limited validation evidence.",
-    "interfaces": "Polling a retried order can return its existing certificate or pending status without issuing another certificate."
+    "scope": "The service can include a requested domain only if the applicant’s proof of control remains valid at signing. If proof for shop.example expires while the order waits, the applicant must prove control again.",
+    "data": "Each certificate order identifies a domain and a public key. Record when the proof that the applicant controls the domain expires.",
+    "interfaces": "If an applicant checks an order twice, return its pending status or the certificate already issued for it."
   },
   "design-release-signing": {
-    "data": "Bind each approval to the exact digest, release channel and approver identity.",
-    "interfaces": "Changing the artifact digest invalidates its old approvals even if the file name stays the same."
+    "scope": "For a production release, accept only the exact file that two independent reviewers approved for that version and audience. Verify the signed release details first. If a replacement named setup.exe has different bytes, collect two fresh approvals.",
+    "data": "An approval identifies the reviewer, the release channel and a hash calculated from the exact file the reviewer checked.",
+    "interfaces": "If the file changes and its hash differs, the publisher needs new approvals even if the name stays the same."
   },
   "design-privacy-budgets": {
-    "data": "Record each reservation against a specific budget and operation. Concurrent work cannot spend the same remaining amount.",
-    "interfaces": "A successful reservation consumes available budget once. State when a canceled operation can release it."
+    "scope": "A retry returns the original result or refusal without revealing more information or charging again. With five units left, only one analyst can receive a new result costing three units. Two units remain.",
+    "data": "Each query can reveal some information about individuals. Record how much of the privacy budget each operation reserves so two queries cannot spend the same amount.",
+    "interfaces": "A successful reservation reduces the available budget once. When can a canceled query release that amount?"
   },
   "design-database-resharding": {
-    "data": "A range has one writable owner at a given generation. Migration progress is separate from write authority.",
-    "interfaces": "An old router gets a newer ownership generation or a retry response instead of a second valid writer."
+    "scope": "Assume a customer can read their latest confirmed change throughout the move. After the store confirms the new address, the next successful lookup must show it even if the request reaches the old server.",
+    "data": "In this design, one server confirms client writes for each range. It can copy changes to the other server. Track copy progress separately from which server confirms writes.",
+    "interfaces": "If a router sends a write to the old server, return the new owner and version or ask it to retry."
   },
   "design-resumable-ingest": {
-    "data": "A final manifest fixes segment order, lengths and checksums.",
-    "interfaces": "The client can request the verified segment set and upload only what is missing."
+    "scope": "A colleague can open the recording only after the service verifies the contents and order of all segments and the total length. The recording stays private until the service publishes the complete file.",
+    "data": "Record the original length and checksum from the app. Save each segment's position and length so the service can check the assembled recording before publication.",
+    "interfaces": "The client can ask which parts passed the checks and send only the missing ones."
   },
   "design-log-search": {
-    "data": "An index hit needs a stable segment ID and offset so it resolves to the original event.",
-    "interfaces": "A cursor should state whether late events enter an existing search or require a fresh search."
+    "scope": "The three-second target covers searches by request ID, service and event time. For a one-hour search of a customer’s logs, the engineer must see the first page within that time.",
+    "data": "A search result points to the original event by its log file and position in that file.",
+    "interfaces": "When someone requests the next page, will they see late events, or must they start a new search?"
   },
   "design-regional-failover": {
-    "data": "Track which acknowledged orders have reached durable storage in the second region. Bound the unreplicated interval before accepting writes that would break the loss promise.",
-    "interfaces": "An ambiguous order retry needs its original operation ID and a policy for receipts missing in the new region."
+    "scope": "The store must accept new orders again within five minutes. The backup may lack the last 30 seconds of accepted orders. A missing order can still have a successful charge, so show it as pending until verified.",
+    "data": "Assume the loss limit covers a single regional failure. While both regions operate, track which confirmed orders the backup has saved. Pause writes before the delay exceeds 30 seconds.",
+    "interfaces": "The app saves the purchase ID before submitting the order. After a lost reply, it asks for the status with that ID. What should the new region report if it has no receipt yet?"
   },
   "design-incident-paging": {
-    "data": "Record the incident generation, escalation deadline and acknowledgments against that generation.",
-    "interfaces": "A delayed acknowledgment for yesterday’s incident must not stop the current page."
+    "scope": "Assume two monitors report the same incident when they identify the same team, store and uninterrupted outage. A shift change leaves that incident open. A later outage after recovery starts a new incident even if the alert title matches.",
+    "data": "For each outage, record when to call the next person and who has already answered. Give separate outages different IDs even if their titles match.",
+    "interfaces": "A late response to yesterday’s alert must not stop calls about today’s outage."
   },
   "design-distributed-id": {
-    "data": "Persist the state that prevents ID reuse when an issuer restarts or its clock moves backward.",
-    "interfaces": "Reusing an ID with different content is a conflict. It must not silently replace the original event."
+    "scope": "Assume the supervisor sees reports in the order the service first accepted them. A repeated upload neither adds a report nor moves it. Different tablet clocks cannot establish which inspection happened first.",
+    "data": "A device needs a record of the IDs it issued that survives restarts and changes to its clock.",
+    "interfaces": "If a client reuses an ID for different data, report a conflict and leave the original report intact."
   },
   "design-quota-allocation": {
-    "data": "Track outstanding grants separately from completed consumption for each workspace.",
-    "interfaces": "Completing the same grant twice should return the first result without charging its units again."
+    "scope": "Stored files and active reservations both count toward the one-terabyte limit. With 15 GB free, reserving 10 GB leaves only 5 GB for the other teammate. On completion, the actual file size replaces its reservation.",
+    "data": "Count the full reservation once for each pending upload. For example, after 4 GB of a 10 GB upload arrives, the reservation still accounts for 10 GB in total. Only completed files count as stored files. Deleting a completed file frees its space and leaves pending reservations unchanged.",
+    "interfaces": "If an upload reports completion twice for one reservation, return the first result and charge for the bytes once."
   },
   "design-time-travel-ledger": {
-    "data": "Keep effective time and recording time. A correcting entry links to the original instead of destroying its history.",
-    "interfaces": "An identical transfer retry can recover its receipt while a changed amount needs another decision."
+    "scope": "Choose Friday closing time for both balances and specify which records to include. Using only records available by Friday closing gives $500. Including Monday’s $20 correction gives $520 because it took effect on Thursday.",
+    "data": "Record when a transfer took effect and when the system learned about it. Link a correction to the original entry so readers can still see both.",
+    "interfaces": "If a customer retries the same transfer, return its receipt. If the amount changes under the same transfer ID, report a conflict and leave the balance unchanged. Use a new ID for a new transfer or a linked correction."
   },
   "design-distributed-tracing": {
-    "data": "Trace and span IDs identify duplicates. Parent IDs can refer to spans that have not arrived.",
-    "interfaces": "Missing telemetry can mean sampling, delay or loss. It does not prove that the application skipped an operation."
+    "scope": "Any reported error makes the trace a failure. If a child operation reports an error two minutes after completion, save the trace including the earlier successful steps. A missing step alone does not prove failure.",
+    "data": "A trace follows one request. A span describes one step. The trace ID and span ID identify duplicate reports. A span may arrive before the span that started it.",
+    "interfaces": "If a step is missing, what can the person reading the trace conclude about the request?"
   },
   "design-device-configuration": {
-    "data": "A manifest ties a configuration revision to compatible devices. Track desired and observed versions separately.",
-    "interfaces": "An acknowledgment should say whether the device merely downloaded the change or successfully applied it."
+    "scope": "Connected terminals check every 15 minutes. An offline terminal learns about a rollback when it reconnects and checks the current instructions. It skips any withdrawn update it has saved. If it already runs that version, it restores the specified working settings and reports the active version.",
+    "data": "List which devices support each version of the settings. For each device, record the version it should use and the version it reports using.",
+    "interfaces": "A device should tell the operator whether it downloaded the new settings or also applied them."
   },
   "design-blob-dedup": {
-    "data": "Within one tenant, matching files can reference shared bytes. Track each name, permission and deletion independently.",
-    "interfaces": "Knowing a file checksum alone should not grant access to another tenant’s bytes."
+    "scope": "Two files on the same team are identical when every byte matches, even if the names or sharing settings differ. Deleting one teammate’s video leaves the other’s copy available.",
+    "data": "Two teammates can share one stored copy of an identical video. Each file still has its own name, permissions and deletion history.",
+    "interfaces": "Knowing a file’s digest alone must never let one team read another team’s file."
   },
   "design-traffic-replay": {
-    "data": "Record which request depends on an earlier result so replay can preserve required ordering.",
-    "interfaces": "When a run stops, outstanding requests need a stated disposition before a new run can claim completion."
+    "scope": "Choose a speed from half to twice the original speed that keeps the planned rate within the approved limit. Scale bursts and gaps to that speed. An update must refer to the order the test just created. Use test data so no customer receives an email.",
+    "data": "Record which requests depend on earlier replies. For example, a test must create an order before it can update that order.",
+    "interfaces": "If someone stops the test, what happens to requests that are still running? When can a later run report completion?"
   },
   "design-sql-proxy": {
-    "data": "Pin a transaction to one backend connection. A temporary table can require that connection to remain assigned to its client after commit.",
-    "interfaces": "If the primary disappears during COMMIT, report an uncertain outcome. A client can use a durable operation ID to establish whether its write committed."
+    "scope": "A client needs the same connection for both statements until its transaction ends. Reserve it longer if the client still needs its settings or temporary data. For example, the payroll report needs its temporary table until sign-out.",
+    "data": "Use one database connection for each transaction. If a client creates a temporary table, it may need that same connection even after the transaction ends.",
+    "interfaces": "If the connection fails during COMMIT, tell the caller that the result is uncertain. The caller can check the outcome if the application recorded it with an operation ID in the same transaction."
   },
   "design-ip-address-pools": {
-    "data": "Store each aligned prefix with its routing domain and current owner. Check for overlap inside that domain before committing the allocation.",
-    "interfaces": "A timed-out allocation retry should recover the recorded prefix or failure for the same request."
+    "scope": "Two ranges conflict if they share even one address in the same network. Only one office can have the last suitable block of 256 addresses. Independent networks can use the same private addresses.",
+    "data": "Record who owns each address block and which network uses it. Before assigning a block, check that it starts at a valid boundary and overlaps no other block in that network.",
+    "interfaces": "If a request times out, a retry with the same ID returns the assigned block or the original failure."
   },
   "design-fenced-leases": {
-    "data": "Record a generation for each instrument. Before its new owner starts, the controller must install that generation and stop accepting commands from earlier owners.",
-    "interfaces": "After a lost renewal response the caller must establish its current authority before acting."
+    "scope": "Assume the controller rejects commands as soon as it can no longer verify a valid lease. Earlier work must still finish or stop safely. The new owner can start after the controller confirms generation 42 and rejects older commands, including generation 41.",
+    "data": "Each time an instrument changes hands, assign a higher number to its new owner. The controller must reject commands with older numbers before the new owner starts.",
+    "interfaces": "If a renewal reply gets lost, the operator must check that they still control the instrument before sending another command."
   },
   "design-network-policy-rollout": {
-    "data": "A validation result names the policy and routing snapshot on which the check ran.",
-    "interfaces": "An unsupported rule produces an unknown or unsupported result, even when other checks passed."
+    "scope": "Staff in every required office must reach payroll on each required port while visitors remain blocked. The operator must still be able to reach every affected device to undo a failed change.",
+    "data": "Record which policy and which version of the network routes the check used.",
+    "interfaces": "If the checker cannot evaluate a rule, tell the operator which rule it could not check, even if the other rules passed."
   },
   "design-cdn-purge": {
-    "data": "A generation attached to a cache fill can show that the fill started before an invalidation.",
-    "interfaces": "For a disconnected site, state when it must stop serving an old generation to uphold the purge deadline."
+    "scope": "Acceptance means the service has recorded the request and can show which sites have applied it. For a single address, each connected site should remove the photo within ten seconds. An earlier download that finishes later cannot restore the cached photo.",
+    "data": "When a cache requests a file, record the current version number. That number can show whether the request began before someone cleared the cache.",
+    "interfaces": "What can a disconnected site still serve? When it reconnects, what must it check before serving files again?"
   },
   "design-service-discovery": {
-    "data": "An endpoint registration has a lease generation. A stale removal must not erase a later registration.",
-    "interfaces": "A client removing an endpoint names the generation it observed and can detect a newer one."
+    "scope": "Assume the store app already knows how to reach the directory. It asks for a complete list of working payment servers in its zone before choosing one. A connected app should receive later changes within five seconds of acceptance.",
+    "data": "Give each registration of a server address a unique ID. A late request to remove an old registration must leave the new one intact.",
+    "interfaces": "When a server withdraws its registration, it sends the registration ID. Clients report failed requests against the ID they contacted. A single failed request need not remove the server for everyone."
   },
   "design-edge-routing": {
-    "data": "Assign nonoverlapping regional capacity budgets to routers if simultaneous routing decisions must respect a hard limit.",
-    "interfaces": "When capacity measurements age, select among the customer’s permitted regions. If none can admit the request, report the overload under the agreed policy."
+    "scope": "Choose the fastest region that the customer permits and that has room for the viewer. Assume the viewer gets a busy message if both permitted regions are full, even when another region has space.",
+    "data": "Divide the region's last reported spare capacity among routers. Their combined shares must fit that report. The region checks actual capacity before accepting each request and can refuse excess traffic.",
+    "interfaces": "If capacity reports are old, consider only regions the customer allows. Report overload if none can accept the request."
   },
   "design-tcp-load-balancer": {
-    "data": "A flow mapping ties both traffic directions to one backend for the lifetime of the connection.",
-    "interfaces": "A reply must traverse a path that preserves the connection identity visible to the client."
+    "scope": "The addresses and ports at both ends identify the open connection. The same server must handle both directions until it closes. Before maintenance, clients have up to 15 minutes to finish before they must reconnect.",
+    "data": "For each connection, record which server handles it. Route traffic in both directions through that same connection until it ends.",
+    "interfaces": "Replies must reach the client with the addresses and ports it expects for that connection."
   },
   "design-erasure-repair": {
-    "data": "Track fragment identity, generation, checksum and failure domain before placing a replacement.",
-    "interfaces": "A reconstruction can use only verified source fragments for the same object generation."
+    "scope": "Files with exactly eight intact pieces of the same version need repair first. Losing one more would prevent recovery. If fewer than eight are available, report that the service cannot currently restore the file.",
+    "data": "Record each fragment’s number, file version, checksum and rack. Use the checksum to detect damage. Place a replacement on a rack with no other fragment of that file.",
+    "interfaces": "To rebuild missing data, use only pieces that pass their checks and belong to the same version of the file."
   },
   "design-volume-snapshots": {
-    "data": "A published block pointer must reference durable bytes. Snapshots retain their block mappings when a clone writes.",
-    "interfaces": "A clone read first resolves its own changed block or the appropriate immutable ancestor."
+    "scope": "The confirmed snapshot preserves the disk contents that would survive a crash at that instant, even if power fails immediately afterward. Later writes to the original disk or a clone cannot change the snapshot. A transaction may still be unfinished.",
+    "data": "A snapshot records which blocks held the data at one point in time. Save each block before publishing its location. Later edits to a copy must leave the snapshot intact.",
+    "interfaces": "When someone reads a copy, return its changed block if one exists. Otherwise follow the saved link to the original block."
   },
   "design-cluster-autoscaling": {
-    "data": "Track workloads that can safely stop separately from those that need replacement capacity. Check placement and disruption limits before draining a machine.",
-    "interfaces": "A launch request needs a stable provider operation ID so a timeout does not create duplicate capacity."
+    "scope": "A job fits only if one machine in an allowed zone has enough memory, processor capacity and any required hardware. Spare processor time across many machines cannot start a job that lacks memory on each one.",
+    "data": "Before taking a machine out of service, check which jobs can stop and which need another machine. Can the remaining machines host them without interrupting too many jobs?",
+    "interfaces": "After a timeout, retry with the same request ID if the provider guarantees one launch per ID. Otherwise, check whether a machine already started. If the outcome remains uncertain, another request could launch a duplicate."
   },
   "design-spot-checkpoints": {
-    "data": "An attempt can publish a result only while it owns the accepted task revision.",
-    "interfaces": "Restoring a checkpoint requires matching compatible input and program versions."
+    "scope": "A checkpoint is complete when the service has saved and verified every part from the same simulation attempt. The program and input versions must match before a researcher can resume. If checkpoint 19 stops halfway through upload, resume from checkpoint 18 if it is complete and compatible.",
+    "data": "Record the current attempt number and whether the simulation has finished. If a replacement takes over first, the earlier attempt cannot publish. If the earlier attempt finishes first, the service keeps its result and prevents a replacement.",
+    "interfaces": "Before restarting from a saved checkpoint, check that it works with the versions of the program and its inputs."
   },
   "design-transit-peering": {
-    "data": "Record both network owners’ approvals against network identities and a connection revision. Recreating a network under its former name cannot restore an old approval.",
-    "interfaces": "Overlapping private address ranges need an isolation or translation policy before exposing a route."
+    "scope": "Both owners must approve the specific pair of networks and the address ranges each may share in each direction. Other customers gain no access. A replacement network needs fresh approval even if it uses the old name.",
+    "data": "Both owners approve a specific connection between two network IDs. A new network that reuses an old name needs its own approval.",
+    "interfaces": "If the networks use some of the same private addresses, how will you separate or translate those addresses before connecting them?"
   },
   "design-volume-attach": {
-    "data": "Persist the attachment generation and enforce it at the storage target, including after a controller restart.",
-    "interfaces": "Forced detach should state the treatment of in-flight or unflushed writes before a new writer starts."
+    "scope": "The operator can start the replacement when every storage location confirms that only the replacement can write. Storage must reject writes from the old machine even if it reconnects hours later.",
+    "data": "When a host connects to a disk, give the connection a version number. The disk service must check that number even after the controller restarts.",
+    "interfaces": "If an operator forces a disconnect, what happens to writes still in progress or waiting to reach the disk before another host starts writing?"
   },
   "design-storage-tiering": {
-    "data": "Track the content generation and prior migration operation when copying an object between tiers.",
-    "interfaces": "A delayed callback must match the same generation before it can publish the new location."
+    "scope": "While the archive retrieves the photo, all three relatives see the same progress. If the photo is missing, they see that the archive cannot find it. Once the copy is ready, they can download it for 48 hours.",
+    "data": "Keep the original in the archive. Record the requested photo version, the retrieval ID and the time the verified copy becomes ready.",
+    "interfaces": "When a copy finishes, check that the completion message refers to the same version before showing readers its new location."
   },
   "design-network-bandwidth": {
-    "data": "A scheduler can lend unused bandwidth while retaining ownership of guaranteed shares.",
-    "interfaces": "If guarantees exceed capacity, admission must reject or explicitly renegotiate them."
+    "scope": "Assume the network can verify which customer owns the connection that carried each packet. All of that customer’s connections share one allowance. Opening more connections cannot prevent the other customer from reclaiming their share for a video call.",
+    "data": "A customer can borrow unused bandwidth. Record the guaranteed share separately so its owner can use it again.",
+    "interfaces": "If a new guarantee would exceed the link’s capacity, refuse the request or agree on a lower guarantee."
   },
   "design-multi-tenant-egress": {
-    "data": "Bind translated connection state to tenant identity and a lifetime sufficient to reject stale packets.",
-    "interfaces": "Reusing a port too early can misdeliver delayed traffic. State how the old mapping expires."
+    "scope": "For an outgoing request, match the customer and the app’s private address and port to the provider’s address and port. For a reply, match the provider’s address and port with the public address and port it answered. Only the original app receives the reply.",
+    "data": "When customers share a public address, record which connection belongs to which customer. Save each mapping long enough to reject late packets.",
+    "interfaces": "If the gateway reuses a port too soon, a late reply could reach the wrong customer. When can the gateway reuse it?"
   },
   "design-time-sync": {
-    "data": "Represent uncertainty as well as a time estimate. A bad source should not silently narrow the uncertainty bound.",
-    "interfaces": "Between observations, report a growing bound that accounts for worst-case clock drift."
+    "scope": "Assume the time source has a known margin of error and each clock has a known maximum drift. Allow for unequal delays in each direction when the round trip takes 1 to 200 milliseconds. If the possible times overlap, the clocks alone cannot establish which event came first.",
+    "data": "Report both the estimated time and how far it could be off. An unreliable source must not make the estimate look more precise.",
+    "interfaces": "Between time checks, allow for the largest possible error the clock can accumulate."
   },
   "design-rolling-node-upgrades": {
-    "data": "A drain admission tracks every partition whose redundancy will decrease on that host.",
-    "interfaces": "Recheck concurrent drains before approval. Individually safe requests may be unsafe together."
+    "scope": "Start the next restart only if every partition will still have two working copies after all approved restarts. A returning copy counts only after it passes its checks and receives all missed changes.",
+    "data": "Before shutting down a machine for an upgrade, identify each part of the data that would lose a copy.",
+    "interfaces": "Check what other machines are already shutting down. Two requests that are safe separately can remove too many copies together."
   },
   "design-shuffle-service": {
-    "data": "Track which map attempt produced each committed partition and which outputs need recomputation after loss.",
-    "interfaces": "A reducer selects one accepted attempt so duplicate speculative outputs do not double a contribution."
+    "scope": "A map result is complete when all customer groups from one successful attempt are available together. Even if two attempts finish, every reducer uses the same one so the analyst counts each sale once.",
+    "data": "When workers process the same part of a dataset more than once, record which attempt produced the accepted result. Track which results need another run after a failure.",
+    "interfaces": "A worker that combines partial results must read only one accepted result for each part, even if several workers finished it."
   },
   "design-packet-capture": {
-    "data": "Capture admission must bind an authorized tenant to its current traffic and a bounded retention policy.",
-    "interfaces": "A gap in a capture can mean a dropped sample at the collector. It does not prove the packet never traversed the network."
+    "scope": "Assume the customer grants separate permission to record and read. An authorized operator can record only the approved details of that customer’s traffic. Anyone opening the results needs current permission to read them.",
+    "data": "Record which customer authorized the capture, which traffic currently belongs to that customer and how long the service may store it.",
+    "interfaces": "A collector can miss a packet that crossed the network. How should the report show gaps in the capture?"
   },
   "design-power-capping": {
-    "data": "Track enforceable device allocations apart from recent meter observations.",
-    "interfaces": "If telemetry stops, a rack applies a local cap that remains safe for the available feed capacity. Define how it learns or bounds a sudden loss of capacity."
+    "scope": "Each supply must cover the new minimum, existing commitments, other equipment and a safety margin. If another rack must use less power first, wait until its lower limit takes effect before promising the new minimum.",
+    "data": "A meter shows recent power use. Record separately how much power each device may draw.",
+    "interfaces": "If the rack stops receiving updates, how does it detect a drop in available power or limit its use without a new reading?"
   },
   "design-multicast-distribution": {
-    "data": "A snapshot marks a publisher generation and position. Only compatible later updates advance that state.",
-    "interfaces": "A changed publisher generation tells a client when its old sequence cannot safely resume."
+    "scope": "Each desk can rely on the order within one channel. Assume different channels have no shared order. A desk that receives 524 after 521 must apply 522 and 523 before 524 on that channel.",
+    "data": "A saved copy records which publisher session produced it and which update came last. Apply only later updates that belong to that session.",
+    "interfaces": "If the publisher starts a new session, how can a client tell whether it needs a fresh copy before resuming?"
   },
   "design-matchmaking": {
-    "data": "A roster offer binds the party members and slots it reserved. A later party edit must not silently change that roster.",
-    "interfaces": "Accept and withdraw identify the same offer revision. The result should identify which transition won."
+    "scope": "Every match needs two teams of five, with friends who joined together on the same team. Nobody can join two matches at once. All ten players must accept and have reserved places on one server that meets everyone’s delay limit.",
+    "data": "Record which players and places the offer covers. If someone joins the group later, the original offer still names the original players.",
+    "interfaces": "A player can accept or withdraw from a specific offer. If both requests arrive together, tell the player which one took effect."
   },
   "design-cold-chain": {
-    "data": "Use effective times for sensor assignment so a delayed measurement is associated with the right shipment.",
-    "interfaces": "A receipt identifies the measurement and sensor. Replaying it should not extend a temperature excursion."
+    "scope": "While readings are missing, staff see a gap. Confirm the alert only if all 11 readings over the ten minutes starting at 9 a.m. exceed the shipment’s limit. An estimate cannot fill a missing minute for confirmation.",
+    "data": "Record when each sensor belonged to each shipment. Match a late reading to the shipment that carried the sensor when it took the reading.",
+    "interfaces": "Identify the reading and revision in each receipt. A repeated upload of that revision must not extend an alert. A newer revision can change the alert."
   },
   "design-watch-parties": {
-    "data": "An authoritative timeline can store media version, playback position, server-time anchor and generation.",
-    "interfaces": "A seek command needs an accepted order so a delayed play command cannot undo a newer seek."
+    "scope": "The host can start, pause or skip ahead for everyone. A guest can pause and resume their own video without interrupting the group. Guests who join late or return after a pause can jump to the scene everyone else is watching.",
+    "data": "The room needs a shared playback position. Record the video version, the server time at that position and which update set it.",
+    "interfaces": "When a host skips ahead, a late update from an earlier play command must not undo the jump."
   },
   "design-airport-gates": {
-    "data": "Distinguish planned gate reservations from observed physical occupancy.",
-    "interfaces": "An update based on a stale assignment must report the conflict before the crew moves the aircraft."
+    "scope": "Assume a planner proposes a change and an airport operations officer approves it. Once the officer approves gate 12, connected displays must receive it within 15 seconds. A crew with an offline tablet showing gate 8 checks with operations before moving the plane.",
+    "data": "Record which aircraft should use each gate and which aircraft is actually there.",
+    "interfaces": "If the assignment changed after a crew last checked it, report the conflict before the crew moves the aircraft."
   },
   "design-electric-demand": {
-    "data": "Tie each accepted reduction to its device, program and interval. Pin the baseline for that interval so the operator can distinguish committed power from estimated savings.",
-    "interfaces": "An offline device should know when its curtailment instruction expires without waiting for another network message."
+    "scope": "The operator sees whether the household agreed to participate and how much its device promised to save over 30 minutes. Compare each five-minute meter reading with expected normal use to estimate actual savings. Show missing readings as unknown.",
+    "data": "Record how much power each device promises to save for a program and time period. Save the original estimate of normal use for comparison.",
+    "interfaces": "A device that loses its connection still needs to know when it can stop reducing power use."
   },
   "design-instrument-time": {
-    "data": "Keep instrument occupancy separate from booked time. A noninterruptible run can exceed its reservation.",
-    "interfaces": "A repeated start event must not consume a second booking or double the quota charge."
+    "scope": "Assume a lab operator can move a confirmed booking with the team’s agreement. Only the operator may pause a run, and only if the experiment allows interruptions. Otherwise the next team waits until the run ends and the microscope is ready.",
+    "data": "A lab run that cannot pause may last longer than its booking. Record actual use separately from booked time.",
+    "interfaces": "If a start message arrives twice, use only one booking and charge the researcher once."
   },
   "design-word-games": {
-    "data": "Separate puzzle revision and unranked practice from official attempt timing and scores.",
+    "scope": "Assume only online rounds count. Before play starts, show the puzzle date in the published time zone and label offline rounds as practice. Each player can earn one official score per puzzle, even if they travel across time zones.",
+    "data": "Record which puzzle each player saw. Time and score official attempts separately from practice rounds.",
     "interfaces": "The same submission ID must return the official result already recorded for that attempt."
   },
   "design-irrigation": {
-    "data": "Reserve flow capacity across every shared canal segment as well as the farm’s volume allowance.",
-    "interfaces": "An allocation specifies rate, duration and cutoff. A disconnected gate needs enough information to close locally."
+    "scope": "Offer one farm a different hour or offer lower rates that let both draw water together. The combined flow must fit every shared canal section, and each farm must stay within its daily allowance.",
+    "data": "When a farm requests water, check both its remaining allowance and the flow each shared section of the canal can carry.",
+    "interfaces": "Tell the gate how fast to release water, for how long and when to stop. It must be able to close even if it loses its connection."
   },
   "design-bike-rentals": {
-    "data": "Physical lock state, rental ownership and billing can disagree temporarily. Record evidence for each.",
-    "interfaces": "Retry the same unlock request by its operation ID and reconcile the bike’s actual lock response."
+    "scope": "Assume billing starts when the sensor confirms that the lock on bike 42 opened. Charges stop when the dock confirms the return, even offline. After reconnection, the rider’s receipt shows the time the bike entered the dock.",
+    "data": "A bike can unlock before the rental or payment record updates. Record what the lock reported, who rented the bike and what the rider paid.",
+    "interfaces": "If a rider retries, use the original unlock request ID and check what the lock actually did."
   },
   "design-elevator-dispatch": {
-    "data": "The local car controller owns safe motion. A dispatch assignment can change without proving a passenger was served.",
-    "interfaces": "A hall request is served only when the defined arrival and door conditions hold."
+    "scope": "Only passengers still waiting can receive a different elevator assignment. If elevator C fails before the passenger boards, the lobby panel shows another elevator or a waiting message within two seconds.",
+    "data": "The controller inside the elevator controls its motion. Assigning a different elevator to a floor does not prove a passenger boarded.",
+    "interfaces": "A car arrives, but the passenger stays in the lobby. How can the passenger confirm that she still needs a ride?"
   },
   "design-grocery-substitutions": {
-    "data": "Keep the ordered item, proposed substitute and charged item distinct.",
-    "interfaces": "Approval applies to a specific substitute, quantity and price. A different proposal needs fresh consent."
+    "scope": "When the deadline passes without a reply, the offer expires. Follow the customer’s instructions to offer another product or remove the milk from the order. The receipt cannot include a replacement the customer never approved.",
+    "data": "Record what the shopper ordered, what the picker offered in its place and what the store charged for.",
+    "interfaces": "The shopper approves a specific replacement, quantity and price. A different offer needs a new decision."
   },
   "design-charger-network": {
-    "data": "Link meter evidence to a specific charging session and tariff revision. Authorization alone does not prove consumption.",
-    "interfaces": "A receipt can identify meter interval and price version so a driver can reconcile the charge."
+    "scope": "The driver can stop charging and unplug while the station is offline. After it reconnects, the driver receives a receipt showing the meter readings and the charge at the agreed price. The driver can ask staff to review a disputed reading.",
+    "data": "Record the meter, readings and agreed price for each session. A driver can authorize a charge without using any energy.",
+    "interfaces": "Show which readings and agreed price the station used so the driver can check the bill."
   },
   "design-classroom-seating": {
-    "data": "Distinguish a desk’s capabilities from private student needs. Share only the information required to seat the student.",
-    "interfaces": "Publish a seat assignment revision so a student and the hall register can identify stale instructions."
+    "scope": "The latest numbered plan confirms a seat by listing a suitable desk for the student in an open hall. Within five minutes of a closure, the office publishes a revised plan. Affected students learn their new seat or hear that none is available.",
+    "data": "Record which desks meet each need without sharing a student’s private details. Give staff only the information they need to assign the seat.",
+    "interfaces": "Number each seating plan so a student and the person checking the hall register can tell if either has old instructions."
   },
   "design-appointments": {
-    "data": "A booking may occupy several resources over one interval. Reserve all required resources together.",
-    "interfaces": "A retry can recover the confirmation for the same appointment without placing another hold."
+    "scope": "A suggested time appears to fit when the patient searches. Exclude 10 a.m. if the technician cannot travel to the clinic in time. Only a confirmation reserves the technician, interpreter and other resources for the whole visit.",
+    "data": "A patient may need an interpreter, a technician and a room at the same time. Reserve them together.",
+    "interfaces": "If the patient retries after losing a reply, return the original confirmation without holding another slot."
   },
   "design-ferry-standby": {
-    "data": "Record standby order, temporary capacity holds and actual boarding separately.",
-    "interfaces": "When boarding status is uncertain, the gate needs an explicit reconciliation policy before giving away that space."
+    "scope": "The first car must wait because four people need seats and only three remain. Assume staff may let a smaller group pass, so the car with two people can board. Staff explain the shortage and give the first car priority on the next sailing.",
+    "data": "A vehicle can be next in line, have a temporary space or already be on board. Record each step separately.",
+    "interfaces": "If staff cannot tell whether a vehicle boarded, what must they check before giving its space to someone else?"
   },
   "design-device-firmware": {
-    "data": "A device has a desired version and a measured boot state. Download success is weaker evidence than healthy operation.",
-    "interfaces": "The device can verify the artifact digest, version and hardware compatibility before installation."
+    "scope": "An offline thermostat continues using its working version. When it reconnects, offer an update only if it has a valid signature and supports that model and its current software. An unsupported model stays on its working version.",
+    "data": "Record the version the device should run and the one it actually started. A successful download alone cannot show whether the device works.",
+    "interfaces": "Before installing, check the file’s signature, contents and compatibility. Confirm that the service still permits installation for this device."
   },
   "design-electric-metering": {
-    "data": "Meter epochs distinguish resets from consumption. Bind each reading interval to its tariff and correction history.",
-    "interfaces": "An adjusted bill should identify the earlier version, corrected readings and resulting difference."
+    "scope": "The bill labels each charge as measured or estimated. If Tuesday’s late reading replaces an estimate, the household sees the original charge, the corrected amount and the difference.",
+    "data": "A reset starts a new series of meter readings. Record the rates and corrections that apply to each period.",
+    "interfaces": "Show the customer which bill changed, which readings you corrected and how much the amount changed."
   },
   "design-bike-lane-sensors": {
-    "data": "Use the location assignment effective when a sensor observed the interval, even after the device moves.",
-    "interfaces": "A sensor can retry the same boot epoch and sequence number after reconnect. An acknowledgment names that batch so a retransmission cannot count it twice."
+    "scope": "A complete hour covers all 12 five-minute periods for one location and direction, with no gaps or double counting. Mark the gap during the sensor change as missing. Report zero only for a measured zero and revise the count when late readings arrive.",
+    "data": "When a sensor moves, a delayed count still belongs to the location where the sensor took that reading.",
+    "interfaces": "After reconnecting, the sensor resends the same group of readings with its restart ID and sequence number. The receipt identifies that group so it counts once."
   },
   "design-ticket-reservations": {
-    "data": "A seat has one active owner or hold at a given time. Final sale must verify hold ownership.",
-    "interfaces": "The same hold request returns the same seat, expiry and receipt, subject to the stated lifetime."
+    "scope": "One buyer sees a five-minute hold on B12 while the other sees the seat as unavailable. After expiry, the second buyer can claim B12 if it is still free and check their order for confirmation. If the first payment arrives late, that buyer’s order shows no ticket and the refund status.",
+    "data": "Save the exact hold ID with the order and payment. Before selling, check that the seat still has that unexpired hold, even if the same buyer holds it again.",
+    "interfaces": "For a repeated request during the hold, return the same seat, hold ID and expiry time."
   },
   "design-webhook-delivery": {
-    "data": "Store one logical delivery per subscriber and event, with a history of its individual attempts. One shop’s timeout leaves other shops’ acknowledgments intact.",
-    "interfaces": "Receivers can authenticate the message and deduplicate repeated deliveries with the same event ID."
+    "scope": "The service accepts the shipment once it saves the event and which shops need it. Each shop confirms delivery separately after recording the shipment. If its reply gets lost, the shop may receive the same notification again without applying the change twice.",
+    "data": "Track delivery separately for each shop that subscribed to an event. If one shop takes too long to reply, retry only its delivery.",
+    "interfaces": "Check who sent the notification. Two senders can use the same event ID. Save the shop’s delivery ID with the shipment change so a retry cannot apply it twice."
   },
   "design-file-sync": {
-    "data": "A file needs a stable identity across renames. A path alone cannot distinguish two concurrent edits.",
-    "interfaces": "An upload identifies its base version. If two offline edits conflict, retain both texts and let the user choose how to resolve them."
+    "scope": "When both laptops reconnect, both people see the two versions of the report and can choose which changes to use. A rename alone moves the edited report to its new name. If a deletion conflicts with an edit, assume both people can recover the edit before deciding.",
+    "data": "Use a file ID that survives a rename. A path alone cannot tell you whether two people changed the same file at once.",
+    "interfaces": "Each upload names the version the user edited. If two people change that version offline, save both texts and let them resolve the conflict."
   },
   "design-chat": {
-    "data": "A message ID can identify a client retry while a conversation position defines delivery order.",
-    "interfaces": "If a send times out, the same message ID should recover the accepted position without posting another copy."
+    "scope": "Every group member sees “Meet at 6” once, in the same position relative to the replies. The phone can retry without adding another copy, and the laptop can fetch any replies it missed.",
+    "data": "Use the message ID to recognize a retry. Give each accepted message a position in the conversation to show its order.",
+    "interfaces": "If a reply times out, the sender can retry with the same message ID and recover its position without posting another copy."
   },
   "design-autocomplete": {
-    "data": "Separate suggestion counts from the current policy that excludes blocked phrases.",
-    "interfaces": "Normalize the prefix consistently and permit an empty list when no allowed suggestion remains."
+    "scope": "For “hi”, show up to five popular allowed phrases beginning with those letters, such as “history of art”. If none qualify, show no suggestions. Reflect new trends within ten minutes and remove blocked phrases within one minute.",
+    "data": "Record how often users select a suggestion separately from the rules that block certain phrases.",
+    "interfaces": "Apply the same spelling and case rules to each search prefix. If no permitted suggestion matches, return an empty list."
   },
   "design-metrics": {
-    "data": "Raw samples and rollups need units, time buckets, grouping keys and retention periods.",
-    "interfaces": "Define query boundaries and aggregation so neighboring time windows do not double-count the boundary sample."
+    "scope": "Assume the service confirms a sample once it saves it for queries. The sender can then discard it. The next dashboard query includes it at its measurement time if it falls within the requested range. Queries start every 30 seconds, and responses take additional time. Late readings can revise an hourly total for five minutes after the hour ends.",
+    "data": "For each measurement and summary, record its units, time range and group. How long can users query each kind of data?",
+    "interfaces": "If a reading falls exactly between two time ranges, which range includes it? A report covering both must count it once."
   },
   "design-job-queue": {
-    "data": "Each claim has an attempt identity. Late work cannot commit after a replacement attempt takes ownership.",
-    "interfaces": "An accepted cancellation before claim prevents a start. After claim, describe what acknowledgment means."
+    "scope": "For 48 hours, customers can check whether the job succeeded, expired, failed or was canceled. A saved image appears only after the service accepts the result. If a worker crashes before that, customers see the job as unfinished while another worker tries again.",
+    "data": "Give each attempt a unique number. After another worker takes over, the old worker cannot publish its image or mark the job complete.",
+    "interfaces": "A confirmed cancellation prevents the first claim. If the job already started, return its status even while it waits for a retry."
   },
   "design-feature-flags": {
-    "data": "A rule set has a published revision and rollback target. A client's evaluations should identify the rules in use.",
-    "interfaces": "Return the evaluated value with its revision so a stale client can explain a different result."
+    "scope": "Servers with the same rule select the same 5% of accounts on phones and laptops. A server shows the old checkout to everyone until it receives its first rule.",
+    "data": "Save each rule version and identify the active one. Record the rule version each server used for each checkout decision.",
+    "interfaces": "Return the feature setting and the version of the rules. A client with old rules can then explain why it shows a different setting."
   },
   "design-video-transcoding": {
-    "data": "Bind each output segment and final manifest to a source revision and encoding profile.",
-    "interfaces": "Upload completion can start processing. Playback readiness requires a published playable output."
+    "scope": "Students can play each resolution as soon as every part of that version passes its checks. They can watch the lowest resolution while the service retries a failed part of a sharper version.",
+    "data": "Record the source, converter version, settings, resolution and time range for each segment. Link each manifest to the verified segments for one version.",
+    "interfaces": "The upload can finish before anyone can watch the video. Report it as ready only when a playable version is available."
   },
   "design-ride-dispatch": {
-    "data": "A nearby-driver index suggests candidates. A separate authoritative assignment prevents double booking.",
-    "interfaces": "An acceptance after offer expiry needs a definite result before either party treats the ride as assigned."
+    "scope": "If a waiting rider cancels, both the rider and the driver see that the trip is canceled. If only the offer expires, the driver sees that it is too late to accept. The rider still sees that the service is looking for a driver.",
+    "data": "A map can show nearby drivers. A separate booking record tells the service whether a driver can still take this ride.",
+    "interfaces": "If a driver accepts after the offer expires, tell both the driver and the rider whether they have a booking."
   },
   "design-build-cache": {
-    "data": "The action key describes inputs and execution settings. The output digest identifies verified bytes.",
-    "interfaces": "A cache hit must resolve the requested action to a complete verified artifact before the build uses it."
+    "scope": "The developer gets a complete, verified file that belongs to the project and matches every build input. A teammate who uses a newer compiler cannot reuse the build from the old compiler.",
+    "data": "Check project access. Look up the build by its source files, compiler version, settings and all other build inputs. To detect damage, compare each file’s checksum with the saved value. A checksum is a value calculated from the file contents.",
+    "interfaces": "Before reusing a saved build, check that it matches the request and that its files are complete and correct."
   },
   "design-calendar-availability": {
-    "data": "Free intervals depend on the underlying event revisions and all required participants or resources.",
-    "interfaces": "A suggested slot can become stale. Confirm current availability before returning a booking."
+    "scope": "The recruiter sees only the 30-minute slots when the candidate and both interviewers are free. The results hide private meeting titles and do not say who has a conflict.",
+    "data": "A slot is free when the candidate and both interviewers are free. A calendar edit can change that answer.",
+    "interfaces": "Someone else may book a suggested time. Check availability again before confirming the meeting."
   },
   "design-split-payments": {
-    "data": "A ledger can record the full captured amount, allocations and rounding remainder under one operation.",
-    "interfaces": "Identical retries reuse an allocation receipt. Different split terms with the same key are a conflict."
+    "scope": "The buyer sees one charge for the order, even after a retry or a duplicate confirmation. The receipt links each partial refund to that charge and shows the amount the buyer paid after refunds.",
+    "data": "Record the charge, the marketplace fee and each seller’s share together. Show who received any cents left over after rounding. Link each refund to the charge and record which balances it changes.",
+    "interfaces": "If a caller repeats the same split, return the original receipt. If the same request ID names different shares, report a conflict."
   },
   "design-search-index": {
-    "data": "Keep document versions and deletion markers so a late indexing task cannot restore an obsolete document.",
-    "interfaces": "Filter hits by current access. Return fewer results or fetch more candidates if every top hit is private."
+    "scope": "An edit can take up to one minute to appear because a reader with access can still see the earlier text. Once access ends, any response that starts afterward must hide the document, including its title and preview.",
+    "data": "Record each document’s version and when it was deleted. A late indexing job must not bring back an older copy.",
+    "interfaces": "Check whether the reader can still open each result. If all the top matches are private, return fewer matches or look for more."
   },
   "design-stream-joins": {
-    "data": "Track accepted versions for both inputs so a correction can retract an old contribution.",
-    "interfaces": "An updated aggregate should identify the window and revision it replaces."
+    "scope": "For example, group orders by purchase date in the warehouse time zone. Count an order once if its earliest valid shipment left within an hour. Accept original records and corrections for 24 hours after the purchase day ends.",
+    "data": "When a report combines two sources, record which version of each item it used. A correction can then remove the previous item’s contribution.",
+    "interfaces": "Show which reporting period changed and which version of the total the new result replaces."
   },
   "design-package-registry": {
-    "data": "Publishing an immutable name and version should atomically bind a verified digest.",
-    "interfaces": "The same version and digest can recover a receipt. A different digest for that version needs a conflict."
+    "scope": "Assume the publisher hides version 2 from automatic selection. A project that requests version 2 by name can still download its original file. A download ban would also block that exact request.",
+    "data": "When publishing a package, save its name, version and verified file hash together. Once published, that combination cannot change.",
+    "interfaces": "If a publisher retries with the same version and file hash, return the original receipt. Report a conflict if the hash differs."
   },
   "design-collaborative-text": {
-    "data": "An older edit needs stable operation identity and enough document history to interpret its original position.",
-    "interfaces": "A reconnect response identifies accepted edits so the client can avoid duplicating previously applied operations."
+    "scope": "Assume a deletion removes only the text the writer saw. When both laptops reconnect, both writers see the new word where the deleted sentence used to be.",
+    "data": "Give each edit an ID and save enough document history to locate the text the author originally changed.",
+    "interfaces": "When someone reconnects, tell them which edits the service already accepted so their device can skip those edits."
   },
   "design-backup-restore": {
-    "data": "A usable restore point needs a consistent snapshot and the required contiguous log range.",
-    "interfaces": "A restore can report validation progress before declaring a recovered database ready for use."
+    "scope": "The goal is to lose at most the last five minutes of changes before a failure. Users may have to wait longer for access, with a target of two hours to restore service.",
+    "data": "To restore a database to a chosen time, start with a complete saved copy. You need every change from that copy to the chosen time.",
+    "interfaces": "Show the operator which recovery checks have finished before reporting that the database is ready."
   },
   "design-transit-arrivals": {
-    "data": "Bind a vehicle observation to a dated trip and stop sequence. A route number alone can be ambiguous.",
-    "interfaces": "Publish the trip, stop and observation age with the estimate so a client can distinguish stale predictions."
+    "scope": "Assume a location reading expires after 30 seconds. If Route 6 stays in the tunnel longer, the display replaces “4 minutes” with the arrival time from the timetable. The label changes from “Live” to “Scheduled”.",
+    "data": "The same bus route can run many times a day. Record the trip, date and stop number with each location update.",
+    "interfaces": "Show riders which trip and stop the estimate covers and how old the latest location reading is."
   },
   "design-inventory-transfer": {
-    "data": "Source and destination entries refer to one transfer with separate shipped and received quantities.",
-    "interfaces": "A repeated scan should confirm its previous effect. Reusing its ID for another item needs a conflict."
+    "scope": "Reserving ten boxes reduces the sending warehouse’s available stock by ten. Shipping leaves that count unchanged, and neither warehouse can sell those boxes on the road. If nine arrive, the receiving warehouse can sell nine, even if a worker scans one twice.",
+    "data": "Both warehouses use the same transfer ID. Record each box ID on shipment and receipt. Give each scan its own ID and keep it when the scanner resends that scan.",
+    "interfaces": "Return the original receipt if a worker scans the same box again or a scanner resends the same scan. Report a conflict if the same scan ID refers to a different item."
   },
   "design-cold-start-recommendations": {
-    "data": "Track eligible candidates, actual impressions and later feedback separately. A hidden row is not an observed rejection.",
-    "interfaces": "Record an impression when the particular track is shown, with its list position and request identity."
+    "scope": "When enough songs qualify, the new listener sees ten tracks, mostly popular jazz and rock songs with a few new releases. Even a song with no plays can appear. Every track must be available in the listener’s region and come from an artist they have not hidden.",
+    "data": "The service may suggest more songs than the listener sees. Record which songs qualified, which appeared on screen and how the listener responded.",
+    "interfaces": "When a song appears on screen, record its position in the list and the ID of the request that produced the list."
   },
   "design-ad-frequency": {
-    "data": "A slot with an unconfirmed display must remain reserved for the entire uncertainty window.",
-    "interfaces": "Bind each single-use permit to a viewer, campaign and latest allowed display time."
+    "scope": "Across the phone and TV, the campaign can show at most three ads to one viewer in any 24 hours. Three confirmed displays to that person count as three displays but reach only one viewer. An unconfirmed display uses a place in the limit without adding a confirmed viewer.",
+    "data": "If the service cannot tell whether a viewer saw an ad, reserve its place in the viewer’s limit until it can no longer count.",
+    "interfaces": "Each permit allows one display of an ad. Record the viewer, the campaign and the latest time the player can show it."
   },
   "design-two-sided-discovery": {
-    "data": "A cached search result is evidence of earlier availability. The seller’s current pause and budget govern admission.",
-    "interfaces": "If the seller has paused, the invitation cannot consume capacity and the buyer can be offered alternatives."
+    "scope": "The buyer finds an illustrator who can draw the cover next week within budget and is likely to reply. If the illustrator pauses invitations or reaches their weekly limit, the buyer gets other suggestions instead.",
+    "data": "A saved search result shows that the seller was available earlier. Check whether they still accept invitations and how many more they can receive.",
+    "interfaces": "If a seller has paused invitations, do not charge one against their limit. Offer the buyer other sellers."
   },
   "design-federated-ranking": {
-    "data": "Keep source identity, canonical result identity and the ordering for the search session.",
-    "interfaces": "If the first page freezes an ordered result window, its cursor refers to that window. A live search needs a different rule to prevent duplicates across pages."
+    "scope": "If the books catalog replies with no matches for “blue glass,” the visitor sees “No matches” for books. If it misses the deadline, the visitor sees “Books unavailable” and can search again to include that catalog.",
+    "data": "For each search, record which sources returned each result and where it appears in the combined list. Give duplicate results one shared ID.",
+    "interfaces": "A page token can point into a fixed list created for the first page. If the list can change, how will you prevent repeats on later pages?"
   },
   "design-game-rejoin": {
-    "data": "Persist current controller generation and accepted input position for the match player.",
-    "interfaces": "A reconnect returns the generation, accepted input position and a snapshot or replay range."
+    "scope": "After 60 seconds without a connection, the player sees that their place has expired. Assume the game then lets them watch the match, but neither device can move the character.",
+    "data": "Give each connection a new control number when it takes over. Accept moves in consecutive order for that connection. Keep the last accepted move number even if the full move history expires.",
+    "interfaces": "Return the new control number and the last move number accepted on the previous connection. All moves through that number counted. Include the current game state or the updates the device missed."
   },
   "design-season-leaderboard": {
-    "data": "Keep versioned race history so corrected event times can change tie order even if total points stay the same.",
-    "interfaces": "A page of ranks and neighbors should describe one board revision across all affected positions."
+    "scope": "Ada initially leads because she reached 10 points at 08:00, an hour before Bo. When the organizer corrects her finish to 10:00 that morning, Bo leads. Both still have 10 points.",
+    "data": "Save each version of a race result. Correcting a time can change who wins a tie even if nobody gains or loses points.",
+    "interfaces": "Show a runner and the people around them using the same version of the standings."
   },
   "design-coupon-campaign": {
-    "data": "Bind cart and pricing revisions to the quote. Track authorized payments against their campaign reservations.",
-    "interfaces": "A changed cart may need a fresh quote. Confirm any increased payable price before settling it."
+    "scope": "Assume only coupons use the campaign budget. The $10 coupon saves more than the $7.50 member discount. If the campaign can reserve $10, the shop guarantees $40 for two minutes while the cart stays the same.",
+    "data": "Record which cart and prices the shopper saw. Link each payment approval to the amount the discount campaign reserved for that order.",
+    "interfaces": "Keep a pending payment tied to the approved order. If the customer wants to change that order, confirm cancellation before repricing it. Ask for approval before charging more."
   },
   "design-abuse-report-triage": {
-    "data": "Keep each reporter’s evidence distinct even when many reports share a content revision and allegation.",
-    "interfaces": "A receipt belongs to one reporter and exposes only their permitted status."
+    "scope": "A receipt marked “Under review” tells the reporter that staff are checking their report. It says nothing about whether staff removed the post and reveals no one else’s report.",
+    "data": "Several people can report the same version of a post for the same reason. Save each person’s evidence separately.",
+    "interfaces": "Each person gets a receipt for their own report. Show only the updates that person is allowed to see."
   },
   "design-experiment-allocation": {
-    "data": "Bind the assignment to an experiment revision and randomization unit. Record exposure separately.",
-    "interfaces": "Return the assigned variant and revision to the renderer. A successful assignment alone does not establish exposure."
+    "scope": "Assume the shop compares signed-in buyers. Keep each assignment even if the page never displays a screen. Count only actual displays as views. Compare failures to display each screen separately. When participation grows from 10% to 30%, returning participants keep their original assignment.",
+    "data": "Record which checkout screen each buyer gets and which version of the experiment assigned it. Record separately whether the buyer saw that screen.",
+    "interfaces": "Tell the app which version of the screen to show and which experiment rules chose it. The app still needs to report whether it displayed the screen."
   },
   "design-telescope-time": {
-    "data": "A scheduled slot and actual exposure are separate records. Weather can invalidate an approved plan.",
-    "interfaces": "Define what observation or instrument evidence marks an exposure as accepted."
+    "scope": "The site needs a clear view of the star and the right instrument. The approved project must have enough time left to turn the telescope, prepare it and finish the photograph before the star sets.",
+    "data": "A booking shows what the astronomer planned. Record separately what the telescope captured because weather can interrupt the observation.",
+    "interfaces": "Which telescope reading or image check tells the astronomer that an exposure counts?"
   },
   "design-fare-capping": {
-    "data": "Calculate against the fare rules effective for the trip and carry forward corrected journey history.",
-    "interfaces": "Identify each uploaded tap so replaying an offline batch cannot charge a passenger twice."
+    "scope": "The total is final once the service checks all taps for that travel day, including reports from readers offline for up to 12 hours. With $5 already paid toward the $6 limit, the $3 trip costs $1. If the reader collected $3, the final statement shows a $2 refund.",
+    "data": "Apply the fares in effect when the passenger traveled. Use the corrected trip history when you recalculate the daily limit.",
+    "interfaces": "Give each tap its own ID so a reader that sends saved taps twice cannot charge a passenger twice."
   },
   "design-research-notebooks": {
-    "data": "A figure can reference the exact notebook, dependencies, data snapshot and run that produced it.",
-    "interfaces": "A rerun request should identify pinned inputs so a reader can distinguish replication from running new data."
+    "scope": "Assume the researchers agree in advance how much each plotted value may differ. The chart matches if every value stays within that limit when the researcher repeats the original run. A changed input makes it a separate analysis.",
+    "data": "A chart can point to the exact notebook, software packages, data and run that produced it.",
+    "interfaces": "When a researcher repeats an analysis, show which versions of the inputs it will use. That tells them whether they are testing the original result or analyzing new data."
   },
   "design-field-surveys": {
-    "data": "Distinguish an absent field from an unanswered question in the form schema used for that observation.",
-    "interfaces": "A durable receipt for a specific revision lets the tablet retire its local upload safely."
+    "scope": "Analysts can combine answers after a spelling correction if the team confirms that the question and answer choices still mean the same thing. Changing “last week” to “last month” changes what the answers measure.",
+    "data": "Record which form each person used. A question that did not appear on that form differs from a question the person left blank.",
+    "interfaces": "The tablet can remove a local upload after the server confirms that it saved that exact version of the response."
   },
   "design-model-promotion": {
-    "data": "An evaluated bundle includes model, preprocessing and test evidence. Promotion should name that immutable bundle.",
-    "interfaces": "A replica acknowledgment identifies which complete bundle is actually serving requests."
+    "scope": "Assume the new model must match or beat the old model’s accuracy on past trips and in the live trial. Compare estimates with actual delivery times, including late results. Before everyone gets the new version, the release owner must approve the tested model together with its conversion from miles to kilometers.",
+    "data": "Give the tested model, input rules and preparation steps one release ID. Save the test results, approval and version of the routing settings with that ID.",
+    "interfaces": "Every connected replica reports its active release ID and routing version, even if it handled no requests."
   },
   "design-sensor-calibration": {
-    "data": "A calibration revision associates a formula, units, effective period and affected sensor with raw measurements.",
-    "interfaces": "A historical query should specify the calibration view needed to reproduce the earlier result."
+    "scope": "For the corrected chart, subtract two degrees only from that sensor’s readings during the period the lab approved. The original readings and the earlier report stay unchanged.",
+    "data": "Keep the serial number and model with each original reading. Record which sensor or model each formula covers, its units and the period when it applies.",
+    "interfaces": "To reproduce a previous result, the researcher can request the formula version used for the original calculation."
   },
   "design-vehicle-map-matching": {
-    "data": "Link inferred road positions to input observations and the exact map and inference revision.",
-    "interfaces": "A corrected route should identify the earlier result it supersedes."
+    "scope": "The live marker shows the most likely road, with a warning when either parallel road could fit. A later reading from the exit can correct the earlier route without moving the current marker backward.",
+    "data": "Save the location, measurement time and reported accuracy of each reading. For each route version, record the readings and the versions of the map and calculation method that produced it.",
+    "interfaces": "If the service corrects a route, tell the reader which earlier route the correction replaces."
   },
   "design-annotation-revisions": {
-    "data": "An anchor can retain the quoted text and source revision when its original passage disappears.",
-    "interfaces": "Moving an annotation should identify the old anchor and the proposed target for explicit confirmation."
+    "scope": "The comment can follow a moved paragraph automatically if only one passage clearly matches the original sentence. If the sentence disappears or two passages still fit, the reviewer can read the original discussion in the review history.",
+    "data": "Save the quoted words and the document version with each comment. The reader can then see the original passage even if an editor removes it.",
+    "interfaces": "If two passages match, show the original sentence and both passages. Ask the editor to choose where the comment belongs."
   },
   "design-live-captions": {
-    "data": "Keep a source caption revision with each translation so a late translation cannot replace a newer correction.",
-    "interfaces": "A subscriber can replay from a known sequence or receive a fresh snapshot after a gap."
+    "scope": "Only an authorized editor who identifies the current caption version can correct a final caption. A correction to the speaker’s name replaces that name on viewers’ screens and in the transcript without changing the other words.",
+    "data": "Record each caption’s ID, text, edit number, position in the recording and whether it is final. If a translation exists, record which original edit it used.",
+    "interfaces": "Return the current sentence with the last edit number it includes. Replay any later edits when the viewer subscribes. If those edits have expired, send a fresh copy and its number."
+  },
+  "design-distributed-cache": {
+    "scope": "If the app cannot show fresh departures for Central Station within 200 milliseconds, it asks the passenger to try again. A timetable expires five seconds after the service starts fetching it, even if passengers read it again.",
+    "data": "For each station, record the timetable, its expiration time and the version that identifies its current owner. Track one request in progress per station.",
+    "interfaces": "A reader asking about station 42 gets current departures and their expiration time. If the wait reaches 200 milliseconds, ask the reader to retry."
+  },
+  "design-trending-videos": {
+    "scope": "The noon chart counts each view ID once, starting exactly ten minutes before noon and excluding views at noon or later. Allow two minutes after noon for late reports. Publish the final chart after counting all eligible views, no later than three minutes past noon.",
+    "data": "Use each view ID to count retries only once. Record views for each video by minute so you can remove one minute at a time.",
+    "interfaces": "The viewer receives up to 20 video IDs and their view counts from one chart version. Include when the counting period ended."
+  },
+  "design-price-tracker": {
+    "scope": "If the camera already costs $80 when the shopper sets an $80 target, there is no alert. A further drop to $75 also sends none. After a rise to $90, the drop to $79 triggers the first alert.",
+    "data": "Record each product’s latest price and version with no gaps in the applied updates. Save each watch’s shopper, target, starting version and any cancellation version. Save alerts with the price change that creates them.",
+    "interfaces": "A shopper sets a target of 8,000 cents ($80) for a camera. Return the watch ID and the latest price and version the service has applied in order. Only a later crossing from above can trigger an alert."
   }
 }

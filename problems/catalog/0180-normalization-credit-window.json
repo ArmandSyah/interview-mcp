@@ -96,7 +96,7 @@
     "Can this be solved with binary search on the answer instead of a direct window scan?",
     "What changes if each score has a different cost per increment?"
   ],
-  "title": "Make as Many Scores Equal as Possible",
+  "title": "Maximum Frequency After Increments",
   "starter_code": {
     "python": "def max_normalized_scores(scores: list[int], credits: int) -> int:\n    'max_normalized_scores([6, 3, 8, 6], 4) returns 3.'\n    pass\n"
   },
@@ -104,7 +104,7 @@
     {
       "input": "scores=[6, 3, 8, 6], credits=4",
       "output": "3",
-      "explanation": "Raise 3 to 6 for three credits. The two existing sixes give three equal entries."
+      "explanation": "Increment 3 three times to get 6. The two existing sixes give three equal entries."
     },
     {
       "input": "scores=[2, 7, 11, 15], credits=3",
@@ -124,9 +124,9 @@
   ],
   "difficulty": "medium",
   "constraints": [
-    "1 <= len(scores) <= 100000",
-    "1 <= scores[i] <= 1000000000",
-    "0 <= credits <= 1000000000",
+    "1 ≤ len(scores) ≤ 100,000",
+    "1 ≤ scores[i] ≤ 10⁹",
+    "0 ≤ credits ≤ 10⁹",
     "Only score increases are allowed."
   ],
   "suboptimal_solutions": [
@@ -141,5 +141,5 @@
       "description": "Use a heap to repeatedly raise the smallest score. That simulates too many individual credit operations."
     }
   ],
-  "description_md": "The initial scores are the values in `scores`, one per entry. Spending one credit increases one score by one. You may spend at most `credits` credits in total.\n\nReturn the largest number of entries that can have the same final score. With no credits, count the most frequent starting score."
+  "description_md": "In one operation, you can increase any element of `scores` by one. Return the largest number of equal elements you can get with at most `credits` operations."
 }

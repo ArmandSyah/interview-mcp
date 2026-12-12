@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { expect, it, vi } from 'vitest';
+import { questionAccess } from '../src/renderer/question-access';
 import { McpConnection } from '../src/main/mcp';
 import { LocalStore } from '../src/main/storage';
 import { WorkbenchService } from '../src/main/service';
@@ -313,3 +314,36 @@ it('finish waits for an accepted draft write and rejects a review of older notes
     await service.close();
   }
 }, 20_000);
+
+it('reopens the saved design and exports its checkpoint when the offline library lists it as Pro', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'interview-design-access-'));
+  let current = open(root);
+  try {
+    await current.service.initialize();
+    const problem = current.service.snapshot().designProblems[0];
+    await current.service.startDesign(problem.id);
+    const id = current.service.snapshot().activeDesignSessionId!;
+    const draft = emptyDesignDraft();
+    draft.notes.requirements = 'My original notes.';
+    await current.service.saveDesignDraft(id, draft);
+    await current.service.reviewDesign();
+    const original = current.service.snapshot().designSessions[0];
+    await current.service.close();
+    current = open(root);
+    await current.service.initialize(undefined, undefined, true);
+    const snapshot = current.service.snapshot();
+    const access = questionAccess(snapshot, { ...problem, tier: 'pro' });
+    expect(access).toMatchObject({ designId: id, locked: false, browser: false });
+    expect(questionAccess(snapshot, { ...problem, id: 'no-attempt', tier: 'pro' }).locked).toBe(
+      true,
+    );
+    await current.service.activateDesign(access.designId!);
+    expect(await current.service.loadDesignDraft(id)).toEqual(draft);
+    expect(current.service.snapshot().designSessions).toEqual([original]);
+    const backup = JSON.parse(await current.service.exportWorkspace());
+    expect(backup.designs[0].checkpoints[0].draft.notes).toEqual(draft.notes);
+    expect(backup.workspace.designSessions[0].review).toEqual(original.review);
+  } finally {
+    await current.service.close();
+  }
+});

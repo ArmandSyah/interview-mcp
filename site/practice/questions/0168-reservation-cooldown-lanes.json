@@ -10,11 +10,11 @@
     "min-heap",
     "cooldown-release"
   ],
-  "description": "The start and end of each reservation are fixed. Its entry in `windows` is `[start, end]`. Assign each reservation a lane.\n\nAfter a reservation ends, that lane can serve another reservation at time `end + cooldown` or later. Reservations can appear in any order.\n\nReturn the fewest lanes that can serve all reservations. If there are no reservations, return 0.",
+  "description": "Given a list of reservations `windows`, return the minimum number of lanes needed to honor them all. Each reservation `[start, end]` occupies one lane, which becomes available again at `end + cooldown`.\n\nThe reservations may appear in any order. An empty list needs no lanes.",
   "constraints": [
-    "0 <= len(windows) <= 100000",
-    "Each window is [start, end] with 0 <= start < end <= 1000000000.",
-    "0 <= cooldown <= 1000000000",
+    "0 ≤ len(windows) ≤ 100,000",
+    "Each window is [start, end] with 0 ≤ start < end ≤ 10⁹.",
+    "0 ≤ cooldown ≤ 10⁹",
     "Windows are half-open: a window ending at t does not occupy time t."
   ],
   "examples": [

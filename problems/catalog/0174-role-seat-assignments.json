@@ -183,8 +183,8 @@
   ],
   "difficulty": "medium",
   "constraints": [
-    "0 <= len(allowed_by_role) <= 14",
-    "0 <= seat_count <= 14",
+    "0 ≤ len(allowed_by_role) ≤ 14",
+    "0 ≤ seat_count ≤ 14",
     "Each allowed seat is an integer from 0 to seat_count - 1.",
     "Duplicate seat values in a single role's list count as one option."
   ],
@@ -195,5 +195,5 @@
       "description": "Overcounts roles whose allowed lists repeat the same seat and wastes branching work."
     }
   ],
-  "description_md": "Number the available seats from 0 through `seat_count - 1`. Each entry in `allowed_by_role` lists the seats available to one role. Assign each role one allowed seat, using each seat at most once.\n\nCount an assignment once for each distinct choice of seats by role. Repeated seat indices for one role represent one option. Return the number of assignments, or 0 if no assignment exists.\n\nIf there are no roles, the empty assignment counts once."
+  "description_md": "Each entry in `allowed_by_role` lists the seats available to one role. How many ways can you assign one allowed seat to each role without assigning a seat twice?\n\nSeats have indices from `0` to `seat_count - 1`. Repeated entries for the same seat give a role only one choice. With no roles, the empty assignment counts once."
 }

@@ -1,10 +1,12 @@
+import {exampleFixture, confirmExample} from "./example-fixture.mjs";
+import { solutionEditor } from "./solution-editor.mjs";
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
 
 const base = process.env.PRACTICE_QA_URL || "http://127.0.0.1:4173/practice/";
 const id = "0002-peak-signal-window";
 const browser = await chromium.launch({ headless: true });
-const context = await browser.newContext();
+const context = await browser.newContext({ viewport: { width: 1440, height: 1040 } });
 const external = [];
 const hostedSessions = [];
 await context.route("**/*", route => {
@@ -22,14 +24,16 @@ const incorrect = "function peak_signal_window(signals, size) { return signals[1
 const correct = "function peak_signal_window(signals, size) { return Math.max(...signals.slice(size - 1).map((_, i) => signals.slice(i, i + size).reduce((sum, n) => sum + n, 0))); }";
 const errors = [];
 function watch(page) { page.on("pageerror", error => errors.push(error.message)); }
+const pauseExample = await exampleFixture(context);
 try {
   let page = await context.newPage();
   watch(page);
   await page.goto(url);
   await page.getByRole("button", { name: "Practice coach" }).click();
   await page.getByRole("button", { name: "Run current draft" }).waitFor();
-  await page.getByLabel("Solution code").fill(incorrect);
+  await solutionEditor(page).fill(incorrect);
   await page.getByRole("button", { name: "Run examples", exact: true }).click();
+  await confirmExample(page);
   await page.getByText("0 of 3 examples passed", { exact: true }).waitFor();
   const before = await record(page);
   await page.getByRole("button", { name: "Discuss failed example" }).click();
@@ -52,10 +56,19 @@ try {
   await page.reload();
   await page.getByRole("button", { name: "Discuss failed example" }).click();
   await page.getByText("−1 and 4", { exact: true }).waitFor();
-  await page.getByLabel("Solution code").fill(correct);
+  await solutionEditor(page).fill(correct);
   await page.getByText("Run the current draft to discuss its result.").waitFor();
   await page.getByRole("button", { name: "Run current draft" }).click();
+  await confirmExample(page);
   await page.getByText("3 of 3 examples passed", { exact: true }).waitFor();
+  const related = page.locator("p").filter({hasText:/^Related question/}).getByRole("link");
+  const firstLink = await related.getAttribute("href");
+  const title = await related.innerText();
+  await related.click();
+  await page.getByRole("heading", {name:title, exact:true}).waitFor();
+  await page.goBack();
+  await page.getByText("3 of 3 examples passed", { exact: true }).waitFor();
+  assert.notEqual(await related.getAttribute("href"), firstLink, "Do not suggest the task just opened");
   await page.getByRole("button", { name: "Practice coach" }).click();
   assert.equal(await page.getByRole("button", { name: "Save prediction" }).count(), 0);
 
@@ -64,21 +77,40 @@ try {
   assert.match(await compared.innerText(), /−1 and 4/);
   const rerun = await record(page);
   assert.equal(rerun.report[0].actual, 7);
+  assert.equal(rerun.history[0].runId, before.run.id);
+  assert.equal(rerun.history[0].original, "3");
+  assert.equal(rerun.history[0].outcomes[0].actual, "7");
+  assert.equal(rerun.history[0].outcomes[0].runId, rerun.run.id);
   assert.equal(rerun.attemptId, before.attemptId);
-  assert.equal(await page.getByLabel("Solution code").inputValue(), correct);
+  assert.equal(await solutionEditor(page).inputValue(), correct);
+  await page.getByText(/Which pair in .* gives the sum 7/).waitFor();
   if (process.env.COACH_SCREENSHOT) await page.screenshot({ path: process.env.COACH_SCREENSHOT });
+  await page.reload();
+  await page.getByRole("button", { name: "Practice coach" }).click();
+  await page.getByText(/Which pair in .* gives the sum 7/).waitFor();
+  await page.getByRole("button", { name: "Run examples", exact: true }).click();
+  await confirmExample(page);
+  await page.getByText("3 of 3 examples passed", { exact: true }).waitFor();
+  await page.getByRole("button", { name: "Practice coach" }).click();
+  await page.getByText(/why would a starting maximum of zero/).waitFor();
+  if (process.env.COACH_RERUN_SCREENSHOT) await page.screenshot({ path: process.env.COACH_RERUN_SCREENSHOT });
+  const second = await record(page);
+  assert.equal(second.passingRuns, 2);
+  assert.equal(second.attemptId, rerun.attemptId);
+  assert.deepEqual(second.report, rerun.report);
+  assert.deepEqual(second.history[0].outcomes[0], rerun.history[0].outcomes[0]);
+  assert.equal(second.history[0].outcomes[1].runId, second.run.id);
 
-  // Start the real worker. Edit twice before its result can reach the page.
-  await page.getByLabel("Solution code").fill(incorrect);
-  await page.evaluate(() => {
-    document.querySelector("#run").click();
-    const editor = document.querySelector("#editor");
-    const tested = editor.value;
-    for (const code of [tested + " ", tested]) {
-      editor.value = code;
-      editor.dispatchEvent(new Event("input", { bubbles: true }));
-    }
-  });
+  // Keep the response pending until the edits have reached the draft.
+  await solutionEditor(page).fill(incorrect);
+  const release = pauseExample();
+  const pendingRequest = page.waitForRequest("**/api/examples");
+  await page.locator("#run").click();
+  await confirmExample(page);
+  await pendingRequest;
+  await solutionEditor(page).fill(incorrect + " ");
+  await solutionEditor(page).fill(incorrect);
+  release();
   await page.getByText("These results belong to an earlier draft. Run the examples again.").waitFor();
   const delayed = await record(page);
   assert.equal(delayed.report[0].actual, 3);
@@ -96,19 +128,21 @@ try {
   await page.reload();
   await page.getByText("Run the current draft to discuss this saved result.").waitFor();
   assert.equal(await page.getByRole("button", { name: "Discuss failed example" }).count(), 0);
-  assert.equal(await page.getByLabel("Solution code").inputValue(), incorrect);
+  assert.equal(await solutionEditor(page).inputValue(), incorrect);
   await page.getByRole("button", { name: "Practice coach" }).click();
   await page.getByRole("button", { name: "Run current draft" }).click();
+  await confirmExample(page);
   await page.getByRole("button", { name: "Discuss failed example" }).click();
   await page.getByLabel(question).waitFor();
   assert.equal((await record(page)).hints, 1);
 
-  await page.getByLabel("Solution code").fill('function peak_signal_window() { throw new Error("cannot read input"); }');
+  await solutionEditor(page).fill('function peak_signal_window() { throw new Error("cannot read input"); }');
   await page.getByRole("button", { name: "Run examples", exact: true }).click();
+  await confirmExample(page);
   await page.getByRole("button", { name: "Discuss failed example" }).click();
   await page.getByLabel("Which operation do you expect to fail first on this input?").waitFor();
   assert.deepEqual(external, []);
-  assert.deepEqual(hostedSessions, [], "Public practice must not load the Supabase session client");
+  assert.deepEqual(hostedSessions, [], "Mock account tests must not contact Supabase");
   assert.deepEqual(errors, []);
-  console.log("Local coaching passed. The 7/3 run, prediction, reload, corrected run, and delayed result used no external requests.");
+  console.log("Coaching passed with mocked run responses. The 7/3 run, prediction, reload, corrected run, and delayed result used no external requests.");
 } finally { await browser.close(); }

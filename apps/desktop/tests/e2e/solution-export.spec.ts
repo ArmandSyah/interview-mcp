@@ -2,7 +2,7 @@ import { expect, test, type ElectronApplication } from '@playwright/test';
 import { mkdtemp, readFile, readdir, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { launch } from './desktop';
+import { launch, waitForExampleCatalog } from './desktop';
 import { accountServer, connectAccount, pasteAccountDraft } from './account-fixture';
 import { gateIpc } from './ipc-gate';
 
@@ -57,7 +57,7 @@ for (const longName of [false, true]) {
     const save = await gateIpc(app, 'save');
     try {
       const page = await app.firstWindow();
-      await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
+      await waitForExampleCatalog(page);
       await connectAccount(page, server.url, 'fixture-alice');
       await page.getByRole('button', { name: /Account fixture/ }).click();
       const edit = pasteAccountDraft(page, '# Export captured draft\n');
@@ -111,7 +111,7 @@ for (const kind of ['solution', 'design', 'backup'] as const) {
     const dialog = await holdExportDialog(app, path);
     try {
       const page = await app.firstWindow();
-      await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
+      await waitForExampleCatalog(page);
       if (kind === 'solution') {
         await connectAccount(page, server.url, 'fixture-alice');
         await page.getByRole('button', { name: /Account fixture/ }).click();

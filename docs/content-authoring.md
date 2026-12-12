@@ -2,11 +2,30 @@
 
 Keep the private curriculum, drafts, review records, and source notes in your private authoring repository.
 Do not put these files in this runtime checkout.
-Installers contain the 370 public coding questions and the system design curriculum. The website uses the same coding questions, worked examples, and hints.
+Installers contain the 380 public coding questions and the system design curriculum. The website uses the same coding questions, worked examples, and hints.
 
 These tools validate a file that you select.
 They do not examine private repositories or copy drafts into installers.
 The curriculum commands do not call a model, contact checkout, publish content, or install content.
+
+## Write a coding question
+
+Describe the actual task in the terms a candidate would use. Choose a familiar title that names the operation.
+Use a real data structure or operation directly. A graph needs vertices and edges. A string problem needs a string.
+Keep a setting only when it changes what a correct solution must do.
+
+For example, [question 0103](../problems/catalog/0103-kth-latency-gap.json) asks for an order statistic.
+The [LeetCode pair distance problem](https://leetcode.com/problems/find-k-th-smallest-pair-distance/) uses the same idea.
+
+> Given an integer array `samples` and an integer `k`, return the `k`th smallest value of `abs(samples[i] - samples[j])` over all pairs of indices `i < j`.
+
+Let the example show why two pairs can give the same difference. There is no need to define “smallest” again.
+Use a second paragraph when a rule changes the answer, such as an unusual tie breaker or a special return value.
+Connect related ideas. Avoid a string of separate instructions after the task.
+Write large numbers with separators or powers, such as 100,000 and 2 × 10⁹.
+Keep runnable inputs, binary strings and identifiers unchanged.
+Keep input bounds in **Constraints**. Give each example a separate input, output and explanation.
+Check that the starter includes an example call and its expected return.
 
 ## Write a system design question
 

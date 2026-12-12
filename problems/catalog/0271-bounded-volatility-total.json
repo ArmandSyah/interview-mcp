@@ -117,9 +117,9 @@
   ],
   "id": "0271-bounded-volatility-total",
   "fallback_hints": [
-    "Try charging each window's maximum and minimum to one index instead of enumerating windows.",
+    "For each index, count how many subarrays use its value as the maximum and how many use it as the minimum.",
     "If a maximum appears twice in a window, which occurrence will you count?",
-    "For one index, valid left and right extension choices form a rectangle clipped by a diagonal length limit."
+    "If a subarray extends L places left and R places right of an index, its length is L + R + 1. Which choices fit the limit?"
   ],
   "tags": [
     "stack",
@@ -132,7 +132,7 @@
     "How do you count the capped extension pairs in constant time?",
     "How would the method change if only windows of lengths in an inclusive range were eligible?"
   ],
-  "title": "Sum of Score Ranges in Length-Limited Windows",
+  "title": "Sum of Subarray Ranges with a Length Limit",
   "starter_code": {
     "python": "def bounded_volatility_total(readings: list[int], max_length: int) -> int:\n    'bounded_volatility_total([1, 3, 2], 2) returns 3.'\n    pass\n"
   },
@@ -155,11 +155,9 @@
   ],
   "difficulty": "hard",
   "constraints": [
-    "0 <= len(readings) <= 100000",
-    "-10^9 <= readings[i] <= 10^9",
-    "0 <= max_length <= len(readings)",
-    "Every index-distinct contiguous window is counted once, including windows with repeated extrema.",
-    "The final sum is reduced modulo 1,000,000,007."
+    "0 ≤ len(readings) ≤ 100,000",
+    "-10⁹ ≤ readings[i] ≤ 10⁹",
+    "0 ≤ max_length ≤ len(readings)"
   ],
   "suboptimal_solutions": [
     {
@@ -168,5 +166,5 @@
       "description": "Maintaining extrema per start still visits too many windows when the cap is large."
     }
   ],
-  "description_md": "Read the measurements from `readings` in their given order. A window contains one or more consecutive measurements. Its volatility is its largest value minus its smallest value.\n\nReturn the sum of the volatilities for windows of length at most `max_length`, modulo `1000000007`. Count each range of indices once. A single measurement has zero volatility.\n\nAn empty list or a zero length limit gives `0`."
+  "description_md": "The range of a subarray is its maximum value minus its minimum value. Return the sum of the ranges of all nonempty subarrays of `readings` of length at most `max_length`, modulo 1,000,000,007."
 }

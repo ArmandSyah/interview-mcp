@@ -177,9 +177,9 @@
   ],
   "id": "0123-capacity-review-queue",
   "fallback_hints": [
-    "At any day, only jobs already ready and not expired are candidates.",
-    "Among available jobs, the safest choice is the one with the earliest deadline.",
-    "Capacity greater than one means repeating the same urgent-choice step several times on that day."
+    "Which jobs are ready today and still within their deadlines?",
+    "If two jobs are available, which has fewer days left?",
+    "For each free slot today, choose a remaining job with the earliest deadline among the available jobs."
   ],
   "tags": [
     "heap",
@@ -214,10 +214,10 @@
   ],
   "difficulty": "medium",
   "constraints": [
-    "0 <= len(jobs) <= 100000",
-    "0 <= len(daily_capacity) <= 100000",
-    "0 <= ready_day <= deadline_day < len(daily_capacity) for every job.",
-    "0 <= daily_capacity[d] <= 100000."
+    "0 ≤ len(jobs) ≤ 100,000",
+    "0 ≤ len(daily_capacity) ≤ 100,000",
+    "0 ≤ ready_day ≤ deadline_day < len(daily_capacity) for every job.",
+    "0 ≤ daily_capacity[d] ≤ 100,000."
   ],
   "suboptimal_solutions": [
     {
@@ -226,5 +226,5 @@
       "description": "Backtracking through day choices becomes infeasible and misses the deadline-greedy structure."
     }
   ],
-  "description_md": "For each job in `jobs`, `[ready_day, deadline_day]` gives the first and last days you can schedule it. It takes one slot on any integer day from `ready_day` through `deadline_day`, inclusive.\n\nDay indices start at zero. Day `d` has `daily_capacity[d]` slots.\n\nReturn the largest number of jobs you can complete using each job at most once. If no job can use a slot, return `0`."
+  "description_md": "Return the maximum number of jobs you can schedule if day `d` has `daily_capacity[d]` available slots. Days start at `0`.\n\nEach entry `[ready_day, deadline_day]` in `jobs` represents one job. You can schedule it once, in any free slot from `ready_day` through `deadline_day`, inclusive."
 }

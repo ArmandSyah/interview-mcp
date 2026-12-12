@@ -1,5 +1,5 @@
 {
-  "canonical_solution_md": "Keep counts for the active window and move the right edge across the event list. When the current event makes its category exceed the limit, advance the left edge while lowering counts until the invariant is restored. Track the largest valid window length seen after each repair. This uses linear time because each edge moves forward at most once.",
+  "canonical_solution_md": "Count each category in the current run. Add one event at a time to the end. If its category exceeds the limit, remove events from the start until the count fits. Update the counts as you remove events. Record the longest valid run after each addition and any necessary removals. Each event enters and leaves the run at most once, so the work grows linearly with the list length.",
   "test_cases": {
     "python": [
       {
@@ -137,8 +137,8 @@
   ],
   "difficulty": "medium",
   "constraints": [
-    "0 <= len(events) <= 100000",
-    "1 <= limit <= 100000",
+    "0 ≤ len(events) ≤ 100,000",
+    "1 ≤ limit ≤ 100,000",
     "Each event category is a non-empty string."
   ],
   "suboptimal_solutions": [
@@ -148,5 +148,5 @@
       "description": "Checks many overlapping ranges and repeats count work."
     }
   ],
-  "description_md": "Find the longest stretch of consecutive events in which no category occurs more than `limit` times.\n\nThe list `events` gives one category per event, in arrival order. Return the number of events in the longest stretch. If the list is empty, return 0."
+  "description_md": "Each entry in `events` names one event category. Return the length of the longest run of consecutive events in which each category occurs at most `limit` times. Return 0 if `events` is empty."
 }

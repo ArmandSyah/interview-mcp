@@ -1,6 +1,6 @@
 {
   "id": "0166-balanced-rollout-span",
-  "title": "Longest Run With Equal Counts of Three Stages",
+  "title": "Longest Subarray With Equal Counts of 0, 1 and 2",
   "difficulty": "Medium",
   "topics": [
     "array",
@@ -10,9 +10,9 @@
     "frequency-difference",
     "longest-span"
   ],
-  "description": "Read the rollout stages in `events` in order. Each stage has one of three numbers: 0, 1, or 2. Choose consecutive events with equal numbers of all three stages.\n\nReturn the largest number of events you can choose. If no nonempty run qualifies, return 0.",
+  "description": "Given an array `events` containing only zeros, ones and twos, return the length of the longest contiguous subarray with equal counts of all three values. Return `0` if no nonempty subarray qualifies.",
   "constraints": [
-    "0 <= len(events) <= 100000",
+    "0 ≤ len(events) ≤ 100,000",
     "Each events[i] is 0, 1, or 2.",
     "The answer is 0 when no non-empty balanced span exists."
   ],
@@ -25,7 +25,7 @@
     {
       "input": "events=[0, 0, 0]",
       "output": "0",
-      "explanation": "There are no entries for stages 1 or 2. Every nonempty run has more zeros than either other stage."
+      "explanation": "There are no entries for 1 or 2. Every nonempty run has more zeros than either other value."
     }
   ],
   "entrypoint": "longest_balanced_rollout_span",

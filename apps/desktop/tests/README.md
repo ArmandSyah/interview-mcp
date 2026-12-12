@@ -2,6 +2,18 @@
 
 Run these commands from `apps/desktop/`. The [desktop build guide](../README.md#build-and-check) lists prerequisites. The [manual coaching check](../../../docs/coaching-workflows.md#run-the-coaching-checks-locally) runs against the packaged app.
 
+## Linux test groups
+
+Playwright divides the source tests and the packaged tests into three groups each.
+Add `{ tag: '@piston' }` to each test that requires a real Piston server.
+The [selection script](../scripts/needs-piston.mjs) checks the tags after Playwright assigns tests to a group.
+It also starts Piston for the remote attempt tests and the interview recovery tests.
+All groups run the same assigned tests whether they need Piston or not.
+
+The catalog check waits for the connection status and verifies that the user can see it.
+The installed Windows tests allow 30 seconds for the catalog and 20 seconds for the first editor.
+The overall test deadline still applies.
+
 ## Save regression tests
 
 The app keeps each draft until its disk write completes without an error.
@@ -135,11 +147,10 @@ The tests do not run a model.
 
 ## Submission approval tests
 
-Each submission request from the coach must have a different approval.
-Each approval has an ID and one related chat.
-A chat can have no approval or a sequence of approvals.
-Only one approval can be pending at a time.
-The app keeps approvals in memory, not in practice files.
+Each user message starts a coaching turn. The coach can request one submission per turn.
+If the model repeats the request, the coach reuses the first decision and result, including a refusal.
+A new message can lead to a new approval with a different ID.
+Only one approval can be pending at a time. The app stores these decisions in memory.
 
 Submit this draft starts tests on the code captured when you sent the message.
 The tests must all pass before the service completes the attempt.
@@ -184,14 +195,41 @@ INTERVIEW_DESKTOP_TEST_MANAGED_SANDBOX=1 INTERVIEW_DESKTOP_TEST_SANDBOX_LANGUAGE
 ```
 
 To check all eight languages on GitHub, run the **Desktop** workflow with **Run only the eight-language Docker/Piston integration** selected.
-It installs each compiler once and compares each result with the expected return for the diagnostic draft.
-Download **public-piston-language-results** from the run for the installed runtime, inputs, outputs, and per-case errors.
+Four jobs each check two languages in a separate sandbox. Each job also installs Python for its startup check.
+A failure in one job does not cancel the other three.
+Each language runs the public exercise, the example and grading drivers, a compiler error and a runtime error.
+Before the sandbox stops, Playwright checks recorded steps, breakpoints and variable changes for each language.
+The seven non-Python runtimes also run 17 checks for recording limits and variable previews.
+The workflow saves failed UI traces in `piston-debugger-failures-*`.
+To include the UI checks locally, build the desktop app and set `INTERVIEW_TEST_DEBUGGER_UI=1` on a graphical display.
+Download the four `public-piston-language-results-*` archives for the installed runtimes, inputs, outputs and errors from the public exercise.
 
 For the Piston execution test, first start the sandbox.
 Set `INTERVIEW_DESKTOP_TEST_PISTON=1`.
 
-The Piston test submits the starter draft without edits.
-Its checks make sure that failed tests do not complete the attempt.
+The Python desktop test runs a draft that returns an empty list.
+It submits a corrected solution and checks that the attempt is complete.
+
+## Check desktop execution in all eight languages
+
+Use the [manual sandbox setup](../README.md#manual-sandbox-setup) with the eight [runtime packages](../README.md#runtime-packages).
+Use an isolated Linux test machine. Piston runs in a privileged container.
+The following test uses an existing local service at `http://127.0.0.1:2000`.
+It does not start Docker, change packages or stop the service.
+
+Build the desktop app from source first. Leave `INTERVIEW_DESKTOP_EXECUTABLE` unset so that Python also uses Piston.
+From `apps/desktop`, run the test in a virtual display.
+
+```bash
+INTERVIEW_TEST_REAL_PISTON_LANGUAGES=1 xvfb-run -a npm run test:piston
+```
+
+Each test opens question 0012 in a temporary workspace.
+It replaces the starter placeholder with the [same diagnostic](../../../tests/fixtures/piston-return-cap.json) as the Python integration tests.
+The function returns its second argument. Only one of eight grading cases should pass.
+The test checks every value, retries one failed input, and verifies that the custom run keeps the original grade.
+It submits the draft and checks that the attempt stays incomplete.
+It then reopens the workspace and verifies the draft, the tested revision, and both results.
 
 ## Chat input and history tests
 

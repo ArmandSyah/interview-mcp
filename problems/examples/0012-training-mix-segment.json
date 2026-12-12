@@ -21,12 +21,12 @@
   ],
   "interview_signal": "Candidate can repair a moving window without recomputing frequency counts from scratch.",
   "expected_time_minutes": 25,
-  "description_md": "`lessons` contains one category name for each completed lesson, in completion order. A segment consists of consecutive lessons. Within one segment, each distinct category can appear at most `max_per_category` times.\n\nReturn the largest number of lessons in any permitted segment. Count each occurrence, including repeated categories. Return 0 for an empty list.",
+  "description_md": "Each entry in `lessons` is a category name. Return the length of the longest consecutive segment in which each category appears at most `max_per_category` times. Return 0 if `lessons` is empty.",
   "examples": [
     {
       "input": "lessons=[\"sql\", \"api\", \"sql\", \"sql\", \"testing\"], max_per_category=2",
       "output": "4",
-      "explanation": "The segment [\"api\", \"sql\", \"sql\", \"testing\"] is balanced and has length 4."
+      "explanation": "The four consecutive lessons [\"api\", \"sql\", \"sql\", \"testing\"] contain at most two of each category."
     },
     {
       "input": "lessons=[\"a\",\"b\",\"b\",\"c\"], max_per_category=1",
@@ -45,8 +45,8 @@
     }
   ],
   "constraints": [
-    "0 <= len(lessons) <= 100000",
-    "1 <= max_per_category <= 100000",
+    "0 ≤ len(lessons) ≤ 100,000",
+    "1 ≤ max_per_category ≤ 100,000",
     "Each lesson category is a non-empty string."
   ],
   "starter_code": {
@@ -153,7 +153,7 @@
       }
     ]
   },
-  "canonical_solution_md": "Move a right boundary across the lesson list while keeping counts for the active segment. If adding a lesson makes its category exceed the allowed count, move the left boundary forward and decrement counts until the active segment is balanced again. After each repair, measure the current segment length. Each boundary moves forward at most once, so the scan is linear.",
+  "canonical_solution_md": "Add lessons to the end of the current segment one at a time. Count each category in the segment. If the new category count exceeds the limit, remove lessons from the start until the count fits. Update the counts for all removed lessons. Record the longest valid segment seen so far. Each lesson enters and leaves the segment at most once, so the work grows linearly with the list length.",
   "fallback_hints": [
     "Which category could exceed the limit when you add one more lesson?",
     "Keep a count for each category in the current segment.",

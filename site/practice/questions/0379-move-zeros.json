@@ -1,0 +1,121 @@
+{
+  "id": "0379-move-zeros",
+  "title": "Move Zeros to the End",
+  "difficulty": "Easy",
+  "topics": [
+    "array",
+    "two-pointers",
+    "stable-compaction"
+  ],
+  "description": "Return the elements of `nums` with all zeros at the end. Keep the nonzero values in their original order.",
+  "constraints": [
+    "0 ≤ len(nums) ≤ 100,000",
+    "−10⁹ ≤ nums[i] ≤ 10⁹"
+  ],
+  "examples": [
+    {
+      "input": "nums=[4, 0, -2, 0, 4]",
+      "output": "[4, -2, 4, 0, 0]",
+      "explanation": "The nonzero values are 4, −2 and 4, in that order. Two zeros follow them."
+    },
+    {
+      "input": "nums=[0, 0, 0]",
+      "output": "[0, 0, 0]",
+      "explanation": "Every element is already zero."
+    },
+    {
+      "input": "nums=[]",
+      "output": "[]",
+      "explanation": "An empty array has no elements to move."
+    }
+  ],
+  "entrypoint": "move_zeros",
+  "params": [
+    {
+      "name": "nums",
+      "type": "list[int]"
+    }
+  ],
+  "returns": "list[int]",
+  "starters": {
+    "python": "def move_zeros(nums: list[int]) -> list[int]:\n    \"move_zeros([4, 0, -2, 0, 4]) returns [4, -2, 4, 0, 0].\"\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// move_zeros(std::vector<long long>{4, 0, -2, 0, 4}) returns [4, -2, 4, 0, 0].\nstd::vector<long long> move_zeros(std::vector<long long> nums) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// move_zeros([]int{4, 0, -2, 0, 4}) returns [4, -2, 4, 0, 0].\nfunc move_zeros(nums []int) []int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // move_zeros(new long[]{4L, 0L, -2L, 0L, 4L}) returns [4, -2, 4, 0, 0].\n    public static long[] move_zeros(long[] nums) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // move_zeros(new long[]{4L, 0L, -2L, 0L, 4L}) returns [4, -2, 4, 0, 0].\n    public static long[] move_zeros(long[] nums) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// move_zeros(vec![4, 0, -2, 0, 4]) returns [4, -2, 4, 0, 0].\nfn move_zeros(nums: Vec<i64>) -> Vec<i64> {\n    todo!()\n}\n",
+    "javascript": "// move_zeros([4, 0, -2, 0, 4]) returns [4, -2, 4, 0, 0].\nfunction move_zeros(nums) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// move_zeros([4, 0, -2, 0, 4]) returns [4, -2, 4, 0, 0].\nfunction move_zeros(nums: number[]): number[] {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          4,
+          0,
+          -2,
+          0,
+          4
+        ]
+      ],
+      "expected": [
+        4,
+        -2,
+        4,
+        0,
+        0
+      ]
+    },
+    {
+      "input": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "expected": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "input": [
+        []
+      ],
+      "expected": []
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = move_zeros(std::vector<long long>{4, 0, -2, 0, 4});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = move_zeros(std::vector<long long>{0, 0, 0});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = move_zeros(std::vector<long long>{});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := move_zeros([]int{4, 0, -2, 0, 4})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := move_zeros([]int{0, 0, 0})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := move_zeros([]int{})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.move_zeros(new long[]{4L, 0L, -2L, 0L, 4L})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.move_zeros(new long[]{0L, 0L, 0L})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.move_zeros(new long[]{})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.move_zeros(new long[]{4L, 0L, -2L, 0L, 4L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.move_zeros(new long[]{0L, 0L, 0L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.move_zeros(new long[]{}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = move_zeros(vec![4, 0, -2, 0, 4]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = move_zeros(vec![0, 0, 0]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = move_zeros(vec![]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "Which values must stay in the same order?",
+    "Where should the next nonzero value go if you already found three of them?",
+    "Write each nonzero value at the next free index. What belongs in the remaining positions?"
+  ],
+  "followups": [
+    "Can you use the input array for the output?",
+    "How could you avoid writes when all zeros are already at the end?"
+  ]
+}

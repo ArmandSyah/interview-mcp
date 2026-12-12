@@ -1,6 +1,6 @@
 {
   "id": "0080-review-pass-cost",
-  "title": "Minimum Pass Cost to Cover Every Review Day",
+  "title": "Minimum Cost to Cover All Listed Days",
   "difficulty": "Medium",
   "topics": [
     "dynamic-programming",
@@ -9,12 +9,12 @@
     "1d-dp",
     "interval-coverage-choice"
   ],
-  "description": "The sorted list `days` contains the days that require review access. Each `[duration, cost]` in `passes` represents one purchase option.\n\nA pass bought on review day `d` covers days `d` through `d + duration - 1`, inclusive. You can buy the same option more than once.\n\nReturn the lowest total cost that covers every review day. If there are no review days, return `0`.",
+  "description": "Return the minimum cost to cover every date in `days` with passes from `passes`. Return 0 if `days` is empty.\n\nEach pass `[duration, cost]` bought on a listed day `d` covers days `d` through `d + duration - 1`, inclusive. You can buy the same type of pass more than once.",
   "constraints": [
-    "0 <= len(days) <= 2000",
-    "days is strictly increasing and each day is between 1 and 1000000",
-    "1 <= len(passes) <= 30",
-    "Each pass duration and cost is a positive integer"
+    "0 ≤ len(days) ≤ 2,000",
+    "days is strictly increasing and each day is between 1 and 10⁶",
+    "1 ≤ len(passes) ≤ 30",
+    "Each duration and cost is an integer from 1 through 10⁹."
   ],
   "examples": [
     {
@@ -119,9 +119,9 @@
     ]
   },
   "hints": [
-    "Once you decide which pass covers the current first uncovered day, the remaining problem starts at the next uncovered day.",
-    "A pass duration is based on calendar day values, not on how many review days it covers.",
-    "Use the sorted days to jump directly to the first day after a pass expires."
+    "Which passes could cover the first uncovered day?",
+    "A pass covers consecutive calendar days, including dates absent from the list.",
+    "For each choice, find the next listed date after the pass expires."
   ],
   "followups": [
     "How would you recover one minimum-cost purchase plan?",

@@ -3,12 +3,11 @@
 from __future__ import annotations
 
 import argparse
-import ast
-import inspect
 import json
 from pathlib import Path
 from typing import Any
 
+from server.sandbox.examples import worked_case
 from server.sandbox.languages import (
     EXTENSIONS,
     JS_BIGINT_PARAMETERS,
@@ -35,39 +34,14 @@ def source_paths() -> list[Path]:
     )
 
 
-def example_value(node: ast.AST) -> Any:
-    """Worked examples can use JSON or Python literals."""
-
-    class JsonNames(ast.NodeTransformer):
-        def visit_Name(self, name: ast.Name) -> ast.AST:
-            constants = {"true": True, "false": False, "null": None}
-            return ast.Constant(constants[name.id]) if name.id in constants else name
-
-    return ast.literal_eval(JsonNames().visit(node))
-
-
 def public_question(source: dict[str, Any]) -> dict[str, Any]:
     """Export the question, examples, and starters. Omit private grading cases."""
     signature = signature_from_python(source["starter_code"]["python"])
     names = [name for name, _kind in signature.parameters]
-    parameters = inspect.Signature(
-        [inspect.Parameter(name, inspect.Parameter.POSITIONAL_OR_KEYWORD) for name in names]
-    )
     cases = []
     for number, example in enumerate(source["examples"], start=1):
         label = f"{source['id']} example {number}"
-        call = ast.parse(f"f({example['input']})", mode="eval").body
-        if not isinstance(call, ast.Call):
-            raise ValueError(f"{label}: expected example arguments: {example['input']}")
-        keywords = {arg.arg: example_value(arg.value) for arg in call.keywords if arg.arg}
-        if len(keywords) != len(call.keywords):
-            raise ValueError(f"{label}: repeated or expanded keyword: {example['input']}")
-        try:
-            bound = parameters.bind(*(example_value(arg) for arg in call.args), **keywords)
-        except TypeError as exc:
-            raise ValueError(f"{label}: {example['input']}: {exc}") from exc
-        args = list(bound.arguments.values())
-        expected = example_value(ast.parse(example["output"], mode="eval").body)
+        args, expected = worked_case(names, example["input"], example["output"], label)
         if not any(
             same_json_result(case["input"], args) and same_json_result(case["expected"], expected)
             for case in source["test_cases"]["python"]
@@ -130,12 +104,14 @@ def main() -> None:
 
     index = []
     for path in source_paths():
-        row = public_question(json.loads(path.read_text(encoding="utf-8")))
+        source = json.loads(path.read_text(encoding="utf-8"))
+        row = public_question(source)
         expected_files.add(path.name)
         publish(details / path.name, row)
         index.append(
             {
                 **{key: row[key] for key in ("id", "title", "difficulty", "topics")},
+                "pattern": source["pattern_tags"][0],
                 "caseCount": len(row["cases"]),
             }
         )

@@ -1,0 +1,319 @@
+name: Desktop Linux
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  linux-services:
+    name: Linux services
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    defaults: &desktop-dir
+      run:
+        working-directory: apps/desktop
+    steps:
+      - &checkout
+        uses: actions/checkout@v4
+      - &node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: apps/desktop/package-lock.json
+      - &uv
+        uses: astral-sh/setup-uv@v3
+      - &sync
+        run: uv sync --frozen --dev --python 3.12
+        working-directory: .
+      - &linux-windows
+        name: Native window dependencies
+        run: sudo apt-get update && sudo apt-get install -y libnss3 libasound2t64 xvfb openbox
+      - &dependencies
+        run: npm ci
+      - &electron
+        run: npm run install:electron
+      - run: npm run format:check
+      - run: npm run build
+      - run: npm test -- --exclude tests/bundled-python.test.ts --exclude tests/packaged-mcp.test.ts
+      - name: Check Electron failure traces
+        run: xvfb-run -a npx playwright test --config playwright.diagnostics.config.ts
+      - name: Verify Electron trace artifacts
+        run: uv run python scripts/check-desktop-traces.py
+      - name: Managed sandbox onboarding and lifecycle
+        run: npm test -- --run tests/managed-sandbox.integration.test.ts
+        env:
+          INTERVIEW_DESKTOP_TEST_MANAGED_SANDBOX: '1'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: desktop-ui-results-linux-services
+          path: apps/desktop/test-results-diagnostics
+
+  linux-package:
+    name: Linux packages
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    outputs:
+      uploaded: ${{ steps.upload.outcome }}
+    defaults: *desktop-dir
+    steps:
+      - *checkout
+      - *node
+      - *uv
+      - *sync
+      - *dependencies
+      - *electron
+      - id: backend
+        run: npm run backend
+      - run: npm run build
+      - name: Build standalone packages
+        run: npx electron-builder --linux --publish never
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      - id: upload
+        uses: actions/upload-artifact@v4
+        with:
+          name: interview-workbench-linux
+          path: |
+            apps/desktop/release/*.AppImage
+            apps/desktop/release/*.deb
+            compose.desktop.yml
+          if-no-files-found: error
+          compression-level: 0
+      - name: Test the bundled backend even if packaging failed
+        if: "!cancelled() && steps.backend.outcome == 'success'"
+        run: npm test -- --maxWorkers=1 tests/bundled-python.test.ts tests/packaged-mcp.test.ts
+      - name: Check recorded steps in the bundled Python sandbox
+        if: "!cancelled() && steps.backend.outcome == 'success'"
+        working-directory: .
+        run: |
+          test -x apps/desktop/backend/interview-mcp
+          test -s apps/desktop/backend/python-runner/python.cwasm
+          uv run --frozen --no-sync pytest -q tests/test_run_tests.py -k bundled_trace
+
+  linux-source:
+    name: Linux source (${{ matrix.shard }}/3)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    defaults: *desktop-dir
+    strategy: &linux-shards
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
+    env:
+      SUITE: source
+    steps:
+      - *checkout
+      - *node
+      - *uv
+      - *sync
+      - *linux-windows
+      - *dependencies
+      - *electron
+      - run: npm run build
+      - &select-runtime
+        name: Check whether this group needs Piston
+        id: selection
+        env:
+          INTERVIEW_DESKTOP_TEST_PISTON: '1'
+          PLAYWRIGHT_JSON_OUTPUT_NAME: ${{ runner.temp }}/desktop-group.json
+        run: |
+          npx playwright test --list --shard=${{ matrix.shard }}/3 --reporter=json > /dev/null
+          node scripts/needs-piston.mjs "$PLAYWRIGHT_JSON_OUTPUT_NAME" >> "$GITHUB_OUTPUT"
+      - &sandbox
+        name: Start the local sandbox
+        if: steps.selection.outputs.piston != 'false'
+        id: sandbox
+        working-directory: .
+        run: |
+          compose=(docker compose -f compose.desktop.yml)
+          # Retry interrupted image downloads. Start the container and check its health once.
+          for attempt in 1 2 3; do
+            if error=$("${compose[@]}" pull --policy missing --quiet piston 2>&1); then
+              break
+            fi
+            printf '%s\n' "$error" >&2
+            if (( attempt == 3 )); then exit 1; fi
+            case "$error" in
+              *": EOF"*|*"unexpected EOF"*|*"connection reset by peer"*|*"i/o timeout"*|*"TLS handshake timeout"*)
+                echo "::warning::Piston image download interrupted on attempt $attempt. Retrying."
+                sleep "$((5 * attempt))" ;;
+              *) exit 1 ;;
+            esac
+          done
+          "${compose[@]}" up -d --pull never --wait --wait-timeout 180
+      - &python
+        id: runtime
+        if: steps.sandbox.outcome == 'success'
+        name: Install Python in the sandbox
+        working-directory: .
+        run: uv run --frozen --no-sync python .github/scripts/install-piston-python.py http://127.0.0.1:2000
+      - &inventory
+        name: List the complete UI suite before sharding
+        if: matrix.shard == 1
+        run: npx playwright test --list --reporter=json > /dev/null
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_NAME: ${{ env.SUITE }}-inventory.json
+          INTERVIEW_DESKTOP_TEST_PISTON: '1'
+      - &ui
+        name: Test the desktop app and real Piston
+        run: xvfb-run -a sh -c 'openbox --sm-disable > /tmp/interview-openbox.log 2>&1 & npm run test:desktop:ci -- --shard=${{ matrix.shard }}/3 --reporter=dot,json,./scripts/desktop-pass-rate.ts'
+        env:
+          INTERVIEW_DESKTOP_TEST_PISTON: '1'
+          DESKTOP_SHARD_SCORE: ${{ env.SUITE }}-${{ matrix.shard }}.json
+          PLAYWRIGHT_JSON_OUTPUT_NAME: test-results/timings.json
+      - name: Remote attempts with local Piston
+        if: matrix.shard == 1
+        run: npm test -- --run tests/remote-mcp.test.ts
+        env:
+          INTERVIEW_DESKTOP_TEST_PISTON: '1'
+      # An upload can time out after GitHub accepts it. Retry only this shard.
+      - &scores
+        id: score
+        uses: actions/upload-artifact@v4
+        continue-on-error: true
+        with:
+          name: &score-name desktop-score-linux-${{ env.SUITE }}-${{ matrix.shard }}
+          path: &score-files |
+            apps/desktop/${{ env.SUITE }}-${{ matrix.shard }}.json
+            apps/desktop/${{ env.SUITE }}-inventory.json
+          if-no-files-found: error
+      - &retry-score
+        name: Retry the score upload
+        if: steps.score.outcome == 'failure'
+        uses: actions/upload-artifact@v4
+        with:
+          name: *score-name
+          path: *score-files
+          if-no-files-found: error
+          overwrite: true
+      - &evidence
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: desktop-ui-results-linux-${{ env.SUITE }}-${{ matrix.shard }}
+          path: apps/desktop/test-results
+      - &logs
+        name: Sandbox logs on failure
+        if: failure() && steps.sandbox.outcome != 'skipped'
+        working-directory: .
+        run: docker compose -f compose.desktop.yml logs --tail 100
+      - &stop
+        name: Stop sandbox
+        if: always() && steps.sandbox.outcome != 'skipped'
+        working-directory: .
+        run: docker compose -f compose.desktop.yml down
+
+  linux-installed:
+    name: Linux installed (${{ matrix.shard }}/3)
+    needs: linux-package
+    # Test any uploaded package even if the bundled backend checks failed.
+    if: "!cancelled() && needs.linux-package.outputs.uploaded == 'success'"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    defaults: *desktop-dir
+    strategy: *linux-shards
+    env:
+      SUITE: installed
+    steps:
+      - *checkout
+      - *node
+      - *uv
+      - *sync
+      - *linux-windows
+      - &installed-deps
+        run: npm ci
+        env:
+          ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
+      - &linux-download
+        uses: actions/download-artifact@v4
+        with:
+          name: interview-workbench-linux
+          path: ${{ runner.temp }}/linux-package
+      - &linux-extract
+        name: Extract the shared Debian package
+        run: |
+          packages=("$RUNNER_TEMP"/linux-package/apps/desktop/release/*.deb)
+          test "${#packages[@]}" = 1
+          dpkg-deb --extract "${packages[0]}" "$RUNNER_TEMP/installed"
+          app="$RUNNER_TEMP/installed/opt/Interview Workbench/interview-workbench"
+          test -x "$app"
+          echo "INTERVIEW_DESKTOP_EXECUTABLE=$app" >> "$GITHUB_ENV"
+      - *select-runtime
+      - *sandbox
+      - *python
+      - *inventory
+      - *ui
+      - *scores
+      - *retry-score
+      - *evidence
+      - name: Resume design and coding interviews between the website and the installed app
+        # The third group has the shortest measured UI time. Report interview
+        # failures even if the earlier UI test command failed.
+        if: "!cancelled() && matrix.shard == 3 && steps.runtime.outcome == 'success'"
+        run: |
+          if ! test -x /usr/lib/postgresql/16/bin/initdb; then
+            sudo apt-get install -y postgresql-16
+          fi
+          export PATH="/usr/lib/postgresql/16/bin:$PATH"
+          npm --prefix ../../site ci
+          npm --prefix ../../site run build
+          npx playwright install --with-deps chromium
+          export INTERVIEW_DESKTOP_PYTHON="$GITHUB_WORKSPACE/.venv/bin/python"
+          xvfb-run -a sh -c '
+            openbox --sm-disable > /tmp/interview-resume-openbox.log 2>&1 &
+            failed=0
+            node scripts/check-local-interview.mjs || failed=1
+            node scripts/check-local-interview.mjs --mock || failed=1
+            node scripts/check-local-interview.mjs --debrief || failed=1
+            node scripts/check-local-interview.mjs --coding python --runner piston || failed=1
+            node scripts/check-local-interview.mjs --mock --coding python --runner piston || failed=1
+            exit "$failed"
+          '
+      - *logs
+      - *stop
+
+  # A failure in the network namespace must not skip the installed Piston suite.
+  linux-offline:
+    name: Linux offline practice
+    needs: linux-package
+    if: "!cancelled() && needs.linux-package.outputs.uploaded == 'success'"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults: *desktop-dir
+    steps:
+      - *checkout
+      - *node
+      - *linux-windows
+      - *installed-deps
+      - *linux-download
+      - *linux-extract
+      - name: Test offline practice with only loopback available
+        run: bash scripts/test-offline-linux.sh --workers=1 --output=test-results-offline
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: desktop-ui-results-linux-offline
+          path: apps/desktop/test-results-offline
+
+  linux:
+    needs: [linux-services, linux-source, linux-package, linux-installed, linux-offline]
+    if: "!cancelled()"
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require services, packages and all UI shards
+        run: test "${{ needs.linux-services.result }}" = success && test "${{ needs.linux-package.result }}" = success && test "${{ needs.linux-source.result }}" = success && test "${{ needs.linux-installed.result }}" = success
+      - *checkout
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: desktop-score-linux-*
+          merge-multiple: true
+          path: scores
+      - name: Verify discovery and apply the 99% gate separately to each suite
+        run: python3 .github/scripts/check-desktop-shards.py scores --source 3 --installed 3
+      - name: Require the offline checks
+        if: "!cancelled()"
+        run: test "${{ needs.linux-offline.result }}" = success

@@ -11,12 +11,24 @@ Otherwise, built-in hints remain available.
 ## Hosted practice coach
 
 The optional Supabase `coach` function uses the operator's OpenAI API account.
-For each chat turn, it verifies the user's Supabase access token and checks their live Paddle subscription.
-It reserves one request from the user's daily quota and the shared daily quota before it sends the question to OpenAI.
-Both quotas reset at midnight UTC. Provider failures consume the reservation because the provider might have processed the request.
-The database stores counts per day. It does not store questions, drafts, replies, or credentials for this feature.
+It verifies the Supabase access token on every request. New turns also require an active subscription.
+It reserves a plan review before it sends the question to OpenAI.
+A provider failure returns one review to the original account and day. A second failure message cannot return another review.
+If the server loses the response, the next plan check or reservation releases the review after the 40-second deadline.
+An earlier receipt without a recorded charge date retains its original count.
 
-Before enabling the function, apply the hosted coach usage migration and configure the following server environment variables.
+Each provider attempt still counts toward the operator's account and global limits. These limits reset at midnight UTC.
+The displayed allowance uses the smaller of the remaining plan reviews and remaining account attempts.
+For example, with 20 reviews and a 30-attempt cap, a failed first request leaves 20 reviews and 29 attempts.
+If the operator sets both limits to 20, the candidate can make 19 more attempts that day.
+The global limit can stop all new requests earlier.
+The database stores daily counts and one receipt per keyed request. Each receipt records the account, hashes, state and expiry times.
+A completed receipt also holds the encrypted reply for replay. The database receives no questions, drafts, plaintext replies or turn keys.
+The browser keeps the pending turn key with the local attempt. It clears that key after success or a confirmed terminal error.
+Earlier chats remain readable on the device. Only recent messages from the same account enter new hosted requests.
+
+Apply the usage and [chat receipt](../supabase/migrations/20261212141919_coach_chat_receipts.sql) migrations first.
+Configure these server variables. Deploy the function before the updated website.
 
 | Variable | Purpose |
 | --- | --- |
@@ -29,18 +41,48 @@ Before enabling the function, apply the hosted coach usage migration and configu
 The function also needs the project's standard Supabase URL, anonymous key, and service-role key.
 Only a confirmed, signed-in account with a current live entitlement can use the coach. Sandbox subscriptions do not qualify.
 The site sends `POST /functions/v1/coach` with its publishable key and the user's bearer token.
-The JSON body accepts a question, an optional draft, and up to 12 messages with user or assistant roles.
+The JSON body accepts a question and up to 12 messages with user or assistant roles.
 The final message must come from the user. The function returns `{"reply": "..."}` on success.
+
+The website includes the editor language in new requests. The draft and one public example require separate choices.
+The browser shows the exact example before the candidate sends it. Editing the draft removes that choice until the next run.
+The model receives the result as a candidate report. This action cannot change a grade.
+
+| Optional field | Contents |
+| --- | --- |
+| `language` | One of `python`, `cpp`, `go`, `java`, `csharp`, `rust`, `javascript` or `typescript` |
+| `draft` | The solution text. The website sends up to 8,000 characters. |
+| `example.caseIndex` | The public example number minus one |
+| `example.input`, `example.expected`, `example.actual` | Nonblank strings of up to 2,048 UTF-16 code units each. For an error, `actual` contains the error message. |
+| `example.outcome` | One of `passed`, `wrong_answer` or `execution_error` |
+
+If a request includes `example`, all five fields are required. Earlier requests can omit both `language` and `example`.
 
 Each request accepts up to 32,768 UTF-8 bytes, including JSON syntax.
 The question can contain up to 8,000 UTF-16 code units. The draft can contain up to 10,000.
-Each message can contain up to 2,500. A request makes one provider call with at most 600 output tokens.
+Each message can contain up to 2,500. A new turn makes at most one provider call with up to 600 output tokens.
 The server sends `store: false` to OpenAI and supplies no tools.
 See the [OpenAI Responses API](https://developers.openai.com/api/reference/resources/responses/methods/create).
 
 An invalid session returns HTTP 401. An inactive plan returns 403. An oversized body returns 413.
 An invalid message returns 400. A daily limit returns 429. A provider failure returns 502.
 Missing configuration or an unavailable account service returns 503.
+
+### Retry a hosted question
+
+Generate a random 32-byte key for each new turn. Send it as 64 lowercase hexadecimal characters in the optional JSON field `turnId`.
+Keep it out of logs. The function uses the key to encrypt the reply with AES-GCM.
+It binds the reply to the verified account and the original request.
+For an older client without a key, the function creates a private key for each request.
+Each such request starts a separate turn. The client cannot replay it.
+
+For a lost response, repeat the same request with the same key. A retry never calls the provider again.
+When a previous site version saved a pending request, the website retries its original payload without adding the language.
+After a reload, select the same sharing options to recover the same reply. Different content starts a new request.
+An unfinished turn returns 409 with `turn_in_progress`. Changed content returns 409 with `turn_conflict`.
+A failed provider call or a turn unfinished after 40 seconds returns 502 on retry.
+A completed turn returns its reply for 24 hours from admission. After that, it returns 410.
+The next receipt operation clears expired ciphertext. The account retains the hashes and state until account deletion to prevent duplicate charges.
 
 ## Local Strands lab
 

@@ -1,5 +1,5 @@
 {
-  "canonical_solution_md": "A stack tracks one cumulative total per active outline depth. Before evaluating a new item, depths deeper than or equal to the item's depth are no longer ancestors and can be discarded. If a requested depth is more than one beyond the active depth, its parent is missing and the outline is invalid. Otherwise the parent cumulative total is the stack entry at the previous depth, or zero for a new root. Add the current effort to that parent total, record it, and store it as the active value at the current depth. Each item enters and leaves the stack at most once, so the scan is linear. A map of all previous levels is tempting but wrong because old sibling branches stop being active ancestors after the outline moves away from them.",
+  "canonical_solution_md": "Keep a stack of totals from the current root to the last item. For each item, let `d` be its depth. If `d < 1`, return `[]`. Remove all stack entries at depths `d` or greater. None can be an ancestor of this item.\n\nIf fewer than `d - 1` entries remain, the item lacks a parent. Return `[]` for the whole outline. Otherwise, the top entry gives the parent’s total. Use zero for a root. Add the item’s effort to that total. Append the result to the answer and push it onto the stack.\n\nEach item enters and leaves the stack at most once, so the scan takes linear time.",
   "test_cases": {
     "python": [
       {
@@ -131,9 +131,9 @@
   ],
   "id": "0209-outline-effort-totals",
   "fallback_hints": [
-    "Keep the most recent open item at each depth. Which items can you discard when the depth decreases?",
-    "A level can only go one deeper than the current active depth because it needs a parent.",
-    "Store cumulative totals on the active depth stack so each answer is available when the item is read."
+    "When the next item has the same or a smaller depth, which earlier items can still be its ancestors?",
+    "A root has depth 1. An item at depth d greater than 1 needs a parent at depth d − 1.",
+    "Keep a stack of totals, one for each depth on the path from the root to the current item."
   ],
   "tags": [
     "stack",
@@ -145,7 +145,7 @@
     "What changes if invalid items should be skipped rather than causing the whole outline to fail?",
     "How would you support streaming output before knowing whether a later item is invalid?"
   ],
-  "title": "Total Effort from Each Outline Item to Its Root",
+  "title": "Sum Along Each Path in an Outline",
   "starter_code": {
     "python": "def outline_effort_totals(levels: list[int], effort: list[int]) -> list[int]:\n    'outline_effort_totals([1, 2, 2, 3, 1, 2], [5, 3, 4, 2, 7, 1]) returns [5, 8, 9, 11, 7, 8].'\n    pass\n"
   },
@@ -167,10 +167,10 @@
   ],
   "difficulty": "medium",
   "constraints": [
-    "0 <= len(levels) == len(effort) <= 100000",
-    "Each `levels[i]` is an integer. A value below 1 makes the outline invalid.",
-    "-1000000000 <= effort[i] <= 1000000000",
-    "A level may stay the same, decrease by any amount, or increase by exactly 1 from the active depth."
+    "0 ≤ len(levels) == len(effort) ≤ 100,000",
+    "Each levels[i] is an integer from -10⁹ through 10⁹. A value below 1 makes the outline invalid.",
+    "-10⁹ ≤ effort[i] ≤ 10⁹",
+    "The first item of a valid outline has depth 1."
   ],
   "suboptimal_solutions": [
     {
@@ -184,5 +184,5 @@
       "description": "Track the last item seen at every depth without removing inactive branches."
     }
   ],
-  "description_md": "For outline item `i`, read its depth from `levels[i]` and the effort for that item alone from `effort[i]`. A root has depth 1.\n\nEach deeper item belongs to the nearest preceding item one level shallower whose section is still open. A new item closes all previous sections at its depth or deeper.\n\nReturn one total per item, in input order. Each total includes its own effort and that of every ancestor.\n\nReturn `[]` if any depth is below 1 or an item lacks its required parent. Multiple roots are valid, and an empty outline gives `[]`."
+  "description_md": "An outline lists items in order, with depth `levels[i]` and value `effort[i]` for item `i`. Roots have depth `1`. Each other item belongs to the nearest earlier item at a smaller depth, which must be exactly one level above it.\n\nFor each item, return the sum of its value and its ancestors’ values, in input order. Return `[]` for the entire outline if any depth is below `1` or an item lacks a valid parent."
 }

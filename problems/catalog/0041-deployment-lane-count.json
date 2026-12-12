@@ -159,9 +159,9 @@
   ],
   "id": "0041-deployment-lane-count",
   "fallback_hints": [
-    "The answer is the largest number of windows active at the same time.",
-    "Endpoint equality matters because the intervals are half-open.",
-    "Sort starts and ends separately, and free finished lanes before counting a new overlapping start."
+    "How many groups do you need when several intervals overlap at the same time?",
+    "If one interval ends when another starts, which event should you process first?",
+    "Sort the starts and ends separately. Track the largest number of active intervals."
   ],
   "tags": [
     "intervals",
@@ -172,7 +172,7 @@
     "How would closed intervals [start, end] change the endpoint comparison?",
     "How would you maintain the lane count as windows are inserted online?"
   ],
-  "title": "Minimum Lanes for Deployment Windows",
+  "title": "Minimum Groups of Nonoverlapping Intervals",
   "starter_code": {
     "python": "def minimum_deployment_lanes(windows: list[list[int]]) -> int:\n    'minimum_deployment_lanes([[1, 4], [2, 5], [6, 8]]) returns 2.'\n    pass\n"
   },
@@ -180,12 +180,12 @@
     {
       "input": "windows=[[1,4],[2,5],[6,8]]",
       "output": "2",
-      "explanation": "The first two windows overlap, while the third can reuse a lane."
+      "explanation": "The first two intervals overlap, but the third can share a group with an earlier interval."
     },
     {
       "input": "windows=[[1, 3], [3, 5], [5, 7]]",
       "output": "1",
-      "explanation": "Each deployment ends when the next begins. One lane serves all three."
+      "explanation": "Each interval ends when the next begins, so one group is enough."
     }
   ],
   "pattern_tags": [
@@ -194,10 +194,10 @@
   ],
   "difficulty": "medium",
   "constraints": [
-    "0 <= len(windows) <= 200000",
+    "0 ≤ len(windows) ≤ 200,000",
     "Each window is a two-item list [start, end] with start < end.",
-    "-1000000000 <= start < end <= 1000000000",
-    "Intervals are half-open: [start, end), so touching endpoints do not overlap."
+    "-10⁹ ≤ start < end ≤ 10⁹",
+    "An interval includes its start and excludes its end."
   ],
   "suboptimal_solutions": [
     {
@@ -211,5 +211,5 @@
       "description": "Merged clusters lose how many lanes are needed inside each cluster."
     }
   ],
-  "description_md": "A deployment needs one lane for the entire time from `start` until `end`. Its entry in `windows` is `[start, end]`. Two windows can share a lane when one ends at or before the other's start. Windows can appear in any order.\n\nReturn the fewest lanes that can serve every window at its given times. If there are no windows, return 0."
+  "description_md": "Return the fewest groups needed to divide `windows` so that no two intervals in the same group overlap.\n\nEach interval `[start, end]` includes its start and excludes its end. Intervals that only touch can share a group."
 }

@@ -1,5 +1,5 @@
 {
-  "canonical_solution_md": "First discover every cell in one review zone with a graph traversal and place all of those cells into a frontier. Then expand the frontier through open cells in BFS layers. The first time the expansion reaches a cell in the second zone, the current layer count is the fewest open cells needed because BFS explores all shorter conversions earlier. The grid is visited a constant number of times, so the runtime and extra space are linear in the number of cells.",
+  "canonical_solution_md": "First discover every cell in one region with a graph traversal and place all of those cells into a frontier. Then expand the frontier through open cells in BFS layers. The first time the expansion reaches a cell in the second region, the current layer count is the fewest open cells needed because BFS explores all shorter conversions earlier. The grid is visited a constant number of times, so the runtime and extra space are linear in the number of cells.",
   "test_cases": {
     "python": [
       {
@@ -163,14 +163,14 @@
   },
   "common_mistakes": [
     "Counting diagonal contact as a connected bridge.",
-    "Starting BFS from only one cell of the first zone and missing a shorter edge from another cell.",
+    "Starting BFS from only one cell of the first region and missing a shorter edge from another cell.",
     "Marking open cells too late, which can enqueue the same cell repeatedly."
   ],
   "id": "0247-shortest-review-bridge",
   "fallback_hints": [
-    "Identify all cells in one zone before looking for a bridge.",
-    "A layer-by-layer expansion from all cells in that zone measures how many open cells have been crossed.",
-    "Diagonal neighbors should not be treated as connected."
+    "Find every cell in one region.",
+    "How many layers of zeros separate that region from the other?",
+    "Try a breadth-first search from all cells in the first region at once."
   ],
   "tags": [
     "graph",
@@ -179,10 +179,10 @@
   ],
   "follow_up_questions": [
     "How would the answer change if diagonal moves were allowed?",
-    "What if the grid could contain more than two zones and you needed the closest pair?",
+    "What if the grid has several regions and you want to connect the closest two?",
     "How could you reconstruct one actual bridge path instead of only its length?"
   ],
-  "title": "Fewest Cells to Connect Two Regions",
+  "title": "Minimum Flips to Connect Two Regions",
   "starter_code": {
     "python": "def shortest_review_bridge(grid: list[list[int]]) -> int:\n    'shortest_review_bridge([[0, 1, 0, 0], [0, 0, 0, 1], [0, 0, 1, 1]]) returns 2.'\n    pass\n"
   },
@@ -190,7 +190,7 @@
     {
       "input": "grid=[[0, 1, 0, 0], [0, 0, 0, 1], [0, 0, 1, 1]]",
       "output": "2",
-      "explanation": "Changing cells [0, 2] and [0, 3] connects the zones. No one open cell touches both zones."
+      "explanation": "Changing cells [0, 2] and [0, 3] connects the regions. No single zero touches both."
     },
     {
       "input": "grid=[[1, 0, 1]]",
@@ -205,17 +205,17 @@
   ],
   "difficulty": "medium",
   "constraints": [
-    "1 <= len(grid), len(grid[0])",
-    "len(grid) * len(grid[0]) <= 10000",
+    "1 ≤ len(grid), len(grid[0])",
+    "len(grid) * len(grid[0]) ≤ 10,000",
     "Each grid value is 0 or 1.",
-    "The grid contains exactly two non-empty 4-directionally connected zones of 1s."
+    "The grid contains exactly two non-empty 4-directionally connected regions of 1s."
   ],
   "suboptimal_solutions": [
     {
       "name": "Pairwise cell distance",
       "complexity": "O(a * b)",
-      "description": "Compares every cell in one zone with every cell in the other, which misses obstacles only because this version has none and scales poorly."
+      "description": "Compares every cell in one region with every cell in the other, which misses obstacles only because this version has none and scales poorly."
     }
   ],
-  "description_md": "Read the rectangular `grid` as a map of two cell types, 0 and 1. Cells connect when they share a side. The ones form exactly two connected regions.\n\nReturn the fewest zeros you must change to ones to connect the regions."
+  "description_md": "The binary matrix `grid` contains exactly two regions of ones. Cells belong to the same region if a path of ones connects them through shared sides.\n\nReturn the minimum number of zeros you must change to ones to connect the two regions."
 }

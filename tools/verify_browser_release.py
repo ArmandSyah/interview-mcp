@@ -48,6 +48,7 @@ def main() -> None:
     examples = sum(
         len(json.loads((BUILD / "questions" / (row["id"] + ".json")).read_text())["cases"])
         for row in catalog
+        if row["tier"] == "free"
     )
     designs = json.loads((BUILD / "design/briefs.json").read_text())
     print(

@@ -1,6 +1,6 @@
 {
   "id": "0291-readiness-gap-pairing",
-  "title": "Maximum Number of Pairs with a Minimum Score Gap",
+  "title": "Maximum Number of Disjoint Pairs with a Minimum Difference",
   "difficulty": "Medium",
   "topics": [
     "arrays",
@@ -11,18 +11,17 @@
     "greedy-matching",
     "exchange-argument"
   ],
-  "description": "Use the readiness scores in `scores` to pair regions. Each entry represents one region. Two different regions can form a pair if the absolute difference between their scores is at least `min_gap`. Each region can belong to at most one pair.\n\nReturn the maximum number of pairs. Equal scores can form a pair when `min_gap` is zero. If fewer than two regions exist or no pair qualifies, return `0`.",
+  "description": "Given an integer array `scores`, return the maximum number of disjoint index pairs whose values differ by at least `min_gap` in absolute value.",
   "constraints": [
-    "0 <= len(scores) <= 200000",
-    "-1000000000 <= scores[i] <= 1000000000",
-    "0 <= min_gap <= 2000000000",
-    "Each index may appear in at most one pair."
+    "0 ≤ len(scores) ≤ 200,000",
+    "-10⁹ ≤ scores[i] ≤ 10⁹",
+    "0 ≤ min_gap ≤ 2 × 10⁹"
   ],
   "examples": [
     {
       "input": "scores=[1, 2, 3, 4], min_gap=2",
       "output": "2",
-      "explanation": "Pair scores 1 with 3 and 2 with 4. All four regions are used and both differences meet the gap."
+      "explanation": "Pair indices 0 and 2, then indices 1 and 3. Each pair has a difference of 2. All four indices are now in use."
     },
     {
       "input": "scores=[1, 1, 1, 1], min_gap=1",
@@ -101,9 +100,9 @@
     ]
   },
   "hints": [
-    "After sorting, orient every useful pair from a lower score to a higher score.",
-    "A valid matching never needs more than the lower half of the sorted positions as lower partners.",
-    "Try the smallest unmatched lower score against increasing upper candidates and consume the first feasible one."
+    "Sort the scores. When min_gap is zero, even equal scores can form a pair at different indices.",
+    "Split the sorted array into two halves. If the length is odd, put the extra score in the second half.",
+    "Match the smallest unused score in the first half with the first available score that meets the gap in the second half."
   ],
   "followups": [
     "How would you recover one actual maximum pairing instead of only its size?",

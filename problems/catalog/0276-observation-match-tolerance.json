@@ -1,5 +1,5 @@
 {
-  "canonical_solution_md": "Sort both timestamp lists. For a proposed tolerance, process required timestamps from smallest to largest and discard recorded timestamps that are already too small. Pair the current requirement with the earliest remaining timestamp inside its permitted range. This greedy choice leaves every later observation available to later requirements, so feasibility is monotonic as tolerance grows. Search the smallest feasible tolerance between zero and the maximum relevant endpoint difference. Sorting dominates setup, and each feasibility scan is linear.",
+  "canonical_solution_md": "Return zero if there are no expected timestamps. Return `-1` if there are too few observations. Otherwise, sort both arrays.\n\nTo test a tolerance, process expected times in order. Discard observations that are too early even for the current time. Take the earliest remaining observation within tolerance. If none qualifies, the test fails.\n\nThis choice leaves later observations available for later times. If another match gives this observation to a later time, swap the two observations. The larger observation meets the later time’s lower limit because the smaller one does. It meets the upper limit because it fits the earlier time. An unused observation needs no swap.\n\nA match that works at one tolerance also works at every larger tolerance. Use binary search from zero through `R` to find the smallest tolerance that works. Each test scans the sorted arrays once.",
   "test_cases": {
     "python": [
       {
@@ -141,9 +141,9 @@
   ],
   "id": "0276-observation-match-tolerance",
   "fallback_hints": [
-    "A larger tolerance can never invalidate a matching that already works.",
-    "For the smallest unmatched required time, which observations are already too early?",
-    "Use a linear greedy feasibility scan inside a search for the first feasible tolerance."
+    "If a match works at one tolerance, will it also work at every larger tolerance?",
+    "For the earliest unmatched expected time, which observations are already too early?",
+    "Sort both arrays. Match each expected time with the earliest unused observation within the tolerance. Use binary search to find the smallest tolerance that works."
   ],
   "tags": [
     "binary-search",
@@ -156,7 +156,7 @@
     "How would the result change if every observation also had to be used?",
     "Can the feasibility scan produce the actual pairs without changing its asymptotic cost?"
   ],
-  "title": "Smallest Tolerance That Matches All Required Timestamps",
+  "title": "Minimize the Largest Difference Between Matched Timestamps",
   "starter_code": {
     "python": "def minimum_match_tolerance(expected: list[int], observed: list[int]) -> int:\n    'minimum_match_tolerance([4, 10, 15], [1, 6, 9, 17]) returns 2.'\n    pass\n"
   },
@@ -164,7 +164,7 @@
     {
       "input": "expected=[4, 10, 15], observed=[1, 6, 9, 17]",
       "output": "2",
-      "explanation": "Match 4 with 6, 10 with 9, and 15 with 17. Tolerance 1 cannot match the first checkpoint."
+      "explanation": "Match 4 with 6, 10 with 9, and 15 with 17. No observation is within 1 of 4."
     },
     {
       "input": "expected=[1, 1], observed=[1, 1, 100]",
@@ -179,11 +179,13 @@
   ],
   "difficulty": "medium",
   "constraints": [
-    "0 <= len(expected) <= 200000",
-    "0 <= len(observed) <= 200000",
-    "-10^9 <= expected[i], observed[i] <= 10^9",
+    "0 ≤ len(expected) ≤ 200,000",
+    "0 ≤ len(observed) ≤ 200,000",
+    "-10⁹ ≤ expected[i], observed[i] ≤ 10⁹",
     "Duplicate timestamps represent distinct positions and may be matched separately.",
-    "The expected running time should be O((n + m) log(n + m) + (n + m) log R), where R is the timestamp range."
+    "Let n = len(expected) and m = len(observed).",
+    "Let R be the largest timestamp minus the smallest across both arrays. If both arrays are empty, use R = 0.",
+    "The expected running time is O((n + m) log(n + m + 2) + (n + m) log(R + 2))."
   ],
   "suboptimal_solutions": [
     {
@@ -197,5 +199,5 @@
       "description": "It materializes far more candidate tolerances than the numeric search requires."
     }
   ],
-  "description_md": "The list `expected` contains the timestamps you need to match. The list `observed` contains the timestamps available for matching. Match each required timestamp in `expected` to a different entry in `observed`.\n\nEqual timestamps in different positions are separate entries. Extra observations can remain unused.\n\nReturn the smallest nonnegative tolerance that allows all matches. Each matched pair must differ by at most that amount.\n\nIf no timestamps are required, return `0`. If too few observations exist, return `-1`."
+  "description_md": "Match each timestamp in `expected` with a different entry in `observed`. You may leave extra observations unused, and equal timestamps at different indices count separately.\n\nReturn the smallest possible maximum absolute difference between matched timestamps. If `expected` is empty, return `0`. If there are too few observations, return `-1`."
 }

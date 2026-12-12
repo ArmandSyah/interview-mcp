@@ -1,5 +1,5 @@
 {
-  "canonical_solution_md": "Build child lists from the parent array and aggregate each subtree after its children have contributed. The key state can be the set of required labels seen in a subtree, often represented compactly because only labels from the required set affect qualification. A node qualifies exactly when its aggregate covers the full required set. This reasoning handles a forest by starting aggregation at every root, and it handles an empty required set as a direct all-nodes result. The time is linear in the number of nodes plus relevant label characters, with space for the child structure and aggregate summaries. Re-scanning each subtree separately is easier to imagine but can become quadratic on a tall tree.",
+  "canonical_solution_md": "Build a list of children for each node. For each root, visit every node after its children. Record which required letters occur in the node’s own string or in any of its child subtrees. Count the node if this set contains every required letter.\n\nEach set fits in 26 bits because the strings use lowercase English letters. When no letters are required, every node qualifies. Each node and character needs one visit. The sets and child lists use space proportional to the number of nodes.",
   "test_cases": {
     "python": [
       {
@@ -112,15 +112,15 @@
   },
   "common_mistakes": [
     "Counting only labels on the current node instead of the full subtree.",
-    "Treating repeated labels in required as multiple required copies.",
+    "Counting a repeated letter in required more than once.",
     "Assuming there is exactly one root even though the input is a forest.",
     "Recursing deeply without considering Python recursion depth on a chain-shaped forest."
   ],
   "id": "0207-coverage-root-count",
   "fallback_hints": [
-    "Which permission letters can a parent collect from its children?",
-    "Only labels that appear in the required set matter for qualification.",
-    "Once every child summary is known, combine those summaries with the current node's labels and compare against the target set."
+    "What letters can a parent collect from its children?",
+    "A node can hold several letters. Which of them appear in the required string?",
+    "Combine the required letters at a node with those in its child subtrees. Does the result include every required letter?"
   ],
   "tags": [
     "trees",
@@ -129,11 +129,11 @@
     "aggregation"
   ],
   "follow_up_questions": [
-    "How would you adapt the solution if labels were arbitrary strings rather than lowercase letters?",
+    "How would you represent the sets of letters if the alphabet included all Unicode characters?",
     "What changes if updates add or remove labels after preprocessing?",
     "How would you list the qualifying node ids instead of just counting them?"
   ],
-  "title": "Count Subtrees with All Required Permissions",
+  "title": "Count Subtrees Containing All Required Letters",
   "starter_code": {
     "python": "def count_coverage_roots(parent: list[int], labels: list[str], required: str) -> int:\n    \"count_coverage_roots([-1, 0, 0, 1, 1, 2], ['a', 'b', 'c', 'a', 'd', 'bd'], 'abd') returns 2.\"\n    pass\n"
   },
@@ -141,12 +141,12 @@
     {
       "input": "parent=[-1, 0, 0, 1, 1, 2], labels=['a', 'b', 'c', 'a', 'd', 'bd'], required='abd'",
       "output": "2",
-      "explanation": "Nodes 0 and 1 have subtrees covering a, b, and d."
+      "explanation": "The subtrees rooted at 0 and 1 both contain a, b, and d."
     },
     {
       "input": "parent=[-1, 0, 0], labels=[\"x\", \"y\", \"\"], required=\"\"",
       "output": "3",
-      "explanation": "The required permission set is empty. Every subtree contains all required permissions."
+      "explanation": "Every subtree qualifies because the required string is empty."
     }
   ],
   "pattern_tags": [
@@ -155,11 +155,11 @@
   ],
   "difficulty": "medium",
   "constraints": [
-    "0 <= len(parent) == len(labels) <= 200000",
+    "0 ≤ len(parent) == len(labels) ≤ 200,000",
     "parent[i] is -1 or an integer from 0 to len(parent) - 1.",
     "The parent links form a valid forest with no cycles.",
-    "The total number of characters across labels and required is at most 200000.",
-    "All permission labels are lowercase English letters. Letters may repeat in required."
+    "The total number of characters across labels and required is at most 200,000.",
+    "All letters are lowercase English letters."
   ],
   "suboptimal_solutions": [
     {
@@ -173,5 +173,5 @@
       "description": "Store complete label multisets per node even though duplicate copies do not affect coverage."
     }
   ],
-  "description_md": "Use the same index for a review area wherever it appears in the input. Its parent is `parent[i]`, or -1 if the area has no parent.\n\nEach character in `labels[i]` identifies one permission held by that area. An area's subtree includes the area itself and all its descendants.\n\nCount the areas whose subtrees collectively contain every distinct character in `required`. Return that count.\n\nIf `required` is empty, every area counts. An empty forest gives 0."
+  "description_md": "You are given a forest where `parent[i]` is the parent of node `i`, or `-1` for a root. The string `labels[i]` contains the letters at node `i`.\n\nReturn the number of nodes whose subtree contains every distinct letter in `required`. Each subtree includes its root and all its descendants, so every node qualifies when `required` is empty."
 }

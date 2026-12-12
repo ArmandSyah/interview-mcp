@@ -1,6 +1,6 @@
 {
   "id": "0281-cycle-phase-window",
-  "title": "Longest Segment That Matches a Repeating Pattern",
+  "title": "Longest Subarray Matching a Repeating Pattern",
   "difficulty": "Medium",
   "topics": [
     "sliding-window",
@@ -10,13 +10,12 @@
     "cyclic-phase",
     "small-mode-enumeration"
   ],
-  "description": "`events` contains event codes. The nonempty list `cycle` repeats indefinitely in its given order. Choose a consecutive segment of events and any starting position within the cycle.\n\nMatch successive segment entries to successive cycle entries, wrapping to the start of the cycle when necessary. You may replace at most `max_changes` entries in the segment to make them match.\n\nReturn the longest segment length you can match. An empty event list gives `0`.",
+  "description": "The array `cycle` repeats indefinitely. You may start anywhere in this repeating pattern and change up to `max_changes` elements of `events`.\n\nReturn the length of the longest subarray of `events` that can match consecutive elements of the pattern. If no nonempty subarray matches, return `0`.",
   "constraints": [
-    "0 <= len(events) <= 200000",
-    "1 <= len(cycle) <= 20",
-    "0 <= max_changes <= len(events)",
-    "-10^9 <= events[i], cycle[i] <= 10^9",
-    "The chosen phase is fixed within a segment and may differ between candidate segments."
+    "0 ≤ len(events) ≤ 200,000",
+    "1 ≤ len(cycle) ≤ 20",
+    "0 ≤ max_changes ≤ len(events)",
+    "-10⁹ ≤ events[i], cycle[i] ≤ 10⁹"
   ],
   "examples": [
     {

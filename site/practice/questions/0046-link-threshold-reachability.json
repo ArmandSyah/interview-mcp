@@ -1,6 +1,6 @@
 {
   "id": "0046-link-threshold-reachability",
-  "title": "Can a Path Meet the Reliability Threshold?",
+  "title": "Path Queries With a Minimum Edge Weight",
   "difficulty": "Medium",
   "topics": [
     "graph",
@@ -10,25 +10,25 @@
     "disjoint-set-union",
     "threshold-connectivity"
   ],
-  "description": "Check routes through `n` services, numbered from `0` through `n - 1`. Each entry `[a, b, reliability]` in `links` connects services `a` and `b` in both directions. Several links can connect the same two services.\n\nEach entry `[source, target, minimum_reliability]` in `queries` asks whether a path connects those services. Every link on that path must have reliability at least `minimum_reliability`.\n\nReturn one Boolean per query in input order. A service always reaches itself. If there are no queries, return `[]`.",
+  "description": "Return one Boolean per query in the original order. For each `[source, target, minimum_reliability]` in `queries`, decide whether a path connects `source` to `target`. Every edge on that path must have reliability at least `minimum_reliability`. A node always reaches itself.\n\nEach entry `[a, b, reliability]` in `links` connects two of the `n` nodes in both directions.",
   "constraints": [
-    "1 <= n <= 100000",
-    "0 <= len(links) <= 100000",
-    "0 <= len(queries) <= 100000",
-    "Each link has the form [a, b, reliability] with 0 <= a, b < n and a != b.",
-    "Each query has the form [source, target, minimum_reliability] with 0 <= source, target < n.",
-    "Reliability values and minimum thresholds are integers between 0 and 1000000000.",
-    "Multiple links between the same pair of services may appear."
+    "1 ≤ n ≤ 100,000",
+    "0 ≤ len(links) ≤ 100,000",
+    "0 ≤ len(queries) ≤ 100,000",
+    "Each link has the form [a, b, reliability] with 0 ≤ a, b < n and a != b.",
+    "Each query has the form [source, target, minimum_reliability] with 0 ≤ source, target < n.",
+    "Reliability values and minimum thresholds are integers between 0 and 10⁹.",
+    "Several edges can connect the same two nodes."
   ],
   "examples": [
     {
       "input": "n=5, links=[[0,1,7],[1,2,5],[2,3,8],[3,4,3],[0,4,2]], queries=[[0,2,5],[0,3,6],[0,4,3],[1,1,10]]",
       "output": "[True, False, True, True]",
-      "explanation": "At threshold 5, services 0 and 2 connect through 1. At threshold 6, the 1-2 link is unavailable, so 0 cannot reach 3. At threshold 3, the chain to 4 is available. A service reaches itself."
+      "explanation": "At threshold 5, node 0 reaches 2 through 1. At 6, the edge between 1 and 2 no longer qualifies. At 3, the path to 4 qualifies. A node always reaches itself."
     },
     {
       "input": "n=4, links=[[0, 1, 4], [1, 2, 4], [2, 3, 4]], queries=[[0, 3, 4], [0, 3, 5]]",
-      "output": "[true, false]",
+      "output": "[True, False]",
       "explanation": "Every link has reliability 4. The route meets a threshold of 4, but it cannot meet 5."
     }
   ],
@@ -181,9 +181,9 @@
     ]
   },
   "hints": [
-    "A higher reliability threshold can only remove links from consideration.",
-    "Process thresholds from high to low so eligible links only need to be added, never removed.",
-    "A disjoint-set structure can represent the connected components after the current eligible links are active."
+    "What happens to the available edges when you lower the threshold?",
+    "Sort the queries by decreasing threshold. Which edges become available at each step?",
+    "Track connected components as you add edges. Keep the original query indices."
   ],
   "followups": [
     "How would the approach change if queries asked for the maximum bottleneck reliability between two services?",

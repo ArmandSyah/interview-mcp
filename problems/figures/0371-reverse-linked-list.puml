@@ -1,0 +1,31 @@
+@startuml
+skinparam monochrome true
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam ranksep 10
+!pragma layout smetana
+left to right direction
+rectangle "New head" as reversed
+rectangle "1" as e
+rectangle "3" as f
+rectangle "0" as g
+rectangle "2" as h
+rectangle "-1" as end2
+reversed --> e
+e --> f
+f --> g
+g --> h
+h --> end2
+rectangle "Old head" as old
+rectangle "2" as a
+rectangle "0" as b
+rectangle "3" as c
+rectangle "1" as d
+rectangle "-1" as end1
+old --> a
+a --> b
+b --> c
+c --> d
+d --> end1
+@enduml

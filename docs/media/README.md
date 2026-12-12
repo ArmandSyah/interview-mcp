@@ -36,18 +36,20 @@ The recorder uses headless Chromium. It captures changes to the screen and prese
 
 ### Publish the recordings
 
-The public gallery serves the GIFs and their PNG previews from `demos/` on the `gh-pages` branch. Each HTML video player uses an MP4 copy so a viewer can pause or seek to a step. [Open the demo gallery](https://armandsyah.github.io/interview-mcp/demos/)
+The [gallery source](../../site/demos/) includes the videos, transcripts and timestamp controls.
+The site build copies the GIF and PNG files from this directory. It also preserves the older clips and captions.
+If a question leaves the Free library, the next build removes its recording and transcript from the website.
 
-After copying the GIFs and previews, run these commands from the gallery directory.
+The coding recording shows an earlier version with grading enabled. The anonymous production website disables runs.
+After a new capture, update the transcript and timestamps. Run these commands from the repository root.
 
 ```sh
 for demo in coding-example design-checkpoint; do
-  ffmpeg -y -i "$demo.gif" -vf 'fps=12,format=yuv420p' -c:v libx264 \
-    -preset medium -crf 18 -movflags +faststart -an "$demo.mp4"
+  ffmpeg -y -i "docs/media/$demo.gif" -vf 'fps=12,format=yuv420p' -c:v libx264 \
+    -preset medium -crf 18 -movflags +faststart -an "site/demos/$demo.mp4"
 done
+npm --prefix site run build
 ```
-
-If a recorded action changes, update the text walkthrough under its player.
 
 ## Desktop demos
 

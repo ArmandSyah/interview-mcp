@@ -1,5 +1,5 @@
 {
-  "canonical_solution_md": "First mark every node already reachable from the primary relay. Only the induced subgraph on unmarked nodes needs additional starts. Collapse that subgraph into strongly connected components. Inside one component, activating any node covers the whole component. In the resulting acyclic component graph, every component with no incoming edge from another unreachable component needs its own activation, while every other component is covered from an upstream source. Therefore the answer is the number of zero-indegree components in that condensation graph. Iterative graph traversals avoid recursion-depth risk. The total cost is O(n + m) time and O(n + m) space.",
+  "canonical_solution_md": "First mark every node already reachable from the starting vertex. Only the induced subgraph on unmarked nodes needs additional starts. Collapse that subgraph into strongly connected components. Inside one component, activating any node covers the whole component. In the resulting acyclic component graph, every component with no incoming edge from another unreachable component needs its own activation, while every other component is covered from an upstream source. Therefore the answer is the number of zero-indegree components in that condensation graph. Iterative graph traversals avoid recursion-depth risk. The total cost is O(n + m) time and O(n + m) space.",
   "test_cases": {
     "python": [
       {
@@ -224,9 +224,9 @@
   ],
   "id": "0272-minimum-relay-starts",
   "fallback_hints": [
-    "Remove the nodes the primary relay already reaches before optimizing extra starts.",
-    "Nodes that mutually reach one another are equivalent choices for a new start.",
-    "After contracting mutual-reachability groups, focus on groups with no incoming link from another remaining group."
+    "Which vertices are already reachable from the primary vertex?",
+    "Any vertex in a strongly connected component can reach all the others in that component.",
+    "Among the remaining components, which have no incoming edge from another remaining component?"
   ],
   "tags": [
     "graphs",
@@ -235,11 +235,11 @@
     "condensation-dag"
   ],
   "follow_up_questions": [
-    "Why does each zero-indegree unreachable component require an activation?",
-    "Why can one activation never be required for a non-source component?",
-    "How would you also output one valid set of activation nodes?"
+    "Why does each unreachable component with no incoming edges need a start?",
+    "Can you reach all other components from those starts?",
+    "How would you return one minimum set of starting vertices?"
   ],
-  "title": "Fewest Extra Starting Nodes to Reach Every Relay",
+  "title": "Minimum Extra Starting Vertices to Reach the Whole Graph",
   "starter_code": {
     "python": "def minimum_relay_starts(n: int, edges: list[list[int]], primary: int) -> int:\n    'minimum_relay_starts(6, [[1, 2], [2, 1], [2, 3], [3, 4], [4, 3]], 0) returns 2.'\n    pass\n"
   },
@@ -247,12 +247,12 @@
     {
       "input": "n=6, edges=[[1, 2], [2, 1], [2, 3], [3, 4], [4, 3]], primary=0",
       "output": "2",
-      "explanation": "Starting at node 1 reaches nodes 2, 3, and 4. Isolated node 5 requires a second start."
+      "explanation": "The original start at 0 reaches only itself. An extra start at 1 reaches 1, 2, 3, and 4. Vertex 5 needs its own start."
     },
     {
       "input": "n=4, edges=[[0, 1], [2, 3]], primary=0",
       "output": "1",
-      "explanation": "Starting at 0 reaches 1. One extra start at 2 reaches both remaining relays, 2 and 3."
+      "explanation": "Starting at 0 reaches 1. One extra start at 2 reaches both 2 and 3."
     }
   ],
   "pattern_tags": [
@@ -262,10 +262,10 @@
   ],
   "difficulty": "hard",
   "constraints": [
-    "1 <= n <= 100000",
-    "0 <= len(edges) <= 200000",
+    "1 ≤ n ≤ 100,000",
+    "0 ≤ len(edges) ≤ 200,000",
     "Every edge is `[source, target]` with both endpoints in `[0, n - 1]`.",
-    "0 <= primary < n",
+    "0 ≤ primary < n",
     "Self-links and duplicate directed links are allowed.",
     "An added start may be placed at any node."
   ],
@@ -276,5 +276,5 @@
       "description": "Repeated reachability searches ignore the strongly connected component structure."
     }
   ],
-  "description_md": "Messages can pass between relay nodes numbered from `0` through `n - 1`. Each entry `[source, target]` in `edges` allows a signal from source to target.\n\nThe node `primary` starts active. A signal reaches every node along any directed path from an active node.\n\nReturn the fewest additional nodes to activate so that signals reach every node. Any node can serve as an added start. Self-links and duplicate links have no effect.\n\nIf the primary already reaches every node, return `0`."
+  "description_md": "A directed graph has `n` vertices numbered from `0` to `n - 1`. Each pair `[u, v]` in `edges` represents an edge from `u` to `v`.\n\nYou already have one starting vertex, `primary`. Return the fewest additional starting vertices you need so that every vertex is reachable from at least one start."
 }

@@ -17,7 +17,9 @@ for (const saveFailure of [false, true]) {
       let page = await app.firstWindow();
       const errors: string[] = [];
       page.on('pageerror', (error) => errors.push(error.message));
-      await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
+      // Cold starts can outlast an assertion timeout. Wait for the next action to be ready.
+      await page.getByRole('button', { name: 'Open settings' }).click({ trial: true });
+      await expect(page.getByText('MCP connected · 5 problems')).toBeVisible();
       await connectAccount(page, server.url, 'fixture-bob');
       await page.getByRole('button', { name: /Account fixture/ }).click();
       await pasteAccountDraft(page, '# Bob private code\n');

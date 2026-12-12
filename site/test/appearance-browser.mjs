@@ -31,10 +31,10 @@ try {
   assert.ok(font.count > 0);
   assert.equal(font.family, 'Roboto');
   await page.getByRole('link', { name: 'Merge Nearby Delivery Holds' }).click();
-  const editor = page.getByLabel('Solution code');
+  const editor = page.locator('#editor .view-lines');
   assert.equal(await editor.evaluate(el => getComputedStyle(el).fontSize), '21px');
-  assert.equal(await editor.evaluate(el => getComputedStyle(el).fontFamily), 'monospace');
-  assert.equal(await editor.evaluate(el => getComputedStyle(el).backgroundColor), 'rgb(0, 0, 0)');
+  assert.equal(await editor.evaluate(el => getComputedStyle(el).fontFamily.split(",")[0]), 'monospace');
+  assert.equal(await page.locator('#editor .monaco-editor').first().evaluate(el => getComputedStyle(el).backgroundColor), 'rgb(0, 0, 0)');
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
   await page.goto(new URL('practice/design/', base + '/').href);
   assert.equal(await theme(), 'hc-dark');
@@ -47,6 +47,54 @@ try {
   assert.equal(await theme(), 'dark');
   await page.emulateMedia({ colorScheme: 'light' });
   await page.waitForFunction(() => document.documentElement.dataset.colorTheme === 'light');
+  await page.goto(new URL('practice/#0002-peak-signal-window/python', base + '/').href);
+  await page.locator('#editor .monaco-editor').waitFor();
+  await page.evaluate(() => document.fonts.ready);
+  for (const [width, height] of [[1366, 768], [1440, 900], [1920, 1080]]) {
+    await page.setViewportSize({width, height});
+    const layout = await page.evaluate(() => {
+      const rect = selector => document.querySelector(selector).getBoundingClientRect();
+      return {
+        question: rect('.brief').width,
+        editor: rect('#editor').width,
+        font: getComputedStyle(document.querySelector('.brief p')).fontSize,
+        overlaps: rect('.brief').right > rect('#editor').left,
+        controls: ['#run', '#download', '#submit-code'].map(selector => {
+          const box = rect(selector);
+          return box.height >= 40 && box.bottom <= innerHeight && box.right <= innerWidth;
+        }),
+        clipped: ['.brief', '.toolbar', '.editor-foot', '.bar'].filter(selector => {
+          const el = document.querySelector(selector);
+          return el.scrollWidth > el.clientWidth + 1;
+        }),
+      };
+    });
+    const context = `${width} × ${height} with question open`;
+    assert.equal(layout.font, '16px', context);
+    assert.equal(layout.overlaps, false, context);
+    assert.ok(layout.editor >= 720, 'Insufficient editing space at ' + width);
+    assert.ok(layout.question >= 400, 'Insufficient reading space at ' + width);
+    assert.deepEqual(layout.controls, [true, true, true], context);
+    assert.deepEqual(layout.clipped, [], context);
+  }
+  for (const colorScheme of ['light', 'dark']) {
+    await page.emulateMedia({colorScheme});
+    await page.waitForFunction(name => document.documentElement.dataset.colorTheme === name, colorScheme);
+    const contrast = await page.locator('#language').evaluate(field => {
+      const style = getComputedStyle(field);
+      function luminance(color) {
+        const channels = color.match(/\d+/g).slice(0, 3).map(n => Number(n) / 255);
+        const [r, g, b] = channels.map(c => c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      }
+      const edge = luminance(style.borderColor);
+      return [style.backgroundColor, getComputedStyle(field.closest('.panel')).backgroundColor].map(color => {
+        const background = luminance(color);
+        return (Math.max(edge, background) + 0.05) / (Math.min(edge, background) + 0.05);
+      });
+    });
+    assert.ok(contrast.every(value => value >= 3), colorScheme + ' field contrast was ' + contrast);
+  }
   await context.close();
 } finally {
   await browser.close();

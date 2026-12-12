@@ -1,3 +1,4 @@
+import { runCoachTurn } from '@interview-workbench/coach';
 import { z } from 'zod';
 import { noteSections } from '../shared/design';
 import type { Model } from './providers';
@@ -100,20 +101,20 @@ The model cannot read image contents. Some diagram label text can be missing.
 Select one next_criterion for more practice.
 Return only JSON with the specified keys and this schema:
 ${JSON.stringify(jsonSchema)}`;
-  const result = await model.complete(
-    prompt,
-    [{ role: 'user', text: evidence }],
-    [],
+  const result = await runCoachTurn({
+    step: { kind: 'review-job', question: 'Which criterion needs more evidence?' },
+    messages: [{ role: 'user', text: evidence }],
     signal,
-    () => {},
-    {
-      format: jsonSchema,
-      contextTokens: GRADING_CONTEXT_TOKENS,
-      outputTokens: GRADING_OUTPUT_TOKENS,
+    complete: async (messages) => {
+      const reply = await model.complete(prompt, messages, [], signal, () => {}, {
+        format: jsonSchema,
+        contextTokens: GRADING_CONTEXT_TOKENS,
+        outputTokens: GRADING_OUTPUT_TOKENS,
+      });
+      if (reply.calls.length) throw new Error('AI review returned an unexpected tool request.');
+      return reply;
     },
-  );
-  signal.throwIfAborted();
-  if (result.calls.length) throw new Error('AI review returned an unexpected tool request.');
+  });
   let parsed: z.infer<ReturnType<typeof gradingSchema>>;
   try {
     parsed = schema.parse(parseUniqueJSON(result.text));

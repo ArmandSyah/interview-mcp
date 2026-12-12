@@ -104,6 +104,18 @@
           2
         ],
         "expected": 2
+      },
+      {
+        "input": [
+          [
+            1,
+            5,
+            5
+          ],
+          6,
+          1
+        ],
+        "expected": 1
       }
     ]
   },
@@ -114,9 +126,9 @@
   ],
   "id": "0156-session-echo-pairs",
   "fallback_hints": [
-    "The index-distance rule means older events eventually become irrelevant.",
-    "Keep counts of eligible previous codes, then look up the complement of the current code.",
-    "Remove codes that are more than max_gap positions behind before counting pairs for the current code."
+    "As you move to the next index, which earlier positions become too far away?",
+    "Keep counts of earlier codes within the allowed gap. Which value adds to the current code to give `target`?",
+    "Before counting pairs at index `j`, remove values at indices less than `j - max_gap`. Look up the count of `target - codes[j]` before adding `codes[j]`."
   ],
   "tags": [
     "array",
@@ -128,7 +140,7 @@
     "How would you support online queries after each appended event?",
     "What if the task asked for the closest echo pair instead of the count?"
   ],
-  "title": "Count Nearby Event Pairs With a Target Sum",
+  "title": "Count Nearby Pairs With a Target Sum",
   "starter_code": {
     "python": "def count_session_echo_pairs(codes: list[int], target: int, max_gap: int) -> int:\n    'count_session_echo_pairs([2, 4, 1, 5, 3], 6, 3) returns 2.'\n    pass\n"
   },
@@ -142,6 +154,11 @@
       "input": "codes=[1, 1, 1], target=2, max_gap=2",
       "output": "3",
       "explanation": "Every pair sums to 2 and the farthest positions are two apart. All three pairs qualify."
+    },
+    {
+      "input": "codes=[1, 5, 5], target=6, max_gap=1",
+      "output": "1",
+      "explanation": "Pairs (0, 1) and (0, 2) both sum to 6. Only (0, 1) has a gap of at most one."
     }
   ],
   "pattern_tags": [
@@ -151,9 +168,9 @@
   ],
   "difficulty": "medium",
   "constraints": [
-    "0 <= len(codes) <= 100000",
-    "-1000000000 <= codes[i], target <= 1000000000",
-    "0 <= max_gap <= 100000",
+    "0 ≤ len(codes) ≤ 100,000",
+    "-10⁹ ≤ codes[i], target ≤ 10⁹",
+    "0 ≤ max_gap ≤ 100,000",
     "The answer fits in a signed 64-bit integer."
   ],
   "suboptimal_solutions": [
@@ -163,5 +180,5 @@
       "description": "Simple enumeration works on tiny inputs but ignores the bounded-window structure."
     }
   ],
-  "description_md": "`codes` lists event codes in session order. Choose two indices `i < j` such that `j - i <= max_gap`.\n\nReturn the number of these index pairs for which `codes[i] + codes[j] == target`. Equal values at different indices identify different events. When `max_gap` is zero or no pair qualifies, return 0."
+  "description_md": "Count pairs of indices `i < j` in `codes` whose values add up to `target`. Include a pair only if the indices are at most `max_gap` positions apart. Count equal values at different indices separately."
 }

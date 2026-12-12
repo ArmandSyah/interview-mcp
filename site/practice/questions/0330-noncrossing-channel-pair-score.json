@@ -10,13 +10,12 @@
     "noncrossing-matching",
     "interval-partition"
   ],
-  "description": "Read the channels from left to right. The value at each position in `types` gives that channel's type. Choose index pairs `(i, j)` with `i < j`, using each index at most once. A pair earns `pair_scores[types[i]][types[j]]`.\n\nTwo pairs may nest or occupy separate ranges. They must never have endpoints in the order `i < k < j < l` for pairs `(i, j)` and `(k, l)`. Return the largest total score, counting unpaired channels as zero.",
+  "description": "You can pair indices `i < j` in `types` to earn `pair_scores[types[i]][types[j]]` points. Each index can belong to at most one pair.\n\nPairs can nest but cannot cross. For example, if you choose `(i, j)`, you cannot choose `(k, l)` with `i < k < j < l`.\n\nReturn the maximum total score you can earn.",
   "constraints": [
-    "0 <= len(types) <= 180",
-    "1 <= len(pair_scores) <= 8",
-    "pair_scores is a square symmetric matrix with entries from 0 through 1000.",
-    "0 <= types[i] < len(pair_scores)",
-    "Unpaired channels contribute zero score."
+    "0 ≤ len(types) ≤ 180",
+    "1 ≤ len(pair_scores) ≤ 8",
+    "pair_scores is a square symmetric matrix with entries from 0 through 1,000.",
+    "0 ≤ types[i] < len(pair_scores)"
   ],
   "examples": [
     {
@@ -113,13 +112,13 @@
     ]
   },
   "hints": [
-    "Focus on whether the rightmost channel of an interval is unpaired or paired.",
-    "A pair ending at the right boundary separates legal remaining arcs into two independent regions.",
-    "Compute shorter intervals before longer ones and try every possible partner for the right endpoint."
+    "What are your choices for the last index in a range?",
+    "If you pair it with an earlier index, which two smaller ranges can you solve independently?",
+    "Start with short ranges. Compare leaving the last index unpaired with pairing it with each possible partner."
   ],
   "followups": [
-    "How could the method reconstruct one optimal set of pairs?",
-    "What changes if every channel must be paired?",
-    "Which score structures might permit a faster recurrence than trying every partner?"
+    "How would you recover one set of pairs with the maximum score?",
+    "What changes if every index must have a partner?",
+    "When can the scores help you avoid trying every possible partner?"
   ]
 }

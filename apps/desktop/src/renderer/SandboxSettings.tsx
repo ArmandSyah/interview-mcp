@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { SandboxStatus } from '../shared/sandbox';
-import { useActions } from './actions';
+import { cleanError, useActions } from './actions';
 
 export function SandboxSettings({
   enabled,
@@ -26,7 +26,7 @@ export function SandboxSettings({
       })
       .catch((error) => {
         if (live && revision.current === initialRevision)
-          setError(error instanceof Error ? error.message : 'Cannot load sandbox settings');
+          setError(cleanError(error, 'Cannot load sandbox settings'));
       });
     const unsubscribe = window.interview.onEvent((event) => {
       if (live && event.type === 'sandbox') {
@@ -49,14 +49,16 @@ export function SandboxSettings({
         if (result) setStatus(result);
       });
     } catch (error) {
-      setError(error instanceof Error ? error.message : 'Sandbox action failed');
+      setError(cleanError(error, 'Sandbox action failed'));
     }
   }
   return (
     <div className="sandbox-settings">
-      <p className="form-note" role="status">
-        {status?.message ?? 'Loading sandbox settings…'}
-      </p>
+      {error === '' || status?.message !== error ? (
+        <p className="form-note" role="status">
+          {status?.message ?? 'Loading sandbox settings…'}
+        </p>
+      ) : null}
       <p className="form-note warning">
         Optional execution uses a privileged Docker container on your own trusted computer. Setup
         downloads the image and Python once. The first test run in another language downloads its
@@ -65,8 +67,8 @@ export function SandboxSettings({
       </p>
       {enabled && (
         <p className="form-note">
-          Opted in: starts on Run/Submit, stops after five idle minutes and on exit. Runtime data is
-          kept.
+          Run or Submit starts the sandbox. It stops after five minutes of inactivity or when you
+          exit Workbench. Docker stores the installed runtimes for the next session.
         </p>
       )}
       <div className="distribution-actions">

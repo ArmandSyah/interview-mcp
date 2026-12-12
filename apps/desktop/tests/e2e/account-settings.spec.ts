@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { mkdtemp, readFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { launch } from './desktop';
+import { launch, waitForExampleCatalog } from './desktop';
 import { accountServer, connectAccount, pasteAccountDraft } from './account-fixture';
 
 test('token replacement retains one account and account changes keep drafts in different workspaces', async () => {
@@ -13,7 +13,7 @@ test('token replacement retains one account and account changes keep drafts in d
     let page = await app.firstWindow();
     const errors: string[] = [];
     page.on('pageerror', (error) => errors.push(error.message));
-    await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
+    await waitForExampleCatalog(page);
     await connectAccount(page, server.url, 'fixture-alice-old');
     await page.getByRole('button', { name: /Account fixture/ }).click();
     await pasteAccountDraft(page, '# Alice private draft\n');
@@ -72,7 +72,7 @@ for (const failure of ['identity', 'catalog'] as const) {
     const app = await launch(await mkdtemp(join(tmpdir(), 'interview-account-failure-')));
     try {
       const page = await app.firstWindow();
-      await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
+      await waitForExampleCatalog(page);
       await connectAccount(page, server.url, 'fixture-alice');
       await page.getByRole('button', { name: /Account fixture/ }).click();
       await pasteAccountDraft(page, '# Alice draft must not appear for Bob\n');
@@ -136,7 +136,7 @@ test('unsent chat text stays with its account across token replacement and accou
   const app = await launch(await mkdtemp(join(tmpdir(), 'interview-account-composer-')));
   try {
     const page = await app.firstWindow();
-    await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
+    await waitForExampleCatalog(page);
     await connectAccount(page, server.url, 'fixture-alice', 'ollama');
     const composer = page.getByRole('textbox', { name: 'Message the coach' });
     await composer.fill('Alice unsent question');
@@ -160,7 +160,7 @@ test('removing the account credential disconnects without deleting the account d
   const app = await launch(await mkdtemp(join(tmpdir(), 'interview-account-remove-')));
   try {
     const page = await app.firstWindow();
-    await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
+    await waitForExampleCatalog(page);
     await connectAccount(page, server.url, 'fixture-alice');
     await page.getByRole('button', { name: /Account fixture/ }).click();
     await pasteAccountDraft(page, '# Keep this account draft\n');

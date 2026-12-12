@@ -1,5 +1,5 @@
 {
-  "canonical_solution_md": "Use a one-dimensional table where each entry records how many processed-index subsets reach that total. The empty subset starts the count for total zero. For each duration, update totals in descending order so the current item cannot be reused during the same iteration. Adding the count from the previous total extends every older plan with the current item. Duplicate durations naturally create separate plans because each index is processed independently. The runtime is proportional to the number of items times the target, and the table uses linear space in the target.",
+  "canonical_solution_md": "Use a one-dimensional table where each entry records how many processed-index subsets reach that total. The empty subset starts the count for total zero. For each duration, update totals in descending order so the current item cannot be reused during the same iteration. For each total, add the count at that total minus the current duration. Reduce each sum modulo 1,000,000,007. Equal durations at different indices contribute separately. The runtime is proportional to the number of items times the target, and the table uses linear space in the target.",
   "test_cases": {
     "python": [
       {
@@ -97,7 +97,7 @@
   ],
   "id": "0143-exact-review-budget-plans",
   "fallback_hints": [
-    "A plan is based on item indices, so equal durations still represent separate choices.",
+    "If two indices hold the same duration, how many choices do you have when you select just one of them?",
     "Track how many ways each total can be made after processing a prefix of the items.",
     "When using one table, update target totals from high to low so one item is not counted twice."
   ],
@@ -111,7 +111,7 @@
     "What changes if each item can be chosen unlimited times?",
     "How would the constraints change your approach if target could be 1,000,000,000?"
   ],
-  "title": "Count Subsets With an Exact Total Duration",
+  "title": "Count Subsets With a Given Sum",
   "starter_code": {
     "python": "def count_exact_review_budget_plans(durations: list[int], target: int) -> int:\n    'count_exact_review_budget_plans([2, 3, 5, 7], 10) returns 2.'\n    pass\n"
   },
@@ -134,9 +134,9 @@
   ],
   "difficulty": "medium",
   "constraints": [
-    "0 <= len(durations) <= 1000",
-    "1 <= durations[i] <= 10000",
-    "0 <= target <= 10000",
+    "0 ≤ len(durations) ≤ 1,000",
+    "1 ≤ durations[i] ≤ 10,000",
+    "0 ≤ target ≤ 10,000",
     "Return the count modulo 1,000,000,007."
   ],
   "suboptimal_solutions": [
@@ -146,5 +146,5 @@
       "description": "Checks every possible plan and becomes infeasible as the item count grows."
     }
   ],
-  "description_md": "Read one duration per checklist item from `durations`. Two items with the same duration are still distinct. Choose any subset of item indices, using each index at most once. Equal durations at different indices represent separate choices.\n\nReturn the number of subsets whose durations sum to exactly `target`, modulo 1,000,000,007. A target of zero has one plan, the empty subset."
+  "description_md": "Given a list of positive integers `durations`, count the subsets of indices whose values sum to `target`. Two subsets can use equal values at different indices.\n\nReturn the count modulo 1,000,000,007. The empty subset is the only way to obtain a sum of zero."
 }

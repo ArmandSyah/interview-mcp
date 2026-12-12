@@ -142,6 +142,24 @@
           []
         ],
         "expected": 1
+      },
+      {
+        "input": [
+          3,
+          [
+            [
+              0,
+              1
+            ]
+          ],
+          [
+            [
+              1,
+              2
+            ]
+          ]
+        ],
+        "expected": 1
       }
     ]
   },
@@ -152,9 +170,9 @@
   ],
   "id": "0239-review-order-count",
   "fallback_hints": [
-    "At any point, only steps whose prerequisites are already placed can be chosen next.",
-    "The previous chosen step is enough to enforce the blocked-adjacency rule.",
-    "A bitmask can represent both completed steps and each step's prerequisite set compactly."
+    "Which numbers have all their prerequisites in the current prefix?",
+    "For each eligible number, check whether it forms a forbidden pair with the last number in the prefix.",
+    "Use a bitmask for the numbers in the prefix and one for each set of prerequisites."
   ],
   "tags": [
     "backtracking",
@@ -166,7 +184,7 @@
     "How would you produce one lexicographically smallest valid order instead of the count?",
     "What if blocked adjacency depended on the direction of the pair?"
   ],
-  "title": "Count Valid Orders for Review Steps",
+  "title": "Count Permutations with Order and Adjacency Constraints",
   "starter_code": {
     "python": "def count_valid_review_orders(n: int, prerequisites: list[list[int]], blocked_pairs: list[list[int]]) -> int:\n    'count_valid_review_orders(3, [[0, 2], [1, 2]], []) returns 2.'\n    pass\n"
   },
@@ -174,12 +192,17 @@
     {
       "input": "n=3, prerequisites=[[0, 2], [1, 2]], blocked_pairs=[]",
       "output": "2",
-      "explanation": "Steps 0 and 1 can appear in either order, but both must precede step 2."
+      "explanation": "Either 0 or 1 can come first, but both must precede 2."
     },
     {
       "input": "n=2, prerequisites=[[0, 1], [1, 0]], blocked_pairs=[]",
       "output": "0",
-      "explanation": "Each of the two steps must follow the other. Neither can occupy the first position."
+      "explanation": "Each number must follow the other, so neither can come first."
+    },
+    {
+      "input": "n=3, prerequisites=[[0, 1]], blocked_pairs=[[1, 2]]",
+      "output": "1",
+      "explanation": "Only 0 can separate 1 and 2. Since 0 must come before 1, the only valid order is [2, 0, 1]."
     }
   ],
   "pattern_tags": [
@@ -189,10 +212,10 @@
   ],
   "difficulty": "medium",
   "constraints": [
-    "1 <= n <= 12",
-    "0 <= len(prerequisites), len(blocked_pairs) <= 200",
+    "1 ≤ n ≤ 12",
+    "0 ≤ len(prerequisites), len(blocked_pairs) ≤ 200",
     "Each prerequisite and blocked pair contains two integers between 0 and n - 1.",
-    "A step cannot precede itself. A blocked pair containing the same step twice has no effect."
+    "A prerequisite [a, a] makes every permutation invalid. A blocked pair [a, a] has no effect."
   ],
   "suboptimal_solutions": [
     {
@@ -206,5 +229,5 @@
       "description": "Misses blocked adjacency constraints between consecutive steps."
     }
   ],
-  "description_md": "Order `n` review steps numbered from `0` through `n - 1`. A full order contains each step exactly once.\n\nEach pair `[a, b]` in `prerequisites` requires `a` to appear before `b`. Each pair in `blocked_pairs` prohibits those steps from appearing next to each other in either order.\n\nReturn the number of valid full orders, modulo `1000000007`. Repeated rules count once.\n\nA prerequisite cycle, including a self-prerequisite, makes the count zero. A blocked pair naming one step twice has no effect."
+  "description_md": "Each pair `[a, b]` in `prerequisites` requires `a` to come before `b`. Each pair in `blocked_pairs` forbids its two elements from appearing next to each other in either order.\n\nReturn the number of permutations of the integers from `0` to `n - 1` that satisfy all these rules, modulo 1,000,000,007."
 }

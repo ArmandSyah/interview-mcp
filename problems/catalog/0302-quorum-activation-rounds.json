@@ -340,10 +340,10 @@
   ],
   "difficulty": "medium",
   "constraints": [
-    "1 <= n <= 200000",
-    "0 <= len(edges) <= 300000",
+    "1 ≤ n ≤ 200,000",
+    "0 ≤ len(edges) ≤ 300,000",
     "Each edge joins two distinct valid nodes, and no undirected edge is repeated",
-    "len(thresholds) = n and 1 <= thresholds[u] <= n",
+    "len(thresholds) = n and 1 ≤ thresholds[u] ≤ n",
     "sources contains distinct valid node indices"
   ],
   "suboptimal_solutions": [
@@ -353,5 +353,5 @@
       "description": "Scanning every node and edge each round repeats unchanged quorum checks."
     }
   ],
-  "description_md": "Track activation for `n` nodes numbered from 0 through `n - 1`. Each pair in `edges` joins two nodes in both directions. Nodes in `sources` become active at round 0.\n\nIn each later round, an inactive node `u` activates if at least `thresholds[u]` neighbors were active before that round. Once active, a node stays active.\n\nReturn a list in node order giving the first active round, or `-1` if that node never activates."
+  "description_md": "In an undirected graph with `n` nodes numbered from `0` to `n - 1`, each pair `[u, v]` in `edges` connects two nodes. Only the nodes in `sources` are active in round `0`.\n\nAn inactive node `u` becomes active in the next round if it has at least `thresholds[u]` active neighbors. Active nodes stay active.\n\nReturn an array whose entry at index `u` is the first round when `u` becomes active, or `-1` if it never does."
 }

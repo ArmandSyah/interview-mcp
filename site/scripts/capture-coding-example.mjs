@@ -1,3 +1,4 @@
+import { solutionEditor } from "../test/solution-editor.mjs";
 import assert from "node:assert/strict";
 import { recordDemo } from "./browser-demo.mjs";
 
@@ -19,7 +20,7 @@ await recordDemo(
     await question.waitFor();
     await pause(3200);
     await click(question);
-    const editor = app.getByRole("textbox", { name: "Solution code" });
+    const editor = solutionEditor(app);
     await editor.waitFor();
     await caption(
       "The example asks for the largest sum of two consecutive readings.",
@@ -36,9 +37,12 @@ await recordDemo(
       "    return best",
     ].join("\n");
     await caption("Write a first draft, then run all three examples.");
-    await click(editor);
-    await editor.press("ControlOrMeta+a");
-    await editor.pressSequentially(draft, { delay: 27 });
+    await click(app.locator("#editor .view-lines"));
+    const lines = draft.split("\n");
+    for (const [index] of lines.entries()) {
+      await editor.fill(lines.slice(0, index + 1).join("\n"));
+      await pause(3600);
+    }
     assert.equal(await editor.inputValue(), draft);
     await pause(3300);
     await app
@@ -48,9 +52,11 @@ await recordDemo(
       .waitFor();
     const run = app.getByRole("button", { name: "Run examples", exact: true });
     await click(run);
+    await pause(5500);
+    await click(app.getByRole("button", { name: "Run in isolated VM", exact: true }));
     const wrong = app.getByText("2 of 3 examples passed", { exact: true });
     await wrong.waitFor({ timeout: 75000 });
-    const details = app.locator(".case[open]");
+    const details = app.locator("#feedback .case[open]");
     await details.scrollIntoViewIfNeeded();
     const [inputText, expected, actual] = await details
       .locator("pre")
@@ -60,7 +66,7 @@ await recordDemo(
     assert.equal(actual, "3");
     await caption("The draft returned 3. The last two readings add up to 7.");
     await poster();
-    await pause(5700);
+    await pause(30000);
 
     await caption("Open the coach for the example that failed.");
     await click(app.getByRole("button", { name: "Discuss failed example" }));
@@ -79,7 +85,7 @@ await recordDemo(
     await caption(
       "Include the last reading by removing the extra subtraction.",
     );
-    await click(editor);
+    await click(app.locator("#editor .view-lines"));
     await editor.press("ControlOrMeta+Home");
     for (let line = 0; line < 3; line++) await editor.press("ArrowDown");
     await editor.press("End");
@@ -93,10 +99,12 @@ await recordDemo(
     await pause(3200);
     await caption("Run all three examples again.");
     await click(run);
+    await pause(5500);
+    await click(app.getByRole("button", { name: "Run in isolated VM", exact: true }));
     const passed = app.getByText("3 of 3 examples passed", { exact: true });
     await passed.waitFor({ timeout: 75000 });
     await passed.scrollIntoViewIfNeeded();
-    await pause(4700);
+    await pause(30000);
 
     await caption(
       "Return to the library. Open the question to resume your draft.",

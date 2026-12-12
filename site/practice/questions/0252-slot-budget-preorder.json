@@ -4,7 +4,7 @@
     "caption": "A complete preorder token sequence",
     "alt": "The root svc has two children, auth and api. Each child has two empty positions marked with #."
   },
-  "title": "Validate a Binary Tree in Preorder",
+  "title": "Validate a Binary Tree Preorder Sequence",
   "difficulty": "Medium",
   "topics": [
     "stack",
@@ -14,12 +14,10 @@
     "preorder-validation",
     "stack-invariant"
   ],
-  "description": "Check whether `tokens` encodes one complete binary tree in preorder. A node label uses one position and requires a left subtree followed by a right subtree. The token `\"#\"` fills one empty position and requires no children.\n\nReturn `True` if the tokens describe one tree and account for every required child position and every input token. Otherwise, return `False`.\n\nA single `\"#\"` describes an empty tree. A list with no tokens describes no tree. Do the check without constructing tree nodes.",
+  "description": "Return whether `tokens` represents exactly one binary tree in preorder, without constructing the tree.\n\nA node label comes before its left subtree and then its right subtree. The token `\"#\"` represents an empty subtree, so `[\"#\"]` is a valid empty tree but `[]` is invalid.",
   "constraints": [
-    "0 <= len(tokens) <= 100000",
-    "Each token is '#', or a non-empty label that is not '#'.",
-    "The serialization uses preorder: node, left subtree, right subtree.",
-    "The answer must be deterministic and must not require building explicit tree nodes."
+    "0 ≤ len(tokens) ≤ 100,000",
+    "Each token is '#', or a non-empty label that is not '#'."
   ],
   "examples": [
     {

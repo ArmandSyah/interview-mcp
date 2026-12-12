@@ -1,5 +1,5 @@
 {
-  "canonical_solution_md": "Build an adjacency list for the directed edges. Initialize a queue with every distinct starting queue and mark each of them at distance zero. Then process the queue in breadth-first order. The first time a queue is reached, the recorded distance is minimal because all edges have equal weight and the traversal expands one hop layer at a time. Duplicate starts or duplicate edges do not change correctness because already-marked queues are ignored. The work is linear in queues plus handoffs, and the distance array is the main extra storage.",
+  "canonical_solution_md": "List each node’s outgoing edges. Set all distances to -1. For each distinct starting node, set its distance to 0 and add it to a queue. Remove nodes from the front and check their outgoing edges. When you first reach a neighbor, set its distance to one more than the current distance. Add that neighbor to the back of the queue.\n\nThe search visits nodes in order of increasing distance, so each first visit gives the shortest path. Nodes the search never reaches keep the value -1. The work grows linearly with the number of nodes, handoffs and entries in `starts`, including repeats.",
   "test_cases": {
     "python": [
       {
@@ -192,9 +192,9 @@
   ],
   "id": "0064-handoff-hop-counts",
   "fallback_hints": [
-    "All starting queues should be active before the traversal begins.",
-    "Because every handoff has the same cost, hop layers matter more than path weights.",
-    "A queue's first visit gives its minimum hop count."
+    "Which nodes have distance zero?",
+    "Each edge adds one to the distance. In what order should you visit nodes?",
+    "Start a breadth-first search with each distinct starting node in the queue once."
   ],
   "tags": [
     "graph",
@@ -205,7 +205,7 @@
     "How would you recover one shortest handoff path to a given queue?",
     "How would you answer many different start sets efficiently?"
   ],
-  "title": "Fewest Handoffs to Each Queue",
+  "title": "Shortest Distance From Any Starting Node",
   "starter_code": {
     "python": "def handoff_hops(n: int, handoffs: list[list[int]], starts: list[int]) -> list[int]:\n    'handoff_hops(6, [[0, 1], [1, 2], [4, 2], [2, 3], [3, 1]], [0, 4]) returns [0, 1, 1, 2, 0, -1].'\n    pass\n"
   },
@@ -213,12 +213,12 @@
     {
       "input": "n=6, handoffs=[[0,1],[1,2],[4,2],[2,3],[3,1]], starts=[0,4]",
       "output": "[0,1,1,2,0,-1]",
-      "explanation": "Queue 2 is one handoff away from start queue 4, and queue 5 is unreachable."
+      "explanation": "Node 2 is one edge from starting node 4. Node 5 is unreachable."
     },
     {
       "input": "n=3, handoffs=[], starts=[1]",
       "output": "[-1, 0, -1]",
-      "explanation": "Queue 1 needs zero handoffs from itself. With no links, the other two queues are unreachable."
+      "explanation": "Node 1 has distance zero from itself. With no edges, the other two nodes are unreachable."
     }
   ],
   "pattern_tags": [
@@ -227,11 +227,12 @@
   ],
   "difficulty": "medium",
   "constraints": [
-    "0 <= n <= 100000",
-    "0 <= len(handoffs) <= 200000",
-    "Each handoff is a two-item list [a, b] with 0 <= a, b < n.",
-    "Every starting queue is between 0 and n - 1.",
-    "Duplicate edges and duplicate starting queues may appear."
+    "0 ≤ n ≤ 100,000",
+    "0 ≤ len(handoffs) ≤ 200,000",
+    "0 ≤ len(starts) ≤ 100,000",
+    "Each handoff is a two-item list [a, b] with 0 ≤ a, b < n.",
+    "Each starting node has an index between 0 and n - 1.",
+    "Edges and starting nodes can repeat."
   ],
   "suboptimal_solutions": [
     {
@@ -245,5 +246,5 @@
       "description": "A depth-first order can visit a node through a longer route before a shorter one is explored."
     }
   ],
-  "description_md": "A handoff can move a request between queues numbered from `0` through `n - 1`. Each entry `[a, b]` in `handoffs` lets work move from queue `a` to queue `b` in one step. Work can begin at any queue in `starts`.\n\nReturn a list of length `n`. At index `i`, give the fewest steps from any starting queue to queue `i`.\n\nUse `0` for each starting queue and `-1` for each unreachable queue. If there are no starting queues, every queue is unreachable."
+  "description_md": "Each entry `[a, b]` in `handoffs` is a directed edge from node `a` to node `b`. Nodes have indices 0 through `n - 1`.\n\nReturn an array where entry `i` is the fewest edges from any node in `starts` to node `i`. Use 0 for starting nodes and -1 for unreachable nodes. If `starts` is empty, every node is unreachable. If `n` is 0, return `[]`."
 }

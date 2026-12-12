@@ -1,4 +1,4 @@
-async function initialize() {
+async function readConfig() {
   const response = await fetch(
     new URL("./coach-config.json", import.meta.url),
     {
@@ -8,10 +8,16 @@ async function initialize() {
     },
   );
   if (!response.ok) return null;
-  const config = await response.json();
-  if (!config.project) return null;
-  const { createHostedSession } = await import("./hosted-session.js");
-  return createHostedSession(config);
+  return response.json();
 }
-
-export const hostedAccount = initialize().catch(() => null);
+const settings = readConfig().catch(() => null);
+let session;
+export async function hostedAccount(feature) {
+  const config = await settings;
+  if (!config?.project) return null;
+  // Older deployments enabled hosted chat by supplying just the public project.
+  const enabled = feature === "chatEnabled" ? config.chatEnabled !== false : config[feature] === true;
+  if (!enabled) return null;
+  session ??= import("./hosted-session.js").then(m => m.createHostedSession(config));
+  return session;
+}

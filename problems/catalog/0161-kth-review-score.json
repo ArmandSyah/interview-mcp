@@ -1,5 +1,5 @@
 {
-  "canonical_solution_md": "Search between the smallest and largest present scores. At a candidate score, count how many entries are less than or equal to that value by using binary search inside each sorted row. If the count reaches k, the answer is no larger than the candidate; otherwise it must be larger. Duplicate scores are naturally included by the count. The value search costs logarithmic steps over the score range, and each step scans the rows with a row-local binary search.",
+  "canonical_solution_md": "Skip empty rows when you find the smallest and largest scores. Use binary search over this range. For each proposed score, use binary search within each row to count the entries at or below it. Count every copy of repeated scores. If the total reaches `k`, the answer is at most the proposed score. Otherwise, the answer is larger.\n\nReturn the smallest score whose count reaches `k`. Each step examines all rows, including any empty rows you did not set aside.",
   "test_cases": {
     "python": [
       {
@@ -147,7 +147,7 @@
   "id": "0161-kth-review-score",
   "fallback_hints": [
     "You do not need to build the fully merged list to know whether a value is high enough.",
-    "For a guessed score, ask how many samples are no larger than it.",
+    "For a proposed score, how many entries in each row are less than or equal to it?",
     "Duplicates matter, so count entries rather than distinct values."
   ],
   "tags": [
@@ -160,7 +160,7 @@
     "When would a heap-based merge be preferable to value-range search?",
     "How would you support many repeated kth queries over the same rows?"
   ],
-  "title": "Find the Kth Smallest Score Across Sorted Rows",
+  "title": "Kth Smallest Element Across Sorted Rows",
   "starter_code": {
     "python": "def kth_review_score(rows: list[list[int]], k: int) -> int:\n    'kth_review_score([[1, 5, 9], [2, 6, 10], [3, 7, 11]], 5) returns 6.'\n    pass\n"
   },
@@ -183,10 +183,11 @@
   ],
   "difficulty": "medium",
   "constraints": [
-    "1 <= total number of scores across all rows <= 100000",
-    "1 <= k <= total number of scores across all rows",
+    "1 ≤ len(rows) ≤ 100,000, including empty rows.",
+    "1 ≤ total number of scores across all rows ≤ 100,000",
+    "1 ≤ k ≤ total number of scores across all rows",
     "Each row is sorted in nondecreasing order and may be empty.",
-    "Each score is an integer between -1000000000 and 1000000000."
+    "Each score is an integer between -10⁹ and 10⁹."
   ],
   "suboptimal_solutions": [
     {
@@ -195,5 +196,5 @@
       "description": "Ignores the existing sorted rows and sorts every sample from scratch."
     }
   ],
-  "description_md": "The rows in `rows` are each sorted from smallest score to largest. Equal scores can appear more than once. Some rows can be empty.\n\nRank all scores together from smallest to largest, starting at rank 1. Count each occurrence, including repeated values.\n\nReturn the score at rank `k`."
+  "description_md": "Each array in `rows` is sorted in nondecreasing order and may be empty. Return the `k`th smallest element across all rows, counting duplicates."
 }

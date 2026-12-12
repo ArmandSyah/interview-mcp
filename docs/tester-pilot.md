@@ -12,13 +12,7 @@ Try one coding question before your next interview. Add a note about your approa
 
 When you came back, how did you tell whether the editor had restored your own draft?
 
-**Show HN planning draft**
-
-Working title — Show HN: A browser workbench for coding and system-design interview practice
-
-Working body — The coding workspace lets you run worked examples and return to the draft you wrote. In the design studio, you can draw a system, save a checkpoint, and reopen it after revising your design. [Try the coding question](https://armandsyah.github.io/interview-mcp/practice/#0015-delivery-hold-clusters/python) · [Try the URL shortener exercise](https://armandsyah.github.io/interview-mcp/practice/design/#design-link-aliases)
-
-For an actual submission, the maker should write the title and body in their own words and link directly to the working question. Hacker News asks authors to write their own posts and explain why they made the project. [Show HN guidelines](https://news.ycombinator.com/showhn.html) · [Hacker News guidelines](https://news.ycombinator.com/newsguidelines.html)
+For community rules and the first two weeks, see the [launch plan](launch-plan.md).
 
 ## Give testers one download and one task
 

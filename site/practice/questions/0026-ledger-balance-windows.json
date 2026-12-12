@@ -1,6 +1,6 @@
 {
   "id": "0026-ledger-balance-windows",
-  "title": "Count Consecutive Changes With a Target Sum",
+  "title": "Count Subarrays With a Target Sum",
   "difficulty": "Medium",
   "topics": [
     "array",
@@ -9,11 +9,11 @@
     "frequency-map",
     "subarray-count"
   ],
-  "description": "Read `deltas` from left to right. Each value is a change in the balance.\n\nReturn the number of nonempty runs of consecutive changes whose sum equals `target`. Count each matching pair of start and end positions once, even when runs overlap. If no run qualifies, return 0.",
+  "description": "Given an integer array `deltas`, return the number of nonempty subarrays whose sum equals `target`.",
   "constraints": [
-    "0 <= len(deltas) <= 200000",
-    "-1000000000 <= deltas[i] <= 1000000000",
-    "-1000000000 <= target <= 1000000000",
+    "0 ≤ len(deltas) ≤ 200,000",
+    "-10⁹ ≤ deltas[i] ≤ 10⁹",
+    "-10⁹ ≤ target ≤ 10⁹",
     "Only non-empty contiguous windows are counted."
   ],
   "examples": [
@@ -25,12 +25,12 @@
     {
       "input": "deltas=[0, 0, 0], target=0",
       "output": "6",
-      "explanation": "All six nonempty spans sum to zero: three of length one, two of length two, and one of length three."
+      "explanation": "All six nonempty subarrays sum to zero. Three have length one, two have length two, and one has length three."
     },
     {
       "input": "deltas=[-1, 1, -1, 1], target=0",
       "output": "4",
-      "explanation": "Two neighboring pairs sum to zero starting at −1, and one starts at 1. The full four-entry span also sums to zero."
+      "explanation": "Each adjacent pair sums to zero, so there are three matches of length two. The full array gives a fourth match."
     }
   ],
   "entrypoint": "count_balance_windows",
@@ -115,9 +115,9 @@
     ]
   },
   "hints": [
-    "A contiguous window total can be expressed as the difference between two running totals.",
-    "Keep counts of running totals you have already seen, not just the latest one.",
-    "Initialize the state so a matching window can begin at the first ledger entry."
+    "How can you express a subarray sum as the difference of two prefix sums?",
+    "For each prefix sum, which earlier sums would give the target difference?",
+    "Include the empty prefix so a subarray can start at index 0. Count repeated prefix sums separately."
   ],
   "followups": [
     "How would the approach change if only positive deltas were allowed?",

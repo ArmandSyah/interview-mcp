@@ -155,6 +155,29 @@
           8,
           5
         ]
+      },
+      {
+        "input": [
+          [
+            10,
+            20,
+            30,
+            40
+          ],
+          [
+            3,
+            -1,
+            0,
+            -1
+          ],
+          2,
+          2
+        ],
+        "expected": [
+          10,
+          30,
+          40
+        ]
       }
     ]
   },
@@ -165,9 +188,9 @@
   ],
   "id": "0132-chain-batch-reversal",
   "fallback_hints": [
-    "Separate raw array index order from the order reached by following next pointers.",
-    "Think in fixed-size reachable groups and decide whether each group is complete before changing its order.",
-    "A short tail should be appended exactly as it appears in the original reachable chain."
+    "What order do you get when you follow the links from `head`?",
+    "Collect up to `k` values in that order. Do you have a complete group?",
+    "Reverse each complete group. Keep the remaining values in the order you reached them."
   ],
   "tags": [
     "linked-list",
@@ -192,6 +215,11 @@
       "input": "values=[10, 20, 30, 40, 50], next_indices=[1, 2, 3, 4, -1], head=0, k=3",
       "output": "[30, 20, 10, 40, 50]",
       "explanation": "Reverse the first three nodes. The two remaining nodes do not make a complete group, so they keep their order."
+    },
+    {
+      "input": "values=[10, 20, 30, 40], next_indices=[3, -1, 0, -1], head=2, k=2",
+      "output": "[10, 30, 40]",
+      "explanation": "The links visit indices 2, 0, and 3, so the list is [30, 10, 40]. Reverse the first two values and keep 40 last. The list skips index 1, which holds 20."
     }
   ],
   "pattern_tags": [
@@ -201,11 +229,11 @@
   ],
   "difficulty": "medium",
   "constraints": [
-    "0 <= len(values) == len(next_indices) <= 100000",
-    "head is -1 for an empty chain, otherwise 0 <= head < len(values).",
+    "0 ≤ len(values) == len(next_indices) ≤ 100,000",
+    "head is -1 for an empty chain, otherwise 0 ≤ head < len(values).",
     "Each next_indices entry is -1 or a valid node index.",
     "The nodes reachable from head form an acyclic singly linked chain.",
-    "1 <= k <= max(1, len(values))"
+    "1 ≤ k ≤ max(1, len(values))"
   ],
   "suboptimal_solutions": [
     {
@@ -214,5 +242,5 @@
       "description": "Looks linear but is wrong whenever head is not zero or unreachable nodes exist."
     }
   ],
-  "description_md": "Read a node's value from `values` using its index `i`. Its successor is `next_indices[i]`, with `-1` marking the end. Follow the links from `head` and use only the nodes you reach.\n\nDivide their values into consecutive groups of `k` in traversal order. Reverse each complete group and keep any shorter final group in its original order. Return the combined list of values, or `[]` if `head` is `-1`."
+  "description_md": "Return the values of a linked list after you reverse each complete group of `k` nodes. Keep a shorter final group in its original order.\n\nStart at index `head`. Node `i` holds `values[i]` and points to index `next_indices[i]`. Follow the links until you reach `-1`. Ignore nodes you never reach. If `head` is `-1`, return `[]`."
 }

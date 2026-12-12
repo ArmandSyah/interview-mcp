@@ -50,6 +50,7 @@ const stopNouns = new Set([
   'hours',
   'days',
   'milliseconds',
+  'weeks',
   'times',
   'requests',
 ]);
@@ -132,7 +133,7 @@ const ignore = new Set(
 function terms(s) {
   return new Set(
     (s.toLowerCase().match(/[a-z]{4,}/g) || []).filter((w) => !ignore.has(w)).map((w) =>
-      w.replace(/(?:ing|ed|s)$/, '')
+      w.replace(/(?<=ch|sh|ss|x)es$|(?:ing|ed|s)$/, '')
     ),
   );
 }
@@ -142,7 +143,7 @@ function fitsBound(prefix, expected, proposed) {
   if (/(?:\b(?:up to|at most|no more than|within|maximum of)|<=|≤)$/i.test(prefix)) {
     return proposed <= expected;
   }
-  if (/(?:\b(?:under|less than|fewer than)|<)$/i.test(prefix)) return proposed < expected;
+  if (/(?:\b(?:under|below|less than|fewer than)|<)$/i.test(prefix)) return proposed < expected;
   if (/(?:\b(?:at least|no fewer than|minimum of)|>=|≥)$/i.test(prefix)) {
     return proposed >= expected;
   }
@@ -157,45 +158,113 @@ function satisfiesBound(fact, value) {
   return fitsBound(prefix, fact.value, value);
 }
 
-const quantities = new RegExp(String.raw`\b${number}\b`, 'gi');
+// Only compare durations when the surrounding words identify the same decision.
+// Months and years do not have a fixed duration.
+const durationSeconds = { ...seconds, week: 604_800, ms: 0.001, millisecond: 0.001 };
+const quantities = new RegExp(
+  String
+    .raw`\b(${number})(?:(?:[ -]|(?<=\d))(milliseconds?|ms|seconds?|secs?|s|minutes?|mins?|hours?|hrs?|h|days?|d|weeks?))?\b`,
+  'gi',
+);
 function numberedSentence(sentence) {
-  const numbers = [...sentence.matchAll(quantities)];
-  const wording = sentence.toLowerCase().replace(quantities, '#')
+  const numbers = [];
+  const wording = sentence.replace(quantities, (phrase, value, unit, index) => {
+    const key = unit?.toLowerCase();
+    const factor = unit ? durationSeconds[key] ?? durationSeconds[key.slice(0, -1)] : 1;
+    const amount = numeric(value) * factor;
+    numbers.push({ phrase, index, amount });
+    return unit ? '# duration' : '#';
+  }).toLowerCase()
     .replace(/^(?:i|we) (?:would |will |plan to |assume (?:that )?|propose (?:that )?)?/, '')
     .replace(/[.!?]+$/, '').replace(/\s+/g, ' ').trim();
   return { sentence, wording, numbers };
 }
 
+function deadlineWording(wording) {
+  return wording.replace(/\b(?:should|must|would)\b/, 'will')
+    .replace(/\b(?:in )?(?:no more than|at most) # duration\b/g, 'within # duration');
+}
+
 function changedRestatement(sentence, statements) {
   const offered = numberedSentence(sentence);
-  if (!offered.numbers.length) return null;
-  const matches = statements.filter((fact) => fact.wording === offered.wording);
+  if (!offered.numbers.length || sentence.endsWith('?')) return null;
+  // A candidate can restate an instruction as a promise by the service. Match
+  // the whole action, including the event that starts the clock and any qualifiers.
+  const deadline = deadlineWording(offered.wording);
+  const hasDeadline = /\b(?:within|under|below|less than) # duration\b/.test(deadline);
+  const action = deadline.replace(
+    /^(?:the|our|this) (?:site|website|app|application|service|system|platform) will /,
+    '',
+  );
+  const matches = statements.filter((fact) => {
+    if (fact.wording === offered.wording) return true;
+    if (!hasDeadline) return false;
+    const required = deadlineWording(fact.wording);
+    return required === deadline || required === action;
+  });
   // An older revision or another example may use the same words for two values.
   if (matches.length !== 1) return null;
   const fact = matches[0];
-  const changes = fact.numbers.flatMap(([value], index) =>
-    numeric(value) !== numeric(offered.numbers[index][0]) ? [index] : []
-  );
+  // A candidate can type a literal # in place of an unknown value.
+  if (fact.numbers.length !== offered.numbers.length) return null;
+  const changes = fact.numbers.flatMap(({ amount }, index) => {
+    // Converting milliseconds to seconds can round the final digit.
+    const other = offered.numbers[index].amount;
+    return Math.abs(amount - other) > Number.EPSILON * Math.max(amount, other) ? [index] : [];
+  });
   if (changes.length !== 1) return null;
-  const index = changes[0], original = fact.numbers[index], proposed = offered.numbers[index][0];
+  const index = changes[0], original = fact.numbers[index], proposed = offered.numbers[index];
   if (
     fitsBound(
       fact.sentence.slice(0, original.index).trimEnd(),
-      numeric(original[0]),
-      numeric(proposed),
+      original.amount,
+      proposed.amount,
     )
   ) return null;
   return {
     observation: fact.sentence,
-    question: 'You used ' + proposed + ' where the question specifies ' + original[0] +
+    question: 'You used ' + proposed.phrase + ' where the question specifies ' + original.phrase +
       '. How would your design meet the stated requirement?',
   };
+}
+
+const capacityClaim =
+  /\b(?:capacity|total|limit|maximum|minimum|typical|average|at most|at least|allow|expect|support|use|keep|allocate|handle|assume|plan for|provision|we have|there are)\b/i;
+const aggregateScope = new RegExp(String.raw`\bacross (?:all|${number}) ([a-z]+)s\b`, 'i');
+
+function describesSubset(requirement, sentence) {
+  const collection = requirement.match(aggregateScope)?.[1];
+  if (!collection || /\b(?:total|combined|across all)\b/i.test(sentence)) return false;
+  const parts = sentence.toLowerCase().matchAll(
+    /\b(?:one|each|largest|busiest|per) ([a-z]+)(?: ([a-z]+))?\b/g,
+  );
+  for (const [, first, second] of parts) {
+    if (first === collection.toLowerCase() || second === collection.toLowerCase()) return true;
+  }
+  return false;
+}
+
+function omittedFeature(sentence) {
+  if (sentence.endsWith('?') || /\bdefer\b.+\buntil\b/i.test(sentence)) return;
+  const claim = sentence.replace(/[.!]+$/, '')
+    .replace(/ (?:from (?:this|our|the) design|for now|in the first release)$/i, '');
+  const direct = claim.match(
+    /^(?:(?:i|we)(?:['’]ll| (?:will|would|plan to|intend to))? )?(?:omit|ignore|leave out|defer|(?:will not|won['’]t) support)\s+(.+)$/i,
+  );
+  if (direct) return direct[1];
+  return claim.match(/^(.+?) (?:is|are) (?:out of scope|outside (?:our |the )?scope)$/i)?.[1];
+}
+
+function featureWords(text) {
+  return ' ' + text.toLowerCase().replace(/['’]s\b/g, '').replace(/([a-z]{3,})s\b/g, '$1')
+    .replace(/[^a-z0-9]+/g, ' ').trim() +
+    ' ';
 }
 
 export function designRequirementFeedback(question, answer) {
   if (!question || !answer?.trim()) return null;
   const statements = [
-    ...split((question.brief_md || '').split(/\n\s*\n/)[0]),
+    ...split(question.brief_md || ''),
     ...(question.requirements || []).flatMap(split),
     ...(question.constraints || []).flatMap(split),
   ];
@@ -203,7 +272,11 @@ export function designRequirementFeedback(question, answer) {
     measures(statement).map((item) => ({ ...item, statement }))
   );
   const numbered = [...new Set(statements)].map(numberedSentence);
-  for (const original of split(answer)) {
+  // A request for clarification does not assert a change to the requirements.
+  const claims = split(answer).filter((s) =>
+    !/^(?:how|what|which|why|when|where|who)\b.*\?$/i.test(s.trim())
+  );
+  for (const original of claims) {
     const sentence = original.replace(/^(?:instead of|rather than) [^,]+,\s*/i, '')
       .split(/\s+(?:instead of|rather than)\s+|,\s*not\s+/i)[0];
     if (/\b(?:for example|suppose|testing|load test)\b|\be\.g\./i.test(sentence)) continue;
@@ -215,6 +288,15 @@ export function designRequirementFeedback(question, answer) {
       /\b(?:per|on each|for each) (?:shard|worker|server|replica|node|partition|region)\b/i,
     );
     for (const offer of measures(sentence)) {
+      // Two parties accepting the same table is a race within a much larger waitlist.
+      // Require a capacity claim for counts unless the answer restates the original sentence.
+      if (
+        offer.key.startsWith('count ') &&
+        !capacityClaim.test(
+          sentence.slice(0, sentence.indexOf(offer.phrase) + offer.phrase.length),
+        ) &&
+        sentence.replace(/[.!?]$/, '') !== offer.phrase
+      ) continue;
       const matches = expected.filter((item) => item.key === offer.key);
       if (localScope) {
         const shared = matches.find((fact) =>
@@ -242,6 +324,12 @@ export function designRequirementFeedback(question, answer) {
       // Several different values for the same measure need more context.
       if (!matches.every((item) => item.value === matches[0].value)) continue;
       const fact = matches[0];
+      if (offer.key.startsWith('rate ') && describesSubset(fact.statement, sentence)) continue;
+      // A rate for each device does not describe the combined traffic.
+      if (
+        offer.key.startsWith('rate ') && /\beach\b/i.test(fact.statement) &&
+        /\b(?:combined|across all|in total)\b/i.test(sentence)
+      ) continue;
       return {
         observation: fact.statement,
         question: 'You used ' + offer.phrase + '. How would your design work with ' +
@@ -254,7 +342,7 @@ export function designRequirementFeedback(question, answer) {
     const excluded = statement.match(/^(.+?) (?:is|are) (?:outside|out of) (?:the )?scope\b/i);
     if (!excluded) continue;
     const features = terms(excluded[1]);
-    for (const sentence of split(answer)) {
+    for (const sentence of claims) {
       if (/\b(?:not|no|avoid|exclude|defer|outside|out of|without)\b/i.test(sentence)) continue;
       if (!/\b(?:add|use|rank|include|show|build|support|implement)\b/i.test(sentence)) continue;
       if ([...terms(sentence)].some((term) => features.has(term))) {
@@ -266,23 +354,33 @@ export function designRequirementFeedback(question, answer) {
       }
     }
   }
-  // When the candidate explicitly defers a feature, refer to the closest stated
-  // requirement. Do not infer a contradiction from an ordinary architecture choice.
-  for (const sentence of split(answer)) {
-    if (
-      !/\b(?:out of scope|outside (?:our |the )?scope|will not support|won't support|leave out|defer|ignore|omit)\b/i
-        .test(sentence)
-    ) continue;
-    const candidate = terms(sentence);
-    const ranked = (question.requirements || []).map((requirement) => ({
-      requirement,
-      shared: [...terms(requirement)].filter((term) => candidate.has(term)).length,
-    })).sort((a, b) => b.shared - a.shared);
-    if (ranked[0]?.shared >= 2 && ranked[0].shared > (ranked[1]?.shared ?? 0)) {
+  // A direct omission can affect several requirements. Shared words alone do not
+  // establish that they describe the same feature.
+  for (const sentence of claims) {
+    const target = omittedFeature(sentence.trim());
+    if (!target) continue;
+    const candidate = [...terms(target)].filter((word) =>
+      !['same', 'much', 'every', 'their'].includes(word)
+    );
+    if (candidate.length < 2) continue;
+    const matches = (question.requirements || []).filter((requirement) => {
+      const words = terms(requirement);
+      return candidate.every((word) => words.has(word));
+    });
+    if (!matches.length) continue;
+    const feature = target.replace(/^[A-Z](?=[a-z])/, (initial) => initial.toLowerCase());
+    const phrase = featureWords(feature.replace(/^(?:the|an?)\s+/i, ''));
+    const affected = matches.length === 1
+      ? matches
+      : matches.filter((line) => featureWords(line).includes(phrase));
+    if (affected.length) {
       return {
-        observation: ranked[0].requirement,
-        question:
-          'Which part would you still support, and which part would you ask the interviewer to change?',
+        observation: affected.join(' '),
+        question: feature.length <= 120 && !feature.includes(':')
+          ? 'How would you meet ' +
+            (affected.length === 1 ? 'this requirement' : 'these requirements') +
+            ' without ' + feature + '?'
+          : 'What would change for users if you left this out?',
       };
     }
   }

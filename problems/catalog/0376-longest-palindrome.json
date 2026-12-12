@@ -1,0 +1,111 @@
+{
+  "id": "0376-longest-palindrome",
+  "difficulty": "medium",
+  "title": "Longest Palindromic Substring",
+  "tags": [
+    "string",
+    "two-pointers"
+  ],
+  "pattern_tags": [
+    "expand-around-center"
+  ],
+  "description_md": "Return the longest contiguous substring of `text` that reads the same forward and backward. If several substrings have the maximum length, return the one that starts first.",
+  "constraints": [
+    "1 ≤ len(text) ≤ 2,000",
+    "The string contains lowercase English letters."
+  ],
+  "examples": [
+    {
+      "input": "text='qnoont'",
+      "output": "'noon'",
+      "explanation": "The two middle o characters form the center of “noon”."
+    },
+    {
+      "input": "text='mapapz'",
+      "output": "'apa'",
+      "explanation": "Both “apa” and “pap” have length 3. The substring “apa” starts one position earlier."
+    },
+    {
+      "input": "text='fox'",
+      "output": "'f'",
+      "explanation": "Each single letter is a palindrome. The first one is “f”."
+    }
+  ],
+  "starter_code": {
+    "python": "def longest_palindrome(text: str) -> str:\n    \"longest_palindrome('qnoont') returns 'noon'.\"\n    pass\n"
+  },
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          "qnoont"
+        ],
+        "expected": "noon"
+      },
+      {
+        "input": [
+          "mapapz"
+        ],
+        "expected": "apa"
+      },
+      {
+        "input": [
+          "fox"
+        ],
+        "expected": "f"
+      },
+      {
+        "input": [
+          "z"
+        ],
+        "expected": "z"
+      },
+      {
+        "input": [
+          "aaaaa"
+        ],
+        "expected": "aaaaa"
+      },
+      {
+        "input": [
+          "abaxyzyxu"
+        ],
+        "expected": "xyzyx"
+      },
+      {
+        "input": [
+          "noonabcba"
+        ],
+        "expected": "abcba"
+      },
+      {
+        "input": [
+          "cabbaqdeed"
+        ],
+        "expected": "abba"
+      }
+    ]
+  },
+  "fallback_hints": [
+    "Where is the center of an odd-length palindrome? What about an even-length one?",
+    "For a fixed center, how far can you extend matching pairs of letters?",
+    "Visit centers from left to right and keep the starting index and length of the longest match. When should you replace it?"
+  ],
+  "common_mistakes": [
+    "Checking only centers on letters",
+    "Choosing a later match when the lengths tie",
+    "Skipping unmatched characters inside a substring"
+  ],
+  "follow_up_questions": [
+    "How could you count all palindromic substrings instead?",
+    "What limits the running time on a string of identical letters?"
+  ],
+  "canonical_solution_md": "Try each letter and each gap between letters as a center. Move two indices outward while the letters match and both indices stay in bounds. Every palindrome has exactly one center.\n\nVisit the centers from left to right and update the best interval only for a longer match. This keeps the earliest match in a tie. Return the substring at that interval. The worst case takes O(n²) time and O(1) extra space outside the result.",
+  "suboptimal_solutions": [
+    {
+      "name": "Test each substring separately",
+      "complexity": "O(n³) time",
+      "description": "Substrings with the same center repeat the same inner comparisons."
+    }
+  ]
+}

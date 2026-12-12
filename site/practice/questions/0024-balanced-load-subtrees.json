@@ -8,12 +8,12 @@
     "postorder-aggregation",
     "subtree-sum"
   ],
-  "description": "`tree` describes a binary tree. The root occupies index 0. The children of index `i` occupy indices `2*i+1` and `2*i+2` when present.\n\nAn entry of `None` or an index beyond the list means that the node is absent. Each present node has an integer load.\n\nFor each present node, compare the total loads of its left and right subtrees. An absent subtree has total load 0.\n\nReturn the number of nodes with equal totals. Every leaf counts. An empty tree gives 0.",
+  "description": "Count the nodes in `tree` whose left and right subtrees have equal sums. A missing subtree has sum 0, so every leaf counts.\n\nThe root is at index 0 and node `i` has children at `2*i + 1` and `2*i + 2`. A missing index or `None` means the node is absent.",
   "constraints": [
-    "0 <= len(tree) <= 200000",
-    "Each entry is either None or an integer between -1000000000 and 1000000000.",
+    "0 ≤ len(tree) ≤ 200,000",
+    "Each entry is either None or an integer between -10⁹ and 10⁹.",
     "Non-missing nodes only appear in positions reachable from a non-missing root.",
-    "The answer counts nodes, not subtree roots with distinct sums."
+    "Count every qualifying node, even if several nodes have the same sum."
   ],
   "examples": [
     {
@@ -92,9 +92,9 @@
     ]
   },
   "hints": [
-    "A node cannot be evaluated until both child subtree sums are known.",
-    "Missing children contribute zero to their parent comparison.",
-    "Think bottom-up: compute each subtree sum once and count balanced nodes during that same pass."
+    "Which two sums do you need before you can count a node?",
+    "What should a missing child contribute?",
+    "Visit the children first. Compute the sum for their parent after you compare the two sums."
   ],
   "followups": [
     "How would you also output the largest balanced subtree size?",

@@ -179,7 +179,7 @@
   "id": "0073-uncovered-release-ranges",
   "fallback_hints": [
     "Sort the covered intervals by start. Which uncovered integers precede the next interval?",
-    "Keep one pointer to the smallest target value that is not yet known to be covered.",
+    "After reporting a gap or processing a covered interval, which integer must you check next?",
     "Clip each interval to the target range. An interval entirely outside the range covers none of its positions."
   ],
   "tags": [
@@ -213,10 +213,10 @@
   ],
   "difficulty": "medium",
   "constraints": [
-    "0 <= len(covered) <= 200000",
-    "lower <= upper",
-    "Each covered range is a two-element list [start, end] with start <= end.",
-    "-1000000000 <= start, end, lower, upper <= 1000000000",
+    "0 ≤ len(covered) ≤ 200,000",
+    "lower ≤ upper",
+    "Each covered range is a two-element list [start, end] with start ≤ end.",
+    "-10⁹ ≤ start, end, lower, upper ≤ 10⁹",
     "Output ranges must be sorted by start and use inclusive endpoints."
   ],
   "suboptimal_solutions": [
@@ -231,5 +231,5 @@
       "description": "Unsorted, overlapping, and out-of-domain intervals make adjacency in the input meaningless."
     }
   ],
-  "description_md": "A range `[start, end]` in `covered` includes both endpoints and every integer between them. Ranges can overlap, arrive in any order, or extend beyond `lower` and `upper`.\n\nWithin the inclusive range from `lower` through `upper`, find every maximal run of consecutive uncovered integers.\n\nReturn each run as `[first, last]`, in increasing order of `first`. A single uncovered integer forms a run by itself. If coverage leaves no gap, return `[]`."
+  "description_md": "Return all maximal runs of consecutive integers from `lower` through `upper` that lie outside every interval in `covered`. List the runs as `[first, last]` pairs in increasing order.\n\nAll endpoints are inclusive. The input intervals can overlap or extend beyond the requested range."
 }

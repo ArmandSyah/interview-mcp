@@ -9,12 +9,12 @@
     "segment-splice",
     "index-encoded-chain"
   ],
-  "description": "Start the chain at `head`. After visiting node `i`, follow its link at `next_indices[i]`. A successor of `-1` ends the chain. Count positions from zero in traversal order.\n\nExchange the inclusive ranges `first_start` through `first_end` and `second_start` through `second_end`. Keep the order within each range and within the blocks before, between, and after them.\n\nReturn `[new_head, new_next_indices]` using the original node indices. Build the new links without modifying the input list.",
+  "description": "A linked list starts at `head`. Node `i` points to `next_indices[i]`, where `-1` marks the end of the list.\n\nSwap the ranges `[first_start, first_end]` and `[second_start, second_end]` without reversing either one. Both ranges include their endpoints and use zero-based positions from the head, regardless of the node indices.\n\nReturn `[new_head, new_next_indices]` using the original node indices. Leave `next_indices` unchanged.",
   "constraints": [
-    "2 <= len(next_indices) <= 100000",
+    "2 ≤ len(next_indices) ≤ 100,000",
     "next_indices contains integers from -1 through len(next_indices)-1",
     "Starting at head visits every node exactly once and then reaches -1",
-    "0 <= first_start <= first_end < second_start <= second_end < len(next_indices)"
+    "0 ≤ first_start ≤ first_end < second_start ≤ second_end < len(next_indices)"
   ],
   "examples": [
     {

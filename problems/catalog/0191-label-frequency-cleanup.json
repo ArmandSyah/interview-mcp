@@ -1,5 +1,5 @@
 {
-  "canonical_solution_md": "Count each label frequency, then consider the frequencies from largest to smallest. Keep a set of positive frequencies that have already been assigned. When a frequency is already taken, reduce it until it reaches an unused positive value or zero, counting every reduction as a deletion. Processing large counts first is safe because lowering a large bucket only consumes more deletions and can never help a smaller bucket claim a larger count. Sorting the frequency list dominates the runtime at O(u log u), where u is the number of distinct labels; the extra space is O(u).",
+  "canonical_solution_md": "Count how often each label occurs. For each count, delete one occurrence at a time until the count reaches zero or an unused positive number. Mark each positive result as used. If two labels have the same positive count, at least one must lose an occurrence. Either choice produces the same collection of counts. Each reduction removes one element, so the total work is linear on average with a hash set.",
   "test_cases": {
     "python": [
       {
@@ -105,13 +105,13 @@
   "common_mistakes": [
     "Trying to make label values unique instead of label frequencies.",
     "Allowing multiple labels to remain with frequency 1.",
-    "Reducing small frequencies before deciding which large frequencies to preserve."
+    "Requiring zero to be unique even though any number of labels can disappear."
   ],
   "id": "0191-label-frequency-cleanup",
   "fallback_hints": [
     "Count how many times each label occurs. Which counts repeat?",
     "A collision between two positive frequencies can only be fixed by lowering one of them.",
-    "Track which positive frequencies have already been kept, and spend deletions until a colliding count becomes available."
+    "Record the positive counts already in use. Reduce each repeated count until it reaches an unused count or zero."
   ],
   "tags": [
     "array",
@@ -120,10 +120,10 @@
   ],
   "follow_up_questions": [
     "How would the algorithm change if each deletion had a label-specific cost?",
-    "Can the sorting step be avoided when the maximum frequency is small?",
+    "If the largest frequency is small, how could you replace the set with an array?",
     "How would you produce one possible remaining frequency assignment?"
   ],
-  "title": "Fewest Deletions for Distinct Label Counts",
+  "title": "Minimum Deletions for Unique Frequencies",
   "starter_code": {
     "python": "def min_label_frequency_deletions(labels: list[int]) -> int:\n    'min_label_frequency_deletions([1, 1, 2, 2, 3]) returns 2.'\n    pass\n"
   },
@@ -146,9 +146,9 @@
   ],
   "difficulty": "medium",
   "constraints": [
-    "0 <= len(labels) <= 100000",
-    "Each label is an integer between -1000000000 and 1000000000.",
-    "Deleting an event reduces exactly one label frequency by 1.",
+    "0 ≤ len(labels) ≤ 100,000",
+    "Each label is an integer between -10⁹ and 10⁹.",
+    "Each deletion removes one element.",
     "Labels reduced to frequency 0 are removed from the remaining set."
   ],
   "suboptimal_solutions": [
@@ -158,5 +158,5 @@
       "description": "Enumerates choices that can be replaced by a direct greedy count adjustment."
     }
   ],
-  "description_md": "The events appear in `labels`, one label per event. You may delete events until every remaining label occurs a different number of times. A label with no remaining events places no restriction on the counts of other labels.\n\nReturn the fewest deletions required. If the counts are already distinct, including for an empty log, return 0."
+  "description_md": "Given an integer array `labels`, return the fewest elements you must delete so that no two remaining values occur the same number of times."
 }

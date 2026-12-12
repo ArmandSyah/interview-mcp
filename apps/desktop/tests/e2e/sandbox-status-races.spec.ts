@@ -2,7 +2,7 @@ import { expect, test, type ElectronApplication, type Page } from '@playwright/t
 import { mkdtemp } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { launch } from './desktop';
+import { launch, waitForExampleCatalog } from './desktop';
 import { gateIpc } from './ipc-gate';
 import type { SandboxStatus } from '../../src/shared/sandbox';
 
@@ -42,7 +42,7 @@ for (const initial of ['status', 'error'] as const) {
         const page = await app.firstWindow();
         const errors: string[] = [];
         page.on('pageerror', (error) => errors.push(error.message));
-        await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
+        await waitForExampleCatalog(page);
         info = await gateIpc(app, 'sandbox-info', 'response');
         await page.getByRole('button', { name: 'Open settings' }).click();
         const dialog = page.getByRole('dialog', { name: 'Workbench settings' });
@@ -103,7 +103,7 @@ for (const initial of ['status', 'error'] as const) {
     let inspect: Awaited<ReturnType<typeof gateIpc>> | undefined;
     try {
       const page = await app.firstWindow();
-      await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
+      await waitForExampleCatalog(page);
       info = await gateIpc(app, 'sandbox-info', 'response');
       await app.evaluate(({ ipcMain }, status) => {
         ipcMain.removeHandler('workbench:sandbox-inspect');
@@ -140,7 +140,7 @@ test('an initial sandbox read error permits a check retry and a fresh read after
   let info: Awaited<ReturnType<typeof gateIpc>> | undefined;
   try {
     const page = await app.firstWindow();
-    await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
+    await waitForExampleCatalog(page);
     info = await gateIpc(app, 'sandbox-info');
     await page.getByRole('button', { name: 'Open settings' }).click();
     const dialog = page.getByRole('dialog', { name: 'Workbench settings' });

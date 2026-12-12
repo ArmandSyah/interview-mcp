@@ -1,6 +1,6 @@
 {
   "id": "0348-quota-constrained-review-rotations",
-  "title": "Count Review Sequences That Meet Type Quotas",
+  "title": "Count Sequences with Exact Frequencies and Restricted Neighbors",
   "difficulty": "Medium",
   "topics": [
     "backtracking",
@@ -9,24 +9,24 @@
     "multiset-state",
     "adjacency-constraints"
   ],
-  "description": "Fill each position in the sequence with exactly one review type. Number the types from 0 through `len(quotas) - 1`. At position `i`, choose a type whose bit is set in `allowed_masks[i]`.\n\nUse type `t` exactly `quotas[t]` times. Adjacent positions must have different types. Types in a pair from `blocked_pairs` cannot be adjacent in either order.\n\nReturn the number of complete sequences that meet these rules. The first and last positions do not wrap around. Two sequences differ if they use different types at any position.",
+  "description": "Build a sequence with one number per entry in `allowed_masks`. Each number `t` ranges from `0` to `len(quotas) - 1` and must occur exactly `quotas[t]` times.\n\nAt index `i`, you can use `t` only if bit `t` of `allowed_masks[i]` is 1. Bit `0` is the rightmost bit. Adjacent numbers must differ and cannot form a pair in `blocked_pairs` in either order. The sequence does not wrap around.\n\nReturn the number of distinct sequences that meet all these rules.",
   "constraints": [
-    "1 <= len(allowed_masks) <= 16",
-    "1 <= len(quotas) <= 5 and sum(quotas) == len(allowed_masks)",
-    "0 <= quotas[t] <= len(allowed_masks)",
+    "1 ≤ len(allowed_masks) ≤ 16",
+    "1 ≤ len(quotas) ≤ 5 and sum(quotas) == len(allowed_masks)",
+    "0 ≤ quotas[t] ≤ len(allowed_masks)",
     "Every allowed mask is positive and has no bits at positions len(quotas) or higher",
-    "blocked_pairs contains distinct valid type indices and no duplicate unordered pair"
+    "Each blocked pair contains two distinct numbers from 0 to len(quotas) - 1. No pair appears twice in either order."
   ],
   "examples": [
     {
       "input": "allowed_masks=[7,7,7], quotas=[1,1,1], blocked_pairs=[]",
       "output": "6",
-      "explanation": "Mask 7 allows all three types at every position. Use each type once. There are 3 choices for the first position, then 2, then 1."
+      "explanation": "The mask 7 is 111 in binary, so each position allows 0, 1, or 2. Using each number once gives 3 × 2 × 1 = 6 sequences."
     },
     {
-      "input": "allowed_masks=[3, 3], quotas=[1, 1], blocked_pairs=[]",
+      "input": "allowed_masks=[15, 15, 10, 12, 5], quotas=[1, 1, 2, 1], blocked_pairs=[[1, 3]]",
       "output": "2",
-      "explanation": "Choose type 0 then type 1, or type 1 then type 0. Each order meets both quotas."
+      "explanation": "Mask 10 allows only 1 or 3 at index 2. Those numbers cannot be neighbors, and 2 must occur twice. Only [1, 2, 3, 2, 0] and [3, 2, 1, 2, 0] satisfy all the rules."
     }
   ],
   "entrypoint": "count_review_rotations",
@@ -75,14 +75,24 @@
     {
       "input": [
         [
-          3,
-          3
+          15,
+          15,
+          10,
+          12,
+          5
         ],
         [
           1,
+          1,
+          2,
           1
         ],
-        []
+        [
+          [
+            1,
+            3
+          ]
+        ]
       ],
       "expected": 2
     }
@@ -90,33 +100,33 @@
   "programs": {
     "cpp": [
       "",
-      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = count_review_rotations(std::vector<long long>{7, 7, 7}, std::vector<long long>{1, 1, 1}, std::vector<std::vector<long long>>{});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = count_review_rotations(std::vector<long long>{3, 3}, std::vector<long long>{1, 1}, std::vector<std::vector<long long>>{});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = count_review_rotations(std::vector<long long>{7, 7, 7}, std::vector<long long>{1, 1, 1}, std::vector<std::vector<long long>>{});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = count_review_rotations(std::vector<long long>{15, 15, 10, 12, 5}, std::vector<long long>{1, 1, 2, 1}, std::vector<std::vector<long long>>{std::vector<long long>{1, 3}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
     ],
     "go": [
       "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
-      "\nfunc main() {\n    {\n        result := count_review_rotations([]int{7, 7, 7}, []int{1, 1, 1}, [][]int{})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := count_review_rotations([]int{3, 3}, []int{1, 1}, [][]int{})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+      "\nfunc main() {\n    {\n        result := count_review_rotations([]int{7, 7, 7}, []int{1, 1, 1}, [][]int{})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := count_review_rotations([]int{15, 15, 10, 12, 5}, []int{1, 1, 2, 1}, [][]int{[]int{1, 3}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
     ],
     "java": [
-      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.count_review_rotations(new long[]{7L, 7L, 7L}, new long[]{1L, 1L, 1L}, new long[][]{}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.count_review_rotations(new long[]{3L, 3L}, new long[]{1L, 1L}, new long[][]{}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.count_review_rotations(new long[]{7L, 7L, 7L}, new long[]{1L, 1L, 1L}, new long[][]{}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.count_review_rotations(new long[]{15L, 15L, 10L, 12L, 5L}, new long[]{1L, 1L, 2L, 1L}, new long[][]{new long[]{1L, 3L}}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
       "\n"
     ],
     "csharp": [
       "",
-      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.count_review_rotations(new long[]{7L, 7L, 7L}, new long[]{1L, 1L, 1L}, new long[][]{}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.count_review_rotations(new long[]{3L, 3L}, new long[]{1L, 1L}, new long[][]{}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.count_review_rotations(new long[]{7L, 7L, 7L}, new long[]{1L, 1L, 1L}, new long[][]{}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.count_review_rotations(new long[]{15L, 15L, 10L, 12L, 5L}, new long[]{1L, 1L, 2L, 1L}, new long[][]{new long[]{1L, 3L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
     ],
     "rust": [
       "",
-      "\nfn main() {\n    { let result = count_review_rotations(vec![7, 7, 7], vec![1, 1, 1], vec![]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = count_review_rotations(vec![3, 3], vec![1, 1], vec![]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+      "\nfn main() {\n    { let result = count_review_rotations(vec![7, 7, 7], vec![1, 1, 1], vec![]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = count_review_rotations(vec![15, 15, 10, 12, 5], vec![1, 1, 2, 1], vec![vec![1, 3]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
     ]
   },
   "hints": [
-    "Occurrences of the same type are indistinguishable, so track counts rather than individual items.",
-    "Future legality depends on the position, remaining quotas, and only the immediately previous type.",
-    "Memoize that compact state after building a symmetric incompatibility lookup."
+    "How can you tell which numbers are still available?",
+    "To choose the next number, which earlier position do you need to check?",
+    "Store the answer for each combination of index, previous number, and remaining counts. Check blocked pairs in both orders."
   ],
   "followups": [
-    "How does the state count grow with the quota values?",
-    "What changes if the first and last positions must also be compatible?",
-    "Could the count be computed modulo a supplied integer without changing the state graph?"
+    "How does the number of possible states depend on the quotas?",
+    "What changes if the last entry must also be compatible with the first?",
+    "Can you count sequences modulo a given integer without changing the states?"
   ]
 }

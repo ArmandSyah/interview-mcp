@@ -1,5 +1,5 @@
 {
-  "canonical_solution_md": "When more than two points exist, any valid final line must pass through at least two of the first three original points. Test the three candidate lines formed from those pairs and count points that fail the integer cross-product equality. If any candidate has at most one outlier, the set can be aligned by dropping that outlier. This avoids floating point precision issues and runs in linear time with constant extra space.",
+  "canonical_solution_md": "Any two points lie on a line. For three or more points, at least two of the first three must remain after one removal. Try the line through each of these three pairs. Return True if at most one point lies outside any one of these lines. Otherwise, return False.\n\nUse integer cross products to test each point. Each product can reach 4 × 10¹⁸. Use signed 64-bit integers or BigInt in JavaScript and TypeScript. The three scans take linear time and constant extra space.",
   "test_cases": {
     "python": [
       {
@@ -183,6 +183,29 @@
           ]
         ],
         "expected": true
+      },
+      {
+        "input": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              1,
+              1
+            ]
+          ]
+        ],
+        "expected": false
       }
     ]
   },
@@ -193,9 +216,9 @@
   ],
   "id": "0135-calibration-line-filter",
   "fallback_hints": [
-    "How can you compare two slopes exactly using integer products?",
-    "After dropping at most one point, at least two of the first three points must still remain.",
-    "Check the few possible lines determined by the first three points and count outliers."
+    "How can you test whether a point lies on a line without dividing by a coordinate difference?",
+    "If there are at least three points, at least two of the first three must remain.",
+    "Try the line through each pair of the first three points. Count how many points lie off each line."
   ],
   "tags": [
     "math",
@@ -214,13 +237,18 @@
   "examples": [
     {
       "input": "points=[[0, 0], [1, 1], [2, 2], [3, 5]]",
-      "output": "true",
+      "output": "True",
       "explanation": "Discard [3, 5]. The three remaining points all satisfy y = x."
     },
     {
       "input": "points=[[2, 2], [2, 5], [2, 9]]",
-      "output": "true",
+      "output": "True",
       "explanation": "All three points have x = 2. They already lie on a vertical line."
+    },
+    {
+      "input": "points=[[0, 0], [0, 1], [1, 0], [1, 1]]",
+      "output": "False",
+      "explanation": "The points form a square. Removing any corner leaves a triangle, so the remaining points cannot lie on one line."
     }
   ],
   "pattern_tags": [
@@ -230,9 +258,9 @@
   ],
   "difficulty": "medium",
   "constraints": [
-    "0 <= len(points) <= 100000",
+    "0 ≤ len(points) ≤ 100,000",
     "Each point is [x, y] with integer coordinates.",
-    "-1000000000 <= x, y <= 1000000000",
+    "-10⁹ ≤ x, y ≤ 10⁹",
     "All points are distinct."
   ],
   "suboptimal_solutions": [
@@ -242,5 +270,5 @@
       "description": "Repeats line checks even though the first three points determine all necessary candidates."
     }
   ],
-  "description_md": "Each `[x, y]` in `points` represents a distinct point on a plane. You may discard one point or keep every point.\n\nReturn `True` if all remaining points can lie on one straight line, including a vertical line. Otherwise, return `False`. Any set of at most two remaining points qualifies, including the empty set."
+  "description_md": "Return `True` if all the points in `points` lie on a single straight line after removing at most one point. Otherwise, return `False`.\n\nEach entry `[x, y]` represents a distinct point. A vertical line is valid, and any set of at most two points qualifies."
 }

@@ -95,7 +95,7 @@
   "fallback_hints": [
     "Think about how total deferred load changes as the cap goes up.",
     "A cap is feasible when the summed excess above it fits within the budget.",
-    "Search the cap value directly instead of sorting or trying every possible cap."
+    "Use binary search between zero and the largest load to find the smallest cap that fits the budget."
   ],
   "tags": [
     "array",
@@ -106,7 +106,7 @@
     "How could you speed up many budget queries over the same loads array?",
     "What if each load had a different deferral weight per excess unit?"
   ],
-  "title": "Smallest Load Cap Within a Deferral Budget",
+  "title": "Smallest Cap on Array Values",
   "starter_code": {
     "python": "def minimum_incident_load_cap(loads: list[int], defer_budget: int) -> int:\n    'minimum_incident_load_cap([10, 20, 30], 15) returns 18.'\n    pass\n"
   },
@@ -129,10 +129,11 @@
   ],
   "difficulty": "medium",
   "constraints": [
-    "0 <= len(loads) <= 100000",
-    "0 <= loads[i] <= 1000000000",
-    "0 <= defer_budget <= 10^18",
-    "The answer must be an integer cap between 0 and max(loads), or 0 when loads is empty."
+    "0 ≤ len(loads) ≤ 100,000",
+    "0 ≤ loads[i] ≤ 10⁹",
+    "0 ≤ defer_budget ≤ 10¹⁸",
+    "The answer must be an integer cap between 0 and max(loads), or 0 when loads is empty.",
+    "In JavaScript and TypeScript, defer_budget is a BigInt."
   ],
   "suboptimal_solutions": [
     {
@@ -141,5 +142,5 @@
       "description": "Works only for tiny values and ignores monotonicity."
     }
   ],
-  "description_md": "`loads` lists the number of units in each incident. A nonnegative integer cap applies separately to each incident.\n\nFor a load above the cap, defer the difference. A load at or below the cap defers zero units.\n\nReturn the smallest cap that defers at most `defer_budget` units in total. If there are no loads, return 0."
+  "description_md": "A cap limits each value in `loads`. Values above the cap drop to that limit, and smaller values stay the same.\n\nReturn the smallest nonnegative integer cap that reduces the total by at most `defer_budget`. Return `0` if `loads` is empty."
 }

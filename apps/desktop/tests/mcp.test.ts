@@ -4,7 +4,7 @@ import { join, resolve } from 'node:path';
 import { expect, it } from 'vitest';
 import { McpConnection } from '../src/main/mcp';
 import { defaultSettings } from '../src/main/storage';
-import { publishedProblemIds } from './published-catalog';
+import { libraryIds } from './published-catalog';
 import type { Problem } from '../src/shared/types';
 
 it('connects to the real Python MCP sidecar and uses artifact-only scaffolding', async () => {
@@ -15,7 +15,7 @@ it('connects to the real Python MCP sidecar and uses artifact-only scaffolding',
     await connection.connect(defaultSettings, '');
     expect(connection.tools.map((tool) => tool.name)).toContain('run_tests');
     const problems = await connection.call<Problem[]>('list_problems', {});
-    expect(problems.map((problem) => problem.id).sort()).toEqual(await publishedProblemIds());
+    expect(problems.map((problem) => problem.id).sort()).toEqual(libraryIds);
     const started = await connection.call<{
       attempt_id: string;
       mode: string;

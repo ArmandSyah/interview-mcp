@@ -1,6 +1,6 @@
 {
   "id": "0104-smoothed-impact-segment",
-  "title": "Maximum Segment Sum After at Most One Deletion",
+  "title": "Maximum Subarray Sum With One Optional Deletion",
   "difficulty": "Medium",
   "topics": [
     "dynamic-programming",
@@ -9,10 +9,10 @@
     "state-compression",
     "optional-deletion"
   ],
-  "description": "Start with at least one entry from `impacts`. All the entries you choose must be consecutive. You can keep every entry or delete one entry from the run. At least one entry must remain.\n\nReturn the largest sum you can obtain from the remaining entries.",
+  "description": "Find a nonempty contiguous subarray of `impacts` with the largest possible sum after deleting at most one element from it. Return that sum. The subarray must still contain at least one element after the deletion.",
   "constraints": [
-    "1 <= len(impacts) <= 100000",
-    "-1000000000 <= impacts[i] <= 1000000000",
+    "1 ≤ len(impacts) ≤ 100,000",
+    "-10⁹ ≤ impacts[i] ≤ 10⁹",
     "At most one element may be removed from the chosen contiguous segment.",
     "The final selected values after the optional removal must be non-empty."
   ],

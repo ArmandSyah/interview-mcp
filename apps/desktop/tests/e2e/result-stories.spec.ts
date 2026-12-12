@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { mkdtemp, readFile, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { launch } from './desktop';
+import { launch, waitForExampleCatalog } from './desktop';
 import { accountServer, connectAccount, pasteAccountDraft } from './account-fixture';
 import { testReport } from '../test-report-fixture';
 import type { TestRun } from '../../src/shared/types';
@@ -15,7 +15,7 @@ test('an invalid test report keeps the desktop usable and the previous result un
   try {
     const page = await app.firstWindow();
     page.on('pageerror', (error) => errors.push(error.message));
-    await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
+    await waitForExampleCatalog(page);
     await connectAccount(page, server.url, 'fixture-alice');
     await page.getByRole('button', { name: /Account fixture/ }).click();
     await pasteAccountDraft(page, '# Result validation draft\n');
@@ -53,6 +53,7 @@ test('result controls preserve the captured draft and display pass, wrong answer
           ...result.tests[0],
           index: 2,
           error: 'Fixture execution error',
+          line: 1,
           user_stderr: 'Fixture stderr',
         },
       ];
@@ -76,7 +77,7 @@ test('result controls preserve the captured draft and display pass, wrong answer
   try {
     const page = await app.firstWindow();
     page.on('pageerror', (error) => errors.push(error.message));
-    await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
+    await waitForExampleCatalog(page);
     await connectAccount(page, server.url, 'fixture-alice');
     await page.getByRole('button', { name: /Account fixture/ }).click();
     await pasteAccountDraft(page, '# Captured draft\n');
@@ -109,6 +110,8 @@ test('result controls preserve the captured draft and display pass, wrong answer
     await expect(
       page.getByText('Local report — not server verified', { exact: true }),
     ).toBeVisible();
+    const marker = page.locator('.monaco-editor .squiggly-error');
+    await expect(marker).toHaveCount(0);
     const cases = page.locator('.test-case');
     await expect(cases).toHaveCount(3);
     const failures = page.getByRole('checkbox', { name: 'Failed cases only' });
@@ -149,6 +152,7 @@ test('result controls preserve the captured draft and display pass, wrong answer
     passing = false;
     await page.getByRole('button', { name: 'Submit', exact: true }).click();
     await expect(page.getByText('1 of 3 tests passed', { exact: true })).toBeVisible();
+    await expect(marker).toBeVisible();
     await expect(page.getByText('Attempt completed', { exact: true })).toBeVisible();
     expect(errors).toEqual([]);
   } finally {
@@ -173,7 +177,7 @@ test('invalid submissions preserve the previous report and history through resta
   try {
     let page = await app.firstWindow();
     page.on('pageerror', (error) => errors.push(error.message));
-    await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
+    await waitForExampleCatalog(page);
     await connectAccount(page, server.url, 'fixture-alice');
     await page.getByRole('button', { name: /Account fixture/ }).click();
     await pasteAccountDraft(page, '# Submission draft\n');
@@ -221,7 +225,7 @@ test('an invalid saved report leaves drafts available and a new run replaces the
   const errors: string[] = [];
   try {
     let page = await app.firstWindow();
-    await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
+    await waitForExampleCatalog(page);
     await connectAccount(page, server.url, 'fixture-alice');
     await page.getByRole('button', { name: /Account fixture/ }).click();
     await pasteAccountDraft(page, '# Preserved saved draft\n');
@@ -268,7 +272,7 @@ test('the coach rejects invalid saved counts and releases its controls after eac
   let app = await launch(data);
   try {
     let page = await app.firstWindow();
-    await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
+    await waitForExampleCatalog(page);
     await connectAccount(page, server.url, 'fixture-alice');
     await page.getByRole('button', { name: /Account fixture/ }).click();
     await pasteAccountDraft(page, '# Coach must preserve this draft\n');

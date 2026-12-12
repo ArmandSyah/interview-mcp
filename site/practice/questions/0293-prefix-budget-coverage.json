@@ -1,6 +1,6 @@
 {
   "id": "0293-prefix-budget-coverage",
-  "title": "Choose Command Prefixes with Maximum Total Weight",
+  "title": "Maximum Weight Covered by String Prefixes",
   "difficulty": "Hard",
   "topics": [
     "trie",
@@ -11,12 +11,12 @@
     "antichain-selection",
     "budgeted-coverage"
   ],
-  "description": "Command names in `commands` are distinct. If you cover `commands[i]`, its value is `weights[i]`. Select at most `max_prefixes` distinct, nonempty prefixes of command names.\n\nNo selected prefix may start with another selected prefix. A command contributes its weight once if it starts with a selected prefix.\n\nReturn the largest total weight. Selecting no prefixes gives `0`, even when every weight is negative.",
+  "description": "Choose at most `max_prefixes` distinct nonempty prefixes of strings in `commands`. No chosen prefix can start with another chosen prefix.\n\nEach `commands[i]` that starts with a chosen prefix contributes `weights[i]` to the total. Return the maximum total weight. Choosing no prefixes gives `0`.",
   "constraints": [
-    "0 <= len(commands) = len(weights) <= 2000",
-    "Commands are distinct, nonempty, lowercase English strings with total length at most 2000.",
-    "-1000000 <= weights[i] <= 1000000",
-    "0 <= max_prefixes <= 10",
+    "0 ≤ len(commands) = len(weights) ≤ 2,000",
+    "Commands are distinct, nonempty, lowercase English strings with total length at most 2,000.",
+    "-10⁶ ≤ weights[i] ≤ 10⁶",
+    "0 ≤ max_prefixes ≤ 10",
     "The answer fits in a signed 64-bit integer."
   ],
   "examples": [
@@ -114,9 +114,9 @@
     ]
   },
   "hints": [
-    "View every possible nonempty prefix as a node in a trie, with a total value for its descendant commands.",
-    "At one trie node, either select that whole prefix or leave it unselected and combine choices from its children.",
-    "Store the best score by exact number of selected prefixes and merge child tables with a small knapsack step."
+    "Each node in a prefix tree (trie) represents a prefix. Its subtree contains every command with that prefix, including any command that ends there.",
+    "At each node, combine choices from its children. If the node is below the root, you can choose its own prefix instead. The root represents the empty prefix.",
+    "For each node, keep the best score for each exact number of chosen prefixes. How can you divide that number among the children?"
   ],
   "followups": [
     "How would the complexity change if `max_prefixes` were large?",

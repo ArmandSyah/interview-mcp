@@ -145,12 +145,12 @@
     {
       "input": "requirements=[5, 8, 4], changes=[3, -6, 2]",
       "output": "4",
-      "explanation": "Start with 4. Task 2 raises the balance to 6, then task 0 raises it to 9. Task 1 requires 8, so you can finish it."
+      "explanation": "Start with 4. Task 2 raises your balance to 6 and task 0 raises it to 9. You can now complete task 1 and finish with 3."
     },
     {
       "input": "requirements=[5, 6], changes=[10, -6]",
       "output": "5",
-      "explanation": "Start with 5 and complete the first task to reach 15. The second task then meets its starting requirement of 6."
+      "explanation": "Starting with 5 lets you finish task 0 with a balance of 15 and task 1 with 9. With less than 5, neither task can start."
     }
   ],
   "pattern_tags": [
@@ -160,10 +160,10 @@
   ],
   "difficulty": "medium",
   "constraints": [
-    "1 <= requirements.length == changes.length <= 200000",
-    "0 <= requirements[i] <= 10^9",
-    "-10^9 <= changes[i] <= 10^9",
-    "requirements[i] + changes[i] >= 0 whenever changes[i] < 0",
+    "1 ≤ requirements.length == changes.length ≤ 200,000",
+    "0 ≤ requirements[i] ≤ 10⁹",
+    "-10⁹ ≤ changes[i] ≤ 10⁹",
+    "requirements[i] + changes[i] ≥ 0 whenever changes[i] < 0",
     "The answer and all running balances fit in a signed 64-bit integer"
   ],
   "suboptimal_solutions": [
@@ -178,5 +178,5 @@
       "description": "Repeatedly choose the currently feasible task with the largest gain, which lacks a global guarantee for the losing suffix."
     }
   ],
-  "description_md": "You can start task `i` only when your current balance reaches or exceeds `requirements[i]`. Completing it adds `changes[i]` to the balance.\n\nA negative change spends part of the balance. You can complete the tasks in any order.\n\nReturn the smallest nonnegative initial balance that lets you complete every task exactly once."
+  "description_md": "You can start task `i` with a balance of at least `requirements[i]`. Finishing the task adds `changes[i]` to your balance, which may increase or decrease.\n\nReturn the minimum nonnegative starting balance that lets you complete every task exactly once in an order of your choice."
 }

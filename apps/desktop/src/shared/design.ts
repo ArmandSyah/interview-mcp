@@ -31,7 +31,7 @@ export type DesignBrief = {
 export type DesignSummary = Pick<
   DesignBrief,
   'id' | 'title' | 'difficulty' | 'tags' | 'time_budget_minutes' | 'revision' | 'pack_id'
->;
+> & { tier?: 'free' | 'pro' };
 export type DiagramElement = {
   id: string;
   type: string;
@@ -58,7 +58,8 @@ export type DesignReview = {
   items: {
     key: NoteKey;
     title: string;
-    status: 'not_discussed' | 'needs_explanation' | 'discussed';
+    // Older reviews record a length category. Display the saved text in either format.
+    status: 'no_notes' | 'notes_saved' | 'not_discussed' | 'needs_explanation' | 'discussed';
     evidence: string;
     question: string;
   }[];

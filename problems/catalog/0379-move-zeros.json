@@ -1,0 +1,173 @@
+{
+  "id": "0379-move-zeros",
+  "difficulty": "easy",
+  "title": "Move Zeros to the End",
+  "tags": [
+    "array",
+    "two-pointers"
+  ],
+  "pattern_tags": [
+    "stable-compaction"
+  ],
+  "description_md": "Return the elements of `nums` with all zeros at the end. Keep the nonzero values in their original order.",
+  "constraints": [
+    "0 ≤ len(nums) ≤ 100,000",
+    "−10⁹ ≤ nums[i] ≤ 10⁹"
+  ],
+  "examples": [
+    {
+      "input": "nums=[4, 0, -2, 0, 4]",
+      "output": "[4, -2, 4, 0, 0]",
+      "explanation": "The nonzero values are 4, −2 and 4, in that order. Two zeros follow them."
+    },
+    {
+      "input": "nums=[0, 0, 0]",
+      "output": "[0, 0, 0]",
+      "explanation": "Every element is already zero."
+    },
+    {
+      "input": "nums=[]",
+      "output": "[]",
+      "explanation": "An empty array has no elements to move."
+    }
+  ],
+  "starter_code": {
+    "python": "def move_zeros(nums: list[int]) -> list[int]:\n    \"move_zeros([4, 0, -2, 0, 4]) returns [4, -2, 4, 0, 0].\"\n    pass\n"
+  },
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            4,
+            0,
+            -2,
+            0,
+            4
+          ]
+        ],
+        "expected": [
+          4,
+          -2,
+          4,
+          0,
+          0
+        ]
+      },
+      {
+        "input": [
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        "expected": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "input": [
+          []
+        ],
+        "expected": []
+      },
+      {
+        "input": [
+          [
+            1
+          ]
+        ],
+        "expected": [
+          1
+        ]
+      },
+      {
+        "input": [
+          [
+            -4,
+            -2,
+            1
+          ]
+        ],
+        "expected": [
+          -4,
+          -2,
+          1
+        ]
+      },
+      {
+        "input": [
+          [
+            0,
+            0,
+            7,
+            8
+          ]
+        ],
+        "expected": [
+          7,
+          8,
+          0,
+          0
+        ]
+      },
+      {
+        "input": [
+          [
+            1,
+            0
+          ]
+        ],
+        "expected": [
+          1,
+          0
+        ]
+      },
+      {
+        "input": [
+          [
+            0,
+            -1,
+            0,
+            -2,
+            0,
+            -3
+          ]
+        ],
+        "expected": [
+          -1,
+          -2,
+          -3,
+          0,
+          0,
+          0
+        ]
+      }
+    ]
+  },
+  "fallback_hints": [
+    "Which values must stay in the same order?",
+    "Where should the next nonzero value go if you already found three of them?",
+    "Write each nonzero value at the next free index. What belongs in the remaining positions?"
+  ],
+  "common_mistakes": [
+    "Sorting the nonzero values",
+    "Removing zeros instead of moving them",
+    "Losing duplicate nonzero values"
+  ],
+  "follow_up_questions": [
+    "Can you use the input array for the output?",
+    "How could you avoid writes when all zeros are already at the end?"
+  ],
+  "canonical_solution_md": "Scan the array from left to right with a separate write index. For each nonzero value, copy it to that index and advance the index. It cannot pass the read index, so unread elements stay intact.\n\nFill the rest of the array with zeros and return it. This takes O(n) time and O(1) extra space when you reuse the input array.",
+  "suboptimal_solutions": [
+    {
+      "name": "Shift the rest of the array past each zero",
+      "complexity": "O(n²) time",
+      "description": "A long run of zeros at the front causes the same elements to move many times."
+    }
+  ]
+}

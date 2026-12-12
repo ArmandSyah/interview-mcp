@@ -17,6 +17,92 @@ Ship one signed installer that existing Windows users run over their current ins
 
 Provide **Check now** and an automatic download preference in Settings. Remember both the preference and release channel across launches. In explicit offline mode, suppress scheduled checks and downloads. When a connection fails, retry after a delay. Keep update errors out of the test results and coach panel.
 
+## Manual update checks
+
+When a release key is configured, Workbench checks the signed package size and SHA-256 checksum during download.
+After you approve the installer, Workbench saves a workspace backup and checks the file again.
+If the file changed, Workbench keeps the backup and stops the installation.
+Select **Check for signed updates** and download the installer again.
+
+The [desktop test](../apps/desktop/tests/e2e/signed-update.spec.ts) replaces a file while the confirmation dialog is open.
+It uses a temporary signing key and a simulated installer.
+The release still needs a signed upgrade test on each target platform.
+
+## Verify a signed release locally
+
+The [release verifier](../apps/desktop/scripts/verify-release.ts) checks the files for one release without network access.
+Use Node.js 24.2 or later in the 24.x series with the desktop dependencies installed.
+
+1. Copy the tested installers, `signed-release.json`, and `SHA256SUMS.txt` into one directory.
+2. Obtain the trusted Ed25519 public key in PEM format independently of the release files.
+3. From `apps/desktop`, supply the directory, public key path, expected channel, and expected tag.
+
+```sh
+npm run verify:release -- /path/to/files /path/to/trusted-public.pem beta v0.3.0-beta.1
+```
+
+For a stable release, use `stable` and a tag such as `v0.3.0`.
+Each checksum line must contain the lowercase SHA-256 digest, two spaces, and the exact file name.
+The manifest must link directly to a GitHub release asset for the expected tag.
+It can specify one installer per platform, architecture, and format.
+Windows uses `.exe`, macOS uses `.dmg`, and Linux supports both `.deb` and `.AppImage`.
+When a Linux release includes both formats for one architecture, the updater checks the [AppImage runtime variable](https://docs.appimage.org/packaging-guide/environment-variables.html).
+If `APPIMAGE` contains a path, the updater selects the AppImage. Otherwise, it selects the Debian package.
+If only one format matches the platform and architecture, the updater offers that file.
+
+Use the name from the build for the installer, checksum and release URL.
+The updater rejects encoded spaces in installer URLs.
+New builds use the package name `interview-workbench`, the version and the processor architecture.
+For example, the Linux x64 build produces `interview-workbench-0.2.0-x86_64.AppImage` and `interview-workbench_0.2.0_amd64.deb`.
+Existing download links, installed executable names and profile paths do not change.
+
+The command returns zero and reports the number of distinct installers when all checks pass.
+It fails if the updater rejects the signature or metadata, or if an installer is missing or unlisted.
+It compares each file's byte count and checksum with the signed manifest and checks the checksum list.
+The command never launches installers, changes saved practice, or publishes files.
+
+Check platform coverage, processor architecture, publisher signatures, and upgrade behavior separately.
+The verifier does not inspect binary headers or verify manual ZIP downloads.
+The [automated tests](../apps/desktop/tests/updates.test.ts) use a temporary key and synthetic files.
+
+## Recover drafts after a failed update
+
+If Workbench cannot read `workspace.json`, the **Cannot open workspace** dialog offers recovery.
+The default **Close** button leaves the original profile in place.
+Recovery creates a separate offline profile inside the damaged profile.
+It keeps the old files, database, and credentials in place.
+
+1. Select **Recover drafts from backup…**.
+2. Select your own `pre-update-*.json` file from the `backups` folder.
+   A manual Workbench export also works. Use a regular version 1 backup file of at most 128 MiB.
+3. Check the number of recovered drafts and the number of unavailable drafts.
+4. Close Workbench. Open it again to use the new **Recovered workspace** profile.
+5. Review each restored draft before you run it. Run the current tests to get a new grade.
+
+Workbench uses the current offline catalog to create new attempts.
+It copies code and custom argument drafts for each supported language. It also copies design notes, diagrams and reusable diagram items.
+Older backups can lack a separate argument draft. Recovery leaves that field empty and preserves the original backup.
+It does not run restored code. The new profile uses default settings and has no account credentials.
+Workbench selects the new profile only after all available drafts save successfully.
+If no drafts or library items are available, Workbench keeps the original profile active.
+
+The backup contains the workspace that was active during export.
+It lacks the account information required to associate old attempts with a signed-in user.
+Keep the backup private. Open it in a local text editor to read these records.
+
+| Backup field | Records that remain in the file |
+| --- | --- |
+| `workspace.sessions` | Code for unavailable questions and languages, prior results, and coding chats |
+| `workspace.designSessions` and `designs` | Design chats, previous checkpoints, and drafts for unavailable questions |
+| `practice` and `workspace.reflectionDrafts` | Grades, practice history, reflections, and review dates |
+
+If recovery fails, verify the backup and available disk space. Reopen Workbench to select another backup.
+Keep any existing **Recovered workspace** folder. Workbench will not overwrite it.
+An older app that predates this feature cannot select the new profile automatically.
+
+The [recovery test](../apps/desktop/tests/e2e/workspace-load-close.spec.ts) exports drafts and a checkpoint before it damages a temporary profile.
+It reopens the drafts in Electron and checks that the original file and backup retain their exact contents.
+
 ## Windows implementation
 
 | Change | Location and required behavior |
@@ -43,6 +129,45 @@ The main process owns all update commands. Expose progress and restart actions t
 | Linux AppImage | The build already produces an AppImage. If the download page offers it, qualify its in-app update path separately. Check file permissions, available space, and restart from the same location. [AppImage update support](https://www.electron.build/v26/docs/features/auto-update/) |
 
 Release the desktop app, built-in interview server, catalog, and bundled Python judge together. A candidate can install an update while online, disconnect, and use everything the desktop installer includes. The browser website has its own deployment.
+
+## Test Linux profile compatibility offline
+
+Use two extracted Linux builds with different app versions. Select the previous release and a candidate built from this checkout.
+Both builds must include the Python runtime, question `0008-alert-leaderboard`, and the URL shortener design question.
+The test requires Linux user namespaces, `iproute2`, `xvfb-run`, and the desktop test dependencies.
+
+From the repository root, set both executable paths and run the test.
+
+```sh
+cd apps/desktop
+export INTERVIEW_DESKTOP_PREVIOUS_EXECUTABLE="/path/to/previous/opt/Interview Workbench/interview-workbench"
+export INTERVIEW_DESKTOP_EXECUTABLE="$PWD/release/linux-unpacked/interview-workbench"
+bash scripts/test-offline-linux.sh --upgrade
+```
+
+The script starts a temporary network namespace with only loopback. It uses a fresh profile for all three launches.
+The previous build submits Python code and saves a design checkpoint with notes and a diagram.
+It then edits the solution and the notes without submitting them.
+The candidate checks the saved attempt, revisions, grade, and design data. It changes the code and submits again.
+After rollback, the previous build checks the updated submission and restores the design checkpoint.
+The test verifies that the edit before restoration remains in the history.
+It saves a screenshot under `test-results-installer`.
+
+## Test two Windows or macOS versions
+
+Install the two versions in separate locations on one test machine.
+Set `INTERVIEW_DESKTOP_PREVIOUS_EXECUTABLE` and `INTERVIEW_DESKTOP_EXECUTABLE` to their full executable paths.
+On macOS, use the executable inside each application bundle.
+Disconnect the test machine from the network. Run the following command from `apps/desktop`.
+
+```sh
+npx playwright test --config playwright.installer.config.ts tests/installers/native-upgrade.spec.ts
+```
+
+Repeat the test on Windows, Apple silicon and Intel Macs. The Windows installer workflow also tests removal and reinstallation of one build.
+
+This check covers profile compatibility between the selected builds. Package signing, installer replacement, and backup recovery require separate tests.
+Use a disposable profile for a downgrade. Restore a compatible backup before reopening real data with an older release.
 
 ## Release test and recovery
 

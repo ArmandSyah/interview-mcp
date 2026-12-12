@@ -259,7 +259,7 @@
     "How would duplicate input coordinates change the counting argument?",
     "How could you count only rectangles instead of all parallelograms?"
   ],
-  "title": "Count Parallelograms from a Set of Points",
+  "title": "Count Parallelograms",
   "starter_code": {
     "python": "def count_midpoint_parallelograms(points: list[list[int]]) -> int:\n    'count_midpoint_parallelograms([[0, 0], [2, 0], [0, 2], [2, 2]]) returns 1.'\n    pass\n"
   },
@@ -282,11 +282,9 @@
   ],
   "difficulty": "medium",
   "constraints": [
-    "0 <= len(points) <= 2000",
-    "Each point is [x, y] with -10^9 <= x, y <= 10^9",
-    "All points are distinct.",
-    "Only positive-area parallelograms count.",
-    "The answer fits in a signed 64-bit integer."
+    "0 ≤ len(points) ≤ 2,000",
+    "Each point is [x, y] with -10⁹ ≤ x, y ≤ 10⁹",
+    "All points are distinct."
   ],
   "suboptimal_solutions": [
     {
@@ -295,5 +293,5 @@
       "description": "It repeatedly rediscovers the same diagonal midpoint relationships."
     }
   ],
-  "description_md": "The markers are distinct points. Read their coordinates from `points` as pairs `[x, y]`. Four markers form a parallelogram if they can make a quadrilateral with both pairs of opposite sides parallel and positive area. Any orientation qualifies.\n\nReturn the number of distinct four-marker sets that qualify. Count each set once regardless of vertex order.\n\nCollinear points cannot form a qualifying shape. Fewer than four markers give `0`."
+  "description_md": "Given an array `points` of distinct coordinates `[x, y]`, return the number of sets of four points that form a parallelogram with positive area."
 }

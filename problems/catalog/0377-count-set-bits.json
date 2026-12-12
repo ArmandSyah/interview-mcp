@@ -1,0 +1,109 @@
+{
+  "id": "0377-count-set-bits",
+  "difficulty": "easy",
+  "title": "Count Set Bits",
+  "tags": [
+    "bit-manipulation"
+  ],
+  "pattern_tags": [
+    "population-count"
+  ],
+  "description_md": "Return the number of ones in the binary representation of the nonnegative integer `n`.",
+  "constraints": [
+    "0 ≤ n < 2³¹"
+  ],
+  "examples": [
+    {
+      "input": "n=22",
+      "output": "3",
+      "explanation": "The binary form of 22 is 10110, which has three ones."
+    },
+    {
+      "input": "n=64",
+      "output": "1",
+      "explanation": "The only one in 1000000 is the leftmost bit."
+    },
+    {
+      "input": "n=0",
+      "output": "0",
+      "explanation": "Zero has no set bits."
+    }
+  ],
+  "starter_code": {
+    "python": "def count_set_bits(n: int) -> int:\n    \"count_set_bits(22) returns 3.\"\n    pass\n"
+  },
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          22
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          64
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          0
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          1
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          2147483647
+        ],
+        "expected": 31
+      },
+      {
+        "input": [
+          1073741824
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          1431655765
+        ],
+        "expected": 16
+      },
+      {
+        "input": [
+          1023
+        ],
+        "expected": 10
+      }
+    ]
+  },
+  "fallback_hints": [
+    "Which bit tells you whether a number is odd?",
+    "How can you inspect the next bit after counting the last one?",
+    "Compare a positive integer with the same integer minus one. What happens to the lowest set bit when you take the bitwise AND?"
+  ],
+  "common_mistakes": [
+    "Counting all binary digits",
+    "Counting only consecutive ones",
+    "Assuming zero has one set bit"
+  ],
+  "follow_up_questions": [
+    "How many iterations does your method need for a power of two?",
+    "How would you count the bits that differ between two numbers?"
+  ],
+  "canonical_solution_md": "Start the count at zero. While `n` is positive, replace it with `n & (n - 1)` and increment the count. Subtracting one changes the lowest one to zero and sets all lower bits. The bitwise AND removes those lower bits and clears only the lowest one from the original number.\n\nEach iteration removes one set bit. The loop takes O(k) time for k set bits and uses O(1) space.",
+  "suboptimal_solutions": [
+    {
+      "name": "Build a string of binary digits",
+      "complexity": "O(b) extra space",
+      "description": "A string stores all b digits, even when only one bit is set."
+    }
+  ]
+}

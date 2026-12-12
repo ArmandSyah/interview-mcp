@@ -1,5 +1,5 @@
 import { pistonPackages } from '../shared/piston-runtimes';
-import { composeProgram } from '../shared/languages';
+import { composeProgram, type Language } from '../shared/languages';
 import { z } from 'zod';
 
 export const executionPlanSchema = z.object({
@@ -70,13 +70,7 @@ async function boundedBody(response: Response): Promise<unknown> {
   }
 }
 
-export async function executeLocalPlan(
-  plan: ExecutionPlan,
-  code: string,
-  pistonUrl: string,
-  signal?: AbortSignal,
-  request: typeof fetch = fetch,
-): Promise<LocalCaseReport[]> {
+function localPiston(pistonUrl: string) {
   const url = new URL(pistonUrl);
   if (
     url.protocol !== 'http:' ||
@@ -87,6 +81,39 @@ export async function executeLocalPlan(
     url.hash
   )
     throw new Error('Code execution needs an HTTP loopback Piston URL');
+  return url;
+}
+
+export async function installedRuntime(
+  pistonUrl: string,
+  language: Language,
+  request: typeof fetch = fetch,
+): Promise<boolean> {
+  const url = localPiston(pistonUrl);
+  const response = await request(url.href.replace(/\/$/, '') + '/api/v2/runtimes', {
+    redirect: 'error',
+    credentials: 'omit',
+    signal: AbortSignal.timeout(2500),
+  });
+  if (!response.ok) throw new Error('Local runner unavailable');
+  const list = await boundedBody(response);
+  if (!Array.isArray(list)) throw new Error('Invalid runtime list');
+  return list.some(
+    (entry) =>
+      entry?.version === pistonPackages[language].version &&
+      (entry.language === language ||
+        (Array.isArray(entry.aliases) && entry.aliases.includes(language))),
+  );
+}
+
+export async function executeLocalPlan(
+  plan: ExecutionPlan,
+  code: string,
+  pistonUrl: string,
+  signal?: AbortSignal,
+  request: typeof fetch = fetch,
+): Promise<LocalCaseReport[]> {
+  const url = localPiston(pistonUrl);
   if (!code.trim() || Buffer.byteLength(code, 'utf8') > 100_000)
     throw new Error('Supply code with a size from 1 byte to 100 KB');
   executionPlanSchema.parse(plan);

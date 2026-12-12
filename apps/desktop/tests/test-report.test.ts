@@ -1,3 +1,5 @@
+import { latestPublicResult } from '../src/shared/coach';
+import type { PracticeSession } from '../src/shared/types';
 import { expect, it } from 'vitest';
 import { parseSubmission, parseTestReport } from '../src/shared/test-report';
 import { testReport } from './test-report-fixture';
@@ -86,4 +88,50 @@ it('rejects a saved or incoming report that graded a Piston outage', () => {
       'problem',
     ),
   ).toThrow('Code runner unavailable.');
+});
+
+it('offers only a complete public example from the current saved draft', () => {
+  const example = {
+    case_index: 1,
+    input: 'x=2',
+    expected: '2',
+    actual: '9007199254740993',
+    outcome: 'wrong_answer' as const,
+  };
+  const result = { ...report(), public_example: example };
+  const session: PracticeSession = {
+    problem: { id: 'problem', title: 'A', difficulty: 'easy', tags: [], pattern_tags: [] },
+    code: 'original',
+    description: '',
+    testedCode: 'original',
+    result,
+    resultStale: false,
+    draftRevision: 'r',
+    testedRevision: 'r',
+    runId: 'run',
+    attemptId: 'attempt',
+    chat: [],
+    submitted: false,
+    hintDepth: 0,
+    updatedAt: 0,
+  };
+  expect(latestPublicResult(session, session.code)).toEqual({
+    caseIndex: 1,
+    input: 'x=2',
+    expected: '2',
+    actual: '9007199254740993',
+    outcome: 'wrong_answer',
+  });
+  expect(latestPublicResult(session, 'pending edit')).toBeUndefined();
+  for (const override of [
+    { examplesUpdated: true },
+    { resultStale: true },
+    { draftRevision: 'r2' },
+    { attemptId: 'other' },
+    { runId: undefined },
+    { testedCode: undefined },
+    { result: report() },
+    { result: { ...result, public_example: { ...example, actual: 'x'.repeat(2049) } } },
+  ])
+    expect(latestPublicResult({ ...session, ...override }, session.code)).toBeUndefined();
 });

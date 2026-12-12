@@ -12,10 +12,10 @@
     "sliding-window",
     "frequency-map"
   ],
-  "description": "Find the longest stretch of consecutive events in which no category occurs more than `limit` times.\n\nThe list `events` gives one category per event, in arrival order. Return the number of events in the longest stretch. If the list is empty, return 0.",
+  "description": "Each entry in `events` names one event category. Return the length of the longest run of consecutive events in which each category occurs at most `limit` times. Return 0 if `events` is empty.",
   "constraints": [
-    "0 <= len(events) <= 100000",
-    "1 <= limit <= 100000",
+    "0 ≤ len(events) ≤ 100,000",
+    "1 ≤ limit ≤ 100,000",
     "Each event category is a non-empty string."
   ],
   "examples": [

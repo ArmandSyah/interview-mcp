@@ -1,6 +1,6 @@
 {
   "id": "0048-rolling-latency-median",
-  "title": "Lower Median After Each Request",
+  "title": "Lower Median of Each Prefix",
   "difficulty": "Medium",
   "topics": [
     "heap",
@@ -10,10 +10,10 @@
     "online-median",
     "balance-invariant"
   ],
-  "description": "`latencies` contains request times in arrival order. After each arrival, consider all samples from the first through the current sample, including duplicates.\n\nWith an odd number of samples, the lower median is the middle value in sorted order. With an even number of samples, it is the smaller of the two middle values.\n\nReturn the lower median after each arrival, in arrival order. If the list is empty, return `[]`.",
+  "description": "Return the lower median of each nonempty prefix of `latencies`, from shortest to longest.\n\nTo find the lower median, sort the values including duplicates. Take the middle value, or the smaller of the two middle values for an even length.",
   "constraints": [
-    "0 <= len(latencies) <= 100000",
-    "0 <= latencies[i] <= 1000000000",
+    "0 ≤ len(latencies) ≤ 100,000",
+    "0 ≤ latencies[i] ≤ 10⁹",
     "Use the smaller middle value for an even number of samples.",
     "The output must contain one value for each input sample."
   ],
@@ -26,7 +26,7 @@
     {
       "input": "latencies=[1, 2, 3, 4]",
       "output": "[1, 1, 2, 2]",
-      "explanation": "After the first two requests, the lower median is 1. After all four requests, it is 2."
+      "explanation": "The first two values have lower median 1. All four values have lower median 2."
     }
   ],
   "entrypoint": "rolling_latency_medians",
@@ -106,9 +106,9 @@
     ]
   },
   "hints": [
-    "The dashboard only needs the boundary between the lower half and upper half of the seen values.",
-    "Keep the lower half at least as large as the upper half, but never more than one item larger.",
-    "A pair of heaps lets you quickly move the largest lower-half value or smallest upper-half value when balancing."
+    "Which value separates the lower half of the sorted prefix from the upper half?",
+    "Keep the lower half the same size as the upper half or one element larger.",
+    "Which two heaps would let you move values between the halves?"
   ],
   "followups": [
     "How would the output change if the dashboard used the upper median?",

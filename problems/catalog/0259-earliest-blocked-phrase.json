@@ -1,5 +1,5 @@
 {
-  "canonical_solution_md": "Insert all blocked phrases into a trie and record the greatest terminal phrase length at each node. Build failure links in breadth-first order so every missing transition can fall back to the longest usable suffix. Propagate the greatest terminal length through each failure link because a state may complete both its own phrase and a suffix phrase. Scan the text once through the resulting automaton. The first position with a positive output length is the earliest finishing position; choosing the greatest length at that state gives the smallest start index. Construction and scanning take time linear in the text plus the total phrase length, with trie-sized space.",
+  "canonical_solution_md": "Build a prefix tree of blocked phrases. Each node represents the letters from the root to that node. Store the length of any phrase that ends there, or zero if none does.\n\nVisit the nodes in order of increasing depth. Link each nonroot node to the longest strictly shorter suffix that is also a prefix in the tree. The root represents the empty suffix. At each node, keep the larger of its own length and the length stored at its fallback node. For each missing letter, reuse the fallback node’s transition. A missing letter at the root leaves the search at the root.\n\nRead the text from left to right. Stop when the current node first has a positive stored length. If its length is `k` and you just read index `i`, return `[i + 1 - k, i + 1]`. No match ends earlier, and the longest match starts earliest. Return `[-1, -1]` if no phrase matches.\n\nThe alphabet has fixed size. Time is linear in the text length plus the total phrase length. Space is linear in the number of tree nodes.",
   "test_cases": {
     "python": [
       {
@@ -133,9 +133,9 @@
   ],
   "id": "0259-earliest-blocked-phrase",
   "fallback_hints": [
-    "A plain trie restarts too much when a partial match fails in the middle of the text.",
-    "Each trie state needs a fallback to the longest suffix that is also a trie prefix.",
-    "Propagate the longest completed phrase through fallback links so the first matching text position resolves the tie correctly."
+    "Store the blocked phrases in a prefix tree. If a letter fails to match, which part of the current prefix can you reuse?",
+    "For each node except the root, find the longest strictly shorter suffix that begins a blocked phrase. For \"aba\" and \"bat\", \"aba\" falls back to \"ba\". Use the root if only the empty suffix works.",
+    "A phrase can also end at a fallback node. At the first matching position, which phrase length gives the earliest start?"
   ],
   "tags": [
     "tries",
@@ -147,7 +147,7 @@
     "How would you support adding blocked phrases between text batches?",
     "What memory tradeoffs arise when the alphabet is much larger than lowercase English letters?"
   ],
-  "title": "Find the Blocked Phrase That Ends First",
+  "title": "First Pattern to End in a String",
   "starter_code": {
     "python": "class MatchNode:\n    def __init__(self) -> None:\n        self.children: dict[str, int] = {}\n        self.fail: int = 0\n        self.max_output_length: int = 0\n\n\ndef earliest_blocked_phrase(text: str, blocked: list[str]) -> list[int]:\n    \"earliest_blocked_phrase('xrenewed', ['new', 'renew', 'wed']) returns [1, 6].\"\n    pass\n"
   },
@@ -160,7 +160,7 @@
     {
       "input": "text=\"zabcab\", blocked=[\"abc\", \"bc\", \"cab\"]",
       "output": "[1, 4]",
-      "explanation": "Both abc and bc end at position 4 when the end is excluded. The earlier start at index 1 wins the tie."
+      "explanation": "Both \"abc\" and \"bc\" end just before index 4. The match for \"abc\" starts earlier, at index 1."
     }
   ],
   "pattern_tags": [
@@ -170,11 +170,10 @@
   ],
   "difficulty": "hard",
   "constraints": [
-    "0 <= len(text) <= 200000",
-    "1 <= len(blocked) <= 50000",
+    "0 ≤ len(text) ≤ 200,000",
+    "1 ≤ len(blocked) ≤ 50,000",
     "Every string contains only lowercase English letters, and every blocked phrase is nonempty.",
-    "All blocked phrases are distinct and their total length is at most 200000.",
-    "The reported end index is exclusive."
+    "All blocked phrases are distinct and their total length is at most 200,000."
   ],
   "suboptimal_solutions": [
     {
@@ -183,5 +182,5 @@
       "description": "Repeats the same prefix comparisons and cannot handle the aggregate input limit."
     }
   ],
-  "description_md": "Find a phrase from `blocked` in the lowercase string `text`. A match must contain the entire nonempty phrase, with no gaps.\n\nChoose the match that ends first. If two matches end together, choose the one that starts earlier. Return `[start, end]` with zero-based indices. The start is included and the end is excluded. If no phrase matches, return `[-1, -1]`."
+  "description_md": "Find a substring of `text` that matches a string in `blocked` and ends as early as possible. If several matches end together, choose the one that starts earliest.\n\nReturn the zero-based indices `[start, end]`, where `end` is the first position after the match, or `[-1, -1]` if no string matches."
 }

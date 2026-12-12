@@ -230,9 +230,9 @@
   ],
   "id": "0309-exact-team-colorings",
   "fallback_hints": [
-    "Assign participants in a fixed search tree so each complete team assignment is counted once.",
-    "Track both neighbor-used team labels and the remaining capacity of each team.",
-    "Choosing a highly constrained unassigned participant tends to reveal impossible branches sooner."
+    "Try assigning one person at a time. Which teams can that person join?",
+    "Keep track of the teams that still have space and the teams that each person's neighbors have joined.",
+    "If you choose the person with the fewest options first, you can rule out impossible assignments earlier."
   ],
   "tags": [
     "backtracking",
@@ -267,9 +267,9 @@
   ],
   "difficulty": "hard",
   "constraints": [
-    "0 <= n <= 18",
+    "0 ≤ n ≤ 18",
     "quotas has length 3, each quota is nonnegative, and sum(quotas) = n",
-    "Every edge has 0 <= u < v < n, with no duplicate edges",
+    "Every edge has 0 ≤ u < v < n, with no duplicate edges",
     "The answer fits in a signed 64-bit integer"
   ],
   "suboptimal_solutions": [
@@ -279,5 +279,5 @@
       "description": "Ignores conflicts and quota exhaustion until a complete assignment has been formed."
     }
   ],
-  "description_md": "Number the `n` participants from 0 through `n - 1`. Put each participant on exactly one team: 0, 1, or 2. Each pair `[u, v]` in `edges` requires participants `u` and `v` to join different teams. Team `c` must contain exactly `quotas[c]` participants.\n\nReturn the number of distinct assignments that meet all rules. Different team labels distinguish assignments. With no participants and all quotas zero, count the empty assignment once."
+  "description_md": "Assign each of `n` people numbered from `0` to `n - 1` to one of three teams. Team `c` must have exactly `quotas[c]` people, and every pair `[u, v]` in `edges` must be on different teams.\n\nReturn the number of ways to fill teams `0`, `1`, and `2`, counting the empty assignment once when `n = 0`."
 }

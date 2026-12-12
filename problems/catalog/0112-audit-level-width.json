@@ -1,5 +1,5 @@
 {
-  "canonical_solution_md": "Traverse the tree level by level while carrying each real node's virtual complete-tree position. Within a level, normalize positions by subtracting the first position to keep numbers small. The level width is the final normalized position minus the first normalized position plus one. Only enqueue children of real nodes, so missing gaps influence positions without becoming queued nodes.",
+  "canonical_solution_md": "Visit the tree one level at a time. Keep the array index of each present node. On each level, subtract the first index from the last index and add one. This counts the gaps between the nodes. Keep the largest width you find. For the next level, add only the children that exist at the given child indices. If there is no root, return zero.",
   "test_cases": {
     "python": [
       {
@@ -87,6 +87,19 @@
           ]
         ],
         "expected": 1
+      },
+      {
+        "input": [
+          [
+            1,
+            null,
+            2,
+            null,
+            null,
+            3
+          ]
+        ],
+        "expected": 1
       }
     ]
   },
@@ -97,8 +110,8 @@
   ],
   "id": "0112-audit-level-width",
   "fallback_hints": [
-    "A level's visible node count is not enough because missing slots inside the span still matter.",
-    "Carry the position each node would have in a complete binary tree.",
+    "Which gaps count toward the width of a level?",
+    "The array indices already give the positions of the nodes, including the gaps between them.",
     "Subtract the first position on each level from all positions on that level. How does this affect the width?"
   ],
   "tags": [
@@ -111,9 +124,9 @@
     "Why does subtracting the first position preserve the distance between two slots on the same level?",
     "What edge cases distinguish width from simple level size?"
   ],
-  "title": "Maximum Width of a Binary Tree Level",
+  "title": "Maximum Width of a Binary Tree",
   "starter_code": {
-    "python": "class TreeNode:\n    def __init__(self, val: int = 0, left: \"TreeNode | None\" = None, right: \"TreeNode | None\" = None):\n        self.val = val\n        self.left = left\n        self.right = right\n\n\ndef max_audit_level_width(level_order: list[int | None]) -> int:\n    'max_audit_level_width([8, 4, 9, None, 6, None, 2]) returns 3.'\n    pass\n"
+    "python": "# Optional helper. The function receives the array of tree slots.\nclass TreeNode:\n    def __init__(self, val: int = 0, left: \"TreeNode | None\" = None, right: \"TreeNode | None\" = None):\n        self.val = val\n        self.left = left\n        self.right = right\n\n\ndef max_audit_level_width(level_order: list[int | None]) -> int:\n    'max_audit_level_width([8, 4, 9, None, 6, None, 2]) returns 3.'\n    pass\n"
   },
   "examples": [
     {
@@ -124,7 +137,12 @@
     {
       "input": "level_order=[1, 2, 3, 4, null, null, 7]",
       "output": "4",
-      "explanation": "The bottom level extends from 4 to 7. The two missing positions between them still count toward its width."
+      "explanation": "The nodes with values 4 and 7 occupy indices 3 and 6. Including the two missing positions between them gives a width of 4."
+    },
+    {
+      "input": "level_order=[1, null, 2, null, null, 3]",
+      "output": "1",
+      "explanation": "The missing node at index 1 leaves indices 3 and 4 empty. Node 2 has its left child at index 5. Each level has one node."
     }
   ],
   "pattern_tags": [
@@ -133,7 +151,7 @@
   ],
   "difficulty": "medium",
   "constraints": [
-    "0 <= len(level_order) <= 100000",
+    "0 ≤ len(level_order) ≤ 100,000",
     "Every nonempty slot holds an integer. Its value does not affect the width.",
     "Every nonempty slot except the root has a nonempty parent.",
     "Expected time complexity is O(n), where n is the number of list entries inspected."
@@ -150,5 +168,5 @@
       "description": "Fast but incorrect when a level has internal gaps."
     }
   ],
-  "description_md": "Read `level_order` as the positions of nodes in a binary tree. Some positions can be empty. Slot 0 holds the root.\n\nThe children of slot `i` occupy slots `2*i + 1` and `2*i + 2`. A slot is empty if it contains `None` or its index falls outside the list.\n\nThe width of a level counts all slots from its first node through its last node, including empty slots between them. Return the largest level width. An empty tree has width `0`."
+  "description_md": "Return the largest width of any level in the binary tree `level_order`. Count all positions from the first node to the last on that level, including gaps between them. An empty tree has width `0`.\n\nThe root occupies index `0`. The left and right children of node `i` occupy indices `2*i + 1` and `2*i + 2`. A value of `None` (`null` in JSON) or an index outside the array means that no node occupies that position. Missing nodes leave gaps in the numbering of later levels."
 }

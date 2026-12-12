@@ -20,3 +20,10 @@ export interface GuidedStage {
 }
 export function guidedStages(question: GuidedQuestion): GuidedStage[];
 export function designRequirementFeedback(question: GuidedQuestion, answer: string): {observation: string; question: string} | null;
+
+export function designStep(question: GuidedQuestion, stage: GuidedStage, answer: string): {
+  kind: 'design';
+  check: string;
+  reference: string;
+  feedback: ReturnType<typeof designRequirementFeedback>;
+};

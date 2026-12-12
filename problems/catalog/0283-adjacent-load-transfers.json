@@ -146,9 +146,9 @@
   ],
   "id": "0283-adjacent-load-transfers",
   "fallback_hints": [
-    "Adjacent transfers preserve the total amount of load.",
-    "Consider how much net load must cross the boundary after each prefix.",
-    "The absolute prefix imbalance is both unavoidable at that boundary and achievable by settling left to right."
+    "Can a transfer change the sum of the whole array?",
+    "Compare the sums of current and target up to each index. How many units must cross the next boundary?",
+    "Each move crosses one boundary. Add the absolute differences between corresponding prefix sums."
   ],
   "tags": [
     "greedy",
@@ -160,7 +160,7 @@
     "How would unequal costs on different boundaries change the total?",
     "What changes if positions form a cycle instead of a line?"
   ],
-  "title": "Fewest Transfers Between Neighbors to Match Target Loads",
+  "title": "Minimum Adjacent Transfers to Reach a Target Array",
   "starter_code": {
     "python": "def minimum_adjacent_load_transfers(current: list[int], target: list[int]) -> int:\n    'minimum_adjacent_load_transfers([1, 0, 3], [0, 2, 2]) returns 2.'\n    pass\n"
   },
@@ -183,11 +183,10 @@
   ],
   "difficulty": "medium",
   "constraints": [
-    "0 <= len(current) = len(target) <= 200000",
-    "0 <= current[i], target[i] <= 10^9",
-    "One operation moves exactly one unit across one boundary between adjacent positions.",
-    "If sum(current) differs from sum(target), the answer is -1.",
-    "The answer fits in a signed 64-bit integer."
+    "0 ≤ len(current) = len(target) ≤ 200,000",
+    "0 ≤ current[i], target[i] ≤ 10⁹",
+    "The number of moves can exceed the largest signed 64-bit integer.",
+    "In JavaScript and TypeScript, use BigInt for exact results above 9,007,199,254,740,991."
   ],
   "suboptimal_solutions": [
     {
@@ -201,5 +200,5 @@
       "description": "It searches pairings despite the fixed order of optimal transport on a line."
     }
   ],
-  "description_md": "`current` and `target` give the current and required loads at the same positions on a line. One operation moves one available unit between adjacent positions in either direction.\n\nReturn the fewest operations that make every current load equal its target. If the totals differ, return `-1`. Empty lists or equal initial and target loads require zero operations."
+  "description_md": "In one move, transfer one unit from a positive element of `current` to either adjacent element. Return the fewest moves needed to make `current` equal to `target`, or `-1` if their sums differ."
 }

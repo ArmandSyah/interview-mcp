@@ -1,6 +1,6 @@
 {
   "id": "0259-earliest-blocked-phrase",
-  "title": "Find the Blocked Phrase That Ends First",
+  "title": "First Pattern to End in a String",
   "difficulty": "Hard",
   "topics": [
     "tries",
@@ -10,13 +10,12 @@
     "failure-links",
     "multi-pattern-scan"
   ],
-  "description": "Find a phrase from `blocked` in the lowercase string `text`. A match must contain the entire nonempty phrase, with no gaps.\n\nChoose the match that ends first. If two matches end together, choose the one that starts earlier. Return `[start, end]` with zero-based indices. The start is included and the end is excluded. If no phrase matches, return `[-1, -1]`.",
+  "description": "Find a substring of `text` that matches a string in `blocked` and ends as early as possible. If several matches end together, choose the one that starts earliest.\n\nReturn the zero-based indices `[start, end]`, where `end` is the first position after the match, or `[-1, -1]` if no string matches.",
   "constraints": [
-    "0 <= len(text) <= 200000",
-    "1 <= len(blocked) <= 50000",
+    "0 ≤ len(text) ≤ 200,000",
+    "1 ≤ len(blocked) ≤ 50,000",
     "Every string contains only lowercase English letters, and every blocked phrase is nonempty.",
-    "All blocked phrases are distinct and their total length is at most 200000.",
-    "The reported end index is exclusive."
+    "All blocked phrases are distinct and their total length is at most 200,000."
   ],
   "examples": [
     {
@@ -27,7 +26,7 @@
     {
       "input": "text=\"zabcab\", blocked=[\"abc\", \"bc\", \"cab\"]",
       "output": "[1, 4]",
-      "explanation": "Both abc and bc end at position 4 when the end is excluded. The earlier start at index 1 wins the tie."
+      "explanation": "Both \"abc\" and \"bc\" end just before index 4. The match for \"abc\" starts earlier, at index 1."
     }
   ],
   "entrypoint": "earliest_blocked_phrase",
@@ -105,9 +104,9 @@
     ]
   },
   "hints": [
-    "A plain trie restarts too much when a partial match fails in the middle of the text.",
-    "Each trie state needs a fallback to the longest suffix that is also a trie prefix.",
-    "Propagate the longest completed phrase through fallback links so the first matching text position resolves the tie correctly."
+    "Store the blocked phrases in a prefix tree. If a letter fails to match, which part of the current prefix can you reuse?",
+    "For each node except the root, find the longest strictly shorter suffix that begins a blocked phrase. For \"aba\" and \"bat\", \"aba\" falls back to \"ba\". Use the root if only the empty suffix works.",
+    "A phrase can also end at a fallback node. At the first matching position, which phrase length gives the earliest start?"
   ],
   "followups": [
     "How would you report every matching phrase instead of only the first interval?",

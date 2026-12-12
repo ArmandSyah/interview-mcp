@@ -106,7 +106,7 @@ const descriptions: Record<keyof typeof practiceSchemas, string> = {
   save_design_checkpoint: 'Save immutable notes and diagram evidence for this session.',
   list_design_checkpoints: 'Return owned checkpoints, newest first.',
   get_design_snapshot: 'Return the saved evidence of an owned checkpoint.',
-  evaluate_design: 'Record a discussion coverage review, not a correctness grade.',
+  evaluate_design: 'Show which sections have notes and the questions for this checkpoint.',
   finish_design_session: 'Complete this session after a checkpoint review.',
 };
 const readOnly = new Set([

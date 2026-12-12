@@ -3,7 +3,7 @@ import { mkdtemp, readFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { accountServer, connectAccount } from './account-fixture';
-import { launch } from './desktop';
+import { launch, waitForExampleCatalog } from './desktop';
 import { openPracticeQueue } from './practice-queue-fixture';
 
 async function connect(page: Page, url: string, token: string) {
@@ -120,7 +120,7 @@ test('a queue-enabled remote account keeps its draft and history across token an
     const page = await app.firstWindow();
     const errors: string[] = [];
     page.on('pageerror', (error) => errors.push(error.message));
-    await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
+    await waitForExampleCatalog(page);
     await connect(page, server.url, 'fixture-alice-old');
     const alice = await createPractice(page, 'Alice');
     await connect(page, server.url, 'fixture-alice-new');

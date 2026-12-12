@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { mkdtemp, readFile, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { launch } from './desktop';
+import { launch, waitForExampleCatalog } from './desktop';
 import { pasteAccountDraft } from './account-fixture';
 
 type StartupHost = typeof globalThis & {
@@ -26,7 +26,7 @@ for (const stage of [
     const seed = await launch(data);
     try {
       const page = await seed.firstWindow();
-      await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
+      await waitForExampleCatalog(page);
       await page.getByRole('button', { name: /Merge Nearby Delivery Holds/ }).click();
       await pasteAccountDraft(page, '# Preserve practice through interrupted engine startup.\n');
     } finally {

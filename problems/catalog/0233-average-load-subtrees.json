@@ -1,5 +1,5 @@
 {
-  "canonical_solution_md": "Each subtree can be summarized by its total load and node count. A postorder traversal is natural because a node's summary depends on its children before the node itself can be evaluated. Compare the total load with the threshold multiplied by the subtree size, which avoids fractional precision issues. Missing and unreachable positions contribute no summary. The runtime is linear in the number of reachable nodes, with stack or recursion space proportional to tree height.",
+  "canonical_solution_md": "Each subtree can be summarized by its sum of values and node count. A postorder traversal is natural because a node's summary depends on its children before the node itself can be evaluated. Compare the sum of values with the threshold multiplied by the subtree size, which avoids fractional precision issues. Missing and unreachable positions contribute no summary. The runtime is linear in the number of reachable nodes, with stack or recursion space proportional to tree height.",
   "test_cases": {
     "python": [
       {
@@ -109,7 +109,7 @@
   "fallback_hints": [
     "A node needs information from both children before its own subtree can be judged.",
     "Store the two quantities that define an average without doing division.",
-    "Treat missing level-order positions as absent nodes, not zero-load nodes."
+    "How should a missing node affect the sum and the count?"
   ],
   "tags": [
     "tree",
@@ -129,7 +129,7 @@
     {
       "input": "level_order=[5, 3, 8, 2, 4, None, 10], minimum_average=5",
       "output": "3",
-      "explanation": "The nodes with loads 5, 8, and 10 meet the average threshold for their own subtrees."
+      "explanation": "The subtree at the root has an average of 32 / 6. The subtree at 8 averages 9, and the leaf at 10 averages 10. All three meet the threshold."
     },
     {
       "input": "level_order=[4, 4, 4], minimum_average=4",
@@ -144,10 +144,9 @@
   ],
   "difficulty": "medium",
   "constraints": [
-    "0 <= len(level_order) <= 100000",
-    "Each entry is None or an integer between -1000000 and 1000000.",
-    "minimum_average is an integer between -1000000 and 1000000.",
-    "Positions whose parent chain is missing are ignored because they are not reachable tree nodes."
+    "0 ≤ len(level_order) ≤ 100,000",
+    "Each entry is None or an integer between -10⁶ and 10⁶.",
+    "minimum_average is an integer between -10⁶ and 10⁶."
   ],
   "suboptimal_solutions": [
     {
@@ -156,5 +155,5 @@
       "description": "Repeats descendant work for many ancestors instead of reusing postorder summaries."
     }
   ],
-  "description_md": "Read the node loads from `level_order`, starting with the root at position `0`. Node `i` has child positions `2*i + 1` and `2*i + 2`.\n\nMissing positions and entries equal to `None` have no node. Ignore all entries below a missing parent.\n\nFor each reachable node, average the loads of that node and all its descendants. Compare the exact average with `minimum_average`.\n\nReturn the number of nodes whose average meets or exceeds the threshold. An empty tree gives `0`."
+  "description_md": "Given a binary tree, return the number of nodes whose subtree has an average value of at least `minimum_average`. Use the exact average of the node and all its descendants.\n\nIn `level_order`, the root is at index `0` and the children of node `i` are at `2*i + 1` and `2*i + 2`. A missing index or `None` represents an absent node. Ignore any entries below an absent node."
 }

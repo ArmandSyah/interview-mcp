@@ -1,6 +1,6 @@
 {
   "id": "0335-guaranteed-upgrade-gap",
-  "title": "Maximize the Smallest Gap Between Paired Levels",
+  "title": "Maximize the Minimum Difference Between Matched Values",
   "difficulty": "Medium",
   "topics": [
     "binary-search",
@@ -10,11 +10,11 @@
     "monotonic-feasibility",
     "sorted-greedy-matching"
   ],
-  "description": "Match requested levels from `requirements` with available levels from `capacities`. Each entry gives one level. Pair a request with a capacity at least as large as that request.\n\nEach entry can appear in at most one pair, including entries with equal values. A pair's gap equals its capacity minus its requirement.\n\nChoose exactly `pair_count` pairs and return the largest achievable minimum gap. If too few valid pairs exist, return `-1`.",
+  "description": "Choose exactly `pair_count` pairs, each with one element from `requirements` and one from `capacities`. You can use each array entry only once, and the capacity must be at least the requirement.\n\nThe gap in a pair is its capacity minus its requirement. Return the largest possible minimum gap, or `-1` if you cannot form enough pairs.",
   "constraints": [
-    "1 <= len(requirements), len(capacities) <= 200000",
-    "1 <= pair_count <= min(len(requirements), len(capacities))",
-    "0 <= requirements[i], capacities[i] <= 1000000000",
+    "1 ≤ len(requirements), len(capacities) ≤ 200,000",
+    "1 ≤ pair_count ≤ min(len(requirements), len(capacities))",
+    "0 ≤ requirements[i], capacities[i] ≤ 10⁹",
     "The input lists need not be sorted and may contain duplicates."
   ],
   "examples": [
@@ -26,7 +26,7 @@
     {
       "input": "requirements=[5], capacities=[4], pair_count=1",
       "output": "-1",
-      "explanation": "The available upper level is 4, below the lower level of 5. No valid pair is possible."
+      "explanation": "The only capacity is 4, which falls short of the requirement of 5."
     }
   ],
   "entrypoint": "maximum_guaranteed_upgrade_gap",
@@ -108,9 +108,9 @@
     ]
   },
   "hints": [
-    "Ask whether a chosen guaranteed gap can support at least the requested number of pairs.",
-    "After sorting, match a request with the earliest capacity that meets the proposed gap.",
-    "The feasibility result changes monotonically as the proposed gap increases."
+    "For a fixed minimum gap, how many pairs can you form?",
+    "Sort both arrays and match each requirement with the smallest remaining capacity that gives you at least that gap.",
+    "If a gap is possible, so is every smaller nonnegative gap. How can you use this to narrow the search?"
   ],
   "followups": [
     "How could the method also return one optimal set of index pairs?",

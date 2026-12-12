@@ -10,13 +10,14 @@
     "prefix-sums",
     "monotonic-search"
   ],
-  "description": "Count days from 0, so the first entry belongs to day 0. The value `daily_gains[i]` gives the gain on day `i`. The total on day `i` includes all gains from day 0 through that day.\n\nFor each value in `targets`, find the first day when the total is at least that value.\n\nReturn the day numbers in target order. Use `-1` for each target you never reach. An empty target list gives `[]`.",
+  "description": "Each entry `daily_gains[i]` adds to the total on day `i`, starting on day 0.\n\nFor each value in `targets`, return the first day the total reaches or exceeds that value. Return the answers in the order of `targets`, using -1 for each target you never reach.",
   "constraints": [
-    "0 <= len(daily_gains) <= 100000",
-    "0 <= daily_gains[i] <= 1000000000",
-    "0 <= len(targets) <= 100000",
-    "1 <= targets[i] <= 10^18",
-    "Day indexes are zero-based, and unreachable targets must map to -1."
+    "0 ≤ len(daily_gains) ≤ 100,000",
+    "0 ≤ daily_gains[i] ≤ 10⁹",
+    "0 ≤ len(targets) ≤ 100,000",
+    "1 ≤ targets[i] ≤ 10¹⁸",
+    "Day indexes are zero-based, and unreachable targets must map to -1.",
+    "In JavaScript and TypeScript, each element of targets is a BigInt."
   ],
   "examples": [
     {
@@ -52,8 +53,8 @@
     "java": "class Solution {\n    // first_retention_days(new long[]{2L, 0L, 3L, 5L}, new long[]{1L, 2L, 3L, 5L, 6L, 10L, 11L}) returns [0, 0, 2, 2, 3, 3, -1].\n    public static long[] first_retention_days(long[] daily_gains, long[] targets) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
     "csharp": "class Solution {\n    // first_retention_days(new long[]{2L, 0L, 3L, 5L}, new long[]{1L, 2L, 3L, 5L, 6L, 10L, 11L}) returns [0, 0, 2, 2, 3, 3, -1].\n    public static long[] first_retention_days(long[] daily_gains, long[] targets) {\n        throw new System.NotImplementedException();\n    }\n}\n",
     "rust": "// first_retention_days(vec![2, 0, 3, 5], vec![1, 2, 3, 5, 6, 10, 11]) returns [0, 0, 2, 2, 3, 3, -1].\nfn first_retention_days(daily_gains: Vec<i64>, targets: Vec<i64>) -> Vec<i64> {\n    todo!()\n}\n",
-    "javascript": "// first_retention_days([2, 0, 3, 5], [1n, 2n, 3n, 5n, 6n, 10n, 11n]) returns [0, 0, 2, 2, 3, 3, -1].\nfunction first_retention_days(daily_gains, targets) {\n    throw new Error(\"Implement this function\");\n}\n",
-    "typescript": "// first_retention_days([2, 0, 3, 5], [1n, 2n, 3n, 5n, 6n, 10n, 11n]) returns [0, 0, 2, 2, 3, 3, -1].\nfunction first_retention_days(daily_gains: number[], targets: bigint[]): number[] {\n    throw new Error(\"Implement this function\");\n}\n"
+    "javascript": "// first_retention_days([2, 0, 3, 5], [BigInt(\"1\"), BigInt(\"2\"), BigInt(\"3\"), BigInt(\"5\"), BigInt(\"6\"), BigInt(\"10\"), BigInt(\"11\")]) returns [0, 0, 2, 2, 3, 3, -1].\nfunction first_retention_days(daily_gains, targets) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// first_retention_days([2, 0, 3, 5], [BigInt(\"1\"), BigInt(\"2\"), BigInt(\"3\"), BigInt(\"5\"), BigInt(\"6\"), BigInt(\"10\"), BigInt(\"11\")]) returns [0, 0, 2, 2, 3, 3, -1].\nfunction first_retention_days(daily_gains: number[], targets: bigint[]): number[] {\n    throw new Error(\"Implement this function\");\n}\n"
   },
   "cases": [
     {

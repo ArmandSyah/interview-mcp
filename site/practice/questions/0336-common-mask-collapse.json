@@ -1,6 +1,6 @@
 {
   "id": "0336-common-mask-collapse",
-  "title": "Shortest Segment with Bitwise AND Equal to Zero",
+  "title": "Shortest Subarray with Bitwise AND Zero",
   "difficulty": "Medium",
   "topics": [
     "sliding-window",
@@ -9,23 +9,21 @@
     "monotonic-predicate",
     "per-bit-counts"
   ],
-  "description": "Each value in `feature_masks` represents a set of features using 30 bits. Find a nonempty consecutive segment whose bitwise AND equals zero. This means no bit is set in every entry of the segment.\n\nReturn `[length, start_index]` for the shortest such segment, choosing the smallest zero-based start index for ties. Return `[-1, -1]` if none qualifies. A single zero mask qualifies by itself.",
+  "description": "Find the shortest nonempty subarray of `feature_masks` whose bitwise AND is `0`. If several subarrays tie, choose the one that starts first.\n\nReturn `[length, start_index]` using a zero-based index, or `[-1, -1]` if no such subarray exists. Leave the input unchanged.",
   "constraints": [
-    "1 <= len(feature_masks) <= 200000",
-    "0 <= feature_masks[i] < 2^30",
-    "The result uses zero-based indexing.",
-    "The input list is not modified."
+    "1 ≤ len(feature_masks) ≤ 200,000",
+    "0 ≤ feature_masks[i] < 2³⁰"
   ],
   "examples": [
     {
       "input": "feature_masks=[7,3,4]",
       "output": "[2,1]",
-      "explanation": "The segment [3, 4] has bitwise AND zero. No single mask is zero."
+      "explanation": "The two elements in [3, 4] have no set bit in common. No element is zero, so a shorter subarray cannot work."
     },
     {
       "input": "feature_masks=[0, 7]",
       "output": "[1, 0]",
-      "explanation": "The first entry already equals zero. A one-entry segment at index 0 is the shortest possible answer."
+      "explanation": "The first element is zero, so the subarray [0] already works."
     }
   ],
   "entrypoint": "shortest_common_mask_collapse",

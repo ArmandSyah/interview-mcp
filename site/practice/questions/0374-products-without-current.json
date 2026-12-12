@@ -1,0 +1,128 @@
+{
+  "id": "0374-products-without-current",
+  "title": "Product of All Other Elements",
+  "difficulty": "Medium",
+  "topics": [
+    "array",
+    "prefix-product",
+    "prefix-suffix-products"
+  ],
+  "description": "Given an integer array `nums`, return an array whose value at index `i` is the product of every element except `nums[i]`. Compute all products in linear time without division.",
+  "constraints": [
+    "2 ≤ len(nums) ≤ 100,000",
+    "−10 ≤ nums[i] ≤ 10",
+    "Each output fits in a signed 32-bit integer. The same holds for every prefix or suffix shorter than the full array."
+  ],
+  "examples": [
+    {
+      "input": "nums=[3, -2, 4]",
+      "output": "[-8, 12, -6]",
+      "explanation": "At index 0, the other two numbers multiply to −8. Excluding −2 gives 12, and excluding 4 gives −6."
+    },
+    {
+      "input": "nums=[5, 0, -3, 2]",
+      "output": "[0, -30, 0, 0]",
+      "explanation": "Only the product at index 1 excludes the zero. Its value is 5 × (−3) × 2 = −30."
+    },
+    {
+      "input": "nums=[0, 7, 0]",
+      "output": "[0, 0, 0]",
+      "explanation": "Every product still includes at least one zero."
+    }
+  ],
+  "entrypoint": "other_products",
+  "params": [
+    {
+      "name": "nums",
+      "type": "list[int]"
+    }
+  ],
+  "returns": "list[int]",
+  "starters": {
+    "python": "def other_products(nums: list[int]) -> list[int]:\n    \"other_products([3, -2, 4]) returns [-8, 12, -6].\"\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// other_products(std::vector<long long>{3, -2, 4}) returns [-8, 12, -6].\nstd::vector<long long> other_products(std::vector<long long> nums) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// other_products([]int{3, -2, 4}) returns [-8, 12, -6].\nfunc other_products(nums []int) []int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // other_products(new long[]{3L, -2L, 4L}) returns [-8, 12, -6].\n    public static long[] other_products(long[] nums) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // other_products(new long[]{3L, -2L, 4L}) returns [-8, 12, -6].\n    public static long[] other_products(long[] nums) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// other_products(vec![3, -2, 4]) returns [-8, 12, -6].\nfn other_products(nums: Vec<i64>) -> Vec<i64> {\n    todo!()\n}\n",
+    "javascript": "// other_products([3, -2, 4]) returns [-8, 12, -6].\nfunction other_products(nums) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// other_products([3, -2, 4]) returns [-8, 12, -6].\nfunction other_products(nums: number[]): number[] {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          3,
+          -2,
+          4
+        ]
+      ],
+      "expected": [
+        -8,
+        12,
+        -6
+      ]
+    },
+    {
+      "input": [
+        [
+          5,
+          0,
+          -3,
+          2
+        ]
+      ],
+      "expected": [
+        0,
+        -30,
+        0,
+        0
+      ]
+    },
+    {
+      "input": [
+        [
+          0,
+          7,
+          0
+        ]
+      ],
+      "expected": [
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = other_products(std::vector<long long>{3, -2, 4});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = other_products(std::vector<long long>{5, 0, -3, 2});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = other_products(std::vector<long long>{0, 7, 0});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := other_products([]int{3, -2, 4})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := other_products([]int{5, 0, -3, 2})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := other_products([]int{0, 7, 0})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.other_products(new long[]{3L, -2L, 4L})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.other_products(new long[]{5L, 0L, -3L, 2L})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.other_products(new long[]{0L, 7L, 0L})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.other_products(new long[]{3L, -2L, 4L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.other_products(new long[]{5L, 0L, -3L, 2L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.other_products(new long[]{0L, 7L, 0L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = other_products(vec![3, -2, 4]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = other_products(vec![5, 0, -3, 2]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = other_products(vec![0, 7, 0]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "Split each product into the factors to the left of the index and those to the right.",
+    "What can you store in the output array during a left-to-right pass?",
+    "Walk back from the right with a running product. Once you calculate the result at index 0, do you need to update that product again?"
+  ],
+  "followups": [
+    "Can you use constant extra space apart from the output array?",
+    "Why does your method still work with several zeros?"
+  ]
+}

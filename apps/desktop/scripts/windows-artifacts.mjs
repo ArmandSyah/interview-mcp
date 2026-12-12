@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { readFile, readdir, stat, writeFile } from 'node:fs/promises';
+import { appendFile, readFile, readdir, stat, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 
 const directory = resolve(process.argv[2] || 'release');
@@ -13,6 +13,10 @@ const installer = join(directory, name);
 const sha256 = createHash('sha256')
   .update(await readFile(installer))
   .digest('hex');
+const expected = process.env.EXPECTED_INSTALLER_SHA256;
+if (expected !== undefined && expected !== sha256)
+  throw new Error('Installer checksum does not match the Windows build.');
+if (process.env.GITHUB_OUTPUT) await appendFile(process.env.GITHUB_OUTPUT, `sha256=${sha256}\n`);
 const { version } = JSON.parse(await readFile('package.json', 'utf8'));
 const sourceCommit = process.env.GITHUB_SHA || null;
 if (sourceCommit !== null && !/^[0-9a-f]{40}$/i.test(sourceCommit))

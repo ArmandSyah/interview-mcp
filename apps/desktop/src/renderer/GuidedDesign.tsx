@@ -1,4 +1,5 @@
-import { designRequirementFeedback, guidedStages } from '../../../../shared/design/guided.mjs';
+import { useEffect, useState } from 'react';
+import { designStep, guidedStages } from '../../../../shared/design/guided.mjs';
 import {
   guidedNoteKeys,
   type DesignBrief,
@@ -38,7 +39,32 @@ export function GuidedDesign({
   const separate = key === 'path' || key === 'review';
   const answer = separate ? progress[key] : draft.notes[guidedNoteKeys[key]];
   const compared = progress.compared.includes(key);
-  const feedback = compared ? designRequirementFeedback(brief, answer) : null;
+  const [review, setReview] = useState<{
+    key: GuidedKey;
+    answer: string;
+    brief: DesignBrief;
+    feedback: ReturnType<typeof designStep>['feedback'];
+  }>();
+  // A saved comparison may predate the graph. Reopen it against its own question revision.
+  useEffect(() => {
+    if (!compared) return;
+    const controller = new AbortController();
+    const step = designStep(brief, stage, answer);
+    const publish = (feedback: typeof step.feedback) => {
+      if (!controller.signal.aborted) setReview({ key, brief, answer, feedback });
+    };
+    void import('@interview-workbench/coach')
+      .then(({ runCoachTurn }) => runCoachTurn({ step, signal: controller.signal }))
+      .then((receipt) => publish(receipt.feedback ?? null))
+      .catch(() => publish(step.feedback));
+    return () => controller.abort();
+  }, [brief, key, compared, answer]);
+  const feedback =
+    review?.brief === brief && review.key === key && review.answer === answer
+      ? review.feedback
+      : compared
+        ? designStep(brief, stage, answer).feedback
+        : undefined;
   const move = (key: GuidedKey) => {
     if (locked) onReadOnlyStage?.(key);
     else onChange({ ...draft, guided: { ...progress, stage: key } });
@@ -66,7 +92,11 @@ export function GuidedDesign({
         Step {index + 1} of {stages.length}
       </p>
       <h1>{stage.title}</h1>
-      <p>{stage.context}</p>
+      {key === 'scope' ? (
+        brief.brief_md.split(/\n\s*\n/).map((paragraph, i) => <p key={i}>{paragraph}</p>)
+      ) : (
+        <p>{stage.context}</p>
+      )}
       <label>
         <strong>{stage.prompt}</strong>
         <textarea
@@ -134,7 +164,7 @@ export function GuidedDesign({
         </fieldset>
       )}
       <div aria-live="polite">
-        {compared && (
+        {compared && feedback !== undefined && (
           <section className="guided-feedback">
             <h2>Compare your reasoning</h2>
             <p>{feedback?.observation ?? stage.check}</p>

@@ -1,6 +1,6 @@
 {
   "id": "0020-unpaired-device-codes",
-  "title": "Unpaired Device Codes",
+  "title": "Find the Two Values That Appear Once",
   "difficulty": "Medium",
   "topics": [
     "bit-manipulation",
@@ -8,12 +8,12 @@
     "xor-partition",
     "constant-extra-space"
   ],
-  "description": "`codes` contains exactly two device codes that each occur once. Every other code occurs twice.\n\nReturn the two codes that occur once, in increasing order. Use constant extra space beyond the result.",
+  "description": "Return the two values that appear once in `codes`, in increasing order. Every other value appears exactly twice.\n\nUse constant extra space.",
   "constraints": [
-    "2 <= len(codes) <= 200000",
+    "2 ≤ len(codes) ≤ 200,000",
     "Exactly two distinct values appear once.",
     "Every other value appears exactly twice.",
-    "Codes are integers between -1000000000 and 1000000000."
+    "Codes are integers between -10⁹ and 10⁹."
   ],
   "examples": [
     {
@@ -100,9 +100,9 @@
     ]
   },
   "hints": [
-    "Pairs can cancel each other under a bitwise operation that is its own inverse.",
-    "After all pairs cancel, the remaining combined value tells you where the two answers differ.",
-    "Use one differing bit to separate the input into two groups that each contain one unpaired code."
+    "Which bitwise operation cancels two equal values?",
+    "After all pairs cancel, which bits distinguish the two remaining values?",
+    "Use a bit where the two values differ to split the list into two groups."
   ],
   "followups": [
     "How would the approach change if every paired value appeared three times instead?",

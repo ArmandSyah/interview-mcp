@@ -1,6 +1,6 @@
 {
   "id": "0077-masked-command-catalog",
-  "title": "Count Command Names That Match Each Pattern",
+  "title": "Count Matches for Each Wildcard Pattern",
   "difficulty": "Medium",
   "topics": [
     "trie",
@@ -8,10 +8,10 @@
     "wildcard-trie-dfs",
     "prefix-tree-counting"
   ],
-  "description": "`commands` contains unique lowercase command names. Each string in `patterns` contains lowercase letters and may contain `?`.\n\nA letter matches itself, and `?` matches exactly one letter. A pattern must match the entire command.\n\nReturn one count per pattern, in input order. Each count gives the number of matching commands.\n\nA pattern with no matches has count `0`. An empty pattern list gives `[]`.",
+  "description": "For each string in `patterns`, count the names in `commands` that match the entire pattern. The name and pattern must have the same length. A letter matches itself and `?` matches exactly one letter. Return the counts in pattern order.",
   "constraints": [
-    "0 <= len(commands), len(patterns) <= 50000",
-    "1 <= len(command), len(pattern) <= 30",
+    "0 ≤ len(commands), len(patterns) ≤ 50,000",
+    "1 ≤ len(command), len(pattern) ≤ 30",
     "Commands contain lowercase English letters only and are unique",
     "Patterns contain lowercase English letters and ? only"
   ],
@@ -19,7 +19,7 @@
     {
       "input": "commands=[\"deploy\",\"debug\",\"delete\",\"status\"], patterns=[\"de????\",\"?????\",\"status\"]",
       "output": "[2, 1, 1]",
-      "explanation": "The first mask matches deploy and delete. The second matches only debug because it has length five. The exact status mask matches status."
+      "explanation": "The first pattern matches deploy and delete. Only debug has five letters. The last pattern matches status exactly."
     },
     {
       "input": "commands=[\"a\", \"b\", \"ab\"], patterns=[\"?\", \"a\", \"??\", \"b?\"]",
@@ -115,9 +115,9 @@
     ]
   },
   "hints": [
-    "A wildcard should branch among existing next letters, not among every possible command string.",
-    "The answer for a completed pattern depends on commands ending at that exact depth.",
-    "Shared prefixes let many commands reuse the same search state until a wildcard forces branching."
+    "Which commands can you rule out just by checking their length?",
+    "In a tree of command prefixes, a letter follows one branch. A question mark can follow every branch. How much work can that cause?",
+    "For each length, record which commands have each letter at each position. Use one bit per command. Combine the sets for the required letters with bitwise AND."
   ],
   "followups": [
     "How would you support adding and removing commands between pattern queries?",

@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { mkdtemp } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { launch } from './desktop';
+import { launch, waitForExampleCatalog } from './desktop';
 import { gateIpc } from './ipc-gate';
 
 for (const mode of ['coding', 'design'] as const) {
@@ -11,7 +11,7 @@ for (const mode of ['coding', 'design'] as const) {
     let save: Awaited<ReturnType<typeof gateIpc>> | undefined;
     try {
       const page = await app.firstWindow();
-      await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
+      await waitForExampleCatalog(page);
       if (mode === 'design')
         await page.getByRole('button', { name: 'System design', exact: true }).click();
       await page.setViewportSize({ width: 1040, height: 633 });

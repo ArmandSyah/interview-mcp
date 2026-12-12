@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import subprocess
+import sys
 from collections.abc import Callable
 from unittest.mock import Mock
 
@@ -17,7 +18,10 @@ from server.db import base, repo
 from server.db.base import Base
 from server.db.models import Event
 from server.db.write_types import ProblemWrite
+from server.db.write_types import TestCaseWrite as CaseWrite
+from server.sandbox import bundled_python
 from server.sandbox.client import ExecutionResult
+from server.sandbox.result_models import PublicExampleResult
 
 SAMPLE_PROBLEM: ProblemWrite = {
     "id": "0001-pair",
@@ -104,7 +108,7 @@ def test_mixed_pass_and_fail(attempt_id: str, monkeypatch: pytest.MonkeyPatch) -
 def test_numeric_returns_do_not_substitute_for_boolean_results(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    cases = [
+    cases: list[CaseWrite] = [
         {"input": [0], "expected": False},
         {"input": [1], "expected": [True, False]},
         {"input": [2], "expected": {"enabled": True}},
@@ -207,8 +211,8 @@ def test_offline_worker_exit_preserves_previous_grade(
     ok = subprocess.CompletedProcess(["worker"], 0, stdout=response)
     interrupted = subprocess.CompletedProcess(["worker"], worker_code, stdout=response)
     run = Mock(side_effect=[ok, ok, ok, interrupted])
-    monkeypatch.setattr(main.sys, "frozen", True, raising=False)
-    monkeypatch.setattr(main.bundled_python.subprocess, "run", run)
+    monkeypatch.setattr(sys, "frozen", True, raising=False)
+    monkeypatch.setattr(subprocess, "run", run)
     code = "def pair_budget_match(p, b): return [1, 2]"
 
     previous = main.run_tests(attempt_id, code)
@@ -229,9 +233,9 @@ def test_offline_worker_exit_preserves_previous_grade(
 
 
 def test_offline_runner_cannot_launch(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(main.bundled_python.subprocess, "run", Mock(side_effect=PermissionError()))
+    monkeypatch.setattr(subprocess, "run", Mock(side_effect=PermissionError()))
     with pytest.raises(RuntimeError, match="could not start the Python runner"):
-        main.bundled_python.execute("print(1)")
+        bundled_python.execute("print(1)")
 
 
 def test_timeout_surfaces_per_test(attempt_id: str, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -293,4 +297,312 @@ def test_event_recorded(attempt_id: str, monkeypatch: pytest.MonkeyPatch) -> Non
         "tests_total": 2,
         "tests_passed": 1,
         "all_passed": False,
+    }
+
+
+def test_custom_case_preserves_grades_and_wide_values(
+    attempt_id: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from server.desktop import run_custom_case
+
+    def handler(program: str) -> ExecutionResult:
+        assert "[[8, 9], 17]" in program
+        return ExecutionResult(
+            stdout="trace\n__INTERVIEW_MCP_RESULT__\n9007199254740993\n",
+            stderr="",
+            exit_code=0,
+            timed_out=False,
+            wall_time_ms=1,
+        )
+
+    _install_fake_client(monkeypatch, handler)
+    result = run_custom_case(attempt_id, "def pair_budget_match(p,b): pass", "[[8,9],17]")
+    assert result == {
+        "output": "9007199254740993",
+        "stdout": "trace\n",
+        "line": None,
+        "stderr": "",
+        "error": None,
+    }
+    with base.SessionLocal() as session:
+        assert not session.scalars(
+            select(Event).where(Event.kind.in_(["test_run", "submission"]))
+        ).all()
+
+
+@pytest.mark.parametrize(
+    "text",
+    ["not json", "{}", "[1]", "[null,NaN]", " " * 100_001],
+    ids=["invalid-json", "object", "missing-argument", "nonfinite-number", "over-100000-bytes"],
+)
+def test_custom_case_rejects_invalid_arguments(
+    attempt_id: str, text: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from server.desktop import run_custom_case
+
+    client = Mock()
+    monkeypatch.setattr(main, "_piston_client", client)
+    with pytest.raises(ValueError):
+        run_custom_case(attempt_id, "def pair_budget_match(p,b): pass", text)
+    client.execute.assert_not_called()
+
+
+def test_share_only_current_public_examples(monkeypatch: pytest.MonkeyPatch) -> None:
+    question: ProblemWrite = {
+        **SAMPLE_PROBLEM,
+        "starter_code": {"python": "def value(x: int) -> int:\n    pass"},
+        "examples": [
+            {"input": "x=2", "output": "4", "explanation": ""},
+            {"input": "x=1", "output": "2", "explanation": ""},
+        ],
+        "test_cases": {
+            "python": [
+                {"input": [0], "expected": 0},
+                {"input": [1], "expected": 2},
+                {"input": [2], "expected": 4},
+            ]
+        },
+    }
+    monkeypatch.setattr(main, "PUBLIC_PROBLEMS", {question["id"]})
+    repo.upsert_problem(question)
+    attempt = repo.create_attempt(question["id"], "python")
+
+    def run(second: str, first: str) -> PublicExampleResult | None:
+        outputs = iter(['"private output"', second, first])
+        _install_fake_client(
+            monkeypatch,
+            lambda _: ExecutionResult(
+                stdout="__INTERVIEW_MCP_RESULT__\n" + next(outputs),
+                stderr="",
+                exit_code=0,
+                timed_out=False,
+                wall_time_ms=1,
+            ),
+        )
+        return main.run_tests(attempt.id, "def value(x): pass").public_example
+
+    failed = run("9007199254740993", "4")
+    assert failed and failed.model_dump() == {
+        "case_index": 1,
+        "input": "x=1",
+        "expected": "2",
+        "actual": "9007199254740993",
+        "outcome": "wrong_answer",
+    }
+    passed = run("2", "4")
+    assert passed and passed.case_index == 0 and passed.actual == "4" and passed.outcome == "passed"
+    both = run("3", "0")
+    assert both and both.case_index == 0 and both.actual == "0"
+    error = run("", "4")
+    assert error and error.case_index == 1 and error.outcome == "execution_error"
+    assert run(json.dumps("x" * 2048), "4") is None
+    question["examples"].reverse()
+    repo.upsert_problem(question)
+    reordered = run("3", "4")
+    assert reordered and reordered.case_index == 0 and reordered.input == "x=1"
+    question["examples"][0]["output"] = "3"
+    repo.upsert_problem(question)
+    assert run("3", "4") is None
+    question["examples"][0]["output"] = "2"
+    repo.upsert_problem(question)
+    monkeypatch.setattr(main, "PUBLIC_PROBLEMS", set())
+    assert run("3", "4") is None
+
+
+def test_trace_requires_a_custom_run_on_a_local_runner(
+    attempt_id: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from server.desktop import run_custom_case
+
+    code = "def pair_budget_match(p, b): return b"
+    other = repo.create_attempt(SAMPLE_PROBLEM["id"], "javascript")
+    client = Mock(is_local=False)
+    monkeypatch.setattr(main, "_piston_client", client)
+    with pytest.raises(ValueError, match="requires a custom run"):
+        main._execute_cases(attempt_id, code, trace={})
+    with pytest.raises(ValueError, match="local Piston"):
+        run_custom_case(other.id, code, "[[],1]", trace=True)
+    with pytest.raises(ValueError, match="local Piston"):
+        run_custom_case(attempt_id, code, "[[],1]", trace=True)
+    client.execute.assert_not_called()
+
+
+def test_trace_uses_the_local_piston_wrapper_and_keeps_the_custom_result(
+    attempt_id: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import httpx
+
+    from server.desktop import run_custom_case
+    from server.sandbox.client import PistonClient
+
+    code = "\r\n\r\ndef pair_budget_match(p, b):\r\n    return b\r\n"
+    trace = {"steps": [{"line": 4, "locals": [{"name": "b", "value": "1"}]}], "truncated": False}
+
+    def reply(request: httpx.Request) -> httpx.Response:
+        body = json.loads(request.content)
+        assert body["language"] == "python"
+        program = body["files"][0]["content"]
+        assert program.startswith(code) and "sys.settrace(record)" in program
+        stdout = "printed\n__INTERVIEW_MCP_RESULT__\n1\n\n__INTERVIEW_MCP_TRACE__" + json.dumps(
+            trace
+        )
+        return httpx.Response(200, json={"run": {"code": 0, "stdout": stdout}})
+
+    client = PistonClient("http://127.0.0.1:2000", transport=httpx.MockTransport(reply))
+    monkeypatch.setattr(main, "_piston_client", client)
+    try:
+        result = run_custom_case(attempt_id, code, "[[],1]", trace=True)
+    finally:
+        client.close()
+    assert result == {
+        "output": "1",
+        "stdout": "printed\n",
+        "stderr": "",
+        "error": None,
+        "line": None,
+        "trace": trace,
+    }
+    with base.SessionLocal() as session:
+        assert not session.scalars(select(Event).where(Event.attempt_id == attempt_id)).all()
+
+
+@pytest.fixture
+def bundled_trace(attempt_id: str, monkeypatch: pytest.MonkeyPatch):
+    from pathlib import Path
+
+    from server.desktop import run_custom_case
+
+    backend = Path(__file__).resolve().parents[1] / "apps/desktop/backend"
+    binary = backend / ("interview-mcp.exe" if sys.platform == "win32" else "interview-mcp")
+    if not binary.is_file() or not (backend / "python-runner/python.cwasm").is_file():
+        pytest.skip("Requires the desktop backend and its isolated WebAssembly runner.")
+    monkeypatch.setattr(sys, "frozen", True, raising=False)
+    monkeypatch.setattr(sys, "executable", str(binary))
+
+    def run(draft: str) -> dict[str, object]:
+        return run_custom_case(attempt_id, draft, "[[1,2],3]", trace=True)
+
+    return run
+
+
+def test_bundled_trace_records_draft_lines_before_each_iteration_and_return(bundled_trace):
+    code = """
+
+def twice(x):
+    return 2 * x
+
+def pair_budget_match(prices, budget):
+    total = 0
+    for price in prices:
+        total += twice(price)
+    print("done")
+    return total
+"""
+    result = bundled_trace(code)
+    assert result["output"] == "6" and result["stdout"] == "done\n", result
+    assert result["error"] is None and result["line"] is None
+    trace = result["trace"]
+    assert not trace["truncated"]
+    steps = trace["steps"]
+    assert [step["line"] for step in steps] == [7, 8, 9, 4, 8, 9, 4, 8, 10, 11], steps
+    assert steps[3]["locals"] == [{"name": "x", "value": "1"}]
+    assert steps[0]["locals"] == [
+        {"name": "prices", "value": "[1, 2]"},
+        {"name": "budget", "value": "3"},
+    ]
+    assert [
+        local["value"]
+        for step in steps
+        if step["line"] in (9, 11)
+        for local in step["locals"]
+        if local["name"] == "total"
+    ] == ["0", "2", "6"]
+
+
+def test_bundled_trace_survives_an_exception_and_skips_custom_repr(bundled_trace):
+    result = bundled_trace("""
+class Item:
+    def __repr__(self):
+        raise AssertionError("unsafe preview")
+
+def pair_budget_match(prices, budget):
+    items = [Item()]
+    return budget / 0
+""")
+    assert result["error"] and result["line"] == 8, result
+    assert "ZeroDivisionError" in result["stderr"]
+    assert result["stdout"] == ""
+    steps = result["trace"]["steps"]
+    assert [step["line"] for step in steps] == [7, 8]
+    assert steps[-1]["locals"][-1] == {"name": "items", "value": "[<object>]"}
+
+
+def test_bundled_trace_stops_recording_but_finishes_the_run(bundled_trace):
+    result = bundled_trace("""
+def pair_budget_match(p, b):
+    for i in range(1000):
+        pass
+    return i
+""")
+    assert result["output"] == "999", result
+    trace = result["trace"]
+    assert trace["truncated"] and len(trace["steps"]) == 200, trace
+
+
+def test_bundled_trace_bounds_locals_previews_and_encoded_size(bundled_trace):
+    result = bundled_trace(f"""
+def pair_budget_match(p, b):
+    {"x" * 100} = "😀" * 500
+    a1 = a2 = a3 = a4 = a5 = a6 = a7 = a8 = a9 = a10 = 1
+    for i in range(1000):
+        pass
+    return b
+""")
+    assert result["output"] == "3", result
+    trace = result["trace"]
+    assert trace["truncated"] and 0 < len(trace["steps"]) < 200
+    assert len(json.dumps(trace)) <= 24 * 1024
+    entries = trace["steps"][-1]["locals"]
+    assert len(entries) == 12
+    assert entries[2]["name"] == "x" * 79 + "…"
+    assert len(entries[2]["value"]) == 160 and entries[2]["value"].endswith("…")
+
+
+def test_bundled_trace_syntax_error_has_no_steps(bundled_trace):
+    result = bundled_trace("\n\ndef pair_budget_match(p, b):\n    return )")
+    assert result["error"] and result["line"] == 4, result
+    assert "SyntaxError" in result["stderr"]
+    assert result["trace"] == {"steps": [], "truncated": True}
+
+
+def test_recording_timeout_returns_partial_steps_and_clean_diagnostics(monkeypatch):
+    from server.desktop import run_custom_case
+
+    repo.upsert_problem(
+        {
+            **SAMPLE_PROBLEM,
+            "starter_code": {
+                "python": "def pair_budget_match(p: list[int], b: int) -> int:\n    pass"
+            },
+        }
+    )
+    attempt = repo.create_attempt(SAMPLE_PROBLEM["id"], "javascript")
+    client = Mock(is_local=True)
+    client.execute.return_value = ExecutionResult(
+        stdout="",
+        stderr="warning\n__IW_STEP__2\tp=[]\tb=1\n",
+        exit_code=-1,
+        timed_out=True,
+        wall_time_ms=5000,
+    )
+    monkeypatch.setattr(main, "_piston_client", client)
+    code = "function pair_budget_match(p, b) {\n    return b;\n}"
+    result = run_custom_case(attempt.id, code, "[[],1]", trace=True)
+    assert result["error"] == "timed out after 5000ms"
+    assert result["stderr"] == "warning"
+    assert result["trace"] == {
+        "truncated": True,
+        "steps": [
+            {"line": 2, "locals": [{"name": "p", "value": "[]"}, {"name": "b", "value": "1"}]}
+        ],
     }

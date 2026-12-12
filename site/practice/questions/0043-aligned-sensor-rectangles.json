@@ -9,11 +9,11 @@
     "axis-aligned-rectangle-count",
     "coordinate-pair-counting"
   ],
-  "description": "Each `[x, y]` in `points` represents a distinct sensor location. Find rectangles with horizontal and vertical sides, positive area, and a sensor at each of the four corners.\n\nReturn the number of distinct rectangles. Count each set of four corners once. If no four sensors form such a rectangle, return 0.",
+  "description": "Given distinct points `[x, y]` in `points`, count the rectangles with horizontal and vertical sides and all four corners in the list. Count each rectangle of positive area once.",
   "constraints": [
-    "0 <= len(points) <= 2000",
+    "0 ≤ len(points) ≤ 2,000",
     "Each point is a two-item list [x, y].",
-    "-1000000000 <= x, y <= 1000000000",
+    "-10⁹ ≤ x, y ≤ 10⁹",
     "All points are unique.",
     "Rectangles must have positive width and positive height."
   ],
@@ -21,7 +21,7 @@
     {
       "input": "points=[[0,0],[0,1],[1,0],[1,1]]",
       "output": "1",
-      "explanation": "The four sensors form exactly one rectangle."
+      "explanation": "The four points form one rectangle."
     },
     {
       "input": "points=[[0, 0], [1, 1], [2, 2]]",

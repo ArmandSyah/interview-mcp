@@ -401,8 +401,8 @@ it('real SQLAlchemy engine: design checkpoints, reviews, ownership, coach bindin
     );
     await service.reviewDesign();
     const reviewed = service.snapshot().designSessions[0].review!;
-    expect(reviewed.items[0].status).toBe('discussed');
-    expect(reviewed.limitations).toContain('not architectural correctness');
+    expect(reviewed.items[0].status).toBe('notes_saved');
+    expect(reviewed.summary).toBe('You saved notes in 1 of 6 sections.');
     draft.notes.data = 'New edit after review';
     await service.saveDesignDraft(session.id, draft);
     await expect(service.finishDesign()).rejects.toThrow('current checkpoint');
@@ -528,6 +528,36 @@ it('the real MCP coach sees all 3,000 diagram elements with explicit shortened-l
     const exported = JSON.parse(await service.designExport('excalidraw'));
     expect(exported.elements).toHaveLength(3000);
     expect(exported.elements[2998].text).toHaveLength(2500);
+  } finally {
+    await service.close();
+  }
+});
+
+it('stopping design chat during checkpoint capture prevents the first model call', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'interview-stop-checkpoint-'));
+  const store = await configuredReviewStore(root);
+  const complete = vi.fn<Model['complete']>(async () => ({ text: 'Late answer', calls: [] }));
+  const service = new WorkbenchService(
+    store,
+    new McpConnection(resolve('../..'), root),
+    { available: () => false, encrypt: () => '', decrypt: () => '' },
+    () => {},
+    () => ({ complete }),
+  );
+  try {
+    await service.initialize();
+    await service.startDesign('design-request-admission');
+    const pending = service.chat('How do I share the rate limit?');
+    const id = service.snapshot().chatId;
+    service.cancelChat();
+    await pending;
+    expect(complete).not.toHaveBeenCalled();
+    expect(id).toBeTruthy();
+    expect(service.snapshot().busy).toBe(false);
+    expect(service.snapshot().designSessions[0].chat.at(-1)?.text).toBe('Coach stopped.');
+    expect(await service.designCheckpoints()).toHaveLength(1);
+    await service.chat('Try again.');
+    expect(complete).toHaveBeenCalledOnce();
   } finally {
     await service.close();
   }

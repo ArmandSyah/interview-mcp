@@ -103,7 +103,7 @@
     "How would you stream commands and update the current answer incrementally?",
     "What changes if uppercase and lowercase commands must be treated as the same?"
   ],
-  "title": "Longest Command With Every Prefix in the Catalog",
+  "title": "Longest Word With All Prefixes Present",
   "starter_code": {
     "python": "def longest_progressive_command(commands: list[str]) -> str:\n    \"longest_progressive_command(['r', 're', 'rea', 'read', 'ream', 'route', 's']) returns 'read'.\"\n    pass\n"
   },
@@ -126,10 +126,10 @@
   ],
   "difficulty": "medium",
   "constraints": [
-    "0 <= len(commands) <= 100000",
-    "1 <= len(commands[i]) <= 100",
+    "0 ≤ len(commands) ≤ 100,000",
+    "1 ≤ len(commands[i]) ≤ 100",
     "commands contain unique lowercase English strings.",
-    "The total number of characters across all commands is at most 200000."
+    "The total number of characters across all commands is at most 200,000."
   ],
   "suboptimal_solutions": [
     {
@@ -138,5 +138,5 @@
       "description": "Searches the catalog repeatedly instead of using prefix-aware storage."
     }
   ],
-  "description_md": "The available command names are the strings in `commands`. A command qualifies if every nonempty prefix, including the full name, also appears in the catalog.\n\nReturn the longest qualifying name. If several names tie, return the first in alphabetical order. If none qualify, return the empty string."
+  "description_md": "Return the longest string in `commands` for which every nonempty prefix also appears in `commands`. Break ties alphabetically and return the empty string if no word qualifies."
 }

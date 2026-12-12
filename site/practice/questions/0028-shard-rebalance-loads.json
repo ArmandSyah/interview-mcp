@@ -10,11 +10,11 @@
     "online-assignment",
     "tie-breaking"
   ],
-  "description": "`job_loads` lists the load of each job in arrival order. Workers have indices from 0 through `workers - 1`. Each worker starts with zero load.\n\nAssign each job to the worker with the smallest current total load. Break ties by choosing the smallest worker index. Add the job's load to that worker's total.\n\nReturn one final total per worker, in worker index order. If there are no jobs, each total is 0.",
+  "description": "Workers have indices 0 through `workers - 1`. Each starts with a load of zero. Assign each job in `job_loads` in order to the worker with the smallest total load, breaking ties by the smallest index. Return the final loads in worker index order.",
   "constraints": [
-    "1 <= workers <= 100000",
-    "0 <= len(job_loads) <= 200000",
-    "0 <= job_loads[i] <= 1000000000",
+    "1 ≤ workers ≤ 100,000",
+    "0 ≤ len(job_loads) ≤ 200,000",
+    "0 ≤ job_loads[i] ≤ 10⁹",
     "Jobs must be assigned in the given order."
   ],
   "examples": [
@@ -103,9 +103,9 @@
     ]
   },
   "hints": [
-    "The worker that receives the next job changes after every assignment.",
-    "The priority is a pair: current load first, worker index second.",
-    "After assigning a job, update that worker's load and make it eligible for later jobs again."
+    "Which worker should receive the next job after a load changes?",
+    "Compare workers by load first and index second.",
+    "Which structure lets you remove the smallest pair and insert the updated pair?"
   ],
   "followups": [
     "How would you also output the worker chosen for each job?",

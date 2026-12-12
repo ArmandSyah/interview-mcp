@@ -108,7 +108,7 @@
     "What if each edge had a different movement cost per unit?",
     "How would you also output the final bucket loads?"
   ],
-  "title": "Fewest Rightward Moves to Fit All Buckets",
+  "title": "Minimum Moves to Limit Each Bucket’s Load",
   "starter_code": {
     "python": "def minimum_rightward_spill(loads: list[int], capacity: int) -> int:\n    'minimum_rightward_spill([4, 4, 0], 3) returns 3.'\n    pass\n"
   },
@@ -131,10 +131,10 @@
   ],
   "difficulty": "medium",
   "constraints": [
-    "0 <= len(loads) <= 100000",
-    "0 <= loads[i] <= 1000000000",
-    "0 <= capacity <= 1000000000",
-    "One operation moves exactly one unit from index i to index i + 1."
+    "0 ≤ len(loads) ≤ 100,000",
+    "0 ≤ loads[i] ≤ 10⁹",
+    "0 ≤ capacity ≤ 10⁹",
+    "In JavaScript and TypeScript, use BigInt for exact results above 9,007,199,254,740,991."
   ],
   "suboptimal_solutions": [
     {
@@ -143,5 +143,5 @@
       "description": "Moves one unit at a time even though aggregate overflow determines the same result."
     }
   ],
-  "description_md": "`loads` lists the number of units in each bucket, from left to right. Each bucket can hold at most `capacity` units in the final arrangement. One operation moves one unit to the next bucket on the right.\n\nReturn the fewest operations needed to meet the capacity limit in every bucket. Units cannot move beyond the final bucket.\n\nIf no arrangement meets the limit, return `-1`. If every bucket already meets the limit, return `0`."
+  "description_md": "The array `loads` gives the number of units in each bucket. In one move, you can transfer one unit to the bucket immediately to its right.\n\nReturn the fewest moves needed to leave at most `capacity` units in every bucket, or `-1` if this is impossible."
 }

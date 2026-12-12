@@ -1,4 +1,5 @@
 .venv/
+/.wrangler/
 .env
 *.db
 __pycache__/
@@ -18,6 +19,9 @@ docs/*
 !docs/windows-install.md
 !docs/download-site-plan.md
 !docs/cloud-hosting-options.md
+!docs/free-tier-hosting.md
+!docs/launch/
+!docs/pilot/
 !docs/coaching-agent-options.md
 !docs/coaching-workflows.md
 !docs/agentcore-implementation-spec.md
@@ -44,6 +48,7 @@ docs/media/*
 !docs/media/agent-workflow.mp4
 !docs/media/offline-design.mp4
 !docs/media/coding-workbench.png
+!docs/media/offline-debugger.png
 !docs/media/design-workbench.png
 !docs/media/practice-queue.png
 !docs/media/capture-manifest.json

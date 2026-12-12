@@ -1,5 +1,5 @@
 {
-  "canonical_solution_md": "Use a stack of partial sums, with the bottom entry representing the outer level. As digits are read, keep the current number until a bracket boundary is reached. An opening bracket starts a new partial sum. A closing bracket completes the current group, doubles that completed sum, and adds it to the previous level. A closing bracket with no open group, or leftover open groups after the scan, makes the encoding invalid. The scan is linear in the input length.",
+  "canonical_solution_md": "Use a stack of partial sums, with the bottom entry representing the outer level. Read consecutive digits as a single number. Add it to the current sum at the next bracket or the end of the string. An opening bracket starts a new partial sum. A closing bracket completes the current group, doubles that completed sum, and adds it to the previous level. A closing bracket with no open group, or leftover open groups after the scan, makes the encoding invalid. The scan is linear in the input length.",
   "test_cases": {
     "python": [
       {
@@ -49,7 +49,7 @@
   "fallback_hints": [
     "Treat each bracketed group as a subtotal that is not known until the matching close is seen.",
     "Keep unfinished group totals separate from the total just outside that group.",
-    "Do not forget to finish a multi-digit number before processing a bracket."
+    "Add the current number to its group when you reach a bracket or the end of the string."
   ],
   "tags": [
     "stack",
@@ -89,10 +89,11 @@
   ],
   "difficulty": "medium",
   "constraints": [
-    "1 <= len(encoded) <= 100000",
+    "1 ≤ len(encoded) ≤ 100,000",
     "encoded contains only decimal digits, '[' and ']'.",
     "Every item weight fits in a 32-bit signed integer before group multipliers are applied.",
-    "The final score fits in a 64-bit signed integer when the encoding is valid."
+    "The final score fits in a 64-bit signed integer when the encoding is valid.",
+    "In JavaScript and TypeScript, use BigInt for exact results above 9,007,199,254,740,991."
   ],
   "suboptimal_solutions": [
     {
@@ -106,5 +107,5 @@
       "description": "Repeatedly find innermost brackets and replace them. That can become quadratic."
     }
   ],
-  "description_md": "Read `encoded` as a sequence of item weights. Brackets can group items, including groups inside other groups. Read each consecutive run of digits as one nonnegative integer.\n\nEach pair of brackets doubles the total score of its contents, including any nested group scores. An empty group contributes zero.\n\nReturn the sum at the outermost level. If a closing bracket lacks an opening bracket, or an opening bracket remains unclosed, return -1."
+  "description_md": "Return the score of `encoded`, where each consecutive run of digits represents a nonnegative integer and each pair of brackets doubles the sum inside it. Nested groups contribute their doubled scores to the enclosing group.\n\nAn empty group scores zero. Return `-1` if any opening or closing bracket has no match."
 }

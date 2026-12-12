@@ -1,6 +1,6 @@
 {
   "id": "0188-weighted-release-windows",
-  "title": "Choose Release Windows with Maximum Total Value",
+  "title": "Maximum Value of Nonoverlapping Intervals",
   "difficulty": "Medium",
   "topics": [
     "intervals",
@@ -9,12 +9,12 @@
     "weighted-interval-scheduling",
     "dp"
   ],
-  "description": "Each `[start, end, value]` in `windows` represents a release time range and its value. Choose windows whose time ranges do not overlap. A release ending at time `t` can precede another starting at `t`.\n\nReturn the largest total value of the chosen releases. If there are no windows, return 0.",
+  "description": "Each interval in `windows` has the form `[start, end, value]`. Return the maximum total value of a set of nonoverlapping intervals.\n\nAn interval can start at the exact time another ends.",
   "constraints": [
-    "0 <= len(windows) <= 200000",
+    "0 ≤ len(windows) ≤ 200,000",
     "Each window has exactly three integers: start, end, and value.",
-    "0 <= start < end <= 1000000000",
-    "1 <= value <= 1000000000"
+    "0 ≤ start < end ≤ 10⁹",
+    "1 ≤ value ≤ 10⁹"
   ],
   "examples": [
     {
@@ -120,8 +120,8 @@
     ]
   },
   "hints": [
-    "In the example, what happens if you take only the window worth 10?",
-    "Sort by end time and ask what the best value is before the current window starts.",
+    "In the first example, compare the interval worth 10 with the two intervals that touch at time 3.",
+    "Sort by end time. For each interval, find the best total from intervals that end at or before its start.",
     "For each window, compare skipping it with taking it plus the best compatible previous total."
   ],
   "followups": [

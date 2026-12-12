@@ -10,11 +10,11 @@
     "quadratic-subsequence",
     "alternating-direction"
   ],
-  "description": "Choose entries from `scores` in their original order. You may skip entries. Consecutive chosen scores must differ by at least `min_change` in absolute value.\n\nAfter the first change, each change must have the opposite sign from the preceding change. The first change may go in either direction, and a single score always qualifies. Return the largest number of chosen scores.",
+  "description": "An alternating subsequence rises and falls in turn, starting in either direction. You can skip elements but must keep the ones you choose in their original order.\n\nReturn the length of the longest alternating subsequence of `scores` in which consecutive values differ by at least `min_change`. A single value always qualifies.",
   "constraints": [
-    "1 <= len(scores) <= 2000",
-    "-1000000000 <= scores[i] <= 1000000000",
-    "1 <= min_change <= 2000000000"
+    "1 ≤ len(scores) ≤ 2,000",
+    "-10⁹ ≤ scores[i] ≤ 10⁹",
+    "1 ≤ min_change ≤ 2 × 10⁹"
   ],
   "examples": [
     {
@@ -101,13 +101,13 @@
     ]
   },
   "hints": [
-    "The future only needs the last chosen value and the direction of the most recent qualifying change.",
-    "Keep separate best lengths for chains ending with an upward change and a downward change.",
-    "A qualifying pair can start either direction even when no earlier change exists."
+    "Which earlier scores can come just before the current one?",
+    "For each position, track the longest subsequences ending with a rise and with a fall.",
+    "A rise can follow a fall or a single score. How does this change for a fall?"
   ],
   "followups": [
-    "Why does each state need to be associated with its ending index?",
-    "Under what relaxed threshold rule could a greedy wiggle strategy become sufficient?",
-    "How would reconstruction of one maximum chain change the stored state?"
+    "Why do the lengths depend on the final index?",
+    "Can you solve the problem greedily when min_change is one?",
+    "How would you recover one longest subsequence?"
   ]
 }

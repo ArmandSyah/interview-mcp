@@ -11,11 +11,11 @@
     "set-membership",
     "bounding-extremes"
   ],
-  "description": "Read the sensor locations from `points` as coordinate pairs `[x, y]`. No two sensors share a location. Determine whether one vertical line reflects the entire set onto itself.\n\nEach point off the line needs a point with the same height and the same distance on the other side. A point on the line matches itself. The line can lie between integer coordinates.\n\nReturn `True` if such a line exists, otherwise `False`.",
+  "description": "Given a set of distinct coordinates `points`, return `True` if reflecting all points across some vertical line leaves the set unchanged. Otherwise, return `False`.\n\nThe line can lie between integer coordinates. A point on the line reflects to itself.",
   "constraints": [
-    "1 <= len(points) <= 100000",
+    "1 ≤ len(points) ≤ 100,000",
     "Each point contains two integers.",
-    "-1000000000 <= x, y <= 1000000000",
+    "-10⁹ ≤ x, y ≤ 10⁹",
     "All coordinates in points are distinct."
   ],
   "examples": [
@@ -135,9 +135,9 @@
     ]
   },
   "hints": [
-    "A valid mirror line is not arbitrary once the leftmost and rightmost sensors are known.",
+    "A valid mirror line is not arbitrary once the leftmost and rightmost points are known.",
     "Represent the mirror line without floating point by storing twice its x-coordinate.",
-    "After the axis is fixed, each sensor has exactly one coordinate where its partner must appear."
+    "After the axis is fixed, each point has exactly one coordinate where its partner must appear."
   ],
   "followups": [
     "How would the solution change if duplicate coordinates were allowed?",

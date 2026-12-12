@@ -1,6 +1,6 @@
 {
   "id": "0021-policy-bundle-count",
-  "title": "Count Valid Policy Combinations",
+  "title": "Count Selections Without Conflicting Pairs",
   "difficulty": "Medium",
   "topics": [
     "backtracking",
@@ -9,10 +9,10 @@
     "choose-one-per-group",
     "constraint-pruning"
   ],
-  "description": "You are building a policy from a series of decisions. The options for each decision form one list in `groups`. A policy selects exactly one option per group. Each pair `[a, b]` in `conflicts` forbids selecting both options in the same policy.\n\nReturn the number of selections that satisfy every decision and conflict. With no groups, return 1 for the empty selection. If any group has no options, return 0.",
+  "description": "Return the number of ways to choose exactly one option from each list in `groups`.\n\nEach pair `[a, b]` in `conflicts` forbids choosing both options together, in either order. Repeated pairs have the same effect as one pair.\n\nIf there are no groups, return 1 for the empty selection. If any group has no options, return 0.",
   "constraints": [
-    "0 <= len(groups) <= 12",
-    "0 <= len(groups[i]) <= 12",
+    "0 ≤ len(groups) ≤ 12",
+    "0 ≤ len(groups[i]) ≤ 12",
     "The total number of options across all groups is at most 80.",
     "Each option is a unique lowercase string with letters, digits, or hyphens.",
     "Each conflict contains two distinct known options."
@@ -112,9 +112,9 @@
     ]
   },
   "hints": [
-    "A partial policy only needs to remember the options already chosen.",
-    "Turn each blocked pair into a quick compatibility check.",
-    "Choose one group at a time and abandon a branch immediately when the new choice conflicts with the partial policy."
+    "Which options in later groups become unavailable when you choose an option?",
+    "Skip a choice if it leaves any later group with no options.",
+    "Two selections leave the same options in each remaining group. How can you reuse the number of ways to finish?"
   ],
   "followups": [
     "How would you choose the next group to reduce branching sooner?",

@@ -20,7 +20,7 @@ Product names, file names, command names, and UI labels keep their specified for
 | content revision | The specified version of a question that a practice record keeps. |
 | curated hint | A hint from the question's stored text, without a model request. |
 | system design question | An interview exercise with requirements, constraints, and topics for discussing a system design. |
-| design review | The report from the **Review** button. It identifies discussion coverage. It does not show that a design is correct. |
+| design review | The report from the **Review** button. It shows the saved notes beside each question and gives no score. |
 | design session | A practice record for one user and one system design question. |
 | draft | The user's saved code, or saved diagram and notes, before submission or completion. |
 | evidence | Saved code, notes, or diagram data for a practice operation. Evidence does not show that a solution is correct. |

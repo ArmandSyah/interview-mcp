@@ -1,6 +1,6 @@
 {
   "id": "0357-minimum-label-repair",
-  "title": "Shortest Segment to Relabel to Meet the Target Counts",
+  "title": "Shortest Subarray to Replace for Exact Label Counts",
   "difficulty": "Medium",
   "topics": [
     "sliding-window",
@@ -9,10 +9,10 @@
     "outside-counts",
     "quota-repair"
   ],
-  "description": "`labels` lists the current label at each position. The dictionary `target_counts` gives the required final count for each allowed label. Its counts sum to the number of positions.\n\nChoose one consecutive part of the list. Within that part, you can assign any allowed label to each position.\n\nReturn the smallest number of consecutive positions needed to reach all target counts. If the current counts already match, return 0.",
+  "description": "You can replace one subarray of `labels` with a sequence of the same length using any labels in `target_counts`.\n\nReturn the minimum length you must replace so that each label occurs exactly as often as `target_counts` specifies. If the counts already match, return `0`.",
   "constraints": [
-    "1 <= labels.length <= 200000",
-    "1 <= target_counts.size <= 200000 and every target count is a nonnegative integer",
+    "1 ≤ labels.length ≤ 200,000",
+    "1 ≤ target_counts.size ≤ 200,000 and every target count is a nonnegative integer",
     "Every label in labels is a key in target_counts, and the target counts sum to labels.length",
     "Labels are case-sensitive strings with length between 1 and 30"
   ],

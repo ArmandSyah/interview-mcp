@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { mkdtemp } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { launchFullDesignWorkspace as launch } from './desktop';
+import { launchFullDesignWorkspace as launch, waitForExampleCatalog } from './desktop';
 import { gateIpc } from './ipc-gate';
 
 test('offline practice keeps drafts, hints, appearance, and backups available', async () => {
@@ -10,12 +10,29 @@ test('offline practice keeps drafts, hints, appearance, and backups available', 
   let runs: Awaited<ReturnType<typeof gateIpc>> | undefined;
   try {
     const page = await app.firstWindow();
-    await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
-    await page.getByRole('button', { name: 'Practice offline', exact: true }).click();
+    await waitForExampleCatalog(page);
+    // Delay the switch reply after the server has sent its offline snapshot.
+    const change = await gateIpc(app, 'offline-mode', 'response');
+    try {
+      await page.getByRole('button', { name: 'Practice offline', exact: true }).click();
+      await expect.poll(change.calls, { timeout: 20_000 }).toHaveLength(1);
+      await expect(page.getByText('Return to previous connection', { exact: true })).toBeVisible();
+      await expect(page.locator('.workbench[inert]')).toBeVisible();
+      await expect(page.locator('.statusbar')).toContainText('Switching connection…');
+    } finally {
+      await change.restore();
+    }
     await expect(page.getByText('Practicing offline', { exact: true })).toBeVisible();
+    await expect(page.locator('.workbench[inert]')).toHaveCount(0);
     await page.getByRole('button', { name: /Merge Nearby Delivery Holds/ }).click();
     const run = page.getByRole('button', { name: 'Run tests', exact: true });
-    await expect(run).toBeEnabled();
+    if (process.env.INTERVIEW_DESKTOP_EXECUTABLE) {
+      await expect(run).toHaveAccessibleDescription(/Bundled Python/);
+      await expect(run).toBeEnabled();
+    } else {
+      await expect(run).toHaveAccessibleDescription(/Install the desktop download/);
+      await expect(run).toBeDisabled();
+    }
     await page.getByLabel('Solution language').selectOption('cpp');
     const editor = page.getByRole('textbox', { name: 'C++ solution editor' });
     await expect(editor).toBeVisible();

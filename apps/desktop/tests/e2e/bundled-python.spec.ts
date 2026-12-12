@@ -21,7 +21,9 @@ test('a fresh installed app grades Python, shows an authored hint and reopens th
       await expect(page.getByText('Practicing offline', { exact: true })).toBeVisible();
     }
     const code = await gradeBundledPython(page);
-    const { attemptId } = (await page.evaluate(() => window.interview.snapshot())).sessions[0];
+    const { attemptId, chat } = (await page.evaluate(() => window.interview.snapshot()))
+      .sessions[0];
+    expect(chat.at(-1)?.text).toContain('IDs 2 and 1 both score 95');
 
     await app.close();
     app = await launch(data, '', undefined, 'bundled');
@@ -38,6 +40,22 @@ test('a fresh installed app grades Python, shows an authored hint and reopens th
       hintDepth: 1,
       result: { tests_total: 6, tests_passed: 6, all_passed: true },
     });
+    await page.getByRole('button', { name: 'Submit', exact: true }).click();
+    await expect(page.locator('.chat-message.assistant').last()).toContainText('With k = 5', {
+      timeout: 45_000,
+    });
+    await expect(page.getByText(/With k = 5, ID 10 scores/)).toHaveCount(1);
+    const repeated = (await page.evaluate(() => window.interview.snapshot())).sessions[0];
+    expect(repeated.chat.slice(0, chat.length)).toEqual(chat);
+    expect(repeated).toMatchObject({
+      attemptId,
+      code,
+      submitted: true,
+      passingRuns: 2,
+      hintDepth: 1,
+      result: { tests_total: 6, tests_passed: 6, all_passed: true },
+    });
+    if (process.env.COACH_SCREENSHOT) await page.screenshot({ path: process.env.COACH_SCREENSHOT });
   } finally {
     await app.close();
   }

@@ -27,9 +27,16 @@ import { WorkbenchService, reflectionDraftSchema } from './service';
 import { findLocalCoach } from './providers';
 import trust from '../../../../server/distribution/trust.json';
 import { ReleaseUpdates } from './updates';
+import { activeProfile, recoverDrafts } from './update-recovery';
 import { ManagedSandbox } from './sandbox';
 import { writeExport } from './export-file';
 
+// Initialize Node's Fetch API in the main process before the first protocol callback.
+// Loading it inside that callback can fail when Undici reads performance.markResourceTiming.
+const documentHeaders = new Headers({
+  'Content-Type': 'text/html; charset=utf-8',
+  'Cache-Control': 'no-store',
+});
 protocol.registerSchemesAsPrivileged([
   {
     scheme: 'interview',
@@ -46,6 +53,10 @@ if (process.env.INTERVIEW_DESKTOP_DATA_DIR)
   app.setPath('userData', resolve(process.env.INTERVIEW_DESKTOP_DATA_DIR));
 const locked = app.requestSingleInstanceLock();
 if (!locked) app.quit();
+else {
+  const profile = activeProfile(app.getPath('userData'));
+  if (profile !== app.getPath('userData')) app.setPath('userData', profile);
+}
 let window: BrowserWindow | null = null;
 let service: WorkbenchService;
 let closing = false;
@@ -109,9 +120,7 @@ void app.whenReady().then(async () => {
     if (url.hostname !== 'workbench' || relative(renderer, path).startsWith('..'))
       return new Response('Not found', { status: 404 });
     if (url.pathname === '/index.html')
-      return new Response(await readFile(path, 'utf8'), {
-        headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' },
-      });
+      return new Response(await readFile(path, 'utf8'), { headers: documentHeaders });
     return net.fetch(pathToFileURL(path).toString());
   });
   const workArea = screen.getPrimaryDisplay().workAreaSize;
@@ -177,6 +186,7 @@ void app.whenReady().then(async () => {
     startupController.abort();
     for (const cancel of cancelDialogs) cancel();
     updates.cancelPending();
+    service.cancelCustomCase();
     service.cancelSandboxSetup();
     window?.webContents.send('workbench:event', { type: 'flush-before-close' });
   });
@@ -224,12 +234,14 @@ void app.whenReady().then(async () => {
   const onlineChannels = new Set([
     'online-identity',
     'online-sign-in',
+    'online-sign-up',
     'online-sign-out',
     'online-browser-sign-in',
     'online-request',
     'update-check',
     'update-download',
     'update-install',
+    'open-pro-question',
     'open-provider-chat',
     'checkout',
     'sandbox-enable',
@@ -260,6 +272,7 @@ void app.whenReady().then(async () => {
           'sandbox-enable',
           'sandbox-stop',
           'run',
+          'run-custom-case',
           'settings',
           'offline-mode',
           'update-check',
@@ -299,6 +312,7 @@ void app.whenReady().then(async () => {
   handler('online-sign-in', onlineInterview.signIn);
   handler('online-sign-out', onlineInterview.signOut);
   handler('online-browser-sign-in', onlineInterview.browserSignIn);
+  handler('online-browser-cancel', onlineInterview.cancelBrowserSignIn);
   handler('online-request', onlineInterview.request);
   handler('snapshot', () => {
     if (closeRequested) window?.webContents.send('workbench:event', { type: 'flush-before-close' });
@@ -336,6 +350,7 @@ void app.whenReady().then(async () => {
       reflectionDraftSchema.extend({ item_id: z.string().uuid() }).parse(input),
     ),
   );
+  handler('runner-info', () => service.runnerInfo());
   handler('sandbox-info', () => service.sandboxInfo());
   handler('sandbox-inspect', () => service.inspectSandbox());
   handler('sandbox-stop', () => service.stopSandbox());
@@ -379,35 +394,46 @@ void app.whenReady().then(async () => {
   handler('update-install', async () => {
     if (service.snapshot().busy)
       throw new Error('Finish or stop the current practice operation first');
-    const installer = await updates.installerPath();
-    if (closeRequested || finalizingClose) throw new Error('The window is closing.');
-    const confirmation = await dialogDecision(() =>
-      dialog.showMessageBox(window!, {
-        type: 'question',
-        title: 'Open verified installer?',
-        message:
-          'Your practice data will be backed up first. The installer may close this app. Open it now?',
-        buttons: ['Keep practicing', 'Back up & open installer'],
-        defaultId: 0,
-        cancelId: 0,
-      }),
+    await updates.openInstaller(
+      async () => {
+        const confirmation = await dialogDecision(() =>
+          dialog.showMessageBox(window!, {
+            type: 'question',
+            title: 'Open verified installer?',
+            message:
+              'Your practice data will be backed up first. The installer may close this app. Open it now?',
+            buttons: ['Keep practicing', 'Back up & open installer'],
+            defaultId: 0,
+            cancelId: 0,
+          }),
+        );
+        if (confirmation?.response !== 1) return false;
+        if (closeRequested || finalizingClose) throw new Error('The window is closing.');
+        const backup = await service.exportWorkspace();
+        const directory = join(store.root, 'backups');
+        await mkdir(directory, { recursive: true, mode: 0o700 });
+        const file = await open(
+          join(directory, 'pre-update-' + randomUUID() + '.json'),
+          'wx',
+          0o600,
+        );
+        try {
+          await file.writeFile(backup, 'utf8');
+          await file.sync();
+        } finally {
+          await file.close();
+        }
+        return true;
+      },
+      async (installer) => {
+        if (installer.endsWith('.AppImage')) await chmod(installer, 0o700);
+        if (closeRequested || finalizingClose) throw new Error('The window is closing.');
+        if (service.snapshot().busy)
+          throw new Error('Finish or stop the current practice operation first');
+        const error = await shell.openPath(installer);
+        if (error) throw new Error(error);
+      },
     );
-    if (confirmation?.response !== 1) return;
-    if (closeRequested || finalizingClose) throw new Error('The window is closing.');
-    const backup = await service.exportWorkspace();
-    const directory = join(store.root, 'backups');
-    await mkdir(directory, { recursive: true, mode: 0o700 });
-    const file = await open(join(directory, 'pre-update-' + randomUUID() + '.json'), 'wx', 0o600);
-    try {
-      await file.writeFile(backup, 'utf8');
-      await file.sync();
-    } finally {
-      await file.close();
-    }
-    if (installer.endsWith('.AppImage')) await chmod(installer, 0o700);
-    if (closeRequested || finalizingClose) throw new Error('The window is closing.');
-    const error = await shell.openPath(installer);
-    if (error) throw new Error(error);
   });
   handler('export-workspace', async () => {
     const data = await service.exportWorkspace();
@@ -430,6 +456,17 @@ void app.whenReady().then(async () => {
     if (typeof text !== 'string' || !text.length || text.length > excerptLimit)
       throw new Error('Invalid coaching excerpt');
     return clipboard.writeText(text);
+  });
+  handler('open-pro-question', (id) => {
+    if (typeof id !== 'string') throw new Error('Invalid question ID');
+    const { problems, designProblems } = service.snapshot();
+    const design = designProblems.some((q) => q.id === id && q.tier === 'pro');
+    if (!design && !problems.some((q) => q.id === id && q.tier === 'pro'))
+      throw new Error('Select a Pro question from the library.');
+    const url = new URL('https://armandsyah.github.io/interview-mcp/practice/');
+    if (design) url.pathname += 'design/';
+    url.hash = encodeURIComponent(id);
+    return shell.openExternal(url.href);
   });
   handler('open-provider-chat', (provider) => shell.openExternal(providerChatUrl(provider)));
   handler('checkout', async () => {
@@ -559,6 +596,23 @@ void app.whenReady().then(async () => {
       z.string().max(2000).optional().parse(answer),
     ),
   );
+  handler('save-custom-input', (workspaceId, attemptId, input) =>
+    service.saveCustomInput(
+      z
+        .string()
+        .regex(/^[a-f0-9]{24}$/)
+        .parse(workspaceId),
+      z.string().min(1).max(128).parse(attemptId),
+      z.string().max(100_000).parse(input),
+    ),
+  );
+  handler('run-custom-case', (input, trace) =>
+    service.runCustomCase(
+      z.string().max(100_000).parse(input),
+      z.boolean().optional().parse(trace),
+    ),
+  );
+  handler('cancel-custom-case', () => service.cancelCustomCase());
   handler('run', (submit) => service.runTests(z.boolean().parse(submit)));
   handler('hint', () => service.hint());
   handler('chat', (text) => service.chat(z.string().min(1).max(8000).parse(text)));
@@ -579,6 +633,7 @@ void app.whenReady().then(async () => {
     }
     if (closeCommit) return closeCommit;
     finalizingClose = true;
+    onlineInterview.cancelBrowserSignIn();
     closeCommit = (async () => {
       try {
         await initialization;
@@ -676,16 +731,65 @@ void app.whenReady().then(async () => {
     window.show();
     await service.initialize(startupController.signal, findLocalCoach, !net.isOnline());
   } catch (error) {
-    await dialogDecision(() =>
+    const choice = await dialogDecision(() =>
       dialog.showMessageBox(window!, {
         type: 'error',
         title: 'Cannot open workspace',
+        ...(!store.isLoaded && {
+          buttons: ['Close', 'Recover drafts from backup…'],
+          defaultId: 0,
+          cancelId: 0,
+          detail:
+            'Choose your own backup to start a separate offline profile on the next launch. Workbench restores code and designs as new attempts. Grades, chats and checkpoints stay in the backup.',
+        }),
         message:
           error instanceof Error
             ? error.message
             : 'Startup failed. Your saved workspace was not overwritten.',
       }),
     );
+    if (store.isLoaded || !choice) return;
+    if (choice.response === 1) {
+      const file = await dialogDecision(() =>
+        dialog.showOpenDialog(window!, {
+          title: 'Choose your Workbench backup',
+          defaultPath: join(store.root, 'backups'),
+          properties: ['openFile'],
+          filters: [{ name: 'Workbench backup', extensions: ['json'] }],
+        }),
+      );
+      if (file && !file.canceled && file.filePaths[0]) {
+        let message: string;
+        try {
+          const result = await recoverDrafts(
+            store.root,
+            file.filePaths[0],
+            root,
+            backend,
+            vault,
+            startupController.signal,
+          );
+          message = result.destination
+            ? `Reopen Workbench to use the new offline profile.
+${result.destination}
+
+Drafts recovered: ${result.restored}. Drafts unavailable in the local catalog: ${result.skipped}.
+The original profile and backup did not change.`
+            : 'This backup has no drafts or library items available offline. Your profile did not change.';
+        } catch {
+          message =
+            'Cannot recover these drafts. Check your backup, free disk space and local installation. Your original profile and backup did not change.';
+        }
+        await dialogDecision(() =>
+          dialog.showMessageBox(window!, {
+            title: 'Draft recovery',
+            message,
+            buttons: ['Close'],
+          }),
+        );
+      }
+    }
+    if (!closeRequested) window?.close();
   } finally {
     initialized();
   }

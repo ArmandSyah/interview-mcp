@@ -1,3 +1,7 @@
+import {exampleFixture, confirmExample} from "./example-fixture.mjs";
+import access from "../../problems/access.json" with {type:"json"};
+import { variants } from "../../shared/coaching/catalog.ts";
+import { solutionEditor } from "./solution-editor.mjs";
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
 
@@ -7,31 +11,54 @@ const context = await browser.newContext();
 const page = await context.newPage();
 const failures = [];
 page.on("pageerror", (e) => failures.push(e.message));
+await exampleFixture(context);
 try {
+  const total = Object.keys(access.coding).length;
   await page.goto(base);
   await page.getByRole("heading", { name: "Question library" }).waitFor();
-  assert.equal(await page.locator(".question-name").count(), 370);
+  assert.equal(await page.locator(".question-name").count(), total - variants.size);
+  await page.getByRole("button", { name: "Show variants" }).click();
+  assert.equal(await page.locator(".question-name").count(), total);
+  const links = await page.locator('a[aria-label^="Open main question"]').evaluateAll(items =>
+    items.map(link => [
+      link.closest("tr").querySelector(".question-name").hash.slice(1).split("/")[0],
+      link.hash.slice(1).split("/")[0],
+      link.parentElement.textContent,
+    ]));
+  assert.equal(links.length, variants.size);
+  for (const [id, primary, note] of links) {
+    assert.equal(primary, variants.get(id).primary, id);
+    assert.ok(note.endsWith(variants.get(id).difference), id);
+  }
+  await page.getByRole("button", { name: "Hide variants" }).click();
+  assert.equal(await page.locator(".question-name").count(), total - variants.size);
   assert.equal(await page.evaluate(() => performance.getEntriesByType("resource")
     .some(entry => entry.name.endsWith("/hosted-coach.js"))), false);
   await page.getByLabel("Search questions").fill("0370-review-mentor-pairs");
-  await page.getByRole("link", { name: "Maximum Number of Mentor–Trainee Pairs" }).click();
+  const scorePairs = page.getByRole("link", { name: "Pair Scores at Least a Given Distance Apart" });
+  assert.equal(await scorePairs.count(), 1);
+  await page.getByLabel("Search questions").fill("Maximum Number of Mentor–Trainee Pairs");
+  await scorePairs.click();
   await page.getByRole("heading", { name: "Worked examples" }).waitFor();
-  assert.match(await page.getByLabel("Solution code").inputValue(), /maximum_mentor_pairs/);
+  assert.deepEqual(await page.locator(".brief details[open] dt").allTextContents(), ["Input", "Output", "Explanation"]);
+  assert.match(await solutionEditor(page).inputValue(), /maximum_mentor_pairs/);
   await page.getByRole("link", { name: "Library", exact: true }).click();
   await page.getByLabel("Search questions").fill("longest lesson run with a limit per category");
   assert.equal(await page.locator(".question-name").count(), 1);
   await page.getByRole("button", { name: "Clear filters" }).click();
-  await page.getByRole("link", { name: "Merge Nearby Delivery Holds" }).click();
-  const editor = page.getByLabel("Solution code");
+  await page.getByRole("link", { name: "Merge Nearby Delivery Holds", exact: true }).click();
+  const editor = solutionEditor(page);
   const answer =
     "def merge_delivery_holds(holds, grace_days):\n    return []\n";
   await editor.fill(answer);
   await context.setOffline(true);
-  await page.getByRole("button", { name: "Run examples" }).click();
-  await page.getByText("Python is unavailable offline. Reconnect and run the examples again.").waitFor();
+  await page.getByText("Offline. Reconnect to run code. You can still edit and save.").waitFor();
+  assert.equal(await page.locator("#run").isDisabled(), true);
+  assert.equal(await page.locator("#download").isEnabled(), true);
   assert.equal(await editor.inputValue(), answer);
   await context.setOffline(false);
   await page.getByRole("button", { name: "Run examples" }).click();
+  await confirmExample(page);
   await page.getByText("1 of 4 examples passed").waitFor({ timeout: 90000 });
   await page.getByRole("button", { name: "Discuss failed example" }).click();
   await page.getByLabel("Which part of the input should produce the first returned value?").waitFor();
@@ -67,16 +94,19 @@ try {
     "function merge_delivery_holds(holds, grace_days) { return []; }",
   );
   await page.getByRole("button", { name: "Run examples" }).click();
+  await confirmExample(page);
   await page.getByText("1 of 4 examples passed").waitFor();
   await page.getByLabel("Language", { exact: true }).selectOption("typescript");
   await editor.fill(
     "function merge_delivery_holds(holds: number[][], grace_days: number): number[][] { return []; }",
   );
   await context.setOffline(true);
-  await page.getByRole("button", { name: "Run examples" }).click();
-  await page.getByText("TypeScript is unavailable offline. Reconnect and run the examples again.").waitFor();
+  await page.getByText("Offline. Reconnect to run code. You can still edit and save.").waitFor();
+  assert.equal(await page.locator("#run").isDisabled(), true);
+  assert.equal(await page.locator("#download").isEnabled(), true);
   await context.setOffline(false);
   await page.getByRole("button", { name: "Run examples" }).click();
+  await confirmExample(page);
   await page.getByText("1 of 4 examples passed").waitFor();
   await page.getByLabel("Language", { exact: true }).selectOption("cpp");
   await page.getByRole("button", { name: "Run examples" }).click();
@@ -94,10 +124,10 @@ try {
     .selectOption("In progress");
   assert.equal(await page.locator(".question-name").count(), 2);
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.getByRole("link", { name: "Merge Nearby Delivery Holds" }).click();
+  await page.getByRole("link", { name: "Merge Nearby Delivery Holds", exact: true }).click();
   await page.getByRole("link", { name: "Go to editor" }).click();
   assert.equal(
-    await editor.evaluate((el) => el === document.activeElement),
+    await page.locator("#editor textarea.inputarea").evaluate((el) => el === document.activeElement),
     true,
   );
   assert.equal(
@@ -115,6 +145,8 @@ try {
         create: async () => ({
           prompt: async (text) => {
             globalThis.coachRequest = JSON.parse(text);
+            if (globalThis.coachRequest.question === "Which example should I try?")
+              return '{"name":"submit_solution","arguments":{}}';
             return "Which two ranges would you compare first?";
           },
           destroy() {},
@@ -124,6 +156,13 @@ try {
   });
   await page.reload();
   await page.getByRole("button", { name: "Practice coach" }).click();
+  await page.getByLabel("Your question").fill("Which example should I try?");
+  await page.getByRole("button", { name: "Ask coach" }).click();
+  await page.locator(".transcript").getByText(
+    "Run the current draft to discuss its result.",
+    { exact: true },
+  ).waitFor();
+  assert.equal(await page.locator(".transcript").getByText(/submit_solution/).count(), 0);
   await page.getByLabel("Your question").fill("Which case should I trace?");
   await page.getByRole("button", { name: "Ask coach" }).click();
   await page.getByText("Which two ranges would you compare first?").waitFor();
@@ -152,11 +191,25 @@ try {
   ]) {
     await editor.fill(code);
     await runExamples.click();
+    await confirmExample(page);
     await page.getByText(result, { exact: true }).waitFor();
   }
+  const savedCode = await editor.inputValue();
+  await page.reload();
+  await page.getByText("3 of 3 examples passed", {exact:true}).waitFor();
+  await page.evaluate(() => {
+    const key = "interview-workbench:practice:v1:0002-peak-signal-window/javascript";
+    const session = JSON.parse(localStorage.getItem(key));
+    session.report[1].expected = -99;
+    localStorage.setItem(key, JSON.stringify(session));
+  });
+  await page.reload();
+  await page.getByText("This question now has different worked examples. Run the examples again.").waitFor();
+  assert.equal(await editor.inputValue(), savedCode);
+  assert.equal(await page.getByText("3 of 3 examples passed", {exact:true}).count(), 0);
   assert.deepEqual(failures, []);
   console.log(
-    "Browser practice passed real Python and JavaScript runs, failed-example coaching, hint persistence, stale results, language drafts, compiler consent cancellation, filters, and mobile navigation.",
+    "Browser practice passed simulated runner responses, failed-example coaching, hint persistence, stale results, language drafts, compiler consent cancellation, filters, and mobile navigation.",
   );
 } finally {
   await browser.close();

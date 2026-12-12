@@ -1,6 +1,6 @@
 {
   "id": "0173-minimum-repair-network",
-  "title": "Minimum Cost to Connect All Services",
+  "title": "Minimum Cost to Connect All Vertices",
   "difficulty": "Medium",
   "topics": [
     "graph",
@@ -9,19 +9,19 @@
     "advanced-graphs",
     "union-find"
   ],
-  "description": "Services have labels from 0 through `n - 1`. Each `[a, b, cost]` in `links` represents the price to activate a link in both directions. Choose links so every service can reach every other service.\n\nReturn the lowest total price, or -1 if the links cannot connect all services. For zero or one service, return 0. Separate links may have the same endpoints.",
+  "description": "Given `n` vertices numbered from `0` and a list of undirected edges `links`, return the minimum cost to connect all vertices. Each edge `[a, b, cost]` connects vertices `a` and `b` for the stated cost. Multiple edges can connect the same pair.\n\nReturn `-1` if the graph cannot be connected, or `0` for fewer than two vertices.",
   "constraints": [
-    "0 <= n <= 100000",
-    "0 <= len(links) <= 200000",
-    "Each link has the form [a, b, cost] with 0 <= a, b < n.",
-    "0 <= cost <= 1000000000",
+    "0 ≤ n ≤ 100,000",
+    "0 ≤ len(links) ≤ 200,000",
+    "Each link has the form [a, b, cost] with 0 ≤ a, b < n.",
+    "0 ≤ cost ≤ 10⁹",
     "Self-links and duplicate links may appear."
   ],
   "examples": [
     {
       "input": "n=4, links=[[0,1,3],[1,2,1],[2,3,4],[0,3,10],[0,2,2]]",
       "output": "7",
-      "explanation": "Use costs 1, 2, and 4 to connect all four services."
+      "explanation": "Use costs 1, 2, and 4 to connect all four vertices."
     },
     {
       "input": "n=3, links=[[0, 1, 10], [0, 1, 2], [1, 2, 3], [0, 2, 100]]",
@@ -137,7 +137,7 @@
     ]
   },
   "hints": [
-    "A useful repair link should connect two groups that are not already connected.",
+    "Would adding an edge between two already connected vertices help connect the graph?",
     "Consider links in increasing cost so expensive links are chosen only when necessary.",
     "Track connected components as links are accepted, then check whether one component remains."
   ],

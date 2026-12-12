@@ -5,11 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       name="description"
-      content="Choose an interview question, write a solution, run its examples, and practice with guided hints."
+      content="Choose an interview question, write a solution in one of eight languages and save your draft in this browser."
     />
     <meta name="theme-color" content="#1f1f1f" />
     <title>Practice · Interview Workbench</title>
     <link rel="stylesheet" href="./practice.css" />
+    <link rel="stylesheet" href="./solution.css" />
     <link rel="stylesheet" href="./provider-chat.css" />
     <link
       rel="icon"
@@ -38,9 +39,14 @@
       </div>
     </header>
     <main id="main" tabindex="-1">
-      <p class="loading" role="status">Loading questions…</p>
+      <div class="library">
+        <h1 class="practice-title">Coding interview questions</h1>
+        <p class="intro">Choose a topic, compare worked examples, and write a solution. This browser saves a separate draft for each language.</p>
+        <p><a href="./design/">Explore system design questions</a></p>
+        <p class="loading" role="status">Loading questions…</p>
+        <noscript><p>Enable JavaScript to use the practice workspace.</p></noscript>
+      </div>
     </main>
-    <noscript>Enable JavaScript to use the practice workspace.</noscript>
     <script type="module" src="./practice.mjs"></script>
   </body>
 </html>

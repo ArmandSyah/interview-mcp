@@ -1,5 +1,5 @@
 {
-  "canonical_solution_md": "Scan the stream with a right boundary, a monotone left boundary, and the latest index of each label. The previous window is already clean, so a new violation can involve only the arriving label and its latest occurrence still inside the window. If their index distance is below that label's cooldown, move the left boundary just past the previous occurrence. Then record the new latest index and compare the current window with the best one, updating only for a strictly longer length so the earliest tie remains. Each boundary moves forward, giving O(n) time and O(u) space for u distinct labels.",
+  "canonical_solution_md": "Extend the window one event at a time. Keep the last index of each label. Only the new event can break a cooldown, and only its closest earlier occurrence matters.\n\nIf that occurrence lies inside the window and the gap is too small, move the start just past that occurrence. This gives the longest valid window ending at the new event. Save the new index for its label. Replace the best window only when the new window is longer, so the earliest start wins ties.\n\nWith hash tables, the expected time to read and process the input is linear in its total size. This includes all characters in the events and cooldown keys. The scan needs one extra index per distinct event label.",
   "test_cases": {
     "python": [
       {
@@ -181,6 +181,23 @@
           0,
           4
         ]
+      },
+      {
+        "input": [
+          [
+            "a",
+            "b",
+            "a"
+          ],
+          {
+            "a": 2,
+            "b": 1
+          }
+        ],
+        "expected": [
+          0,
+          3
+        ]
       }
     ]
   },
@@ -193,8 +210,8 @@
   "id": "0265-cooldown-clean-window",
   "fallback_hints": [
     "When you add one event at the right, which label could start violating its cooldown?",
-    "Only the latest occurrence of the arriving label can be its consecutive predecessor inside the current window.",
-    "If that predecessor is too close, move the left boundary just beyond it and keep the best half-open bounds seen so far."
+    "Check how far the new event is from the last event with the same label in the window.",
+    "If the gap is too small, move the left edge past that previous event. Update the answer only for a longer window."
   ],
   "tags": [
     "sliding-window",
@@ -206,7 +223,7 @@
     "What if each label allowed a bounded number of cooldown violations?",
     "How would you stream the answer when events arrive one at a time?"
   ],
-  "title": "Longest Window That Respects Every Label Cooldown",
+  "title": "Longest Subarray with Minimum Gaps Between Equal Values",
   "starter_code": {
     "python": "def longest_cooldown_clean_window(events: list[str], cooldowns: dict[str, int]) -> list[int]:\n    \"longest_cooldown_clean_window(['a', 'b', 'a', 'c', 'a'], {'a': 3, 'b': 1, 'c': 1}) returns [1, 4].\"\n    pass\n"
   },
@@ -220,6 +237,11 @@
       "input": "events=[\"a\", \"a\", \"a\"], cooldowns={\"a\": 2}",
       "output": "[0, 1]",
       "explanation": "Adjacent copies of a are only one position apart. A cooldown of two permits a one-entry window, and the earliest starts at 0."
+    },
+    {
+      "input": "events=[\"a\", \"b\", \"a\"], cooldowns={\"a\": 2, \"b\": 1}",
+      "output": "[0, 3]",
+      "explanation": "The two copies of a occur at indices 0 and 2. Their difference is 2, exactly the required cooldown. The whole array qualifies."
     }
   ],
   "pattern_tags": [
@@ -229,11 +251,11 @@
   ],
   "difficulty": "medium",
   "constraints": [
-    "0 <= len(events) <= 200000",
+    "0 ≤ len(events) ≤ 200,000",
     "Each event is a nonempty lowercase English string.",
     "Every distinct label in events appears as a key in cooldowns.",
-    "1 <= cooldowns[label] <= 1000000000",
-    "Distances use original zero-based stream indices, and output bounds are half-open."
+    "1 ≤ cooldowns[label] ≤ 10⁹",
+    "The input size includes all characters in event labels and cooldown keys, even keys for labels that never occur."
   ],
   "suboptimal_solutions": [
     {
@@ -242,5 +264,5 @@
       "description": "Rechecks label spacing throughout many overlapping windows."
     }
   ],
-  "description_md": "Read the event labels from `events` in arrival order. The dictionary `cooldowns` gives the minimum index distance between consecutive occurrences of each label within a window. The window must contain consecutive events.\n\nReturn the longest qualifying window as `[start, end]`, with zero-based start and exclusive end.\n\nOn a tie, choose the smallest start. Occurrences outside that window impose no constraint. An empty stream gives `[0, 0]`."
+  "description_md": "Find the longest contiguous subarray of `events` that meets every label’s cooldown. For each label `x`, let `i` and `j` be consecutive positions of that label inside the subarray, with `i < j`. Each such pair must satisfy `j - i >= cooldowns[x]`. Ignore occurrences outside the subarray.\n\nReturn `[start, end]` using zero-based indices. The subarray includes `start` and stops just before `end`. If lengths tie, choose the earliest start. For an empty array, return `[0, 0]`."
 }

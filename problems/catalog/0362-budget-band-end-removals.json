@@ -149,10 +149,11 @@
   ],
   "difficulty": "medium",
   "constraints": [
-    "1 <= costs.length <= 200000",
-    "1 <= costs[i] <= 10^9",
-    "1 <= min_total <= max_total <= 10^18",
-    "The sum of costs fits in a signed 64-bit integer"
+    "1 ≤ costs.length ≤ 200,000",
+    "1 ≤ costs[i] ≤ 10⁹",
+    "1 ≤ min_total ≤ max_total ≤ 10¹⁸",
+    "The sum of costs fits in a signed 64-bit integer",
+    "In JavaScript and TypeScript, min_total and max_total are BigInt values."
   ],
   "suboptimal_solutions": [
     {
@@ -166,5 +167,5 @@
       "description": "Use prefix sums with a quadratic endpoint search, which ignores the monotonicity supplied by positive costs."
     }
   ],
-  "description_md": "Read `costs` in time order. Every cost is a positive integer. You may remove entries from either end, leaving at least one entry. The remaining sum must be at least `min_total` and at most `max_total`.\n\nReturn the fewest entries you must remove. If the original sum qualifies, return 0. If no nonempty remainder qualifies, return -1."
+  "description_md": "In one move, you can remove the first or last element of the positive integer array `costs`.\n\nReturn the fewest moves that leave a nonempty array with a sum between `min_total` and `max_total`, inclusive. If no sequence of moves works, return `-1`."
 }

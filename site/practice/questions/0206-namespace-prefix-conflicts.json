@@ -1,6 +1,6 @@
 {
   "id": "0206-namespace-prefix-conflicts",
-  "title": "Find the First Conflicting Namespace",
+  "title": "First Path with a Prefix Conflict",
   "difficulty": "Medium",
   "topics": [
     "trie",
@@ -10,18 +10,18 @@
     "segment-trie",
     "prefix-terminal-check"
   ],
-  "description": "`paths` lists proposed namespaces in reservation order. Each namespace consists of complete path segments.\n\nTwo paths conflict when one is a prefix of the other, including equality. The empty path is a prefix of every path.\n\nReturn the zero-based index of the first path that conflicts with any earlier path. If no conflict occurs, return -1.",
+  "description": "Each path in `paths` is a list of segments, each a string. Return the first zero-based index `i` where `paths[i]` conflicts with an earlier path. If no paths conflict, return `-1`.\n\nTwo paths conflict if one is a prefix of the other, including when they are equal. Compare whole strings in order. The empty path is a prefix of every path.",
   "constraints": [
-    "0 <= len(paths) <= 100000",
-    "0 <= len(paths[i]) <= 50",
+    "0 ≤ len(paths) ≤ 100,000",
+    "0 ≤ len(paths[i]) ≤ 50",
     "Each segment contains 1 to 20 lowercase English letters.",
-    "The total number of segments across all paths is at most 200000."
+    "The total number of segments across all paths is at most 200,000."
   ],
   "examples": [
     {
       "input": "paths=[['prod'], ['prod', 'api'], ['dev']]",
       "output": "1",
-      "explanation": "`[\"prod\"]` was reserved first, so `[\"prod\", \"api\"]` is below an existing namespace."
+      "explanation": "The first path [\"prod\"] is a prefix of [\"prod\", \"api\"]."
     },
     {
       "input": "paths=[['team', 'alpha'], ['team', 'beta'], ['ops']]",
@@ -31,7 +31,7 @@
     {
       "input": "paths=[[\"a\", \"b\"], [\"a\"], [\"b\"]]",
       "output": "1",
-      "explanation": "The namespace a is a prefix of the earlier namespace a/b. The conflict first appears at index 1."
+      "explanation": "At index 1, [\"a\"] is a prefix of the earlier path [\"a\", \"b\"]."
     }
   ],
   "entrypoint": "first_namespace_conflict",
@@ -129,13 +129,13 @@
     ]
   },
   "hints": [
-    "Compare whole segments in order. What happens when the shorter path ends before the first difference?",
-    "A terminal marker inside the route means an earlier namespace already owns a prefix of the current reservation.",
-    "After walking every segment, check both whether this exact node was already reserved and whether it already has descendants."
+    "Compare whole segments in order. When do two paths stop sharing a prefix?",
+    "Build a tree with one edge per segment. Mark each node where a path ends. An empty path ends at the root.",
+    "Before each step, check whether an earlier path ends at the current node. At the final node, check for a mark or any children."
   ],
   "followups": [
-    "How would the solution change if namespace lookups also needed to list every conflicting earlier index?",
+    "How could you report all earlier paths that conflict with each new path?",
     "What memory trade-offs appear if segment strings are very large but repeated often?",
-    "How would you support deletion of previously reserved namespaces while preserving conflict checks?"
+    "How would you support deleting paths between checks?"
   ]
 }

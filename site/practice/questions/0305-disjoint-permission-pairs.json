@@ -1,6 +1,6 @@
 {
   "id": "0305-disjoint-permission-pairs",
-  "title": "Count Pairs with No Shared Permission Bits",
+  "title": "Count Pairs with No Common Set Bits",
   "difficulty": "Hard",
   "topics": [
     "bit-manipulation",
@@ -10,18 +10,18 @@
     "complement-mask",
     "unordered-pairs"
   ],
-  "description": "Read a permission profile as an integer mask in `masks`. Each mask uses `bit_width` bits. A set bit grants that permission.\n\nReturn the number of index pairs `i < j` whose masks share no set bit.\n\nEqual masks at different positions represent separate profiles. A zero mask pairs with every other profile. Fewer than two profiles give `0`.",
+  "description": "Each integer in `masks` uses `bit_width` bits. Count the index pairs `i < j` for which no bit position contains a 1 in both numbers.\n\nReturn the number of such pairs. The condition is `(masks[i] & masks[j]) == 0`, where `&` means bitwise AND.",
   "constraints": [
-    "0 <= len(masks) <= 200000",
-    "1 <= bit_width <= 20",
-    "0 <= masks[i] < 2 ** bit_width",
+    "0 ≤ len(masks) ≤ 200,000",
+    "1 ≤ bit_width ≤ 20",
+    "0 ≤ masks[i] < 2 ** bit_width",
     "The answer fits in a signed 64-bit integer"
   ],
   "examples": [
     {
       "input": "masks=[5,2,8,7], bit_width=4",
       "output": "4",
-      "explanation": "The compatible index pairs have masks (5,2), (5,8), (2,8), and (8,7)."
+      "explanation": "The index pairs (0, 1), (0, 2), (1, 2), and (2, 3) each give a bitwise AND of zero."
     },
     {
       "input": "masks=[0, 0, 0], bit_width=2",
@@ -99,13 +99,13 @@
     ]
   },
   "hints": [
-    "For a fixed mask, every compatible mask must be contained within its bitwise complement.",
-    "Precompute how many input masks are submasks of every possible mask instead of checking profiles pairwise.",
-    "Sum complement-subset totals by exact frequency, remove zero-mask self-counts, and divide by two because distinct compatible pairs were counted in both orders."
+    "Which bits can the second number use if the first number is fixed?",
+    "For each possible mask, count the input numbers whose set bits all belong to that mask.",
+    "For each input mask, look up how many values fit its complement. Add these counts, subtract one per zero for self-pairs, then divide by two."
   ],
   "followups": [
-    "Why is the zero mask the only mask compatible with itself?",
-    "How would the method change to count pairs sharing at most one enabled bit?",
-    "When would direct pair comparison be preferable to a full mask-universe transform?"
+    "Why is zero the only value that can pair with an equal value?",
+    "How would you count pairs with at most one set bit in common?",
+    "When would it be faster to check every pair directly?"
   ]
 }

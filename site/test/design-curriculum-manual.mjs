@@ -38,7 +38,7 @@ try {
           }
         }
         await page.getByLabel("Your answer").fill("I would trace " + q.title + " through " + title + ".");
-        await page.getByRole("button", {name:"Check answer"}).click();
+        await page.getByRole("button", {name:"Compare answer"}).click();
         const panel = page.locator(".guide-feedback");
         await panel.getByRole("heading", {name:"Self-check"}).waitFor();
         assert.deepEqual(await panel.locator("p").allTextContents(), [stage.check, stage.reference], q.id + " " + title);

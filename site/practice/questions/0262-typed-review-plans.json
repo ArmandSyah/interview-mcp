@@ -1,6 +1,6 @@
 {
   "id": "0262-typed-review-plans",
-  "title": "Count Valid Sequences of Three Bracket Types",
+  "title": "Count Balanced Bracket Sequences with Limited Nesting",
   "difficulty": "Medium",
   "topics": [
     "backtracking",
@@ -10,19 +10,17 @@
     "well-formed-sequences",
     "depth-pruning"
   ],
-  "description": "Use `pair_counts[0]` pairs of `()`, `pair_counts[1]` pairs of `[]`, and `pair_counts[2]` pairs of `{}`. Each closing token must match the most recent unmatched opening token. At most `max_depth` pairs can be open at once.\n\nYou cannot open a pair of the same type as the most recently opened unmatched pair.\n\nReturn the number of distinct token sequences that obey these rules and use all required pairs. Tokens of one type are interchangeable. With no pairs, count one empty sequence.",
+  "description": "The array `pair_counts` gives the required numbers of `()`, `[]`, and `{}` pairs, in that order. Return the number of distinct balanced bracket sequences that use exactly those pairs.\n\nAt most `max_depth` pairs can be open at once. Each nested pair must differ in type from the nearest pair around it. For example, `(())` breaks this rule, but `([()])` follows it. With no pairs, the empty sequence counts once.",
   "constraints": [
     "pair_counts contains exactly 3 nonnegative integers.",
-    "0 <= sum(pair_counts) <= 8",
-    "0 <= max_depth <= 8",
-    "A closing token must match the most recently opened unmatched token.",
-    "Opening a pair whose type equals the current stack top is forbidden."
+    "0 ≤ sum(pair_counts) ≤ 8",
+    "0 ≤ max_depth ≤ 8"
   ],
   "examples": [
     {
       "input": "pair_counts=[1, 1, 0], max_depth=2",
       "output": "4",
-      "explanation": "The four token sequences are ()[], [](), ([]), and [()]. None exceeds depth two."
+      "explanation": "The four sequences are ()[], [](), ([]), and [()]. None exceeds depth two."
     },
     {
       "input": "pair_counts=[1, 1, 0], max_depth=1",
@@ -100,8 +98,8 @@
   },
   "hints": [
     "Which opening bracket must the next closing bracket match?",
-    "Choose opening tokens by type count so identical pairs never acquire artificial identities.",
-    "At each state, consider the forced matching close and every legal new opening that respects remaining counts, depth, and the top type."
+    "How many opening brackets of each type remain?",
+    "You can close the innermost pair or open a new pair if the type, depth, and remaining counts allow it."
   ],
   "followups": [
     "How could memoization compress states when the maximum pair count increases?",

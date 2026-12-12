@@ -109,7 +109,7 @@
     "How would a binary trie compare with the prefix-set approach?",
     "What changes if badge codes may be negative signed integers?"
   ],
-  "title": "Largest XOR of Two Badge Codes",
+  "title": "Maximum XOR of Two Numbers",
   "starter_code": {
     "python": "def max_badge_xor(badges: list[int]) -> int:\n    'max_badge_xor([6, 18, 11, 4]) returns 25.'\n    pass\n"
   },
@@ -132,8 +132,8 @@
   ],
   "difficulty": "medium",
   "constraints": [
-    "0 <= len(badges) <= 100000",
-    "0 <= each badge < 2^31",
+    "0 ≤ len(badges) ≤ 100,000",
+    "0 ≤ each badge < 2³¹",
     "The two chosen entries must have different indices.",
     "Duplicate badge values are allowed."
   ],
@@ -144,5 +144,5 @@
       "description": "Directly tests all choices and becomes infeasible when the audit list is large."
     }
   ],
-  "description_md": "The badge codes are the values in `badges`, one per entry. Choose codes at two distinct indices. Their bitwise exclusive OR (XOR) has a set bit wherever the two codes differ at that bit.\n\nReturn the largest XOR value among all pairs. Equal codes at different indices may form a pair. If there are fewer than two entries, return 0."
+  "description_md": "Given an integer array `badges`, return the largest bitwise XOR of two elements at different indices. If the array contains fewer than two elements, return `0`."
 }

@@ -1,6 +1,6 @@
 {
   "id": "0212-replica-threshold-day",
-  "title": "First Day Enough Replicas Reach the Target Capacity",
+  "title": "First Day at Least K Values Reach a Target",
   "difficulty": "Medium",
   "topics": [
     "array",
@@ -9,23 +9,25 @@
     "monotonic-predicate",
     "threshold-counting"
   ],
-  "description": "For replica `i`, `base[i]` gives its capacity on day zero and `growth[i]` gives its increase per day. On day `d`, replica `i` has capacity `base[i] + growth[i] * d`.\n\nReturn the first nonnegative integer day when at least `needed` replicas each have capacity at least `target`. Include day 0. If too few replicas can ever reach the target, return -1.",
+  "description": "On day `d`, the value at index `i` is `base[i] + growth[i] * d`. Return the earliest day, starting at day `0`, when at least `needed` values equal or exceed `target`.\n\nIf too few values can ever reach `target`, return `-1`.",
   "constraints": [
-    "1 <= len(base) == len(growth) <= 100000",
-    "0 <= base[i], growth[i] <= 1000000000",
-    "0 <= target <= 1000000000000000000",
-    "1 <= needed <= len(base)"
+    "1 ≤ len(base) == len(growth) ≤ 100,000",
+    "0 ≤ base[i], growth[i] ≤ 10⁹",
+    "0 ≤ target ≤ 10¹⁸",
+    "1 ≤ needed ≤ len(base)",
+    "In JavaScript and TypeScript, target is a BigInt.",
+    "In JavaScript and TypeScript, use BigInt for exact results above 9,007,199,254,740,991."
   ],
   "examples": [
     {
       "input": "base=[2, 5, 1], growth=[2, 1, 3], target=8, needed=2",
       "output": "3",
-      "explanation": "The capacities on day 2 are 6, 7, and 7. On day 3 they are 8, 8, and 10. At least two reach 8 for the first time."
+      "explanation": "The values rise from [6, 7, 7] on day 2 to [8, 8, 10] on day 3. Day 3 is the first day at least two values reach 8."
     },
     {
       "input": "base=[5, 6], growth=[0, 1], target=5, needed=2",
       "output": "0",
-      "explanation": "Both replicas already have capacity at least 5 on day zero. Their growth rates need no time to take effect."
+      "explanation": "Both values already meet the target of 5 on day 0."
     }
   ],
   "entrypoint": "earliest_replica_threshold_day",
@@ -58,8 +60,8 @@
     "java": "class Solution {\n    // earliest_replica_threshold_day(new long[]{2L, 5L, 1L}, new long[]{2L, 1L, 3L}, 8L, 2L) returns 3.\n    public static long earliest_replica_threshold_day(long[] base, long[] growth, long target, long needed) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
     "csharp": "class Solution {\n    // earliest_replica_threshold_day(new long[]{2L, 5L, 1L}, new long[]{2L, 1L, 3L}, 8L, 2L) returns 3.\n    public static long earliest_replica_threshold_day(long[] @base, long[] growth, long target, long needed) {\n        throw new System.NotImplementedException();\n    }\n}\n",
     "rust": "// earliest_replica_threshold_day(vec![2, 5, 1], vec![2, 1, 3], 8, 2) returns 3.\nfn earliest_replica_threshold_day(base: Vec<i64>, growth: Vec<i64>, target: i64, needed: i64) -> i64 {\n    todo!()\n}\n",
-    "javascript": "// earliest_replica_threshold_day([2, 5, 1], [2, 1, 3], 8n, 2) returns 3.\nfunction earliest_replica_threshold_day(base, growth, target, needed) {\n    throw new Error(\"Implement this function\");\n}\n",
-    "typescript": "// earliest_replica_threshold_day([2, 5, 1], [2, 1, 3], 8n, 2) returns 3.\nfunction earliest_replica_threshold_day(base: number[], growth: number[], target: bigint, needed: number): number {\n    throw new Error(\"Implement this function\");\n}\n"
+    "javascript": "// earliest_replica_threshold_day([2, 5, 1], [2, 1, 3], BigInt(\"8\"), 2) returns 3.\nfunction earliest_replica_threshold_day(base, growth, target, needed) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// earliest_replica_threshold_day([2, 5, 1], [2, 1, 3], BigInt(\"8\"), 2) returns 3.\nfunction earliest_replica_threshold_day(base: number[], growth: number[], target: bigint, needed: number): number | bigint {\n    throw new Error(\"Implement this function\");\n}\n"
   },
   "cases": [
     {
@@ -118,12 +120,12 @@
     ]
   },
   "hints": [
-    "Ask whether a proposed day is good enough, rather than trying to simulate every day.",
-    "The set of ready replicas only grows as the day number increases.",
-    "Zero-growth replicas can still matter if they already meet the target."
+    "How can you check whether a given day is late enough?",
+    "The number of values that meet the target never decreases.",
+    "A value with zero growth can still count if it starts at or above the target."
   ],
   "followups": [
-    "How would you compute the answer by transforming each replica into its individual ready day?",
+    "How could you use the first day each value reaches the target?",
     "Which approach would you prefer if target could be extremely large?",
     "How would the predicate change if needed varied per query?"
   ]

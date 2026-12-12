@@ -1,6 +1,6 @@
 {
   "id": "0183-audit-anchor-points",
-  "title": "Fewest Times That Cover All Intervals",
+  "title": "Minimum Points to Cover All Intervals",
   "difficulty": "Medium",
   "topics": [
     "greedy",
@@ -9,11 +9,11 @@
     "interval-stabbing",
     "sort-by-end"
   ],
-  "description": "A window `[start, end]` in `windows` includes both endpoints. You may choose any integer time between them, including the endpoints.\n\nChoose at least one time in each window. One time can cover several windows.\n\nReturn the fewest distinct times that cover every window. If there are no windows, return 0.",
+  "description": "Given a list of closed intervals `windows`, return the fewest integers you need to choose so that each interval contains a chosen integer.\n\nA single integer can cover several intervals, including intervals that share only an endpoint.",
   "constraints": [
-    "0 <= len(windows) <= 100000",
+    "0 ≤ len(windows) ≤ 100,000",
     "Each window has exactly two integers [start, end].",
-    "-1000000000 <= start <= end <= 1000000000",
+    "-10⁹ ≤ start ≤ end ≤ 10⁹",
     "Window endpoints are inclusive."
   ],
   "examples": [
@@ -106,8 +106,8 @@
   },
   "hints": [
     "Focus on the uncovered window that ends earliest.",
-    "An anchor at that earliest end is at least as useful as any earlier anchor inside the same window.",
-    "After placing an anchor, skip every later window whose start is at or before that anchor."
+    "Choose the right endpoint of that interval. Which other intervals contain that point?",
+    "Process intervals in order of increasing end. Skip any interval whose start is at or before the last chosen point."
   ],
   "followups": [
     "How would the answer change if windows were half-open instead of inclusive?",

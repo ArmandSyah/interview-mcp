@@ -1,6 +1,6 @@
 {
   "id": "0318-one-move-balance-cuts",
-  "title": "Find Cuts That Balance After at Most One Move",
+  "title": "Equal Sums After Moving at Most One Element",
   "difficulty": "Medium",
   "topics": [
     "arrays",
@@ -10,18 +10,17 @@
     "two-sided-frequency-ledger",
     "prefix-balance"
   ],
-  "description": "Try each gap between two neighboring entries in `values` as a possible cut. The zero-based index of its last left entry identifies the cut. Test each cut independently.\n\nYou may move one occurrence from either side to the other, or move none. A side may become empty and then has sum zero.\n\nReturn all cut indices where the two sums can be equal, in increasing order.",
+  "description": "For each index `i` except the last, split `values` just after `i`. Can you make the two sums equal by moving at most one element from either side to the other?\n\nReturn all such indices in increasing order. Start each split with the original array. If a move leaves one side empty, its sum is `0`.",
   "constraints": [
-    "2 <= len(values) <= 200000",
-    "-1000000000 <= values[i] <= 1000000000",
-    "Every reported cut lies between indices 0 and len(values)-2",
-    "Each move transfers one complete array occurrence without changing its value"
+    "2 ≤ len(values) ≤ 200,000",
+    "-10⁹ ≤ values[i] ≤ 10⁹",
+    "Every reported cut lies between indices 0 and len(values)-2"
   ],
   "examples": [
     {
       "input": "values=[4,1,2,7]",
       "output": "[1,2]",
-      "explanation": "After index 1, move 2 from the right to the left. After index 2, the side sums are already equal."
+      "explanation": "After index 1, moving 2 to the left gives 4 + 1 + 2 = 7 on the left and 7 on the right. After index 2, both sums already equal 7."
     },
     {
       "input": "values=[0, 0, 0]",
@@ -99,9 +98,9 @@
     ]
   },
   "hints": [
-    "Write the equality created by moving a value from one side to the other.",
-    "The side-sum difference determines the only value that could repair a cut.",
-    "Maintain occurrence counts on both sides as the cut advances."
+    "Suppose the left sum is L and the right sum is R. How does a move change L − R?",
+    "Moving x from left to right subtracts 2x from the difference. Moving x from right to left adds 2x.",
+    "Track how many times each value occurs on each side. At each split, check for equal sums or a move in either direction."
   ],
   "followups": [
     "Why can there be only one candidate moved value for a fixed direction?",

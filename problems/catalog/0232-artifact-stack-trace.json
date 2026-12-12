@@ -1,5 +1,5 @@
 {
-  "canonical_solution_md": "Simulate the only available storage structure. Push artifacts in the given order, and whenever the top artifact matches the next observed output, consume that observed item. The invariant is that any artifact below the current top cannot be popped until the artifacts above it have already appeared. If the simulation consumes the whole observed trace, the trace is feasible; otherwise some requested artifact was buried or absent. A preliminary length and membership check handles malformed traces. Runtime is linear and extra space is linear in the worst case.",
+  "canonical_solution_md": "If the orders differ in length or contain different values, return false. Push the values in order. After each push, pop as long as the top equals the next requested value. Advance to the next request after each pop.\n\nEach value appears only once in the push order. When the top matches the next request, pushing another value would block that request. When the top differs, you cannot pop it yet. Return true only if the stack ends empty and you satisfy every request. Each value enters and leaves at most once, so time and extra space are linear.",
   "test_cases": {
     "python": [
       {
@@ -125,6 +125,21 @@
           ]
         ],
         "expected": true
+      },
+      {
+        "input": [
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            3,
+            1,
+            2
+          ]
+        ],
+        "expected": false
       }
     ]
   },
@@ -145,11 +160,11 @@
     "array"
   ],
   "follow_up_questions": [
-    "How would the answer change if artifact IDs in push_order were not distinct?",
+    "What changes if push_order contains duplicate values?",
     "Can you produce the actual sequence of push and pop operations for a valid trace?",
     "How would this change if there were two stacks instead of one?"
   ],
-  "title": "Check Whether a Stack Can Produce a Pop Order",
+  "title": "Validate Stack Sequences",
   "starter_code": {
     "python": "def is_artifact_stack_trace_possible(push_order: list[int], pop_order: list[int]) -> bool:\n    'is_artifact_stack_trace_possible([8, 4, 9, 6], [4, 6, 9, 8]) returns True.'\n    pass\n"
   },
@@ -161,8 +176,13 @@
     },
     {
       "input": "push_order=[1, 2, 3], pop_order=[3, 2, 1]",
-      "output": "true",
+      "output": "True",
       "explanation": "Push all three values, then pop them one at a time. The last value pushed comes out first."
+    },
+    {
+      "input": "push_order=[1, 2, 3], pop_order=[3, 1, 2]",
+      "output": "False",
+      "explanation": "To pop 3 first, you must push all three values. After you pop 3, the top is 2, so you cannot pop 1 next."
     }
   ],
   "pattern_tags": [
@@ -172,10 +192,10 @@
   ],
   "difficulty": "medium",
   "constraints": [
-    "0 <= len(push_order) <= 100000",
-    "Artifact IDs in push_order are distinct integers.",
-    "0 <= len(pop_order) <= 100000",
-    "All artifact IDs are integers between -1000000000 and 1000000000."
+    "0 ≤ len(push_order) ≤ 100,000",
+    "All values in push_order are distinct.",
+    "0 ≤ len(pop_order) ≤ 100,000",
+    "All values are integers between -10⁹ and 10⁹."
   ],
   "suboptimal_solutions": [
     {
@@ -184,5 +204,5 @@
       "description": "Explores many schedules even though the next requested output determines when popping is forced."
     }
   ],
-  "description_md": "Use a stack that contains no values before the first push. Push artifact IDs in the exact order given by `push_order`.\n\nBetween pushes or after the final push, you can pop the top ID and record it. Every ID must enter and leave the stack once.\n\nReturn `True` if the complete sequence of popped IDs can equal `pop_order`. Otherwise, return `False`.\n\nAn omitted, repeated, or unknown ID makes the trace impossible. Two empty lists give `True`."
+  "description_md": "Starting with an empty stack, push each value in `push_order` once in the given order. You may pop the top value between pushes or after the last push.\n\nReturn whether you can empty the stack so that the sequence of all popped values equals `pop_order`."
 }

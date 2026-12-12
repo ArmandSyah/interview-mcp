@@ -1,6 +1,6 @@
 {
   "id": "0279-one-drop-quality-run",
-  "title": "Longest Increasing Run After at Most One Deletion",
+  "title": "Longest Increasing Subarray After at Most One Deletion",
   "difficulty": "Medium",
   "topics": [
     "dynamic-programming",
@@ -11,19 +11,18 @@
     "single-deletion-join",
     "bidirectional-summary"
   ],
-  "description": "Start with one stretch of consecutive entries in `scores`. You can delete one entry from the slice or keep all its entries. The retained values must increase strictly in their existing order.\n\nReturn the largest number of retained entries. A deletion makes its former neighbors adjacent. Equal neighbors cannot both remain adjacent.\n\nIf the list is empty, return `0`.",
+  "description": "You may delete at most one element from `scores`. A deletion makes the former neighbors adjacent.\n\nReturn the length of the longest strictly increasing contiguous subarray you can obtain. Count only the elements left in that subarray. If `scores` is empty, return `0`.",
   "constraints": [
-    "0 <= len(scores) <= 200000",
-    "-10^9 <= scores[i] <= 10^9",
-    "Every retained value must exceed the previous retained value.",
-    "At most one element may be deleted from the chosen slice.",
-    "The expected running time should be O(n)."
+    "0 ≤ len(scores) ≤ 200,000",
+    "-10⁹ ≤ scores[i] ≤ 10⁹",
+    "Inside the chosen subarray, each element after the first must exceed the previous element. Values outside it may appear in any order.",
+    "The expected running time is O(n), where n = len(scores)."
   ],
   "examples": [
     {
       "input": "scores=[1, 2, 10, 3, 4, 5]",
       "output": "5",
-      "explanation": "Delete 10 from the full slice to retain [1,2,3,4,5]."
+      "explanation": "Delete 10 to get [1, 2, 3, 4, 5]. All five remaining elements form one strictly increasing subarray."
     },
     {
       "input": "scores=[3, 2, 1]",
@@ -97,9 +96,9 @@
     ]
   },
   "hints": [
-    "One deletion can affect only the relationship between the deleted element's two neighbors.",
-    "Summarize the increasing run that reaches each position from the left and from the right.",
-    "For each interior deletion, join the two summaries only when the new neighboring values remain strictly ordered."
+    "Which two elements become neighbors if you delete an interior element?",
+    "For each position, find the lengths of the increasing runs that end there and start there.",
+    "Compare the values on either side of a possible deletion. When can the two runs join?"
   ],
   "followups": [
     "Why can endpoint deletions be ignored after intact runs are recorded?",

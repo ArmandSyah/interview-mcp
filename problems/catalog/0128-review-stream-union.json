@@ -1,5 +1,5 @@
 {
-  "canonical_solution_md": "Place the first available item from each nonempty stream into a min-heap along with enough information to advance that stream. Repeatedly take the smallest available ID, append it only when it differs from the last emitted ID, and advance the originating stream. The process can stop once the requested number of distinct IDs has been produced or every stream is exhausted. The heap size stays bounded by the number of streams.",
+  "canonical_solution_md": "Use a min-heap to keep the smallest remaining value from each nonempty list. Store the list and position of each value with it. Remove the smallest value. Append it if the result is empty or the value differs from the last result. Add the next value from the same list if one remains. Stop when the result has `limit` values or the heap is empty. A limit of zero gives an empty result.",
   "test_cases": {
     "python": [
       {
@@ -167,9 +167,9 @@
   ],
   "id": "0128-review-stream-union",
   "fallback_hints": [
-    "Each stream is already sorted, so only the next unseen item from a stream can be its current best candidate.",
-    "A min-priority structure lets the smallest current candidate surface across all streams.",
-    "Track the most recent emitted ID so duplicates do not appear in the output."
+    "Which value from each sorted list could be the next smallest?",
+    "Use a min-heap with one entry per nonempty list. When you remove a value, advance in that list.",
+    "Compare each value with the last value you added to the result to avoid duplicates."
   ],
   "tags": [
     "heap",
@@ -181,7 +181,7 @@
     "How would memory usage change if the streams lived on disk?",
     "What if the streams were sorted descending instead?"
   ],
-  "title": "Smallest Distinct IDs From Sorted Lists",
+  "title": "Smallest Distinct Values From Sorted Lists",
   "starter_code": {
     "python": "def merge_review_streams(streams: list[list[int]], limit: int) -> list[int]:\n    'merge_review_streams([[1, 4, 4, 9], [1, 2, 9], [3, 4, 10]], 5) returns [1, 2, 3, 4, 9].'\n    pass\n"
   },
@@ -189,12 +189,12 @@
     {
       "input": "streams=[[1,4,4,9],[1,2,9],[3,4,10]], limit=5",
       "output": "[1,2,3,4,9]",
-      "explanation": "The distinct IDs in order are 1, 2, 3, 4, 9, and 10. The limit excludes the final ID."
+      "explanation": "The distinct values in order are 1, 2, 3, 4, 9, and 10. The limit excludes 10."
     },
     {
       "input": "streams=[[], [2, 2], [1, 3]], limit=10",
       "output": "[1, 2, 3]",
-      "explanation": "Ignore the empty list and count 2 once. Only three distinct IDs exist, even though the limit is ten."
+      "explanation": "Ignore the empty list and count 2 once. Only three distinct values remain."
     }
   ],
   "pattern_tags": [
@@ -204,10 +204,11 @@
   ],
   "difficulty": "medium",
   "constraints": [
-    "0 <= len(streams) <= 10000",
-    "0 <= limit <= 200000",
+    "0 ≤ len(streams) ≤ 10,000",
+    "0 ≤ limit ≤ 200,000",
     "Each stream is sorted in nondecreasing order.",
-    "The total number of IDs across all streams is at most 200000."
+    "Each value is an integer from −10⁹ through 10⁹.",
+    "The lists contain at most 200,000 values in total."
   ],
   "suboptimal_solutions": [
     {
@@ -216,5 +217,5 @@
       "description": "This ignores existing stream order and cannot stop early after the requested prefix."
     }
   ],
-  "description_md": "Read each list in `streams` from smallest item ID to largest. An ID can appear more than once.\n\nFind the smallest distinct IDs across all streams. An ID can appear many times in one or more streams. Include it only once.\n\nReturn up to `limit` IDs in increasing order. If fewer distinct IDs exist, return all of them. If the limit is zero or all streams are empty, return `[]`."
+  "description_md": "Given the sorted lists in `streams`, return the `limit` smallest distinct values across all lists in increasing order. If there are fewer than `limit` distinct values, return all of them."
 }

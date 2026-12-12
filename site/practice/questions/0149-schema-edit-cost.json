@@ -1,6 +1,6 @@
 {
   "id": "0149-schema-edit-cost",
-  "title": "Minimum Cost to Edit an Ordered Field List",
+  "title": "Minimum Edit Cost Between Two Lists",
   "difficulty": "Medium",
   "topics": [
     "dynamic-programming",
@@ -10,11 +10,11 @@
     "edit-distance",
     "sequence-alignment"
   ],
-  "description": "Edit `current` until its fields appear in exactly the same order as the fields in `target`.\n\nYou may insert or delete one field for cost 1, or rename one field for cost 2. Keeping an equal field in place costs nothing. Names can repeat.\n\nReturn the minimum total cost. If either list is empty, the cost is the length of the other list.",
+  "description": "Return the minimum cost to change the list of field names `current` into `target`. Inserting or deleting one field costs 1. Replacing one field name with another costs 2. Names can repeat. The final list must match every name in `target` in order.",
   "constraints": [
-    "0 <= len(current), len(target) <= 500",
+    "0 ≤ len(current), len(target) ≤ 500",
     "Each field name is a non-empty lowercase string of length at most 30.",
-    "Each insertion or deletion costs 1. Each rename costs 2.",
+    "Each insertion or deletion costs 1. Each replacement costs 2.",
     "Names can repeat in either list."
   ],
   "examples": [
@@ -101,13 +101,14 @@
     ]
   },
   "hints": [
-    "Think about prefixes of the two field lists rather than individual field names in isolation.",
-    "The last operation is either an insert, a delete, or a match/rename of the final fields.",
-    "Initialize empty-prefix cases before combining the three possible transitions."
+    "What does it cost to change the first few current fields into the first few target fields?",
+    "Consider the last field in each part. You can delete a field, insert a field, or match or replace the two names.",
+    "Start with an empty list on either side. Each field on the other side costs one insertion or deletion."
   ],
   "followups": [
-    "How would the algorithm change if rename costs depended on the two field names?",
+    "How would the algorithm change if replacement costs depended on the two field names?",
     "What memory optimization is possible when only the minimum cost is needed?",
-    "How would you reconstruct one optimal edit script?"
+    "How would you reconstruct one optimal edit script?",
+    "Why does this cost equal the fewest deletions from both lists needed to make them identical?"
   ]
 }

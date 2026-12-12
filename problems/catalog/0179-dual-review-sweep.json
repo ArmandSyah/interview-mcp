@@ -1,5 +1,5 @@
 {
-  "canonical_solution_md": "The row number is implicit because both reviewers move down together. The meaningful state is the pair of columns occupied on the current row. For each row, transition from every reachable pair of previous columns to every valid pair of next columns using the three movement choices per reviewer. The row contribution is the sum of the two cells unless both reviewers occupy the same cell. Keeping only the current row of states gives quadratic space in the column count and cubic-style transition work per row with a small constant.",
+  "canonical_solution_md": "The row number is implicit because both paths move down together. The meaningful state is the pair of columns occupied on the current row. For each row, transition from every reachable pair of previous columns to every valid pair of next columns using the three movement choices per path. The row contribution is the sum of the two cells unless both paths occupy the same cell. Each pair of columns has at most nine possible next pairs. With c columns, each row takes O(c²) time and the two adjacent rows need O(c²) space.",
   "test_cases": {
     "python": [
       {
@@ -123,11 +123,11 @@
   "common_mistakes": [
     "Solving two independent best paths and adding them, which overcounts shared cells and can miss coordinated choices.",
     "Using a visited set across different rows even though revisiting a column on a later row is allowed.",
-    "Forgetting the one-column case where both reviewers always overlap."
+    "Forgetting the one-column case where both paths always overlap."
   ],
   "id": "0179-dual-review-sweep",
   "fallback_hints": [
-    "Consider both reviewers' positions together. Fixing one route first can prevent a better pair of routes.",
+    "Consider both paths' positions together. Fixing one route first can prevent a better pair of routes.",
     "The row index does not need to be part of the stored key once you process rows in order.",
     "When the two column positions are equal, the row contributes that cell only once."
   ],
@@ -137,11 +137,11 @@
     "optimization"
   ],
   "follow_up_questions": [
-    "How would the complexity change if there were three reviewers?",
-    "Can the state space be reduced by treating the two reviewers as unordered?",
+    "How would the complexity change if there were three paths?",
+    "Can the state space be reduced by treating the two paths as unordered?",
     "If some cells had negative scores, how would you distinguish an unreachable pair of cells from a pair with a negative total?"
   ],
-  "title": "Maximum Grid Score for Two Reviewers",
+  "title": "Maximum Score of Two Paths Through a Grid",
   "starter_code": {
     "python": "def max_dual_sweep_score(grid: list[list[int]]) -> int:\n    'max_dual_sweep_score([[4, 1, 2], [2, 7, 1], [5, 1, 8]]) returns 28.'\n    pass\n"
   },
@@ -154,12 +154,12 @@
     {
       "input": "grid=[[5], [1], [4]]",
       "output": "10",
-      "explanation": "With one column, both reviewers always overlap, so each row is counted once."
+      "explanation": "With one column, both paths always overlap, so each row is counted once."
     },
     {
       "input": "grid=[[1, 2, 3], [0, 9, 0], [7, 0, 8]]",
       "output": "28",
-      "explanation": "Both reviewers visit the center cell of value 9. Count it once, then collect 7 and 8 in the last row."
+      "explanation": "Both paths visit the center cell of value 9. Count it once, then collect 7 and 8 in the last row."
     }
   ],
   "pattern_tags": [
@@ -169,22 +169,22 @@
   ],
   "difficulty": "hard",
   "constraints": [
-    "1 <= len(grid) <= 70",
-    "1 <= len(grid[0]) <= 70",
-    "0 <= grid[r][c] <= 100",
+    "1 ≤ len(grid) ≤ 70",
+    "1 ≤ len(grid[0]) ≤ 70",
+    "0 ≤ grid[r][c] ≤ 100",
     "All rows have the same number of columns."
   ],
   "suboptimal_solutions": [
     {
       "name": "Enumerate pairs of paths",
       "complexity": "Exponential time in the number of rows",
-      "description": "Enumerate every path for each reviewer and compare pairs. The number of paths grows exponentially."
+      "description": "Enumerate every path for each path and compare pairs. The number of paths grows exponentially."
     },
     {
       "name": "Choose local neighbors",
       "complexity": "Incorrect for some grids",
-      "description": "Greedily send each reviewer toward the best local neighbor. Local choices can force overlap or miss later high-value cells."
+      "description": "Greedily send each path toward the best local neighbor. Local choices can force overlap or miss later high-value cells."
     }
   ],
-  "description_md": "Place one reviewer in the top-left cell of `grid` and the other in the top-right cell. Both must visit every row from top to bottom.\n\nFor each new row, each reviewer can keep the same column or move one column left or right within the grid. Add the scores of all visited cells, including the first and last rows.\n\nWhen both reviewers visit one cell, count its score once. Return the largest total score they can collect."
+  "description_md": "Two paths start at the top-left and top-right corners of `grid`. Each path moves down one row at a time. It can stay in the same column or move one column left or right without leaving the grid.\n\nReturn the maximum sum of the cells the paths visit through the last row. If the paths share a cell, count its value only once."
 }

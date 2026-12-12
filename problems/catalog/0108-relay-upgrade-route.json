@@ -1,5 +1,5 @@
 {
-  "canonical_solution_md": "Treat each service as two shortest-path states: reached without using the upgrade and reached after using it. From an unused-upgrade state, every outgoing link can be taken normally or taken with the upgrade at zero additional cost. From a used-upgrade state, every outgoing link must be paid normally. All transition costs are nonnegative, so Dijkstra's algorithm over this expanded graph finds the best reachable cost. The answer is the smaller distance to the target across the two upgrade states, or -1 if both are unreachable.",
+  "canonical_solution_md": "Treat each vertex as two shortest-path states: reached without using the free edge and reached after using it. From an state with the free edge available, every outgoing link can be taken normally or taken with the free edge at zero additional cost. From a used-free edge state, every outgoing link must be paid normally. All transition costs are nonnegative, so Dijkstra's algorithm over this expanded graph finds the best reachable cost. The answer is the smaller distance to the target across the two free edge states, or -1 if both are unreachable.",
   "test_cases": {
     "python": [
       {
@@ -174,14 +174,14 @@
     ]
   },
   "common_mistakes": [
-    "Trying every upgraded edge and running a full shortest path each time.",
-    "Forgetting that the upgrade is optional, so start equal to target should return zero.",
+    "Trying every free edged edge and running a full shortest path each time.",
+    "Forgetting that the free edge is optional, so start equal to target should return zero.",
     "Treating directed links as undirected."
   ],
   "id": "0108-relay-upgrade-route",
   "fallback_hints": [
-    "The route only needs to remember one extra fact: whether the upgrade is still available.",
-    "For each link from an unused-upgrade state, there are two possible transitions.",
+    "Can reaching the same vertex at a higher cost help if you still have the free edge?",
+    "Track two costs per vertex. Until you use the free edge, you can pay for the next edge or cross it for free.",
     "Each move costs zero or more. Process the route with the lowest known total cost first."
   ],
   "tags": [
@@ -190,11 +190,11 @@
     "heap"
   ],
   "follow_up_questions": [
-    "How would the state change if two upgrades were available?",
-    "How would the method change if the upgrade halved a link cost instead of making it zero?",
+    "How would the state change if two free edges were available?",
+    "How would the method change if the free edge halved a link cost instead of making it zero?",
     "How would you recover the actual route as well as the cost?"
   ],
-  "title": "Cheapest Route With One Free Link",
+  "title": "Shortest Path With One Free Edge",
   "starter_code": {
     "python": "def minimum_relay_upgrade_cost(n: int, links: list[list[int]], start: int, target: int) -> int:\n    'minimum_relay_upgrade_cost(4, [[0, 1, 5], [1, 3, 5], [0, 2, 20], [2, 3, 1]], 0, 3) returns 1.'\n    pass\n"
   },
@@ -202,7 +202,7 @@
     {
       "input": "n=4, links=[[0,1,5],[1,3,5],[0,2,20],[2,3,1]], start=0, target=3",
       "output": "1",
-      "explanation": "Waive the cost of 20 from service 0 to service 2. Pay 1 to reach service 3."
+      "explanation": "Waive the cost of 20 from vertex 0 to vertex 2. Pay 1 to reach vertex 3."
     },
     {
       "input": "n=4, links=[[0, 1, 10], [0, 2, 1], [2, 1, 1], [1, 3, 10], [2, 3, 100]], start=0, target=3",
@@ -216,23 +216,23 @@
   ],
   "difficulty": "medium",
   "constraints": [
-    "1 <= n <= 100000",
-    "0 <= len(links) <= 200000",
-    "Each link is [from, to, cost] with 0 <= from, to < n and 0 <= cost <= 1000000000.",
-    "0 <= start, target < n",
-    "Links are directed, and the upgrade may be used on at most one traversed link."
+    "1 ≤ n ≤ 100,000",
+    "0 ≤ len(links) ≤ 200,000",
+    "Each link is [from, to, cost] with 0 ≤ from, to < n and 0 ≤ cost ≤ 10⁹.",
+    "0 ≤ start, target < n",
+    "Links are directed, and the free edge may be used on at most one traversed link."
   ],
   "suboptimal_solutions": [
     {
-      "name": "Run Dijkstra once per candidate upgraded edge",
+      "name": "Run Dijkstra once per candidate free edged edge",
       "complexity": "O(m * (m log n))",
       "description": "Conceptually simple but repeats nearly all work for every link."
     },
     {
-      "name": "Greedily upgrade the largest edge on a shortest path",
+      "name": "Greedily free edge the largest edge on a shortest path",
       "complexity": "Incorrect",
-      "description": "The best route after an upgrade may not be the shortest route before the upgrade."
+      "description": "The best route after an free edge may not be the shortest route before the free edge."
     }
   ],
-  "description_md": "The `n` relay services have IDs from 0 through `n - 1`. Each `[a, b, cost]` in `links` represents the cost to travel from `a` to `b`. On one trip, you may waive the cost of at most one link traversal.\n\nReturn the lowest total cost from `start` to `target` under this rule. If both IDs are the same, return `0`. If no route exists, return `-1`."
+  "description_md": "Find the minimum cost of a path from `start` to `target` if you can use one edge for free. Return `-1` if no path exists.\n\nThe graph has `n` vertices numbered from `0` to `n - 1`. Each entry `[a, b, cost]` in `links` represents a directed edge from `a` to `b`. A path from a vertex to itself costs `0`."
 }

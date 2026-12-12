@@ -1,5 +1,7 @@
 # Interview Workbench desktop guide
 
+[Editor shortcuts, custom inputs, and runner availability](../../docs/coding-editor.md)
+
 This guide covers the desktop app built from this source tree. Use it to solve coding questions, sketch system designs, and return to saved attempts.
 When you open the app, it starts its built-in interview server and loads the question library.
 The Electron main process communicates with the Python server through a private Model Context Protocol (MCP) connection over standard input and output.
@@ -121,14 +123,14 @@ The desktop workflow also builds a Linux AppImage.
 For a local Linux preview, enter these commands from `apps/desktop` after the package build:
 
 ```bash
-chmod +x "release/Interview Workbench-0.2.0.AppImage"
-"./release/Interview Workbench-0.2.0.AppImage"
+chmod +x "release/interview-workbench-0.2.0-x86_64.AppImage"
+"./release/interview-workbench-0.2.0-x86_64.AppImage"
 ```
 
 If FUSE is not available, start the AppImage with `--appimage-extract-and-run`:
 
 ```bash
-"./release/Interview Workbench-0.2.0.AppImage" --appimage-extract-and-run
+"./release/interview-workbench-0.2.0-x86_64.AppImage" --appimage-extract-and-run
 ```
 
 This method extracts the package to a temporary directory before startup.
@@ -202,8 +204,10 @@ The sizes are approximate compressed downloads. Allow extra disk space for extra
 
 The pinned packages target Linux AMD64 containers with cgroup v2.
 Docker Desktop must use Linux containers on Windows. Native ARM64 Docker engines cannot use the app-managed setup.
-The 370 public coding questions in this source tree have starters in all eight languages. Imported questions can have different language support.
-Browser practice runs Python, JavaScript, and TypeScript on your device. For the other five languages, it asks before sending code and example inputs to Wandbox.
+The 380 public coding questions in this source tree have starters in all eight languages. Imported questions can have different language support.
+Browser practice uses a separate hosted runner for all eight languages.
+When available, Interview Workbench runs the selected code and inputs in a temporary microVM after confirmation.
+A static site alone cannot execute code.
 [Browser execution guide](../../docs/browser-practice.md#execution) · [Piston package index](https://github.com/engineer-man/piston/releases/download/pkgs/index) · [Package release sizes](https://github.com/engineer-man/piston/releases/tag/pkgs)
 
 ### Manual sandbox setup
@@ -284,8 +288,10 @@ Guided mode includes curated hints. Mock mode disables those hint controls.
 The timer can start and pause. The draft keeps the elapsed time.
 
 **Checkpoint** captures immutable evidence.
-**Review** shows discussion coverage.
-It does not show that a design is correct or that you can complete an interview task.
+**Review** shows the question for each section and the first 300 characters of its saved notes.
+A section with any text shows **Notes saved**. A blank section shows **No notes**.
+The app uses the same labels for older reviews without changing the saved records.
+The review gives no score.
 Edits after a design review can make that design review stale.
 **History** first saves the draft, then restores a saved checkpoint.
 
@@ -450,7 +456,7 @@ Supabase accounts keep the same workspace when an operator replaces an expired t
 Servers without account identity tools use bearer-key workspaces.
 See the [Supabase preview guide](../../docs/supabase-hosting.md#desktop-connection) for manual account access and local execution reports.
 
-Builds from this source tree bundle 370 coding questions and the system design curriculum.
+Builds from this source tree bundle 380 coding questions and the system design curriculum.
 For a custom catalog, select an accepted runtime JSON export in Settings.
 Keep private authoring repositories separate from these exports.
 
@@ -473,7 +479,14 @@ npm run test:desktop
 npm run dist -- --publish never
 ```
 
-Desktop CI temporarily requires at least 99% of executed UI tests to pass in each source or installed app invocation.
+The Desktop workflow checks the entire pull request before it starts native builds.
+It skips those builds for documentation-only changes. Changes to release branches and pushes still get full coverage.
+Linux, Windows and each Mac architecture have separate queues for each pull request.
+A new commit can start Linux checks while an earlier Mac job runs.
+Each queue finishes its active suite and accepts one pending revision. A newer revision replaces the pending revision.
+Each platform checks a complete list of test IDs before it applies the temporary 99% threshold.
+The threshold applies separately to the source and installed suites. On ordinary Mac pull requests, matching installed passes count toward source coverage.
+Full Mac runs execute both suites independently.
 For example, 99 passes and one failure meet the threshold. Skipped tests do not count toward the total.
 An interrupted run, a runner error, or a run with no executed tests fails the gate.
 Each job summary lists failed tests even when the gate passes. Each platform keeps its failure traces.

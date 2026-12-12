@@ -7,15 +7,17 @@ import '../../../../shared/online-interview/panel.css';
 
 export function OnlineInterview({
   offline,
+  openQuestion,
   context,
 }: {
   offline: boolean;
+  openQuestion?: (kind: 'coding' | 'design', id: string) => void;
   context: () => InterviewContext | null;
 }) {
   const [options, setOptions] = useState<{
     enabled: boolean;
     publicSignup: boolean;
-    browserSignIn: boolean;
+    providers: ('google' | 'github')[];
   }>();
   const current = useRef(context);
   current.current = context;
@@ -48,13 +50,22 @@ export function OnlineInterview({
                 }
               : {}),
             signOut: () => window.interview.onlineSignOut(),
-            ...(options.browserSignIn
-              ? { browserSignIn: () => window.interview.onlineBrowserSignIn() }
-              : {}),
+            providers: options.providers,
+            async browserSignIn(provider, owner, signal) {
+              signal.throwIfAborted();
+              const cancel = () => void window.interview.onlineBrowserCancel().catch(() => {});
+              signal.addEventListener('abort', cancel, { once: true });
+              try {
+                await window.interview.onlineBrowserSignIn(provider, owner);
+              } finally {
+                signal.removeEventListener('abort', cancel);
+              }
+            },
             request: (endpoint, owner, payload) =>
               window.interview.onlineRequest(endpoint, owner, payload),
           },
           () => current.current(),
+          openQuestion,
         )
       }
     >

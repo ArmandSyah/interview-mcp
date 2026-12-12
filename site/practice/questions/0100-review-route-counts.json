@@ -1,6 +1,6 @@
 {
   "id": "0100-review-route-counts",
-  "title": "Count Paths Through an Obstacle Grid",
+  "title": "Count Paths in a Grid With Obstacles",
   "difficulty": "Medium",
   "topics": [
     "dynamic-programming",
@@ -8,10 +8,10 @@
     "2d-dp",
     "grid-path-counting"
   ],
-  "description": "Travel through the rectangular `grid`. You can enter a cell marked 0. A cell marked 1 is blocked. Start in the top-left cell and move one cell right or down at each step.\n\nCount the routes to the bottom-right cell that use only open cells.\n\nReturn that count modulo 1,000,000,007. If there are no cells or either endpoint is blocked, return `0`. One open cell has one route.",
+  "description": "Return the number of paths from the top-left corner of `grid` to the bottom-right corner, modulo 1,000,000,007. You can move one cell right or down through cells marked `0`. Cells marked `1` are blocked.\n\nAn empty grid or a blocked endpoint has no valid path. A single open cell has one path.",
   "constraints": [
-    "0 <= len(grid) <= 300",
-    "0 <= len(grid[0]) <= 300 when the grid is non-empty.",
+    "0 ≤ len(grid) ≤ 300",
+    "0 ≤ len(grid[0]) ≤ 300 when the grid is non-empty.",
     "All rows have the same length.",
     "Each cell is either 0 or 1.",
     "Routes may only move right or down."
@@ -108,7 +108,7 @@
   "hints": [
     "Focus on how many routes reach each cell, not on enumerating the route strings.",
     "A blocked cell contributes no routes and cannot be passed through.",
-    "Each open cell combines the route counts from its top and left neighbors."
+    "If the first cell is open, start it with one path. For each other open cell, add the counts from above and the left."
   ],
   "followups": [
     "How would the solution change if diagonal moves were also allowed?",

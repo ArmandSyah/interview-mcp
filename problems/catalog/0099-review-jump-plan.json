@@ -95,9 +95,9 @@
   ],
   "id": "0099-review-jump-plan",
   "fallback_hints": [
-    "Think in terms of the range of stages reachable with the current jump count.",
-    "Within that range, choose the option that extends the next reachable range farthest.",
-    "If the range stops expanding before the final stage, the answer is unreachable."
+    "Which indices can you reach with the current number of jumps?",
+    "From those indices, how far could one more jump take you?",
+    "If your range stops growing before the last index, what should you return?"
   ],
   "tags": [
     "greedy",
@@ -108,7 +108,7 @@
     "How would costs per jump change the appropriate algorithm?",
     "Why does tracking the farthest stage you can reach with each jump count give the minimum number of jumps?"
   ],
-  "title": "Fewest Jumps to the Last Stage",
+  "title": "Fewest Jumps to the Last Index",
   "starter_code": {
     "python": "def minimum_review_jumps(reach: list[int]) -> int:\n    'minimum_review_jumps([1, 3, 0, 0, 2, 0, 1]) returns 3.'\n    pass\n"
   },
@@ -116,17 +116,17 @@
     {
       "input": "reach=[1, 3, 0, 0, 2, 0, 1]",
       "output": "3",
-      "explanation": "Stage 0 can reach only stage 1. From there, jump to stage 4 and then stage 6. Two jumps cannot reach stage 6."
+      "explanation": "The only first jump is to index 1. From there, jump to index 4 and then 6. Two jumps cannot reach 6."
     },
     {
       "input": "reach=[0, 1]",
       "output": "-1",
-      "explanation": "The first stage allows a jump of length zero. The next stage is unreachable."
+      "explanation": "The first value is zero, so you cannot jump to the next index."
     },
     {
       "input": "reach=[0]",
       "output": "0",
-      "explanation": "The only stage is already the last stage. You need zero jumps."
+      "explanation": "Index 0 is already the last index."
     }
   ],
   "pattern_tags": [
@@ -135,10 +135,10 @@
   ],
   "difficulty": "medium",
   "constraints": [
-    "0 <= len(reach) <= 100000",
-    "0 <= reach[i] <= 100000 for every stage.",
+    "0 ≤ len(reach) ≤ 100,000",
+    "0 ≤ reach[i] ≤ 100,000",
     "A jump may move any positive distance up to reach[i].",
-    "The output is -1 when the final stage is unreachable."
+    "Return -1 if the last index is unreachable."
   ],
   "suboptimal_solutions": [
     {
@@ -152,5 +152,5 @@
       "description": "The best next stage depends on index plus reach, not reach alone."
     }
   ],
-  "description_md": "The stages appear in order in `reach`. The first stage has index 0. From stage `i`, you may jump forward any whole number of stages from 1 through `reach[i]`. A value of 0 allows no jump from that stage.\n\nReturn the fewest jumps from stage 0 to the last stage. If the last stage is unreachable, return `-1`. With zero or one stage, return `0`."
+  "description_md": "Return the fewest jumps from index 0 to the last index of `reach`. From index `i`, you may jump forward by any positive number of positions up to `reach[i]`.\n\nReturn -1 if the last index is unreachable. An array with fewer than two entries needs zero jumps."
 }

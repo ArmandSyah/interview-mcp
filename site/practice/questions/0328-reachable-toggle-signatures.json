@@ -10,12 +10,14 @@
     "bit-elimination",
     "rank-counting"
   ],
-  "description": "Read each integer in `masks` using at most `bit_width` bits. Choose any subset of entries and combine them using bitwise exclusive OR (XOR). The empty subset gives 0.\n\nReturn the exact number of distinct results, counting each result once even if several subsets produce it. An empty list has one result.",
+  "description": "Given an array `masks` of integers that fit in `bit_width` bits, return the number of distinct XOR values across all subsets. The empty subset has XOR `0`.",
   "constraints": [
-    "0 <= len(masks) <= 200000",
-    "1 <= bit_width <= 60",
-    "0 <= masks[i] < 2 ** bit_width",
-    "The exact answer is at most 2 ** 60 and must be returned without a modulus."
+    "0 ≤ len(masks) ≤ 200,000",
+    "1 ≤ bit_width ≤ 60",
+    "0 ≤ masks[i] < 2 ** bit_width",
+    "The exact answer is at most 2⁶⁰ and must be returned without a modulus.",
+    "In JavaScript and TypeScript, each element of masks is a BigInt.",
+    "In JavaScript and TypeScript, use BigInt for exact results above 9,007,199,254,740,991."
   ],
   "examples": [
     {
@@ -56,8 +58,8 @@
     "java": "class Solution {\n    // count_reachable_toggle_signatures(new long[]{3L, 5L, 6L}, 3L) returns 4.\n    public static long count_reachable_toggle_signatures(long[] masks, long bit_width) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
     "csharp": "class Solution {\n    // count_reachable_toggle_signatures(new long[]{3L, 5L, 6L}, 3L) returns 4.\n    public static long count_reachable_toggle_signatures(long[] masks, long bit_width) {\n        throw new System.NotImplementedException();\n    }\n}\n",
     "rust": "// count_reachable_toggle_signatures(vec![3, 5, 6], 3) returns 4.\nfn count_reachable_toggle_signatures(masks: Vec<i64>, bit_width: i64) -> i64 {\n    todo!()\n}\n",
-    "javascript": "// count_reachable_toggle_signatures([3n, 5n, 6n], 3) returns 4.\nfunction count_reachable_toggle_signatures(masks, bit_width) {\n    throw new Error(\"Implement this function\");\n}\n",
-    "typescript": "// count_reachable_toggle_signatures([3n, 5n, 6n], 3) returns 4.\nfunction count_reachable_toggle_signatures(masks: bigint[], bit_width: number): number | bigint {\n    throw new Error(\"Implement this function\");\n}\n"
+    "javascript": "// count_reachable_toggle_signatures([BigInt(\"3\"), BigInt(\"5\"), BigInt(\"6\")], 3) returns 4.\nfunction count_reachable_toggle_signatures(masks, bit_width) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// count_reachable_toggle_signatures([BigInt(\"3\"), BigInt(\"5\"), BigInt(\"6\")], 3) returns 4.\nfunction count_reachable_toggle_signatures(masks: bigint[], bit_width: number): number | bigint {\n    throw new Error(\"Implement this function\");\n}\n"
   },
   "cases": [
     {
@@ -115,13 +117,13 @@
     ]
   },
   "hints": [
-    "Ask when a new mask creates XOR results that were not already reachable.",
-    "Eliminate highest set bits using previously kept independent masks.",
-    "Every independent binary choice doubles the number of distinct reachable signatures."
+    "When does a new mask produce a value that no earlier subset could make?",
+    "If a stored mask has the same highest set bit as the new mask, XOR the two. Repeat until you cannot clear another bit.",
+    "If the result is nonzero and no stored mask has the same highest bit, store the result. Why does this double the count?"
   ],
   "followups": [
-    "How could the basis also maximize a reachable XOR value?",
-    "How would the count change if the empty subset were excluded?",
-    "What metadata would be needed to reconstruct one subset for a requested reachable signature?"
+    "How could you use the same basis to find the largest possible XOR?",
+    "What changes if you exclude the empty subset?",
+    "How could you recover a subset with a given XOR?"
   ]
 }

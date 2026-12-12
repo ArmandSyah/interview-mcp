@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { mkdtemp, readFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { launch } from './desktop';
+import { launch, waitForExampleCatalog } from './desktop';
 import { controlledCoach, openCoach } from './chat-fixture';
 
 type WriteGate = {
@@ -111,7 +111,7 @@ for (const failure of [false, true]) {
       await app.close();
       app = await launch(data);
       page = await app.firstWindow();
-      await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
+      await waitForExampleCatalog(page);
       const reopened = await page.evaluate(() => window.interview.snapshot());
       expect(reopened.sessions[0].chat).toEqual(expected);
       expect(reopened.sessions[0].code).toBe(code);

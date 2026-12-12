@@ -8,10 +8,10 @@
     "top-k",
     "streaming"
   ],
-  "description": "Each entry in `signals` has the form `[severity, timestamp, signal_id]`. Each signal has a unique ID. Rank the most severe signal first.\n\nIf two signals have the same severity, put the earlier timestamp first. If their timestamps also match, put the smaller ID first.\n\nReturn up to `k` IDs in rank order. If there are fewer than `k` signals, return all their IDs. If the list is empty or `k` is zero, return `[]`.",
+  "description": "Given `[severity, timestamp, signal_id]` entries in `signals`, return the first `k` IDs by decreasing severity. Break ties by earlier timestamp, then by smaller ID. If fewer than `k` signals exist, return all IDs in rank order.",
   "constraints": [
-    "0 <= len(signals) <= 100000",
-    "0 <= k <= 100000",
+    "0 ≤ len(signals) ≤ 100,000",
+    "0 ≤ k ≤ 100,000",
     "Each signal_id is unique.",
     "severity, timestamp, and signal_id are integers."
   ],
@@ -158,9 +158,9 @@
     ]
   },
   "hints": [
-    "Only the best k signals need to survive the full scan.",
-    "The tie-breakers need to be part of the ranking before anything is discarded.",
-    "Keep a bounded structure whose easiest item to remove is the weakest currently kept signal."
+    "Which three values decide whether one entry ranks above another?",
+    "If you already have k entries, which one could you discard?",
+    "Keep the lowest-ranked of your k candidates easy to remove."
   ],
   "followups": [
     "How would you support score updates for an existing signal_id?",

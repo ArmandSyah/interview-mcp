@@ -9,11 +9,11 @@
     "interval-intersection",
     "half-open-intervals"
   ],
-  "description": "`primary` and `secondary` give the teams' available windows in time order. Each pair `[start, end]` includes its start and excludes its end.\n\nFor each pair of windows from different teams, find the time interval common to both. Keep that interval if its duration is at least `min_duration`.\n\nReturn the retained endpoint pairs in start-time order. If none qualify, return `[]`.",
+  "description": "The lists `primary` and `secondary` give the times when two teams are available. Each interval `[start, end]` includes its start and excludes its end.\n\nFor each pair of intervals, one from each list, find the time when both teams are available. Keep each overlap that lasts at least `min_duration`. Return these overlaps as `[start, end]` pairs in order of start time. If none qualify, return `[]`.",
   "constraints": [
-    "0 <= len(primary), len(secondary) <= 200000",
-    "1 <= min_duration <= 1000000000",
-    "Every interval has integer endpoints with start < end.",
+    "0 ≤ len(primary), len(secondary) ≤ 200,000",
+    "1 ≤ min_duration ≤ 10⁹",
+    "Each interval has integer endpoints with −10⁹ ≤ start < end ≤ 10⁹.",
     "Intervals within each input list are sorted by start time and do not overlap."
   ],
   "examples": [

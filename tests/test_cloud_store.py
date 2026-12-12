@@ -12,6 +12,7 @@ import os
 import subprocess
 import time
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager
 from pathlib import Path
 from uuid import uuid4
 
@@ -24,6 +25,7 @@ from server.sandbox.languages import (
     signature_from_python,
 )
 from tools import cloud_catalog
+from tools.browser_catalog import source_paths
 from tools.cloud_catalog import GRADING_OUTPUT, OUTPUT, build_seed
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -35,10 +37,28 @@ DIGEST = "a" * 64
 
 
 def test_cloud_seed_matches_public_sources() -> None:
-    assert GRADING_OUTPUT.read_text(encoding="utf-8") == build_seed(grading=True)
-    assert OUTPUT.read_text(encoding="utf-8") == build_seed(), (
-        "python -m tools.cloud_catalog --check: expected public catalog parity, actual stale SQL"
-    )
+    applied = set()
+    for path in (
+        OUTPUT,
+        cloud_catalog.GRADING_BASE,
+        GRADING_OUTPUT,
+        cloud_catalog.LANGUAGE_OUTPUT,
+        cloud_catalog.FIRST_REVIEW,
+        cloud_catalog.PREVIOUS_REVIEW,
+        cloud_catalog.RECALL_REVIEW,
+    ):
+        rows = path.read_text(encoding="utf-8").split("\n")[1:-1]
+        assert applied.isdisjoint(rows), path.name
+        applied.update(rows)
+    review = cloud_catalog.REVIEW_OUTPUT.read_text(encoding="utf-8")
+    assert review == cloud_catalog.build_review_update()
+    revised = review.split("\n")[1:-1]
+    assert len(revised) == len(set(revised))
+    assert applied.isdisjoint(revised)
+    expected = set()
+    for seed in (build_seed(), build_seed(grading=True), build_seed(languages=True)):
+        expected.update(seed.split("\n")[1:-1])
+    assert expected - applied == set(revised)
 
 
 def test_catalog_builder_does_not_replace_a_migration(tmp_path, monkeypatch) -> None:
@@ -111,8 +131,8 @@ class Database:
         return json.loads(result) if success else result
 
 
-@pytest.fixture(scope="module")
-def database():
+@contextmanager
+def blank_database():
     if os.environ.get("INTERVIEW_TEST_CLOUD_POSTGRES") != "1":
         pytest.skip("Opt-in disposable PostgreSQL contract test")
     name = "interview-cloud-test-" + uuid4().hex[:12]
@@ -159,7 +179,12 @@ def database():
             create role authenticated nologin;
             create role service_role nologin bypassrls;
             create schema auth;
-            create table auth.users(id uuid primary key);
+            create table auth.users(
+              id uuid primary key,
+              email text default 'candidate@example.invalid',
+              email_confirmed_at timestamptz default now(),
+              is_anonymous boolean default false
+            );
             grant usage on schema auth to authenticated, anon;
             create function auth.jwt() returns jsonb language sql stable as
               $$ select nullif(current_setting('request.jwt.claims', true), '')::jsonb $$;
@@ -167,8 +192,6 @@ def database():
               $$ select (auth.jwt()->>'sub')::uuid $$;
         """)
         db.sql(f"insert into auth.users values ('{ALICE}'), ('{BOB}');")
-        for migration in sorted((ROOT / "supabase/migrations").glob("*.sql")):
-            db.sql(migration.read_text())
         yield db
     finally:
         # The exact container belongs to this fixture. No named volume exists.
@@ -176,6 +199,94 @@ def database():
             ["docker", "stop", "--time", "5", name], capture_output=True, timeout=15
         )
         assert stopped.returncode == 0, stopped.stderr
+
+
+@pytest.fixture(scope="module")
+def database():
+    with blank_database() as db:
+        for migration in sorted((ROOT / "supabase/migrations").glob("*.sql")):
+            db.sql(migration.read_text())
+        yield db
+
+
+def test_upgrade_from_deployed_catalog_preserves_attempts_and_receipts():
+    # On December 12 the hosted history included design feedback but lacked the
+    # earlier debrief migration. Exercise that order as well as a fresh install.
+    migrations = sorted((ROOT / "supabase/migrations").glob("*.sql"))
+    deployed = [
+        path
+        for path in migrations
+        if path.name[:14] <= "20261202145618" and path.name[:14] != "20261202141856"
+    ]
+    assert len(deployed) == 24
+    pending = [path for path in migrations if path not in deployed]
+    assert pending[0].name == "20261202141856_interview_debriefs_and_run_allowance.sql"
+    with blank_database() as db:
+        for migration in deployed:
+            db.sql(migration.read_text())
+        args = {"problem_id": "0002-peak-signal-window"}
+        attempt = {"attempt_id": db.call("start_problem", args)["attempt_id"]}
+        before = db.call("get_problem_description", attempt)
+        plan = db.call("get_local_execution_plan", attempt)
+        report = local_report(plan, submitted=True)
+        result = db.call("record_local_execution", report)
+
+        def interview(command, owner=ALICE):
+            payload = json.dumps(command).replace("'", "''")
+            return json.loads(
+                db.sql(
+                    f"set role service_role; select public.iwb_interview_session('{owner}',"
+                    f"'{payload}'::jsonb);"
+                )
+            )
+
+        started = interview(
+            {
+                "action": "start",
+                "commandId": str(uuid4()),
+                "kind": "design",
+                "questionId": "design-request-admission",
+                "mode": "guided",
+                "consent": {"storage": True, "model": False, "execution": False},
+            }
+        )
+        answer = {
+            "action": "answer",
+            "sessionId": started["sessionId"],
+            "commandId": str(uuid4()),
+            "expectedRevision": 1,
+            "answer": "Keep one counter per customer across all servers.",
+        }
+        receipt = interview(answer)
+        assert receipt["revision"] == 2, receipt
+
+        for migration in pending:
+            db.sql(migration.read_text())
+
+        assert db.call("get_problem_description", attempt) == before
+        assert db.call("get_local_execution_plan", attempt) == plan
+        assert db.call("record_local_execution", report) == result
+        assert "Attempt not found" in db.call(
+            "get_local_execution_plan", attempt, owner=BOB, success=False
+        )
+        fresh = db.call("start_problem", args)
+        description = db.call("get_problem_description", {"attempt_id": fresh["attempt_id"]})
+        assert "Maximum Sum of Consecutive Readings" in description and description != before
+        assert interview(answer) == receipt
+        read = {"action": "read", "sessionId": started["sessionId"]}
+        assert interview(read, BOB)["error"] == "session_not_found"
+        resumed = interview(read)
+        assert resumed["events"] == receipt["events"]
+        revised = interview(
+            {
+                **answer,
+                "action": "revise",
+                "expectedRevision": 2,
+                "commandId": str(uuid4()),
+                "answer": "Update the shared counter atomically.",
+            }
+        )
+        assert revised["revision"] == 3 and revised["events"][-1]["replacesSeq"] == 2, revised
 
 
 def test_online_interview_session_contract(database: Database) -> None:
@@ -227,12 +338,69 @@ def test_catalog_and_attempt_contract(database: Database) -> None:
     )
 
 
+def test_all_question_starters_and_local_execution_plans(database: Database) -> None:
+    # One transaction per language avoids thousands of Docker launches. Never save test attempts.
+    catalog = database.call("list_problems", {})
+    expected = {item["id"] for item in catalog}
+    published = {
+        p.stem: json.loads(p.read_text(encoding="utf-8"))
+        for p in (ROOT / "site/practice/questions").glob("*.json")
+    }
+    fixtures = {
+        p.stem: json.loads(p.read_text(encoding="utf-8"))["test_cases"]["python"]
+        for p in source_paths()
+    }
+    assert expected == published.keys() == fixtures.keys()
+    for language, extension in EXTENSIONS.items():
+        rows = database.sql(f"""
+            begin;
+            set local role authenticated;
+            set local request.jwt.claims = '{{"sub":"{ALICE}","role":"authenticated"}}';
+            with attempts as materialized (
+              select public.iwb_practice('start_problem',jsonb_build_object(
+                'language','{language}','problem_id',q->>'id')) as started
+              from jsonb_array_elements(public.iwb_practice('list_problems','{{}}')) q
+            )
+            select jsonb_build_object('id',started->>'problem_id',
+              'file',started->'files_to_create'->0,
+              'plan',public.iwb_practice('get_local_execution_plan',
+                jsonb_build_object('attempt_id',started->>'attempt_id')))
+            from attempts;
+            rollback;
+        """)
+        seen = set()
+        for row in rows.splitlines():
+            record = json.loads(row)
+            key = record["id"]
+            assert key not in seen, (key, language)
+            seen.add(key)
+            scaffold = record["file"]
+            assert scaffold["relative_path"] == f"{key}/solution.{extension}", (key, language)
+            assert scaffold["language"] == language, (key, scaffold["language"], language)
+            assert (
+                scaffold["sha256"] == hashlib.sha256(scaffold["contents"].encode()).hexdigest()
+            ), (key, language)
+            assert scaffold["contents"].endswith(published[key]["starters"][language]), (
+                key,
+                language,
+            )
+            plan = record["plan"]
+            assert plan["language"] == language, (key, plan["language"], language)
+            assert plan["test_cases"] == fixtures[key], (key, language)
+            if language != "python":
+                # JSONB reorders map keys. The generated code uses the source file order.
+                signature = signature_from_python(published[key]["starters"]["python"])
+                for case, parts in zip(fixtures[key], plan["harnesses"], strict=True):
+                    assert (parts["before"], parts["after"]) == program_parts(
+                        signature, language, case["input"]
+                    ), (key, language, case["input"])
+        assert seen == expected, (language, expected - seen, seen - expected)
+
+
 def test_hosted_language_artifacts_and_pinned_plans(database: Database) -> None:
     catalog = database.call("list_problems", {})
-    hosted_multilingual = {p.stem for p in (ROOT / "problems/examples").glob("*.json")}
     for item in catalog:
-        expected = list(EXTENSIONS) if item["id"] in hosted_multilingual else ["python"]
-        assert item["languages"] == expected, item["id"]
+        assert item["languages"] == list(EXTENSIONS), item["id"]
     source = json.loads((ROOT / f"problems/examples/{CODING}.json").read_text())
     signature = signature_from_python(source["starter_code"]["python"])
     for language, extension in EXTENSIONS.items():
@@ -285,6 +453,15 @@ def test_hosted_language_artifacts_and_pinned_plans(database: Database) -> None:
     assert "harnesses" not in old and old["test_cases"]
 
 
+def test_online_scope_includes_every_design_paragraph(database: Database) -> None:
+    missing = database.sql(
+        "select problem_id from public.iwb_content where available and kind='design' "
+        "and position((payload->>'brief_md') in "
+        "iwb_private.interview_prompt(kind, 'scope', payload)) is distinct from 1"
+    )
+    assert not missing, f"Scope must start with the complete question. Check {missing}"
+
+
 def test_design_evidence_review_finish_and_ownership(database: Database) -> None:
     assert len(database.call("list_design_problems", {})) == len(DESIGN_PROBLEMS)
     question = DESIGN_PROBLEMS["design-ticket-reservations"]
@@ -320,7 +497,8 @@ def test_design_evidence_review_finish_and_ownership(database: Database) -> None
         review["scene_digest"] == DIGEST
         and review["rubric_version"] == session["brief"]["revision"]
     )
-    assert [item["status"] for item in review["items"]] == ["discussed"] + ["not_discussed"] * 5
+    assert [item["status"] for item in review["items"]] == ["notes_saved"] + ["no_notes"] * 5
+    assert review["summary"] == "You saved notes in 1 of 6 sections."
     with ThreadPoolExecutor(max_workers=2) as pool:
         completed = list(pool.map(lambda _: database.call("finish_design_session", ids), range(2)))
     assert completed[0]["status"] == "completed"
@@ -335,6 +513,28 @@ def test_design_evidence_review_finish_and_ownership(database: Database) -> None
     assert "Start a new practice session" in database.call(
         "save_design_checkpoint", arguments, success=False
     )
+    assert database.call("get_design_snapshot", ids) == checkpoint
+
+
+def test_design_review_matches_local_notes(database: Database) -> None:
+    session = database.call("start_design_session", {"problem_id": DESIGN})
+    notes = {
+        "requirements": "Use a unique index.",
+        "api": " \t\n ",
+        "data": "x" * 59,
+        "capacity": "x" * 60,
+        "tradeoffs": "x" * 301,
+    }
+    args = checkpoint_arguments(session["id"], notes=notes)
+    checkpoint = database.call("save_design_checkpoint", args)
+    ids = {"session_id": session["id"], "checkpoint_id": checkpoint["id"]}
+    review = database.call("evaluate_design", ids)
+    for item in review["items"]:
+        text = notes.get(item["key"], "").strip()
+        expected = "notes_saved" if text else "no_notes"
+        assert item["status"] == expected, (ids, item["key"], text, expected, item)
+        assert item["evidence"] == text[:300]
+    assert review["summary"] == "You saved notes in 4 of 6 sections."
     assert database.call("get_design_snapshot", ids) == checkpoint
 
 
@@ -624,7 +824,15 @@ def test_conflicting_concurrent_checkpoint_writes_do_not_replace_evidence(
     assert saved in results
 
 
-def test_judge_lease_fencing_and_draft_binding(database: Database) -> None:
+@pytest.fixture
+def judge_account(database: Database) -> str:
+    # Each independent judge scenario has a fresh budget and a confirmed identity.
+    account = str(uuid4())
+    database.sql(f"insert into auth.users (id) values ('{account}')")
+    return account
+
+
+def test_judge_lease_fencing_and_draft_binding(database: Database, judge_account: str) -> None:
     expected = DIGEST
     args = {
         "requestId": str(uuid4()),
@@ -637,7 +845,9 @@ def test_judge_lease_fencing_and_draft_binding(database: Database) -> None:
         "ciphertext": "sealed",
     }
     run = json.loads(
-        database.sql(f"select public.iwb_code_run('create','{ALICE}','{json.dumps(args)}');")
+        database.sql(
+            f"select public.iwb_code_run('create','{judge_account}','{json.dumps(args)}');"
+        )
     )
     assert "runId" in run, run
     run_id = run["runId"]
@@ -647,13 +857,13 @@ def test_judge_lease_fencing_and_draft_binding(database: Database) -> None:
             database.sql(f"select public.iwb_judge_work('{action}', '{json.dumps(fields)}');")
         )
 
-    first = work("claim")
+    first = work("claim", languages=["python"])
     assert first["runId"] == run_id
     database.sql(
         "update iwb_private.code_runs set lease_until=now()-interval '1 second' "
         f"where id='{run_id}'"
     )
-    second = work("claim")
+    second = work("claim", languages=["python"])
     assert second["runId"] == run_id and second["lease"] != first["lease"]
     assert work("fail", runId=run_id, lease=first["lease"]) == {"status": "expired"}
     count = len(second["cases"])
@@ -679,7 +889,10 @@ def test_judge_lease_fencing_and_draft_binding(database: Database) -> None:
         "public.iwb_code_run(text,uuid,jsonb)",
         "public.iwb_judge_work(text,jsonb)",
         "public.iwb_judge_health(boolean)",
+        "public.iwb_microvm_languages(text[])",
         "public.iwb_latest_code_run(uuid,text,uuid)",
+        "public.iwb_latest_language_run(uuid,text,uuid,text)",
+        "iwb_private.latest_run(uuid,text,uuid,text)",
     ):
         assert (
             database.sql(f"select has_function_privilege('authenticated','{signature}','execute')")
@@ -687,11 +900,108 @@ def test_judge_lease_fencing_and_draft_binding(database: Database) -> None:
         )
 
 
-def test_revoked_interview_execution_cancels_and_deletes_runs(database: Database) -> None:
+def test_recover_last_report_after_cancel(database: Database, judge_account: str) -> None:
+    problem = "0002-peak-signal-window"
+    attempt = database.call("start_problem", {"problem_id": problem}, owner=judge_account)
+
+    def latest(owner=judge_account, interview="null"):
+        return json.loads(
+            database.sql(
+                "set role service_role; "
+                f"select public.iwb_latest_code_run('{owner}','{problem}',{interview})"
+            )
+        )
+
+    assert latest()["run"] is None
+    database.sql(
+        f"""insert into iwb_private.code_runs
+          (owner_id, request_id, attempt_id, problem_id, question_revision, draft_revision,
+           language, mode, source_hash, request_hash, status, report, created_at)
+        select a.owner_id, gen_random_uuid(), a.id, a.problem_id, a.revision, 'draft-' || n,
+          a.language, 'tests', '{DIGEST}', '{DIGEST}', state,
+          case when state='finished' then '{{"passed":1,"total":2,"allPassed":false}}'::jsonb end,
+          now() - (5-n) * interval '1 minute'
+        from public.iwb_attempts a cross join (values (1,'finished'),(2,'finished'),
+          (3,'unavailable'),(4,'canceled')) history(n,state)
+        where a.id='{attempt["attempt_id"]}'"""
+    )
+    recovered = latest()
+    assert recovered["run"]["status"] == "canceled"
+    assert recovered["previous"]["draftRevision"] == "draft-2"
+    assert recovered["previous"]["report"]["passed"] == 1
+    assert "ciphertext" not in recovered["previous"]
+    assert latest() == recovered
+    assert latest(BOB) == {"run": None}
+    assert latest(interview=f"'{uuid4()}'") == {"run": None}
+    assert (
+        database.sql(
+            f"select count(*) from iwb_private.compute_starts where owner_id='{judge_account}'"
+        )
+        == "0"
+    )
+    # Simulate the next job finishing. A canceled job never changes to finished.
+    database.sql(
+        f"""insert into iwb_private.code_runs
+          (owner_id, request_id, attempt_id, problem_id, question_revision, draft_revision,
+           language, mode, source_hash, request_hash)
+        select owner_id, gen_random_uuid(), attempt_id, problem_id, question_revision,
+          'draft-5', language, mode, source_hash, request_hash
+        from iwb_private.code_runs where id='{recovered["run"]["runId"]}'"""
+    )
+    pending = latest()
+    assert pending["previous"] == recovered["previous"]
+    assert pending["run"]["status"] == "queued"
+    database.sql(
+        f"""update iwb_private.code_runs set status='finished',
+            report=jsonb_build_object('allPassed',true,'passed',2,'total',2,
+              'origin','judge-verified','runtimeDigest','{DIGEST}','driverDigest','{DIGEST}')
+            where id='{pending["run"]["runId"]}'"""
+    )
+    assert "previous" not in latest()
+
+
+def test_report_recovery_separates_languages(database: Database, judge_account: str) -> None:
+    problem = "0002-peak-signal-window"
+    for language in EXTENSIONS:
+        database.call(
+            "start_problem", {"problem_id": problem, "language": language}, owner=judge_account
+        )
+    database.sql(
+        f"""insert into iwb_private.code_runs
+          (owner_id, request_id, attempt_id, problem_id, question_revision, draft_revision,
+           language, mode, source_hash, request_hash, status, report, created_at)
+        select a.owner_id, gen_random_uuid(), a.id, a.problem_id, a.revision, a.language || n,
+          a.language, 'tests', '{DIGEST}', '{DIGEST}', state,
+          case when state='finished' then '{{"passed":1,"total":2,"allPassed":false}}'::jsonb end,
+          now() - (3-n) * interval '1 minute'
+        from public.iwb_attempts a
+        cross join (values (1,'finished'),(2,'canceled')) history(n,state)
+        where a.owner_id='{judge_account}'"""
+    )
+
+    def resume(owner: str, language: str):
+        return json.loads(
+            database.sql(
+                "set role service_role; select public.iwb_latest_language_run("
+                f"'{owner}','{problem}',null,'{language}')"
+            )
+        )
+
+    for language in EXTENSIONS:
+        saved = resume(judge_account, language)
+        assert saved["run"]["draftRevision"] == language + "2", saved
+        assert saved["previous"]["draftRevision"] == language + "1", saved
+        assert saved["previous"]["attemptId"] == saved["run"]["attemptId"], saved
+        assert resume(BOB, language) == {"run": None}
+
+
+def test_revoked_interview_execution_cancels_and_deletes_runs(
+    database: Database, judge_account: str
+) -> None:
     row = database.sql(
         f"""insert into iwb_private.interview_sessions
             (owner_id,kind,question_id,question_revision,mode,stage,consent)
-            select '{ALICE}',kind,problem_id,revision,'guided','implementation',
+            select '{judge_account}',kind,problem_id,revision,'guided','implementation',
                 '{{"execution":true}}'::jsonb
             from public.iwb_content where kind='coding' and available
               and problem_id='0002-peak-signal-window'
@@ -709,10 +1019,14 @@ def test_revoked_interview_execution_cancels_and_deletes_runs(database: Database
         "ciphertext": "encrypted",
     }
     run = json.loads(
-        database.sql(f"select public.iwb_code_run('create','{ALICE}','{json.dumps(args)}');")
+        database.sql(
+            f"select public.iwb_code_run('create','{judge_account}','{json.dumps(args)}');"
+        )
     )
     assert "runId" in run, run
-    job = json.loads(database.sql("select public.iwb_judge_work('claim','{}');"))
+    job = json.loads(
+        database.sql("""select public.iwb_judge_work('claim','{"languages":["python"]}');""")
+    )
     assert job["runId"] == run["runId"]
     database.sql(
         f"update iwb_private.interview_sessions set consent='{{\"execution\":false}}' "
@@ -736,3 +1050,39 @@ def test_judge_availability_requires_a_recent_worker(database: Database) -> None
         "update iwb_private.judge_runtime_health set last_seen=now()-interval '61 seconds'"
     )
     assert database.sql("select public.iwb_judge_health(false)") == "f"
+
+
+@pytest.mark.parametrize("language", list(EXTENSIONS))
+def test_microvm_worker_claims_only_its_language(
+    database: Database, language: str, judge_account: str
+) -> None:
+    heartbeat = f"select public.iwb_microvm_languages(array['{language}'])"
+    assert language in database.sql("set role service_role; " + heartbeat)
+    args = {
+        "requestId": str(uuid4()),
+        "problemId": "0002-peak-signal-window",
+        "language": language,
+        "mode": "examples",
+        "draftRevision": "v1",
+        "fingerprint": DIGEST,
+        "sourceDigest": DIGEST,
+        "ciphertext": "sealed",
+    }
+    create = f"select public.iwb_code_run('create','{judge_account}','{json.dumps(args)}');"
+    run = json.loads(database.sql(create))
+    assert run["language"] == language
+    assert json.loads(database.sql(create))["runId"] == run["runId"]
+    assert database.sql("select public.iwb_judge_work('claim','{}')") == "null"
+
+    def claim(lang):
+        data = json.dumps({"languages": [lang]})
+        return json.loads(database.sql(f"select public.iwb_judge_work('claim','{data}')"))
+
+    assert claim("go" if language != "go" else "java") is None
+    job = claim(language)
+    assert job["runId"] == run["runId"] and len(job["cases"]) == 3
+    lease = json.dumps({"lease": job["lease"], "runId": job["runId"]})
+    failed = json.loads(database.sql(f"select public.iwb_judge_work('fail','{lease}')"))
+    assert failed["status"] == "unavailable" and failed["allowance"] == "released"
+    database.sql("update iwb_private.microvm_health set last_seen=now()-interval '61 seconds'")
+    assert database.sql("select public.iwb_microvm_languages('{}')") == "{}"

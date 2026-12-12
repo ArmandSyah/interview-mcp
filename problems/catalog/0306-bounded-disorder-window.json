@@ -121,9 +121,9 @@
   ],
   "id": "0306-bounded-disorder-window",
   "fallback_hints": [
-    "When you add a value on the right, which earlier values form new inversions with it?",
-    "A removable left endpoint contributes only through later values that are strictly smaller.",
-    "Maintain ordered value frequencies so prefix-count queries update the pair total at both boundaries."
+    "Which inversions appear when you extend the subarray to the right?",
+    "When you remove the first element, how many smaller elements remain to its right?",
+    "Keep a frequency table in a Fenwick tree so you can count smaller or larger values as either end moves."
   ],
   "tags": [
     "sliding-window",
@@ -131,11 +131,11 @@
     "coordinate-compression"
   ],
   "follow_up_questions": [
-    "How would you count pairs if equal values also qualified?",
-    "Why does the sliding-window monotonicity still hold even though inversion contributions vary by value?",
-    "What tradeoff would you make when the value range is already small and dense?"
+    "How would the count change if equal values formed inversions?",
+    "Why can you shrink the subarray from the left whenever it exceeds the limit?",
+    "How would a small range of values simplify the frequency table?"
   ],
-  "title": "Longest Window with a Limit on Inversions",
+  "title": "Longest Subarray with at Most K Inversions",
   "starter_code": {
     "python": "def longest_bounded_disorder_window(values: list[int], max_inversions: int) -> int:\n    'longest_bounded_disorder_window([4, 1, 3, 2], 3) returns 3.'\n    pass\n"
   },
@@ -158,10 +158,9 @@
   ],
   "difficulty": "hard",
   "constraints": [
-    "0 <= len(values) <= 100000",
-    "-1000000000 <= values[i] <= 1000000000",
-    "0 <= max_inversions <= len(values) * (len(values) - 1) / 2",
-    "Equal values do not form inversions."
+    "0 ≤ len(values) ≤ 100,000",
+    "-10⁹ ≤ values[i] ≤ 10⁹",
+    "0 ≤ max_inversions ≤ len(values) * (len(values) - 1) / 2"
   ],
   "suboptimal_solutions": [
     {
@@ -170,5 +169,5 @@
       "description": "Enumerates windows and their internal pairs without reusing boundary updates."
     }
   ],
-  "description_md": "Choose a stretch of consecutive entries from `values` to form a window. An inversion is a pair of positions `i < j` in the window with `values[i] > values[j]`. Equal values do not form an inversion.\n\nReturn the longest window length with at most `max_inversions` inversions. For an empty list, return `0`."
+  "description_md": "Given an integer array `values`, return the length of the longest subarray with at most `max_inversions` inversions, or `0` if the array is empty.\n\nAn inversion is a pair of indices `i < j` in the subarray with `values[i] > values[j]`."
 }

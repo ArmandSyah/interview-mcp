@@ -116,7 +116,7 @@
     "How would you produce the matched event indices in addition to the interval?",
     "What changes if the milestone string may be empty?"
   ],
-  "title": "Shortest Window Containing the Milestones in Order",
+  "title": "Shortest Substring Containing a Given Subsequence",
   "starter_code": {
     "python": "def shortest_milestone_trace(events: str, milestones: str) -> list[int]:\n    \"shortest_milestone_trace('vxaubvcxaubvc', 'abc') returns [2, 7].\"\n    pass\n"
   },
@@ -139,11 +139,9 @@
   ],
   "difficulty": "medium",
   "constraints": [
-    "1 <= len(events) <= 20000",
-    "1 <= len(milestones) <= 100",
-    "events and milestones contain only lowercase English letters.",
-    "The milestone characters need not be adjacent inside the chosen event interval.",
-    "The reported end index is exclusive."
+    "1 ≤ len(events) ≤ 20,000",
+    "1 ≤ len(milestones) ≤ 100",
+    "events and milestones contain only lowercase English letters."
   ],
   "suboptimal_solutions": [
     {
@@ -152,5 +150,5 @@
       "description": "Tests all substrings independently and repeats nearly identical scans."
     }
   ],
-  "description_md": "Read the event codes in `events` from left to right. A window qualifies if it contains every character of `milestones` in order, with possible gaps between them. Repeated milestone characters need separate positions.\n\nReturn the shortest qualifying window as `[start, end]`, with zero-based start and exclusive end. If lengths tie, choose the smallest start. If no window qualifies, return `[-1, -1]`."
+  "description_md": "Find the shortest substring of `events` that contains `milestones` as a subsequence. The characters of `milestones` must appear in order but need not be adjacent.\n\nReturn the zero-based indices `[start, end]` with an exclusive end, choosing the earliest start if lengths tie. If no such substring exists, return `[-1, -1]`."
 }

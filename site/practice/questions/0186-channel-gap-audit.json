@@ -1,6 +1,6 @@
 {
   "id": "0186-channel-gap-audit",
-  "title": "Count Codes That Never Repeat Too Soon",
+  "title": "Count Values With a Minimum Gap Between Occurrences",
   "difficulty": "Easy",
   "topics": [
     "array",
@@ -10,11 +10,11 @@
     "last-seen-index",
     "stream-scan"
   ],
-  "description": "Read the codes in `event_codes` in the order they arrived.\n\nFor each distinct code, check the index difference between every two consecutive occurrences of that code. The code qualifies if every difference is at least `min_gap`. A code that occurs once also qualifies.\n\nReturn the number of distinct qualifying codes, or 0 for an empty stream.",
+  "description": "How many distinct values in `event_codes` have at least `min_gap` between the indices of any two occurrences? Count each value that appears only once as well.",
   "constraints": [
-    "0 <= len(event_codes) <= 100000",
-    "0 <= event_codes[i] <= 1000000000",
-    "0 <= min_gap <= 100000",
+    "0 ≤ len(event_codes) ≤ 100,000",
+    "0 ≤ event_codes[i] ≤ 10⁹",
+    "0 ≤ min_gap ≤ 100,000",
     "Index distance is measured as the absolute difference between consecutive occurrence positions."
   ],
   "examples": [

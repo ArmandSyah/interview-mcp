@@ -192,29 +192,21 @@ def evaluate(session_id: str, checkpoint_id: str) -> DesignReview:
             ReviewItem(
                 key=criterion.key,
                 title=criterion.title,
-                status="not_discussed"
-                if not text
-                else "needs_explanation"
-                if len(text) < 60
-                else "discussed",
+                status="notes_saved" if text else "no_notes",
                 evidence=text[:300],
                 question=criterion.prompt,
             )
         )
-    reviewed = sum(item.status == "discussed" for item in items)
+    with_notes = sum(item.status == "notes_saved" for item in items)
     review = DesignReview(
         checkpoint_id=checkpoint_id,
         scene_digest=evidence.scene_digest,
         rubric_version=problem.revision,
         items=items,
-        summary=(
-            f"{reviewed}/6 sections contain at least 60 characters of explanation. "
-            "Review the questions against your diagram."
-        ),
+        summary=f"You saved notes in {with_notes} of {len(items)} sections.",
         limitations=(
-            "This offline rubric checks discussion coverage, not architectural correctness "
-            "or hiring readiness. A filled section can still be wrong; "
-            "there is no single required diagram."
+            "Compare your notes and diagram with each question. "
+            "This review does not assess whether your design works."
         ),
     )
     with get_session() as session:

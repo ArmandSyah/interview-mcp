@@ -2,12 +2,12 @@ import { expect, test, type Page } from '@playwright/test';
 import { mkdtemp } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { launchFullDesignWorkspace as launch } from './desktop';
+import { launchFullDesignWorkspace as launch, waitForExampleCatalog } from './desktop';
 import { gateIpc } from './ipc-gate';
 import type { DesignDraft } from '../../src/shared/design';
 
 async function openDesign(page: Page) {
-  await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
+  await waitForExampleCatalog(page);
   await page.getByRole('button', { name: 'System design', exact: true }).click();
   await page
     .getByRole('button', { name: /Design a URL Shortener/ })
@@ -80,7 +80,7 @@ for (const tool of ['rectangle', 'diamond', 'ellipse', 'arrow', 'line', 'freedra
       await app.close();
       app = await launch(data);
       page = await app.firstWindow();
-      await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
+      await waitForExampleCatalog(page);
       await page.getByRole('button', { name: 'System design', exact: true }).click();
       await expect(page.locator('canvas.excalidraw__canvas.interactive')).toBeVisible();
       const after = (await savedScene(page)).elements.filter((element) => !element.isDeleted);
@@ -142,7 +142,7 @@ test('pointer movement, text editing, deletion and undo preserve saved canvas ev
     await app.close();
     app = await launch(data);
     page = await app.firstWindow();
-    await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
+    await waitForExampleCatalog(page);
     expect((await savedScene(page)).elements.filter((element) => !element.isDeleted)).toEqual(
       before,
     );

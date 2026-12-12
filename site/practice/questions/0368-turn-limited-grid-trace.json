@@ -1,6 +1,6 @@
 {
   "id": "0368-turn-limited-grid-trace",
-  "title": "Spell a Word on a Grid Within a Turn Limit",
+  "title": "Word Search with a Turn Limit",
   "difficulty": "Medium",
   "topics": [
     "backtracking",
@@ -10,14 +10,14 @@
     "direction-state",
     "budgeted-search"
   ],
-  "description": "Read the letter grid from `board`, one row per string. All letters are uppercase. Start at any cell.\n\nMove one cell up, down, left, or right at each step. Use each cell at most once.\n\nReturn `True` if the cells can spell `word` in order with at most `max_turns` changes of direction. Otherwise return `False`.\n\nThe first move uses no turns. A word with one letter needs only a matching cell.",
+  "description": "Given a grid of letters `board`, return `True` if a path spells `word` with at most `max_turns` changes of direction, and `False` otherwise.\n\nYou can start in any cell and move one cell up, down, left, or right without revisiting a cell. A turn occurs when two consecutive moves have different directions.",
   "constraints": [
-    "1 <= board.rows, board.columns <= 6",
+    "1 ≤ board.rows, board.columns ≤ 6",
     "All rows have the same length",
     "board contains only uppercase English letters",
-    "1 <= word.length <= board.rows * board.columns",
+    "1 ≤ word.length ≤ board.rows * board.columns",
     "word contains only uppercase English letters",
-    "0 <= max_turns < word.length"
+    "0 ≤ max_turns < word.length"
   ],
   "examples": [
     {

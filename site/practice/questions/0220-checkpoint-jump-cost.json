@@ -1,6 +1,6 @@
 {
   "id": "0220-checkpoint-jump-cost",
-  "title": "Minimum Cost to Jump Between Checkpoints",
+  "title": "Minimum Cost to Jump to the Last Index",
   "difficulty": "Medium",
   "topics": [
     "dynamic-programming",
@@ -10,23 +10,22 @@
     "monotonic-queue",
     "window-minimum"
   ],
-  "description": "Pay `costs[i]` when you visit checkpoint `i`. A negative value reduces the total cost. Start at index `0`.\n\nEach jump moves forward by at least one and at most `max_jump` positions. Finish at the last checkpoint.\n\nReturn the lowest sum of costs along a valid route, including both endpoints. For a single checkpoint, pay its cost once.",
+  "description": "Starting at index `0` of `costs`, you can jump forward between `1` and `max_jump` positions at a time. Return the minimum sum of the values you visit on the way to the last index, including both endpoints.",
   "constraints": [
-    "1 <= len(costs) <= 100000",
-    "1 <= max_jump <= len(costs)",
-    "-1000000 <= costs[i] <= 1000000",
-    "You must start at index 0 and finish exactly at index len(costs)-1."
+    "1 ≤ len(costs) ≤ 100,000",
+    "1 ≤ max_jump ≤ len(costs)",
+    "-10⁶ ≤ costs[i] ≤ 10⁶"
   ],
   "examples": [
     {
       "input": "costs=[1, 100, 1, 1, 1], max_jump=2",
       "output": "3",
-      "explanation": "One optimal route lands on checkpoints 0, 2, and 4."
+      "explanation": "An optimal path visits indices 0, 2, and 4."
     },
     {
       "input": "costs=[1, 2, 3], max_jump=1",
       "output": "6",
-      "explanation": "A jump can move just one position. The route must pay all three costs, including the first and last."
+      "explanation": "Each jump advances one position, so the path includes all three costs."
     }
   ],
   "entrypoint": "minimum_checkpoint_cost",
@@ -100,9 +99,9 @@
     ]
   },
   "hints": [
-    "The best way to land on a checkpoint depends only on a limited window of earlier checkpoints.",
-    "For each checkpoint, find the lowest cost among the earlier checkpoints that can reach it in one jump.",
-    "Maintain candidate prior states in increasing cost order and remove candidates that are no longer reachable."
+    "Which earlier indices can reach the current index in one jump?",
+    "Among those indices, find the lowest total cost so far.",
+    "Keep the candidate indices in order of increasing total cost and discard indices that fall out of range."
   ],
   "followups": [
     "How would you also count the number of minimum-cost routes?",

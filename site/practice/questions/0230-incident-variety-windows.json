@@ -1,6 +1,6 @@
 {
   "id": "0230-incident-variety-windows",
-  "title": "Count Windows with Exactly K Distinct Codes",
+  "title": "Subarrays with Exactly K Distinct Values",
   "difficulty": "Medium",
   "topics": [
     "array",
@@ -9,11 +9,11 @@
     "exactly-k-distinct",
     "at-most-transform"
   ],
-  "description": "`codes` lists the incident codes in arrival order. Count nonempty runs of consecutive entries that contain exactly `k` distinct codes. Count runs separately if their start or end positions differ.\n\nReturn the count. If the list is empty or `k` is zero, return `0`.",
+  "description": "Given an integer array `codes`, return the number of nonempty subarrays that contain exactly `k` distinct values.",
   "constraints": [
-    "0 <= len(codes) <= 100000",
-    "-1000000000 <= every code <= 1000000000",
-    "0 <= k <= len(codes) + 1",
+    "0 ≤ len(codes) ≤ 100,000",
+    "-10⁹ ≤ every code ≤ 10⁹",
+    "0 ≤ k ≤ len(codes) + 1",
     "The answer fits in a signed 64-bit integer."
   ],
   "examples": [
@@ -98,9 +98,9 @@
     ]
   },
   "hints": [
-    "Exact counts can often be computed from two inclusive upper-bound counts.",
-    "A window with at most a certain number of distinct codes has a monotonic left boundary.",
-    "Count how many valid starts exist for each ending position, then take the difference between two limits."
+    "How many subarrays have at most k distinct values?",
+    "For each end index, find the earliest start that keeps the number of distinct values at most k.",
+    "When k is positive, subtract the count for at most k - 1 distinct values. Can any nonempty subarray have zero distinct values?"
   ],
   "followups": [
     "How would you count windows with at least k distinct codes?",

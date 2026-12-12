@@ -1,6 +1,6 @@
 {
   "id": "0327-catalog-lexicographic-ranks",
-  "title": "Find Each Catalog Word’s Alphabetical Rank",
+  "title": "Alphabetical Rank of Each Word",
   "difficulty": "Medium",
   "topics": [
     "trie",
@@ -9,20 +9,20 @@
     "subtree-counts",
     "rank-queries"
   ],
-  "description": "`words` contains distinct catalog names. Every entry in `queries` is a catalog name. Its rank is the number of catalog names that come before it in lexicographic order.\n\nCompare letters from left to right. A prefix comes before any longer name that begins with it.\n\nReturn the zero-based ranks in query order, including an answer for each repeated query.",
+  "description": "For each word in `queries`, return its zero-based index in the alphabetical ordering of `words`. Keep the answers in query order.\n\nA word comes before any longer word that starts with it. For example, `do` comes before `dog`.",
   "constraints": [
-    "1 <= len(words) <= 100000",
+    "1 ≤ len(words) ≤ 100,000",
     "All words are unique non-empty lowercase English strings.",
-    "The total number of characters across words is at most 200000.",
-    "1 <= len(queries) <= 100000",
-    "Every query is a word in words, and the total number of query characters is at most 200000.",
-    "Use a reusable prefix structure. The worst-case time target is O(total catalog characters + 26 * total query characters)."
+    "The total number of characters across words is at most 200,000.",
+    "1 ≤ len(queries) ≤ 100,000",
+    "Every query is a word in words, and the total number of query characters is at most 200,000.",
+    "Reuse a prefix index. The worst-case time limit is O(total characters in words + 26 × total characters in queries)."
   ],
   "examples": [
     {
       "input": "words=[\"car\",\"cat\",\"dog\",\"do\",\"apple\"], queries=[\"do\",\"apple\",\"dog\",\"cat\"]",
       "output": "[3,0,4,2]",
-      "explanation": "The catalog order is apple, car, cat, do, dog."
+      "explanation": "The sorted order is apple, car, cat, do, dog. The words do and dog occupy indices 3 and 4."
     },
     {
       "input": "words=[\"z\", \"aa\", \"m\"], queries=[\"z\", \"m\", \"aa\"]",
@@ -119,13 +119,13 @@
     ]
   },
   "hints": [
-    "Lexicographic order is decided at the first differing character, except that a completed prefix comes first.",
-    "A trie node can summarize how many complete catalog words exist below each outgoing character.",
-    "Along a query path, count completed prefixes and smaller sibling subtrees."
+    "What determines the order of two words when one is a prefix of the other?",
+    "Build a prefix tree (trie). At each node, store how many words start with its prefix and whether the prefix itself is in `words`.",
+    "Before each query letter, count the current prefix only if it is in `words`. Add the word counts for all earlier letters at that node."
   ],
   "followups": [
-    "How would duplicate catalog words change the terminal and subtree counts?",
-    "How could nodes store prefix sums over children to remove the alphabet-size factor?",
-    "What changes are needed to support insertions between rank queries?"
+    "How would duplicate words change the counts?",
+    "How could prefix sums over the children speed up each query?",
+    "What would you update if a new word arrived?"
   ]
 }

@@ -1,5 +1,5 @@
 {
-  "canonical_solution_md": "Build the directed adjacency list and remove duplicate starting services from the review target. Traverse the graph separately from each distinct source with its own visited set. Whenever a node is reached during one source traversal, increment that node's reach count. At the end, nodes whose reach count equals the number of distinct sources are exactly the common blast radius. The key distinction is intersection of reachability, not union of all nodes touched by any source. The runtime is proportional to the graph size times the number of distinct sources, and the storage is linear in the graph and counters.",
+  "canonical_solution_md": "Return 0 for an empty source list. Remove duplicate sources. For a few distinct sources, search from each one with a fresh set of visited vertices. Count each vertex once per search that reaches it, including the source itself. Return the number of vertices that every search reached. Each search can visit the whole graph.\n\nFor many sources, group vertices that can reach each other into strongly connected components. All vertices in one component reach the same vertices. Replace each component with one vertex and keep the edges between different components. The resulting graph has no directed cycles. Record the number of original vertices in each component.\n\nAssign one bit to each component that contains a source. Give each component a set of bits that starts with only its own source bit, if any. Process components in an order that puts each edge’s start before its end. For each edge, add the start component’s bits to the end component’s bits with bitwise OR. The bits now show which source components can reach each component.\n\nSum the sizes of the components that have all the source bits. To save space, process batches of source bits in separate passes. Keep only components that receive every bit in every batch.",
   "test_cases": {
     "python": [
       {
@@ -190,9 +190,9 @@
   ],
   "id": "0160-common-blast-radius",
   "fallback_hints": [
-    "A node must be reached from every distinct starting service, not just from one of them.",
-    "Give each source traversal its own visited set, then accumulate how many traversals reached each node.",
-    "After all traversals, compare each node's reach count with the number of distinct sources."
+    "Start with the distinct vertices in `sources`. What should you return if there are none?",
+    "For a few sources, search from each one separately. Count each vertex once per search, including the source itself.",
+    "Sources that reach each other reach the same vertices. For many sources, group mutually reachable vertices. Pass sets of source groups along the edges between groups."
   ],
   "tags": [
     "graph",
@@ -204,7 +204,7 @@
     "How would the answer change if edges were undirected?",
     "How could strongly connected components reduce repeated traversal work?"
   ],
-  "title": "Count Services Reachable From Every Starting Service",
+  "title": "Count Vertices Reachable From Every Source",
   "starter_code": {
     "python": "def count_common_blast_radius(n: int, edges: list[list[int]], sources: list[int]) -> int:\n    'count_common_blast_radius(5, [[0, 1], [1, 2], [3, 2], [2, 4]], [0, 3]) returns 2.'\n    pass\n"
   },
@@ -212,12 +212,12 @@
     {
       "input": "n=5, edges=[[0, 1], [1, 2], [3, 2], [2, 4]], sources=[0, 3]",
       "output": "2",
-      "explanation": "Services 2 and 4 are reachable from both starting services."
+      "explanation": "Vertices 2 and 4 are reachable from both starting vertices."
     },
     {
       "input": "n=4, edges=[[0, 1], [2, 3]], sources=[0, 2]",
       "output": "0",
-      "explanation": "One starting service reaches only 0 and 1. The other reaches only 2 and 3. No service belongs to both groups."
+      "explanation": "One starting vertex reaches only 0 and 1. The other reaches only 2 and 3. No vertex belongs to both groups."
     }
   ],
   "pattern_tags": [
@@ -227,9 +227,9 @@
   ],
   "difficulty": "medium",
   "constraints": [
-    "0 <= n <= 100000",
-    "0 <= len(edges) <= 200000",
-    "Each edge is [a, b] with 0 <= a, b < n.",
+    "0 ≤ n ≤ 100,000",
+    "0 ≤ len(edges) ≤ 200,000",
+    "Each edge is [a, b] with 0 ≤ a, b < n.",
     "Each source is an integer between 0 and n - 1.",
     "Duplicate edges and duplicate sources may appear."
   ],
@@ -240,5 +240,5 @@
       "description": "Correct but heavier than counting per-node reach totals when only the intersection size is needed."
     }
   ],
-  "description_md": "The starting points and destinations are services numbered from 0 through `n - 1`. Each entry `[a, b]` in `edges` allows an incident to spread from service `a` to service `b`. A service can reach itself or any service at the end of a directed path from it.\n\nReturn the number of services reachable from every service in `sources`. Duplicate edges and starting labels do not change the count. If `sources` is empty, return 0."
+  "description_md": "Return the number of vertices reachable from every vertex in `sources`. A vertex can reach itself. If `sources` is empty, return `0`.\n\nThe graph has `n` vertices numbered from `0`. Each pair `[a, b]` in `edges` represents a directed edge from `a` to `b`. Repeated sources and edges do not change the count."
 }

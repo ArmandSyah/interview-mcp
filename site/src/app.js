@@ -1,4 +1,6 @@
+import './workspace.js';
 import { createClient } from '@supabase/supabase-js';
+import { providerSignIn } from './provider-sign-in.js';
 import { validateConfig, portalURL } from './config.js';
 const element = (id) => document.getElementById(id);
 let config, client, session = null, epoch = 0, signingUp = false, pendingAuth = false, pendingBilling = false, paddleReady, statusSequence = 0;
@@ -12,7 +14,8 @@ function controls() {
   element('auth-submit').disabled = !config?.accountsReady || pendingAuth;
   element('auth-toggle').hidden = config?.signupMode !== 'public';
   element('auth-toggle').disabled = pendingAuth || !config?.accountsReady || config?.signupMode !== 'public';
-  element('sign-out').disabled = pendingBilling;
+  element('sign-out').disabled = pendingBilling || pendingAuth;
+  for (const button of document.querySelectorAll('.auth-provider')) button.disabled = pendingAuth || pendingBilling;
 }
 async function billing(path, method = 'GET') {
   if (!session || !config.billingUrl) throw new Error('Sign in after billing configuration is complete.');
@@ -52,6 +55,49 @@ function setSession(value) {
   controls();
   if (session) { element('account-dialog').close(); void refreshStatus(); }
 }
+function enableProviders() {
+  const social = providerSignIn(client.auth, config);
+  if (!social.providers) return;
+  element('account-dialog').addEventListener('close', social.cancelBrowserSignIn);
+  for (const linking of [false, true]) {
+    const actions = document.createElement('div');
+    actions.className = 'actions';
+    const status = linking ? 'subscription-status' : 'auth-message';
+    const cancel = document.createElement('button');
+    cancel.className = 'button';
+    cancel.textContent = 'Cancel sign-in';
+    cancel.onclick = social.cancelBrowserSignIn;
+    cancel.hidden = true;
+    for (const provider of social.providers) {
+      const label = provider === 'google' ? 'Google' : 'GitHub';
+      const button = document.createElement('button');
+      button.className = 'button auth-provider';
+      button.textContent = (linking ? 'Link ' : 'Continue with ') + label;
+      button.onclick = async () => {
+        if (pendingAuth || pendingBilling || Boolean(session) !== linking) return;
+        const owner = session?.user.id ?? null;
+        pendingAuth = true;
+        cancel.hidden = false;
+        controls();
+        message(status, 'Continue in the sign-in window.');
+        try {
+          await social.browserSignIn(provider, owner);
+          if (owner && session?.user.id === owner) message(status, label + ' is linked to your account.');
+        } catch (error) {
+          if ((session?.user.id ?? null) === owner) message(status, error.message);
+        } finally {
+          pendingAuth = false;
+          cancel.hidden = true;
+          controls();
+        }
+      };
+      actions.append(button);
+    }
+    actions.append(cancel);
+    if (linking) element('account-panel').append(actions);
+    else element('account-form').after(actions);
+  }
+}
 function loadPaddle() {
   paddleReady ??= new Promise((resolve, reject) => {
     const script = document.createElement('script'); script.src = 'https://cdn.paddle.com/paddle/v2/paddle.js';
@@ -63,12 +109,6 @@ function loadPaddle() {
   });
   return paddleReady;
 }
-for (const name of ['coding', 'design']) element(`show-${name}`).addEventListener('click', () => {
-  for (const other of ['coding', 'design']) element(`show-${other}`).setAttribute('aria-pressed', String(other === name));
-  element('workspace-image').src = `${name}-workbench.png`;
-  element('workspace-image').alt = name === 'coding' ? 'Coding workspace with a problem, Python editor, test results, and coach panel.' : 'System-design workspace with a whiteboard, architecture components, notes, and discussion review.';
-  message('workspace-caption', name === 'coding' ? 'Run Python tests offline and save your draft on this computer.' : 'Draw your system, record decisions, and review saved checkpoints.');
-});
 element('account-open').addEventListener('click', () => { if (session) element('account-panel').scrollIntoView({ behavior: 'smooth' }); else element('account-dialog').showModal(); });
 element('account-close').addEventListener('click', () => element('account-dialog').close());
 element('auth-toggle').addEventListener('click', () => {
@@ -125,6 +165,7 @@ try {
   }
   if (config.accountsReady) {
     client = createClient(config.supabaseUrl, config.publishableKey, { auth: { flowType: 'pkce', detectSessionInUrl: true } });
+    enableProviders();
     client.auth.onAuthStateChange((_event, value) => { queueMicrotask(() => setSession(value)); });
     const current = epoch; const { data, error } = await client.auth.getSession();
     if (error) throw new Error('The saved account session could not be read.');

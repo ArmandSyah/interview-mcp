@@ -107,9 +107,9 @@
   ],
   "id": "0047-upload-pair-batches",
   "fallback_hints": [
-    "The heaviest remaining file is the hardest one to pair.",
-    "After sorting, compare the smallest and largest remaining sizes.",
-    "When the heaviest file cannot pair with the smallest file, it cannot pair with any remaining file."
+    "Which remaining value is hardest to pair?",
+    "Sort the values. Compare the smallest and largest remaining entries.",
+    "If the largest entry cannot pair with the smallest, can it pair with any other entry?"
   ],
   "tags": [
     "array",
@@ -122,7 +122,7 @@
     "How would you recover the actual pairs rather than only the count?",
     "What if file sizes arrived one at a time and the batcher needed an online decision?"
   ],
-  "title": "Most File Pairs Within a Size Limit",
+  "title": "Maximum Number of Pairs Within a Sum Limit",
   "starter_code": {
     "python": "def max_upload_pair_batches(sizes: list[int], limit: int) -> int:\n    'max_upload_pair_batches([8, 2, 5, 4, 3], 7) returns 2.'\n    pass\n"
   },
@@ -130,12 +130,12 @@
     {
       "input": "sizes=[8,2,5,4,3], limit=7",
       "output": "2",
-      "explanation": "Files of sizes 2 and 5 can pair, and files of sizes 3 and 4 can pair. The size 8 file cannot pair under the limit."
+      "explanation": "Pair 2 with 5 and 3 with 4. The value 8 cannot form a valid pair."
     },
     {
       "input": "sizes=[1, 1, 1, 1], limit=2",
       "output": "2",
-      "explanation": "Two files of size 1 fit exactly at the limit. Four files give two disjoint pairs."
+      "explanation": "Two ones add up to the limit. Four ones form two pairs."
     }
   ],
   "pattern_tags": [
@@ -145,11 +145,11 @@
   ],
   "difficulty": "medium",
   "constraints": [
-    "0 <= len(sizes) <= 100000",
-    "1 <= limit <= 1000000000",
-    "1 <= sizes[i] <= 1000000000",
-    "Each file can be used in at most one paired batch.",
-    "A valid paired batch contains exactly two files whose total size is at most limit."
+    "0 ≤ len(sizes) ≤ 100,000",
+    "1 ≤ limit ≤ 10⁹",
+    "1 ≤ sizes[i] ≤ 10⁹",
+    "Use each index at most once.",
+    "Each pair contains exactly two entries."
   ],
   "suboptimal_solutions": [
     {
@@ -163,5 +163,5 @@
       "description": "Can waste small files that are needed to pair with the largest remaining files."
     }
   ],
-  "description_md": "The list `sizes` gives one size per file. Files with the same size are still separate files.\n\nTwo files can form a pair if their sizes add up to at most `limit`. Files with the same size can form a pair. Each file can appear in at most one pair.\n\nReturn the largest number of pairs you can form. If no two files fit, return `0`."
+  "description_md": "Return the maximum number of disjoint pairs of entries in `sizes` whose sums are at most `limit`. You can pair equal values at different indices."
 }

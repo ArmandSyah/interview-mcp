@@ -1,6 +1,6 @@
 {
   "id": "0055-signal-cancellation-stack",
-  "title": "Cancel Adjacent Opposite Signals",
+  "title": "Remove Adjacent Opposite Values",
   "difficulty": "Medium",
   "topics": [
     "stack",
@@ -8,10 +8,10 @@
     "stack-reduction",
     "adjacent-cancellation"
   ],
-  "description": "`signals` contains nonzero signed IDs in arrival order.\n\nTwo neighboring IDs cancel if one is the negative of the other. Remove both IDs when they cancel. Their former neighbors can then cancel too.\n\nReturn the surviving IDs in their original order after all cancellations. If no IDs survive, return `[]`.",
+  "description": "Repeatedly remove adjacent pairs of values from `signals` whose sum is zero. A removal can bring another such pair together. Return the remaining values in their original order.",
   "constraints": [
-    "0 <= len(signals) <= 200000",
-    "-1000000000 <= signals[i] <= 1000000000",
+    "0 ≤ len(signals) ≤ 200,000",
+    "-10⁹ ≤ signals[i] ≤ 10⁹",
     "signals[i] is never 0.",
     "Only adjacent signals with equal absolute value and opposite signs cancel.",
     "The relative order of surviving signals must be preserved."
@@ -110,9 +110,9 @@
     ]
   },
   "hints": [
-    "Only the most recent surviving signal can become adjacent to the next incoming signal.",
-    "When two signals cancel, the previous survivor may now be exposed to a later signal.",
-    "Keep the reduced prefix rather than repeatedly scanning the entire list."
+    "Which earlier value can cancel the next value?",
+    "After a cancellation, which value becomes the last one left?",
+    "How could you keep the remaining values in a stack?"
   ],
   "followups": [
     "How would the rule change if larger magnitudes could absorb smaller opposite signals?",

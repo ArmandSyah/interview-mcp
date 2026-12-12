@@ -1,3 +1,4 @@
+import plans from '../../problems/access.json' with { type: 'json' };
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { readFile, readdir } from 'node:fs/promises';
@@ -21,8 +22,27 @@ async function fontFiles(path = fontRoot): Promise<string[]> {
 
 export default defineConfig(({ command }) => ({
   base: './',
+  resolve: { dedupe: ['monaco-editor'] },
   plugins: [
     react(),
+    {
+      name: 'free-question-assets',
+      enforce: 'pre',
+      async load(id) {
+        const path = id.split('?')[0].replaceAll('\\', '/');
+        const design = path.includes('/shared/design/');
+        if (!design && !path.includes('/problems/figures/')) return;
+        const tiers: Record<string, string> = design ? plans.design : plans.coding;
+        if (path.endsWith('.json')) {
+          const records = JSON.parse(await readFile(path, 'utf8'));
+          return JSON.stringify(
+            Object.fromEntries(Object.entries(records).filter(([key]) => tiers[key] === 'free')),
+          );
+        }
+        if (path.endsWith('.svg') && tiers[path.split('/').pop()!.slice(0, -4)] !== 'free')
+          return 'export default undefined';
+      },
+    },
     {
       name: 'offline-excalidraw-fonts',
       enforce: 'pre',
@@ -106,6 +126,7 @@ export default defineConfig(({ command }) => ({
       allow: [
         '.',
         '../../shared/coaching/harness.ts',
+        '../../shared/editor',
         '../../site/public/fonts/roboto-latin-wght-normal.woff2',
       ],
     },

@@ -3,7 +3,7 @@ import { mkdtemp } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { accountServer, connectAccount } from './account-fixture';
-import { launchFullDesignWorkspace as launch } from './desktop';
+import { launchFullDesignWorkspace as launch, waitForExampleCatalog } from './desktop';
 import { gateIpc } from './ipc-gate';
 
 for (const view of ['coding', 'design'] as const) {
@@ -14,7 +14,7 @@ for (const view of ['coding', 'design'] as const) {
     let gate: Awaited<ReturnType<typeof gateIpc>> | undefined;
     try {
       const page = await app.firstWindow();
-      await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
+      await waitForExampleCatalog(page);
       await connectAccount(page, server.url, 'fixture-alice');
       const original = await page.evaluate(() => window.interview.snapshot());
       const enter = page.getByRole('button', { name: 'Practice offline', exact: true });

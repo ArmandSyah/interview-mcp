@@ -101,7 +101,7 @@ For the smoke check, set `INTERVIEW_MCP_API_KEY` in your shell.
 Then enter this command:
 
 ```bash
-uv run python scripts/smoke_remote.py --url http://127.0.0.1:8000/mcp --expected-problems 5
+uv run python scripts/smoke_remote.py --url http://127.0.0.1:8000/mcp --expected-catalog problems/access.json
 ```
 
 Stop the stack when you finish:
@@ -122,7 +122,7 @@ The server limits request size, request rate, and concurrent tools with large wo
 
 ## Storage and content
 
-The default catalog contains 370 questions from `problems/examples` and `problems/catalog`.
+The default catalog contains 380 questions from `problems/examples` and `problems/catalog`.
 The default database directory is `~/.interview-mcp`.
 
 Set `INTERVIEW_MCP_DB_DIR` to use a different database directory.

@@ -1,9 +1,12 @@
+import { hasVariants, mixedPractice } from '../../../../shared/coaching/catalog';
+import { CustomCase } from './CustomCase';
 import { CasePrediction } from './CasePrediction';
 import { ProviderChat } from './ProviderChat';
+import { WordingReport } from './WordingReport';
 import figureIndex from '../../../../problems/figures/index.json';
 import { isLanguage, languages, sessionKey, solutionFile } from '../shared/languages';
-import { DISCUSS_FAILED_CASE, desktopCoachStep } from '../shared/coach';
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import { DISCUSS_FAILED_CASE, desktopCoachStep, latestPublicResult } from '../shared/coach';
+import { Fragment, lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import {
   ArrowDownToLine,
   ArrowRight,
@@ -20,6 +23,7 @@ import {
   MessageSquare,
   Play,
   Search,
+  RotateCcw,
   Send,
   Settings2,
   ShieldCheck,
@@ -37,13 +41,14 @@ import { OnlineInterview } from './OnlineInterview';
 import { SettingsDialog } from './Settings';
 import { PracticeQueueDialog } from './PracticeQueue';
 import { DraftWriter } from './draft-writer';
-import { ActionProvider, useActions } from './actions';
+import { ActionProvider, cleanError, useActions } from './actions';
 import { Modal } from './Modal';
 import { matchesQuestionSearch } from './question-search';
-import { QuestionCatalog } from './QuestionCatalog';
+import { questionAccess } from './question-access';
+import { QuestionCatalog, VariantNote } from './QuestionCatalog';
 import { useChatStop } from './chat-stop';
 import { ApprovalDialog } from './ApprovalDialog';
-import type { Approval, ChatItem, PracticeSession, Snapshot } from '../shared/types';
+import type { Approval, ChatItem, PracticeSession, Snapshot, TestCase } from '../shared/types';
 import { IncompleteTestRunError, parseTestReport } from '../shared/test-report';
 import type { DesignDraft, DesignLibrary } from '../shared/design';
 
@@ -54,12 +59,6 @@ const DesignWorkbench = lazy(() =>
   import('./DesignWorkbench').then(({ DesignWorkbench }) => ({ default: DesignWorkbench })),
 );
 
-function cleanError(error: unknown): string {
-  return (error instanceof Error ? error.message : 'Operation failed').replace(
-    /^Error invoking remote method '[^']+': Error: /,
-    '',
-  );
-}
 function updateChat(items: ChatItem[], item: ChatItem): ChatItem[] {
   const index = items.findIndex((existing) => existing.id === item.id);
   return index < 0
@@ -90,7 +89,10 @@ function Workbench() {
   const [difficulty, setDifficulty] = useState('all');
   const [showQuestion, setShowQuestion] = useState(true);
   const [tab, setTab] = useState<'solution' | 'problem'>('solution');
-  const [bottomTab, setBottomTab] = useState<'tests' | 'progress'>('tests');
+  const [bottomTab, setBottomTab] = useState<'tests' | 'progress' | 'custom'>('tests');
+  const [diagnostic, setDiagnostic] = useState<{ line: number; attempt: string } | null>(null);
+  const [debugLine, setDebugLine] = useState<number>();
+  const [customInputs, setCustomInputs] = useState<Record<string, string>>({});
   const [settingsOpen, setSettingsOpen] = useState<boolean | 'runner'>(false);
   const [queueOpen, setQueueOpen] = useState(false);
   const queueOpener = useRef<HTMLElement | null>(null);
@@ -118,11 +120,20 @@ function Workbench() {
   const [closeError, setCloseError] = useState('');
   const chatStop = useChatStop(snapshot?.chatId ?? null, setError);
   const [saveState, setSaveState] = useState<'saved' | 'saving' | 'error'>('saved');
+  const [includeVariants, setIncludeVariants] = useState(false);
   const [sidebar, setSidebar] = useState<'problems' | 'files'>('problems');
   const [coachVisible, setCoachVisible] = useState(true);
   const [chatWidth, setChatWidth] = useState(360);
   const [bottomHeight, setBottomHeight] = useState(220);
+  const [debugHeight, setDebugHeight] = useState(345);
+  const panelHeight = debugLine ? debugHeight : bottomHeight;
   const drafts = useRef(new DraftWriter<string>((id, code) => window.interview.saveCode(id, code)));
+  const inputDrafts = useRef(
+    new DraftWriter<{ workspaceId: string; attemptId: string; input: string }>(
+      (_, { workspaceId, attemptId, input }) =>
+        window.interview.saveCustomInput(workspaceId, attemptId, input),
+    ),
+  );
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const designDrafts = useRef(
     new DraftWriter<DesignDraft>((id, draft) => window.interview.saveDesignDraft(id, draft)),
@@ -185,10 +196,13 @@ function Workbench() {
     await flushDesign();
     await queueFlush.current();
     if (saveTimer.current) clearTimeout(saveTimer.current);
-    if (drafts.current.dirty) setSaveState('saving');
+    if (drafts.current.dirty || inputDrafts.current.dirty) setSaveState('saving');
     try {
-      await drafts.current.flush();
-      if (!drafts.current.dirty) setSaveState('saved');
+      do {
+        await drafts.current.flush();
+        await inputDrafts.current.flush();
+      } while (drafts.current.dirty || inputDrafts.current.dirty);
+      setSaveState('saved');
     } catch (error) {
       setSaveState('error');
       setError(cleanError(error));
@@ -320,6 +334,36 @@ function Workbench() {
   const choices = snapshot?.problems.find((problem) => problem.id === active?.problem.id)
     ?.languages ?? [activeLanguage];
   const activeResult = savedTestReport(active);
+  const inputKey = snapshot?.workspaceId + '/' + active?.attemptId;
+  const reveal = (line: number) => {
+    if (!active) return;
+    setTab('solution');
+    setDiagnostic({ line, attempt: active.attemptId });
+  };
+  const customInput =
+    customInputs[inputKey] ?? active?.customInput ?? active?.customRun?.input ?? '';
+  const changeInput = (input: string) => {
+    if (!snapshot || !active || draftsFrozen()) return;
+    inputDrafts.current.set(inputKey, {
+      workspaceId: snapshot.workspaceId,
+      attemptId: active.attemptId,
+      input,
+    });
+    setCustomInputs((all) => ({ ...all, [inputKey]: input }));
+    scheduleSave();
+  };
+  const retry = (input: unknown[]) => {
+    const text = JSON.stringify(input);
+    // Older workspaces stored the previous arguments only on the result.
+    if (
+      active?.customRun &&
+      active.customInput === undefined &&
+      customInputs[inputKey] === undefined
+    )
+      changeInput(active.customRun.input);
+    setBottomTab('custom');
+    void action(() => window.interview.runCustomCase(text));
+  };
   const chat = active?.chat ?? snapshot?.welcomeChat ?? [];
   useEffect(() => {
     chatEnd.current?.scrollIntoView({ behavior: 'smooth' });
@@ -339,9 +383,53 @@ function Workbench() {
     }
   }
   const offline = snapshot?.settings.offlineMode === true;
-  const canRunLanguage = !offline || activeLanguage === 'python';
+  const [check, setCheck] = useState(0);
+  const [availability, setAvailability] = useState<{
+    key: string;
+    info: Awaited<ReturnType<typeof window.interview.runnerInfo>>;
+  }>();
+  const runnerKey =
+    active && snapshot?.mode === 'coding' && snapshot.connection === 'connected' && !settingsOpen
+      ? JSON.stringify([
+          inputKey,
+          activeLanguage,
+          offline,
+          snapshot.settings.connection,
+          snapshot.settings.pistonUrl,
+          snapshot.settings.managedSandbox,
+          check,
+        ])
+      : undefined;
+  useEffect(() => {
+    let live = true;
+    if (!runnerKey) {
+      setAvailability(undefined);
+      return;
+    }
+    void window.interview
+      .runnerInfo()
+      .then((info) => {
+        if (live) setAvailability({ key: runnerKey, info });
+      })
+      .catch(() => {
+        if (live)
+          setAvailability({
+            key: runnerKey,
+            info: {
+              run: false,
+              submit: false,
+              custom: false,
+              message: 'Could not check the code runner.',
+            },
+          });
+      });
+    return () => {
+      live = false;
+    };
+  }, [runnerKey]);
+  const runner = availability && availability.key === runnerKey ? availability.info : undefined;
   const run = () => {
-    if (!canRunLanguage) return;
+    if (!runner?.run) return;
     void action(async () => {
       setBottomTab('tests');
       await window.interview.runTests(false);
@@ -352,7 +440,7 @@ function Workbench() {
     const id = snapshotRef.current?.activeProblemId;
     if (!id) return;
     drafts.current.set(id, code);
-    setSaveState('saving');
+    scheduleSave();
     setSnapshot((current) =>
       current
         ? {
@@ -365,6 +453,9 @@ function Workbench() {
           }
         : current,
     );
+  }
+  function scheduleSave() {
+    setSaveState('saving');
     if (saveTimer.current) clearTimeout(saveTimer.current);
     saveTimer.current = setTimeout(() => {
       void flush().catch(() => {});
@@ -399,14 +490,16 @@ function Workbench() {
     const initial =
       target === 'chat'
         ? (handle.nextElementSibling?.getBoundingClientRect().width ?? chatWidth)
-        : bottomHeight;
+        : (handle.nextElementSibling?.getBoundingClientRect().height ?? panelHeight);
     const x = event.clientX;
     const y = event.clientY;
     const move = (next: PointerEvent) => {
       if (next.pointerId !== pointerId) return;
       target === 'chat'
         ? setChatWidth(Math.max(280, Math.min(540, initial + x - next.clientX)))
-        : setBottomHeight(Math.max(130, Math.min(450, initial + y - next.clientY)));
+        : (debugLine ? setDebugHeight : setBottomHeight)(
+            Math.max(130, Math.min(450, initial + y - next.clientY)),
+          );
     };
     const stop = (next: Event) => {
       if (next instanceof PointerEvent && next.pointerId !== pointerId) return;
@@ -477,6 +570,12 @@ function Workbench() {
     </button>
   );
   const startingEngine = snapshot.connection === 'connecting';
+  let connectionStatus = 'MCP disconnected';
+  if (draftsFrozen() && !actions.closing) connectionStatus = 'Switching connection…';
+  else if (offline)
+    connectionStatus = startingEngine ? 'Opening offline practice…' : 'Practicing offline';
+  else if (startingEngine) connectionStatus = 'Connecting MCP…';
+  else if (connected) connectionStatus = `MCP connected · ${snapshot.problems.length} problems`;
   const engineMessage = startingEngine
     ? localEngine
       ? 'Loading questions from the built-in interview server…'
@@ -485,20 +584,38 @@ function Workbench() {
       ? 'The app could not start the built-in interview server.'
       : 'The remote practice server is unavailable.';
   const filtersApplied = Boolean(query) || difficulty !== 'all';
-  const filtered = snapshot.problems.filter(
+  const matches = snapshot.problems.filter(
     (problem) =>
       (difficulty === 'all' || problem.difficulty === difficulty) &&
       matchesQuestionSearch(problem, query),
   );
-  const problemCount = filtersApplied
-    ? `${filtered.length} of ${snapshot.problems.length}`
-    : snapshot.problems.length;
-  const firstProblem = filtered.find((problem) => problem.difficulty === 'easy') ?? filtered[0];
+  const filtered = query.trim() ? matches : mixedPractice(matches, (p) => p, includeVariants);
+  const problemCount =
+    filtersApplied || filtered.length !== snapshot.problems.length
+      ? `${filtered.length} of ${snapshot.problems.length}`
+      : snapshot.problems.length;
+  const suggested = offline ? filtered.filter((problem) => problem.tier !== 'pro') : filtered;
+  const firstProblem = suggested.find((problem) => problem.difficulty === 'easy') ?? suggested[0];
   const openCodingProblem = (id: string, view: 'solution' | 'problem') =>
     action(async () => {
+      const problem = snapshot.problems.find((q) => q.id === id);
+      if (!problem) return;
+      const access = questionAccess(snapshot, problem);
+      if (access.locked) return;
+      if (access.browser) return window.interview.openProQuestion(id);
       await window.interview.startProblem(id);
       setShowQuestion(true);
       setTab(view);
+    });
+  const openBankQuestion = (kind: 'coding' | 'design', id: string) =>
+    void action(async () => {
+      if (snapshot.mode !== kind) await window.interview.setMode(kind);
+      if (kind === 'design') await window.interview.startDesign(id);
+      else {
+        await window.interview.startProblem(id);
+        setShowQuestion(true);
+        setTab('problem');
+      }
     });
   const completed = snapshot.sessions.filter((session) => session.submitted).length;
   const currentError = error || snapshot.error;
@@ -525,6 +642,7 @@ function Workbench() {
       <>
         <Suspense fallback={<p role="status">Opening system design…</p>}>
           <DesignWorkbench
+            openBankQuestion={openBankQuestion}
             snapshot={{ ...snapshot, error: error || snapshot.error }}
             drafts={designDrafts.current}
             saveDraft={saveDesignDraft}
@@ -568,20 +686,29 @@ function Workbench() {
           >
             System design
           </button>
-          <OnlineInterview
-            offline={offline}
-            context={() =>
-              active
-                ? {
-                    kind: 'coding',
-                    questionId: active.problem.id,
-                    title: active.problem.title,
-                    language: active.language || 'python',
-                    code: drafts.current.get(sessionKey(active)) ?? active.code,
-                  }
-                : null
-            }
-          />
+          {snapshot.workspaceId && (
+            <OnlineInterview
+              openQuestion={openBankQuestion}
+              offline={offline}
+              context={() => {
+                if (!active) return null;
+                const code = drafts.current.get(sessionKey(active)) ?? active.code;
+                return {
+                  kind: 'coding',
+                  questionId: active.problem.id,
+                  title: active.problem.title,
+                  language: activeLanguage,
+                  code,
+                  localResult: localEngine ? latestPublicResult(active, code) : undefined,
+                  revealLine: reveal,
+                  rerunCase:
+                    localEngine && connected && !busy && runner?.custom
+                      ? { target: 'local', start: retry }
+                      : undefined,
+                };
+              }}
+            />
+          )}
           {connectionControl}
         </div>
         <button
@@ -682,6 +809,14 @@ function Workbench() {
                   </button>
                 ))}
               </div>
+              {!query.trim() && hasVariants(matches) && (
+                <button
+                  className="reset-filters"
+                  onClick={() => setIncludeVariants(!includeVariants)}
+                >
+                  {includeVariants ? 'Hide variants' : 'Show variants'}
+                </button>
+              )}
               {filtersApplied && (
                 <button
                   className="reset-filters"
@@ -696,19 +831,19 @@ function Workbench() {
               )}
               <div className="problem-list">
                 {filtered.map((problem) => {
+                  const access = questionAccess(snapshot, problem);
                   const attempts = snapshot.sessions.filter(
                     (item) => item.problem.id === problem.id,
                   );
                   const session = attempts.find((item) => item.submitted) ?? attempts[0];
-                  return (
+                  const card = (
                     <button
-                      key={problem.id}
                       aria-current={active?.problem.id === problem.id ? true : undefined}
                       className={`problem-card ${active?.problem.id === problem.id ? 'active' : ''}`}
-                      disabled={busy}
+                      disabled={busy || access.locked}
                       onClick={() => openCodingProblem(problem.id, 'solution')}
                     >
-                      <span className="problem-title">{problem.title}</span>
+                      <span className="problem-title">{access.label}</span>
                       <span className="problem-details">
                         {[problem.difficulty, problem.pattern_tags[0] || problem.tags[0]]
                           .filter(Boolean)
@@ -720,6 +855,17 @@ function Workbench() {
                         </span>
                       )}
                     </button>
+                  );
+                  return (
+                    <Fragment key={problem.id}>
+                      {card}
+                      <VariantNote
+                        snapshot={snapshot}
+                        id={problem.id}
+                        disabled={busy}
+                        onSelect={(id) => void openCodingProblem(id, 'solution')}
+                      />
+                    </Fragment>
                   );
                 })}
                 {!filtered.length && (
@@ -816,6 +962,20 @@ function Workbench() {
               <span className="untitled">Welcome to your workbench</span>
             )}
             <div className="tab-spacer" />
+            {active?.starterCode && tab === 'solution' && (
+              <button
+                className="export-button"
+                disabled={busy}
+                title="Reset code"
+                aria-label="Reset code"
+                onClick={() => {
+                  if (window.confirm('Replace this draft with the starter code?'))
+                    edit(active.starterCode!);
+                }}
+              >
+                <RotateCcw size={15} />
+              </button>
+            )}
             {active && (
               <button
                 className="export-button"
@@ -872,8 +1032,8 @@ function Workbench() {
                   <button
                     className="secondary small"
                     onClick={run}
-                    aria-describedby={!canRunLanguage ? 'offline-runner-note' : undefined}
-                    disabled={busy || !connected || !canRunLanguage}
+                    aria-describedby="runner-note"
+                    disabled={busy || !connected || !runner?.run}
                   >
                     <Play size={13} /> Run tests
                   </button>
@@ -885,19 +1045,38 @@ function Workbench() {
                         await window.interview.runTests(true);
                       })
                     }
-                    aria-describedby={!canRunLanguage ? 'offline-runner-note' : undefined}
-                    disabled={busy || !connected || !canRunLanguage}
+                    aria-describedby="runner-note"
+                    disabled={busy || !connected || !runner?.submit}
                   >
                     <Check size={13} /> Submit
                   </button>
                 </div>
               </div>
-              {!canRunLanguage && (
-                <p className="offline-runner-note" id="offline-runner-note">
-                  This download runs Python tests offline. You can edit and save{' '}
-                  {languages[activeLanguage][0]} here.
-                </p>
-              )}
+              <div className="offline-runner-note">
+                <span id="runner-note" role="status">
+                  {!connected
+                    ? 'Reconnect the workspace to run code.'
+                    : (runner?.message ?? 'Checking the code runner…')}
+                </span>
+                {runner?.setup && (
+                  <button
+                    className="secondary small"
+                    disabled={busy}
+                    onClick={() => setSettingsOpen('runner')}
+                  >
+                    Set up code runner
+                  </button>
+                )}
+                {runner && !runner.run && !offline && (
+                  <button
+                    className="secondary small"
+                    disabled={busy}
+                    onClick={() => setCheck((value) => value + 1)}
+                  >
+                    Check again
+                  </button>
+                )}
+              </div>
               <div className="editor-area">
                 {tab === 'solution' ? (
                   <Suspense fallback={<p role="status">Opening code editor…</p>}>
@@ -905,6 +1084,24 @@ function Workbench() {
                       id={`${snapshot.workspaceId}/${active.problem.id}`}
                       language={activeLanguage}
                       code={active.code}
+                      tests={
+                        activeResult &&
+                        activeResult !== 'unavailable' &&
+                        !active.resultStale &&
+                        active.testedCode === active.code &&
+                        active.testedRevision === active.draftRevision
+                          ? activeResult.tests
+                          : undefined
+                      }
+                      customRun={
+                        active.customRun?.revision === active.draftRevision &&
+                        active.customRun?.code === active.code
+                          ? active.customRun
+                          : undefined
+                      }
+                      diagnostic={diagnostic?.attempt === active.attemptId ? diagnostic : null}
+                      debugLine={debugLine}
+                      clearDiagnostic={() => setDiagnostic(null)}
                       onChange={edit}
                       onRun={run}
                       onSave={() => void flush().catch(() => {})}
@@ -920,7 +1117,10 @@ function Workbench() {
               <h1>Your next interview practice</h1>
               {connected && firstProblem ? (
                 <>
-                  <h2 id="suggested-problem">{firstProblem.title}</h2>
+                  <h2 id="suggested-problem">
+                    {firstProblem.title}
+                    {firstProblem.tier === 'pro' && ' · Pro'}
+                  </h2>
                   <p className="brief-meta">
                     {[firstProblem.difficulty, ...firstProblem.pattern_tags].join(' · ')}
                   </p>
@@ -935,9 +1135,11 @@ function Workbench() {
                 </>
               ) : connected ? (
                 <p>
-                  {snapshot.problems.length
-                    ? 'Use Clear filters in the explorer to see all problems.'
-                    : 'The connected catalog has no problems.'}
+                  {offline && filtered.length
+                    ? 'Pro questions need an internet connection.'
+                    : snapshot.problems.length
+                      ? 'Use Clear filters in the explorer to see all problems.'
+                      : 'The connected catalog has no problems.'}
                 </p>
               ) : (
                 <>
@@ -957,7 +1159,7 @@ function Workbench() {
             aria-label="Resize results panel"
             onPointerDown={(event) => resize(event, 'bottom')}
           />
-          <section className="results-panel" style={{ height: bottomHeight }}>
+          <section className="results-panel" style={{ height: panelHeight }}>
             <div className="results-tabs">
               <button
                 className={bottomTab === 'tests' ? 'active' : ''}
@@ -970,6 +1172,14 @@ function Workbench() {
                   </span>
                 )}
               </button>
+              {active && (
+                <button
+                  className={bottomTab === 'custom' ? 'active' : ''}
+                  onClick={() => setBottomTab('custom')}
+                >
+                  CUSTOM INPUT
+                </button>
+              )}
               <button
                 className={bottomTab === 'progress' ? 'active' : ''}
                 onClick={() => setBottomTab('progress')}
@@ -983,8 +1193,30 @@ function Workbench() {
             <div className="results-body">
               {bottomTab === 'progress' ? (
                 <Markdown text={snapshot.progress || 'Your attempts will appear here.'} />
+              ) : bottomTab === 'custom' && active ? (
+                <CustomCase
+                  reveal={reveal}
+                  key={inputKey}
+                  session={active}
+                  input={customInput}
+                  edit={changeInput}
+                  runner={snapshot.customRunner}
+                  running={!!snapshot.customRunning}
+                  disabled={busy || !connected || !runner?.custom}
+                  run={(args) => void action(() => window.interview.runCustomCase(args))}
+                  highlight={setDebugLine}
+                  debug={(args, show) =>
+                    void action(async () => {
+                      setTab('solution');
+                      const result = await window.interview.runCustomCase(args, true);
+                      if (result) show(result);
+                    })
+                  }
+                />
               ) : (
                 <TestResults
+                  reveal={reveal}
+                  retry={runner?.custom && connected ? retry : undefined}
                   key={active?.attemptId}
                   session={active}
                   busy={busy}
@@ -1066,6 +1298,11 @@ function Workbench() {
                 session={active}
                 busy={busy}
                 record={recordPrediction}
+                attemptedIds={snapshot.sessions.map((item) => item.problem.id)}
+                catalog={
+                  offline ? snapshot.problems.filter((p) => p.tier !== 'pro') : snapshot.problems
+                }
+                openRelated={(id) => void openCodingProblem(id, 'problem')}
               />
             )}
 
@@ -1245,15 +1482,7 @@ function Workbench() {
       <footer className="statusbar">
         <div>
           {connected && !offline ? <Wifi size={12} /> : <WifiOff size={12} />}
-          <span>
-            {offline
-              ? 'Practicing offline'
-              : snapshot.connection === 'connecting'
-                ? 'Connecting MCP…'
-                : connected
-                  ? `MCP connected · ${snapshot.problems.length} problems`
-                  : 'MCP disconnected'}
-          </span>
+          <span>{connectionStatus}</span>
         </div>
         <div>
           <span>
@@ -1381,20 +1610,23 @@ function QuestionDocument({ session }: { session: PracticeSession }) {
           <figcaption>{figure.caption}</figcaption>
         </figure>
       )}
+      <WordingReport id={id} kind="coding" />
     </article>
   );
 }
 
-function savedTestReport(session?: PracticeSession) {
-  if (session?.result == null) return null;
+function savedTestReport(session?: PracticeSession, result = session?.result) {
+  if (!session || result == null) return null;
   try {
-    return parseTestReport(session.result, session.attemptId, session.problem.id);
+    return parseTestReport(result, session.attemptId, session.problem.id);
   } catch (error) {
     return error instanceof IncompleteTestRunError ? 'unavailable' : null;
   }
 }
 
 function TestResults({
+  reveal,
+  retry,
   session,
   busy,
   discussFailure,
@@ -1404,6 +1636,8 @@ function TestResults({
   busy: boolean;
   discussFailure?: () => void;
   traceFailure: (runId: string) => void;
+  retry?: (input: unknown[]) => void;
+  reveal: (line: number) => void;
 }) {
   const [onlyFailed, setOnlyFailed] = useState(false);
   const result = savedTestReport(session);
@@ -1425,6 +1659,7 @@ function TestResults({
         )}
       </div>
     );
+  const previous = session?.previousRun && savedTestReport(session, session.previousRun.result);
   const mixed = result.tests_passed > 0 && result.tests_passed < result.tests_total;
   const visibleCases =
     onlyFailed && mixed ? result.tests.filter((test) => !test.passed) : result.tests;
@@ -1474,54 +1709,101 @@ function TestResults({
           <span className="stale-badge">Local report — not server verified</span>
         )}
       </div>
-      <div className="test-cases">
-        {visibleCases.map((test) => (
-          <details
-            key={test.index}
-            className={`test-case ${test.passed ? 'passed' : 'failed'}`}
-            open={!test.passed}
-          >
-            <summary>
-              {test.passed ? <Check size={12} /> : <X size={12} />}
-              <span>Case {test.index + 1}</span>
-              <span>{test.passed ? 'Passed' : test.error ? 'Error' : 'Wrong answer'}</span>
-              <span className="test-time">{test.wall_time_ms} ms</span>
-            </summary>
-            <div className="test-detail">
-              <div>
-                <span>Input</span>
-                <code>{JSON.stringify(test.input)}</code>
-              </div>
-              <div>
-                <span>Expected</span>
-                <code>{JSON.stringify(test.expected)}</code>
-              </div>
-              <div>
-                <span>Actual</span>
-                <code>{JSON.stringify(test.actual)}</code>
-              </div>
-              {test.error && (
-                <div>
-                  <span>Error</span>
-                  <pre className="test-error">{test.error}</pre>
-                </div>
-              )}
-              {test.user_stdout && (
-                <div>
-                  <span>Output</span>
-                  <pre>{test.user_stdout}</pre>
-                </div>
-              )}
-              {test.user_stderr && (
-                <div>
-                  <span>Stderr</span>
-                  <pre className="test-error">{test.user_stderr}</pre>
-                </div>
-              )}
-            </div>
-          </details>
-        ))}
-      </div>
+      {session?.testedCode && (
+        <details className="test-detail">
+          <summary>Code used for this run</summary>
+          <pre>{session.testedCode}</pre>
+        </details>
+      )}
+      <TestCases
+        visibleCases={visibleCases}
+        busy={busy}
+        retry={retry}
+        reveal={session?.testedCode === session?.code && !session?.resultStale ? reveal : undefined}
+      />
+      {previous && previous !== 'unavailable' && (
+        <details className="test-detail">
+          <summary>Previous results</summary>
+          {previous.execution_source === 'local_report' && (
+            <span className="stale-badge">Local report — not server verified</span>
+          )}
+          <pre>{session?.previousRun?.testedCode}</pre>
+          <TestCases visibleCases={previous.tests} />
+        </details>
+      )}
     </>
+  );
+}
+
+function TestCases({
+  visibleCases,
+  busy,
+  retry,
+  reveal,
+}: {
+  visibleCases: TestCase[];
+  busy?: boolean;
+  retry?: (input: unknown[]) => void;
+  reveal?: (line: number) => void;
+}) {
+  return (
+    <div className="test-cases">
+      {visibleCases.map((test) => (
+        <details
+          key={test.index}
+          className={`test-case ${test.passed ? 'passed' : 'failed'}`}
+          open={!test.passed}
+        >
+          <summary>
+            {test.passed ? <Check size={12} /> : <X size={12} />}
+            <span>Case {test.index + 1}</span>
+            <span>{test.passed ? 'Passed' : test.error ? 'Error' : 'Wrong answer'}</span>
+            <span className="test-time">{test.wall_time_ms} ms</span>
+          </summary>
+          <div className="test-detail">
+            <div>
+              <span>Input</span>
+              <code>{JSON.stringify(test.input)}</code>
+            </div>
+            <div>
+              <span>Expected</span>
+              <code>{JSON.stringify(test.expected)}</code>
+            </div>
+            <div>
+              <span>Actual</span>
+              <code>{JSON.stringify(test.actual)}</code>
+            </div>
+            {test.line && reveal && (
+              <button className="secondary small" onClick={() => reveal(test.line!)}>
+                Go to line {test.line}
+              </button>
+            )}
+            {retry && (
+              <button className="secondary small" disabled={busy} onClick={() => retry(test.input)}>
+                Rerun this input
+              </button>
+            )}
+            {test.error && (
+              <div>
+                <span>Error</span>
+                <pre className="test-error">{test.error}</pre>
+              </div>
+            )}
+            {test.user_stdout && (
+              <div>
+                <span>Output</span>
+                <pre>{test.user_stdout}</pre>
+              </div>
+            )}
+            {test.user_stderr && (
+              <div>
+                <span>Stderr</span>
+                <pre className="test-error">{test.user_stderr}</pre>
+              </div>
+            )}
+          </div>
+        </details>
+      ))}
+    </div>
   );
 }

@@ -100,9 +100,9 @@
   ],
   "id": "0351-shortest-missing-command-prefix",
   "fallback_hints": [
-    "If no command starts with a prefix, can any command start with a longer string that begins with that prefix?",
-    "The two tie-break rules suggest visiting occupied prefixes one length at a time and in alphabet order.",
-    "Build a trie, traverse its nodes in level order, and stop at the first missing outgoing alphabet character."
+    "If a prefix is missing, do you need to try longer strings that start with it?",
+    "How can you try strings in order of length and then alphabetically?",
+    "Traverse a trie one level at a time. At each node, check the letters in order for a missing child."
   ],
   "tags": [
     "Tries",
@@ -114,7 +114,7 @@
     "How could the trie support catalog insertions and deletions between queries?",
     "What metadata would let repeated queries skip complete subtrees quickly?"
   ],
-  "title": "Shortest Missing Command Prefix",
+  "title": "Shortest Missing Prefix",
   "starter_code": {
     "python": "def shortest_missing_command_prefix(catalog: list[str], alphabet: str) -> str:\n    \"shortest_missing_command_prefix(['aa', 'ab', 'ba', 'bb'], 'ab') returns 'aaa'.\"\n    pass\n"
   },
@@ -122,12 +122,12 @@
     {
       "input": "catalog=['aa', 'ab', 'ba', 'bb'], alphabet='ab'",
       "output": "'aaa'",
-      "explanation": "The catalog contains every two-letter string over a and b. Both letters also start commands. No command starts with aaa, the first three-letter choice."
+      "explanation": "Every one-letter and two-letter string over \"ab\" is a prefix. The first missing string is \"aaa\"."
     },
     {
       "input": "catalog=['ax', 'ay', 'b'], alphabet='abxy'",
       "output": "'x'",
-      "explanation": "The commands start with a or b. The first letter in alphabet order that starts no command is x."
+      "explanation": "Every word starts with \"a\" or \"b\", so \"x\" is the first missing letter."
     },
     {
       "input": "catalog=[\"a\", \"aa\", \"aaa\"], alphabet=\"a\"",
@@ -142,11 +142,11 @@
   ],
   "difficulty": "medium",
   "constraints": [
-    "1 <= len(alphabet) <= 26",
+    "1 ≤ len(alphabet) ≤ 26",
     "alphabet contains distinct lowercase English letters in strictly increasing order",
-    "0 <= len(catalog) <= 100000",
+    "0 ≤ len(catalog) ≤ 100,000",
     "Every catalog entry is non-empty and contains only characters from alphabet",
-    "The sum of catalog entry lengths is at most 200000"
+    "The sum of catalog entry lengths is at most 200,000"
   ],
   "suboptimal_solutions": [
     {
@@ -160,5 +160,5 @@
       "description": "Store every prefix as a separate hash string. This is workable but can copy a quadratic number of characters across long entries."
     }
   ],
-  "description_md": "Read the available command names from `catalog`, one name per entry. A prefix consists of the first one or more letters of a name.\n\nFind the shortest nonempty string over `alphabet` that is absent from all command prefixes. Among equally short strings, return the first in alphabet order.\n\nRepeated commands have the same prefixes. For an empty catalog, return the first letter of `alphabet`."
+  "description_md": "Given an array of strings `catalog`, return the shortest nonempty string over `alphabet` that no string in `catalog` starts with.\n\nIf several strings tie, return the first in alphabetical order. For an empty catalog, this is the first letter of `alphabet`."
 }

@@ -63,3 +63,23 @@ test('online interviews permit a local development project and reject an HTTP ne
   assert.throws(() => validateConfig({...local,hostedInterview:'disabled'}), /HTTPS origin/);
   assert.throws(() => validateConfig({...local,publishableKey:'sb_secret_local'}), /public Supabase key/);
 });
+
+test('only select known providers and an explicit callback page', () => {
+  const valid = { ...config, oauthProviders: 'google,github', oauthCallbackUrl: 'https://workbench.example/path/auth-callback.html' };
+  assert.equal(validateConfig(valid).oauthProviders, 'google,github');
+  for (const oauthProviders of ['github,github', 'discord', 'google,', '']) {
+    assert.throws(() => validateConfig({ ...valid, oauthProviders }));
+  }
+  for (const oauthCallbackUrl of ['http://example.com/auth-callback.html', 'https://example.com/foo', 'https://a@b.com/auth-callback.html', 'https://example.com/auth-callback.html?to=evil']) {
+    assert.throws(() => validateConfig({ ...valid, oauthCallbackUrl }));
+  }
+});
+
+test('a packaged judge accepts only an explicit HTTPS gateway origin', () => {
+  const base = {...config, hostedInterview:'enabled'};
+  const submissionOrigin = 'https://workbench.example';
+  assert.equal(validateConfig({...base,submissionOrigin}).submissionOrigin,submissionOrigin);
+  for (const invalid of ['http://localhost', 'https://user@workbench.example', submissionOrigin+'/x',
+    submissionOrigin+':8080', submissionOrigin+'?url=test'])
+    assert.throws(() => validateConfig({...base,submissionOrigin:invalid}));
+});

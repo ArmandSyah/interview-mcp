@@ -1,6 +1,6 @@
 {
   "id": "0194-search-ordered-subtree-size",
-  "title": "Size of the Largest Binary Search Subtree",
+  "title": "Largest Binary Search Subtree",
   "difficulty": "Medium",
   "topics": [
     "tree",
@@ -10,10 +10,10 @@
     "postorder",
     "range-validation"
   ],
-  "description": "`level_order` describes a binary tree with root index 0. Each node at index `i` has child positions `2*i+1` and `2*i+2`.\n\nA `None` entry or an index beyond the list means the node is absent. Ignore descendants of absent parents.\n\nA subtree contains a node and all its descendants. At every node in a binary search tree, all left descendants have smaller values and all right descendants have larger values.\n\nReturn the number of nodes in the largest such subtree. An empty tree gives 0.",
+  "description": "Return the number of nodes in the largest subtree that forms a binary search tree. Return `0` if the tree is empty.\n\nA subtree includes its root and all its descendants. At each node, every value in its left subtree must be smaller than the node’s value. Every value in its right subtree must be larger.\n\nThe root is at index `0` in `level_order`. The children of node `i` are at `2*i + 1` and `2*i + 2`. A missing index or a `None` entry means the entire subtree at that position is absent.",
   "constraints": [
-    "0 <= len(level_order) <= 100000",
-    "Each non-None value is an integer between -1000000000 and 1000000000.",
+    "0 ≤ len(level_order) ≤ 100,000",
+    "Each non-None value is an integer between -10⁹ and 10⁹.",
     "Child positions beneath a None parent are ignored.",
     "All values in a valid binary search subtree are distinct."
   ],
@@ -96,9 +96,9 @@
     ]
   },
   "hints": [
-    "A subtree decision needs information from both children before the parent can be judged.",
-    "Value ranges are enough to decide whether a valid child subtree fits under its parent.",
-    "Track the best valid size seen below a node even when the node itself is not valid."
+    "What do you need to know about each child’s subtree before you check the parent?",
+    "If both subtrees are valid, which value in each subtree comes closest to breaking the ordering rule?",
+    "Even if the parent fails the check, keep the size of the largest valid subtree below it."
   ],
   "followups": [
     "How would you adapt the function if duplicate values were allowed on only one side?",

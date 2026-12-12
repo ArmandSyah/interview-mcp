@@ -1,0 +1,192 @@
+{
+  "id": "0374-products-without-current",
+  "difficulty": "medium",
+  "title": "Product of All Other Elements",
+  "tags": [
+    "array",
+    "prefix-product"
+  ],
+  "pattern_tags": [
+    "prefix-suffix-products"
+  ],
+  "description_md": "Given an integer array `nums`, return an array whose value at index `i` is the product of every element except `nums[i]`. Compute all products in linear time without division.",
+  "constraints": [
+    "2 ≤ len(nums) ≤ 100,000",
+    "−10 ≤ nums[i] ≤ 10",
+    "Each output fits in a signed 32-bit integer. The same holds for every prefix or suffix shorter than the full array."
+  ],
+  "examples": [
+    {
+      "input": "nums=[3, -2, 4]",
+      "output": "[-8, 12, -6]",
+      "explanation": "At index 0, the other two numbers multiply to −8. Excluding −2 gives 12, and excluding 4 gives −6."
+    },
+    {
+      "input": "nums=[5, 0, -3, 2]",
+      "output": "[0, -30, 0, 0]",
+      "explanation": "Only the product at index 1 excludes the zero. Its value is 5 × (−3) × 2 = −30."
+    },
+    {
+      "input": "nums=[0, 7, 0]",
+      "output": "[0, 0, 0]",
+      "explanation": "Every product still includes at least one zero."
+    }
+  ],
+  "starter_code": {
+    "python": "def other_products(nums: list[int]) -> list[int]:\n    \"other_products([3, -2, 4]) returns [-8, 12, -6].\"\n    pass\n"
+  },
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            3,
+            -2,
+            4
+          ]
+        ],
+        "expected": [
+          -8,
+          12,
+          -6
+        ]
+      },
+      {
+        "input": [
+          [
+            5,
+            0,
+            -3,
+            2
+          ]
+        ],
+        "expected": [
+          0,
+          -30,
+          0,
+          0
+        ]
+      },
+      {
+        "input": [
+          [
+            0,
+            7,
+            0
+          ]
+        ],
+        "expected": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "input": [
+          [
+            1,
+            7
+          ]
+        ],
+        "expected": [
+          7,
+          1
+        ]
+      },
+      {
+        "input": [
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ]
+        ],
+        "expected": [
+          -1,
+          -1,
+          -1,
+          -1
+        ]
+      },
+      {
+        "input": [
+          [
+            2,
+            2,
+            3,
+            3
+          ]
+        ],
+        "expected": [
+          18,
+          18,
+          12,
+          12
+        ]
+      },
+      {
+        "input": [
+          [
+            0,
+            0
+          ]
+        ],
+        "expected": [
+          0,
+          0
+        ]
+      },
+      {
+        "input": [
+          [
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10
+          ]
+        ],
+        "expected": [
+          1000000000,
+          1000000000,
+          1000000000,
+          1000000000,
+          1000000000,
+          1000000000,
+          1000000000,
+          1000000000,
+          1000000000,
+          1000000000
+        ]
+      }
+    ]
+  },
+  "fallback_hints": [
+    "Split each product into the factors to the left of the index and those to the right.",
+    "What can you store in the output array during a left-to-right pass?",
+    "Walk back from the right with a running product. Once you calculate the result at index 0, do you need to update that product again?"
+  ],
+  "common_mistakes": [
+    "Excluding all copies of a value instead of a single index",
+    "Multiplying by the current number before saving its result",
+    "Using division when the product contains zero"
+  ],
+  "follow_up_questions": [
+    "Can you use constant extra space apart from the output array?",
+    "Why does your method still work with several zeros?"
+  ],
+  "canonical_solution_md": "Write the product of the elements before each index into the result. Start the product at 1 because there are no elements before index 0.\n\nScan backward with a second product, also starting at 1. Multiply each result by this product before you include the current value in it. The two products cover every other index exactly once. Skip the final update on each pass because the product of the entire array can exceed the 32-bit limit. Both passes take O(n) time and use O(1) space outside the result.",
+  "suboptimal_solutions": [
+    {
+      "name": "Recompute each product",
+      "complexity": "O(n²) time",
+      "description": "Each output uses nearly the same factors, so computing every product from scratch repeats most multiplications."
+    }
+  ]
+}

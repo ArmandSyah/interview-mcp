@@ -129,7 +129,7 @@
   },
   "common_mistakes": [
     "Using at least one quarter instead of strictly more than one quarter.",
-    "Assuming there can be only one quorum code.",
+    "Assuming there can be only one qualifying value.",
     "Skipping the verification pass after candidate elimination."
   ],
   "id": "0211-alert-quorum-codes",
@@ -148,7 +148,7 @@
     "When would a full hash map be simpler and acceptable in production code?",
     "How would the output change if ties had to preserve first-seen order instead of sorted order?"
   ],
-  "title": "Codes in More Than a Quarter of Alerts",
+  "title": "Elements That Occur More Than a Quarter of the Time",
   "starter_code": {
     "python": "def find_alert_quorum_codes(codes: list[int]) -> list[int]:\n    'find_alert_quorum_codes([5, 5, 6, 6, 7, 7, 8]) returns [5, 6, 7].'\n    pass\n"
   },
@@ -156,12 +156,12 @@
     {
       "input": "codes=[5, 5, 6, 6, 7, 7, 8]",
       "output": "[5, 6, 7]",
-      "explanation": "The stream length is 7, so a quorum code must appear more than 1.75 times. Codes 5, 6, and 7 each appear twice."
+      "explanation": "Each of 5, 6, and 7 appears twice in an array of length 7. Two is greater than 7 / 4."
     },
     {
       "input": "codes=[1, 2, 3, 4]",
       "output": "[]",
-      "explanation": "Each code appears exactly once in four alerts. The rule requires strictly more than one occurrence."
+      "explanation": "Each value appears exactly a quarter of the time, so none qualifies."
     }
   ],
   "pattern_tags": [
@@ -171,10 +171,8 @@
   ],
   "difficulty": "medium",
   "constraints": [
-    "0 <= len(codes) <= 100000",
-    "-1000000000 <= codes[i] <= 1000000000",
-    "A quorum code must have count * 4 > len(codes).",
-    "The returned list must be sorted in increasing order."
+    "0 ≤ len(codes) ≤ 100,000",
+    "-10⁹ ≤ codes[i] ≤ 10⁹"
   ],
   "suboptimal_solutions": [
     {
@@ -183,5 +181,5 @@
       "description": "Mechanically correct, but it misses the bounded-candidate insight when the interviewer asks for small auxiliary space."
     }
   ],
-  "description_md": "The list `codes` contains one code per alert. A code can occur in several alerts.\n\nReturn the distinct codes whose occurrence count is strictly greater than one quarter of the list length. Sort the result in increasing order. If the list is empty or no code qualifies, return `[]`."
+  "description_md": "Given an integer array `codes`, return all distinct values that occur more than `len(codes) / 4` times, in increasing order."
 }

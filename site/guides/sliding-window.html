@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Why a sliding window can fail on negative numbers · Interview Workbench</title>
+  <meta name="description" content="Trace the maximum sum of two consecutive readings. See why a starting maximum of zero gives the wrong answer when every sum is negative.">
+  <link rel="stylesheet" href="../../appearance.css">
+  <link rel="stylesheet" href="../guide.css">
+</head>
+<body>
+  <nav aria-label="Site"><a href="../../">Interview Workbench</a><a href="../../practice/">Coding practice</a></nav>
+  <main>
+    <h1>Why a sliding window can fail on negative numbers</h1>
+    <p>Find the largest sum of exactly two consecutive values in <code>[-4, -2, -7]</code>.
+      What would your code return if you set the initial maximum to zero?</p>
+
+    <h2>Move one position to the right</h2>
+    <p>A sliding window is a group of consecutive values. Here, the two windows share the middle reading, −2.</p>
+    <table>
+      <caption>All possible pairs of consecutive readings</caption>
+      <thead><tr><th scope="col">Positions</th><th scope="col">Calculation</th><th scope="col">Sum</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">0 and 1</th><td>−4 + (−2)</td><td>−6</td></tr>
+        <tr><th scope="row">1 and 2</th><td>−2 + (−7)</td><td>−9</td></tr>
+      </tbody>
+    </table>
+    <p>Choose the first pair because <strong>−6 is greater than −9</strong>. Neither pair gives zero.</p>
+
+    <h2>Start with a sum you can make</h2>
+    <p>If the maximum starts at zero, neither sum can replace it. Use the first window sum as the initial maximum.</p>
+    <p>To move the window, subtract the value that leaves and add the value that enters.
+      Here, <code>−6 − (−4) + (−7) = −9</code>. Repeat this step for each new reading.</p>
+
+    <aside>
+      <h2>Try a larger window</h2>
+      <p>If the window must contain all three readings, how many sums can you choose from?</p>
+      <a class="open" href="../../practice/#0002-peak-signal-window/python">Try Maximum Sum of Consecutive Readings</a>
+    </aside>
+  </main>
+</body>
+</html>

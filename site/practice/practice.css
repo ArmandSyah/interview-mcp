@@ -104,6 +104,9 @@ button:disabled {
   align-self: stretch;
   gap: 1.5rem;
 }
+.mast nav .btn {
+  align-self: center;
+}
 .mast nav a {
   display: grid;
   align-items: center;
@@ -202,7 +205,7 @@ input:where(:not([type="checkbox"], [type="radio"])),
 select,
 textarea {
   background: var(--control);
-  border: 1px solid var(--outline);
+  border: 1px solid var(--field-border);
   border-radius: 5px;
 }
 input:where(:not([type="checkbox"], [type="radio"])),
@@ -340,6 +343,10 @@ select {
 .brief ul {
   padding-left: 1.3rem;
 }
+.wording-report textarea {
+  width: 100%;
+  padding: 0.4rem;
+}
 .brief details {
   border-top: 1px solid var(--line);
   padding: 0.7rem 0;
@@ -347,6 +354,25 @@ select {
 .brief summary {
   cursor: pointer;
   font-weight: 600;
+}
+.example-values {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.6rem 1rem;
+  margin: 0.9rem 0 0.3rem;
+}
+.example-values dt {
+  font-weight: 500;
+  color: var(--muted);
+}
+.example-values dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+@media (max-width: 480px) {
+  .example-values { grid-template-columns: 1fr; gap: 0.15rem; }
+  .example-values dd + dt { margin-top: 0.5rem; }
 }
 .brief code,
 .case code {
@@ -386,39 +412,9 @@ select {
 .lang select {
   color: var(--fg);
 }
-.code-surface { position: relative; }
-.editor, .syntax-layer {
-  padding: 1rem 1.25rem;
-  font: var(--editor-size)/var(--editor-leading) var(--editor-font);
-  font-variant-ligatures: none;
-  letter-spacing: normal;
-  tab-size: 4;
-  white-space: pre;
-}
-.syntax-layer {
-  position: absolute;
-  inset: 0 auto auto 0;
-  margin: 0;
-  border: 0;
-  display: none;
-  overflow: hidden;
-  pointer-events: none;
-  user-select: none;
-  color: var(--text);
-}
-.colored .syntax-layer { display: block; }
-.colored .editor { color: transparent; caret-color: var(--text); }
-.syntax-layer :is(.hljs-keyword, .hljs-meta, .hljs-selector-tag) { color: var(--syntax-keyword); }
-.syntax-layer :is(.hljs-string, .hljs-regexp, .hljs-char) { color: var(--syntax-string); }
-.syntax-layer :is(.hljs-number, .hljs-literal) { color: var(--syntax-number); }
-.syntax-layer .hljs-comment { color: var(--syntax-comment); }
-.syntax-layer :is(.hljs-title, .hljs-attr) { color: var(--syntax-function); }
-.syntax-layer :is(.hljs-type, .hljs-built_in, .hljs-title.class_) { color: var(--syntax-type); }
-@media (forced-colors: active) {
-  .colored .syntax-layer { display: none; }
-  .colored .editor { color: CanvasText; caret-color: auto; }
-}
 .editor {
+  padding: 0;
+  font: var(--editor-size)/var(--editor-leading) var(--editor-font);
   display: block;
   resize: vertical;
   min-height: 200px;
@@ -430,6 +426,7 @@ select {
   overflow: auto;
   color: var(--text);
 }
+textarea.editor { padding: 1rem; white-space: pre; }
 .editor:focus-visible {
   outline-offset: -3px;
 }
@@ -437,6 +434,11 @@ select {
   border: 0;
   border-top: 1px solid var(--line);
   justify-content: space-between;
+}
+.runner-status {
+  padding: 0 1rem 0.75rem;
+  color: var(--muted);
+  font-size: 0.875rem;
 }
 .storage {
   font-size: 0.82rem;
@@ -464,7 +466,11 @@ select {
   color: var(--on-action);
 }
 .btn:hover:not(:disabled) {
-  filter: brightness(1.12);
+  border-color: var(--link);
+}
+.primary:hover:not(:disabled) {
+  background: var(--action-hover);
+  border-color: var(--action-hover);
 }
 .lower {
   margin-top: 1rem;
@@ -543,6 +549,45 @@ select {
 }
 .topics .difficulty {
   margin-right: 0.4rem;
+}
+/* Keep the question and controls in view on laptops. Let the editor use wider screens. */
+@media (min-width: 1100px) {
+  .practice:has(> .split) {
+    max-width: 1800px;
+    padding: 1rem clamp(1.5rem, 3vw, 3rem) 2rem;
+  }
+  .split {
+    grid-template-columns: clamp(360px, 32vw, 560px) minmax(0, 1fr);
+    gap: 1.5rem;
+  }
+  .brief {
+    max-height: calc(100dvh - 140px);
+    padding: 1.5rem;
+    font-size: var(--body-size);
+    overflow-wrap: anywhere;
+  }
+  .brief h1 {
+    font-size: clamp(1.5rem, 2vw, 2rem);
+    line-height: 1.2;
+  }
+  .split .editor {
+    height: clamp(240px, 36dvh, 580px);
+  }
+  .split .toolbar,
+  .split .editor-foot,
+  .split .lower-head {
+    gap: 1rem;
+    padding: 0.5rem 1rem;
+  }
+  .split .btn,
+  .split .tab,
+  .split .linkbtn {
+    min-height: 2.5rem;
+    font-size: var(--control-size);
+  }
+  .split .actions {
+    gap: 0.5rem;
+  }
 }
 @media (max-width: 800px) {
   .split {
@@ -653,6 +698,29 @@ select {
 .conversation form label {
   display: block;
 }
+.coach-account summary {
+  cursor: pointer;
+  color: var(--link);
+  padding-block: 0.4rem;
+}
+.coach-sharing {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 1.25rem;
+}
+.coach-sharing .example-values {
+  width: 100%;
+  margin: 0 0 0.75rem;
+  padding: 0.75rem;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  max-height: 16rem;
+  overflow: auto;
+}
+.coach-sharing code {
+  font: 0.88rem/1.5 var(--mono);
+}
 .conversation textarea {
   width: 100%;
   resize: vertical;
@@ -734,4 +802,37 @@ h1[tabindex="-1"]:focus {
 .prediction-text {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+}
+
+.practice-entry { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; margin-block: 1rem; }
+.custom-case {
+  padding: 0.8rem 1rem;
+}
+.custom-case textarea {
+  display: block;
+  width: 100%;
+  margin: 0.5rem 0;
+  padding: 0.6rem;
+  background: var(--canvas);
+  font: var(--editor-size)/1.5 var(--editor-font);
+  border: 1px solid var(--outline);
+  resize: vertical;
+}
+.custom-case form, .custom-result, .consent .actions {
+  margin-top: 1rem;
+}
+.consent pre, .custom-case pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 16rem;
+  overflow: auto;
+}
+
+.library > .loading {
+  padding: 0;
+}
+@media (scripting: none) {
+  .library > .loading {
+    display: none;
+  }
 }

@@ -107,3 +107,46 @@ def test_complex_types_round_trip() -> None:
     _, result, err = parse_result(stdout)
     assert err is None
     assert result == {"a": [1, 2], "b": None, "c": True}
+
+
+@pytest.mark.parametrize(
+    "entry",
+    [
+        {"line": 0, "locals": []},
+        {"line": 3, "locals": []},
+        {"line": True, "locals": []},
+        {"line": 1, "locals": True},
+        {"line": 2, "locals": [], "other": "untrusted"},
+        {"line": 1, "locals": [{"name": "a", "value": 42}]},
+        {"line": 1, "locals": [{"name": "a", "value": "v"}] * 13},
+        {"line": 1, "locals": [{"name": "x" * 81, "value": ""}]},
+        {"line": 1, "locals": [{"name": "x", "value": "v" * 161}]},
+    ],
+)
+def test_reject_invalid_trace_frames(entry):
+    import json
+
+    from server.sandbox.tracing import split_trace
+
+    data = json.dumps({"steps": [entry], "truncated": False})
+    assert split_trace("debug\n__INTERVIEW_MCP_TRACE__" + data, "a\nb") == (
+        "debug",
+        {"steps": [], "truncated": True},
+    )
+
+
+def test_reject_missing_oversized_or_invalid_trace():
+    import json
+
+    from server.sandbox.tracing import split_trace
+
+    step = {"line": 1, "locals": []}
+    missing = {"steps": [], "truncated": True}
+    assert split_trace("debug", "x") == ("debug", missing)
+    for raw in [
+        "{",
+        '{"steps": [], "truncated": "false"}',
+        json.dumps({"steps": [step] * 201, "truncated": False}),
+        " " * (24 * 1024) + '{"steps": [], "truncated": false}',
+    ]:
+        assert split_trace("debug\n__INTERVIEW_MCP_TRACE__" + raw, "x") == ("debug", missing)

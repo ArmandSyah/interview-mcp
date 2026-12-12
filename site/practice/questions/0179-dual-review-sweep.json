@@ -1,6 +1,6 @@
 {
   "id": "0179-dual-review-sweep",
-  "title": "Maximum Grid Score for Two Reviewers",
+  "title": "Maximum Score of Two Paths Through a Grid",
   "difficulty": "Hard",
   "topics": [
     "dynamic-programming",
@@ -10,11 +10,11 @@
     "two-agent-state",
     "overlap-deduplication"
   ],
-  "description": "Place one reviewer in the top-left cell of `grid` and the other in the top-right cell. Both must visit every row from top to bottom.\n\nFor each new row, each reviewer can keep the same column or move one column left or right within the grid. Add the scores of all visited cells, including the first and last rows.\n\nWhen both reviewers visit one cell, count its score once. Return the largest total score they can collect.",
+  "description": "Two paths start at the top-left and top-right corners of `grid`. Each path moves down one row at a time. It can stay in the same column or move one column left or right without leaving the grid.\n\nReturn the maximum sum of the cells the paths visit through the last row. If the paths share a cell, count its value only once.",
   "constraints": [
-    "1 <= len(grid) <= 70",
-    "1 <= len(grid[0]) <= 70",
-    "0 <= grid[r][c] <= 100",
+    "1 ≤ len(grid) ≤ 70",
+    "1 ≤ len(grid[0]) ≤ 70",
+    "0 ≤ grid[r][c] ≤ 100",
     "All rows have the same number of columns."
   ],
   "examples": [
@@ -26,12 +26,12 @@
     {
       "input": "grid=[[5], [1], [4]]",
       "output": "10",
-      "explanation": "With one column, both reviewers always overlap, so each row is counted once."
+      "explanation": "With one column, both paths always overlap, so each row is counted once."
     },
     {
       "input": "grid=[[1, 2, 3], [0, 9, 0], [7, 0, 8]]",
       "output": "28",
-      "explanation": "Both reviewers visit the center cell of value 9. Count it once, then collect 7 and 8 in the last row."
+      "explanation": "Both paths visit the center cell of value 9. Count it once, then collect 7 and 8 in the last row."
     }
   ],
   "entrypoint": "max_dual_sweep_score",
@@ -137,13 +137,13 @@
     ]
   },
   "hints": [
-    "Consider both reviewers' positions together. Fixing one route first can prevent a better pair of routes.",
+    "Consider both paths' positions together. Fixing one route first can prevent a better pair of routes.",
     "The row index does not need to be part of the stored key once you process rows in order.",
     "When the two column positions are equal, the row contributes that cell only once."
   ],
   "followups": [
-    "How would the complexity change if there were three reviewers?",
-    "Can the state space be reduced by treating the two reviewers as unordered?",
+    "How would the complexity change if there were three paths?",
+    "Can the state space be reduced by treating the two paths as unordered?",
     "If some cells had negative scores, how would you distinguish an unreachable pair of cells from a pair with a negative total?"
   ]
 }

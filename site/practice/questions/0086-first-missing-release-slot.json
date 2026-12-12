@@ -1,6 +1,6 @@
 {
   "id": "0086-first-missing-release-slot",
-  "title": "First Missing Release Slot",
+  "title": "First Missing Positive Integer",
   "difficulty": "Medium",
   "topics": [
     "array",
@@ -10,10 +10,10 @@
     "cyclic-placement",
     "missing-positive"
   ],
-  "description": "`slots` contains proposed release slot numbers. Values can repeat and can be zero or negative. Valid slot numbers start at one.\n\nReturn the smallest positive integer absent from `slots`.\n\nIf the list is empty, return `1`. Use only a constant amount of extra memory. You may reorder the input list.",
+  "description": "Return the smallest positive integer missing from `slots`. You can reorder the array, but you must use only constant extra space.",
   "constraints": [
-    "0 <= len(slots) <= 100000",
-    "-1000000000 <= slots[i] <= 1000000000",
+    "0 ≤ len(slots) ≤ 100,000",
+    "-10⁹ ≤ slots[i] ≤ 10⁹",
     "The function may reorder the input list while solving the problem.",
     "Use O(1) additional space."
   ],
@@ -21,17 +21,17 @@
     {
       "input": "slots=[4, 1, 2, 6, 2]",
       "output": "3",
-      "explanation": "Slots 1 and 2 appear, but slot 3 is missing."
+      "explanation": "The array contains 1 and 2 but no 3."
     },
     {
       "input": "slots=[1, 2, 3]",
       "output": "4",
-      "explanation": "The first three positive slots are present, so the next missing slot is 4."
+      "explanation": "The first three positive integers appear, so the answer is 4."
     },
     {
       "input": "slots=[1, 1]",
       "output": "2",
-      "explanation": "A second copy of 1 does not fill slot 2. Slot 2 is the first missing slot."
+      "explanation": "A second copy of 1 does not supply the missing 2."
     }
   ],
   "entrypoint": "first_missing_release_slot",
@@ -108,9 +108,9 @@
     ]
   },
   "hints": [
-    "If the list has n entries, what is the first missing slot when all numbers from 1 through n appear?",
-    "Try to make index i hold the value i plus one whenever that value exists.",
-    "After placing the valid values, find the first index that holds the wrong value. If every index matches, return n + 1."
+    "If the array contains every number from 1 to n, what is the answer?",
+    "Where could you store each value from 1 to n in the array itself?",
+    "Place value i + 1 at index i when possible. Which index first has the wrong value?"
   ],
   "followups": [
     "How would the approach change if the input list could not be modified?",

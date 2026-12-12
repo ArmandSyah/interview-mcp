@@ -1,5 +1,5 @@
 {
-  "canonical_solution_md": "The key state is how many credits remain after each prefix of audit items. From any reachable balance, paying the current cost increases the balance by one and adds that cost, while spending a credit decreases the balance by one with no additional payment. Keeping only the cheapest cost per balance after each prefix is enough because future choices depend on balance, not the exact history. The minimum over all reachable final balances is the answer. Runtime is quadratic in the number of items and extra space is linear after rolling the state array.",
+  "canonical_solution_md": "The key state is how many credits remain after each prefix of items. From any reachable balance, paying the current cost increases the balance by one and adds that cost, while spending a credit decreases the balance by one with no additional payment. Keeping only the cheapest cost per balance after each prefix is enough because future choices depend on balance, not the exact history. The minimum over all reachable final balances is the answer. Runtime is quadratic in the number of items and extra space is linear after rolling the state array.",
   "test_cases": {
     "python": [
       {
@@ -111,7 +111,7 @@
     "Can the constraints be raised if costs are small and many balances are unreachable?",
     "What greedy strategies look tempting, and which test case breaks each one?"
   ],
-  "title": "Minimum Audit Cost When Payments Earn Credits",
+  "title": "Minimum Cost with Store Credits",
   "starter_code": {
     "python": "def min_credit_backed_audit_cost(costs: list[int]) -> int:\n    'min_credit_backed_audit_cost([3, 2, 10]) returns 5.'\n    pass\n"
   },
@@ -124,7 +124,7 @@
     {
       "input": "costs=[5, 100]",
       "output": "5",
-      "explanation": "Pay 5 for the first audit. Its credit covers the second audit, including its full cost of 100."
+      "explanation": "Paying 5 for the first item earns a credit that covers the entire price of the second item, 100."
     }
   ],
   "pattern_tags": [
@@ -134,10 +134,8 @@
   ],
   "difficulty": "medium",
   "constraints": [
-    "0 <= len(costs) <= 500",
-    "0 <= costs[i] <= 1000000",
-    "You can spend an earned credit only on a later item.",
-    "The answer fits in a signed 64-bit integer."
+    "0 ≤ len(costs) ≤ 500",
+    "0 ≤ costs[i] ≤ 10⁶"
   ],
   "suboptimal_solutions": [
     {
@@ -146,5 +144,5 @@
       "description": "Fast but wrong because it can spend credits on low-cost items before a costly item appears."
     }
   ],
-  "description_md": "`costs` lists the cost of each audit item in processing order. Start with zero credits. For each item, either pay its cost to earn one credit or spend one existing credit to process it for free.\n\nReturn the lowest total payment that processes every item. A free item earns no credit.\n\nAny credits left after the final item have no value. An empty list costs `0`."
+  "description_md": "You buy items in the order given by `costs`, starting with no credits. Paying the listed price earns one credit, even when the price is zero. You can instead spend one credit to take the item without earning another credit.\n\nReturn the minimum total price you must pay for all the items."
 }

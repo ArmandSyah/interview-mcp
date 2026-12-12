@@ -1,5 +1,5 @@
 {
-  "canonical_solution_md": "Track three facts per event ID: count, first seen index, and most recent index. The overall collision level is the maximum count seen. Each time an ID reaches that level, its current first-to-last span is a candidate answer. If a later ID reaches a higher level, that higher level becomes the only target and the answer resets to that ID's span. This uses one pass over the log and stores one small record per distinct ID.",
+  "canonical_solution_md": "Return 0 for an empty array. For each value, record its count and the first and last indices where it appears. Find the maximum count. For each value with that count, compute last index minus first index plus one. Return the smallest of these lengths. This takes linear time and stores one record per distinct value.",
   "test_cases": {
     "python": [
       {
@@ -92,9 +92,9 @@
   ],
   "id": "0136-collision-audit-span",
   "fallback_hints": [
-    "The target level is determined by the most frequent event ID in the entire log.",
-    "A span that captures all copies of one event ID starts at its first occurrence and ends at its last occurrence.",
-    "Keep first index, latest index, and count per event ID as the log is scanned."
+    "If two values tie for the highest frequency, can one fit in a shorter subarray?",
+    "The shortest subarray containing every copy of a value starts at its first occurrence and ends at its last.",
+    "Record the count and the first and last indices of each value in one pass."
   ],
   "tags": [
     "array",
@@ -105,7 +105,7 @@
     "How would the approach change if the log arrived as a stream and queries were asked after each append?",
     "What extra state would support deleting events from the front of the log?"
   ],
-  "title": "Shortest Span That Preserves the Highest Frequency",
+  "title": "Shortest Subarray With the Same Maximum Frequency",
   "starter_code": {
     "python": "def shortest_collision_audit_span(events: list[int]) -> int:\n    'shortest_collision_audit_span([8, 4, 8, 6, 4, 4, 8, 5]) returns 5.'\n    pass\n"
   },
@@ -113,7 +113,7 @@
     {
       "input": "events=[8, 4, 8, 6, 4, 4, 8, 5]",
       "output": "5",
-      "explanation": "IDs 8 and 4 each occur three times. The three copies of 4 fit in five positions, from index 1 through index 5."
+      "explanation": "Both 8 and 4 occur three times. The three copies of 4 span indices 1 through 5, while the copies of 8 span indices 0 through 6."
     },
     {
       "input": "events=[5, 5, 1, 1, 1, 5]",
@@ -128,8 +128,8 @@
   ],
   "difficulty": "easy",
   "constraints": [
-    "0 <= len(events) <= 100000",
-    "-1000000000 <= events[i] <= 1000000000",
+    "0 ≤ len(events) ≤ 100,000",
+    "-10⁹ ≤ events[i] ≤ 10⁹",
     "The answer is 0 only when events is empty."
   ],
   "suboptimal_solutions": [
@@ -139,5 +139,5 @@
       "description": "Builds frequencies repeatedly instead of using first and last occurrence metadata."
     }
   ],
-  "description_md": "Count how often each ID appears in `events`. Keep the highest of those counts as the target. Return the length of the shortest consecutive run in which some ID occurs that many times.\n\nIf several IDs tie for the highest count, any one of them can supply the run. If the list is empty, return 0."
+  "description_md": "Find the highest frequency of any value in `events`. Return the length of the shortest contiguous subarray in which a value reaches that frequency.\n\nReturn `0` if `events` is empty."
 }

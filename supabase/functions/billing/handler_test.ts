@@ -645,6 +645,12 @@ Deno.test('Supabase adapters verify users and use the service-only dispatcher', 
     () => Promise.resolve(Response.json({ ...user, is_anonymous: true })),
   );
   assertEquals(await anonymous(request('status'), 'valid'), null);
+  const incomplete = createBillingAuth(
+    'https://project.example',
+    'public-key',
+    () => Promise.resolve(Response.json({ ...user, is_anonymous: undefined })),
+  );
+  assertEquals(await incomplete(request('status'), 'valid'), null);
   const unconfirmed = createBillingAuth(
     'https://project.example',
     'public-key',

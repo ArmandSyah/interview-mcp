@@ -1,6 +1,6 @@
 {
   "id": "0045-escalation-drill-orders",
-  "title": "Count Drill Orders Without Forbidden Neighbors",
+  "title": "Count Permutations Without Forbidden Neighbors",
   "difficulty": "Medium",
   "topics": [
     "backtracking",
@@ -8,11 +8,11 @@
     "permutation-backtracking",
     "adjacency-pruning"
   ],
-  "description": "The drill consists of the steps named in `steps`. Each name occurs once. A drill order uses every step exactly once.\n\nEach pair in `blocked_pairs` forbids its two steps from appearing next to each other in either order. A repeated pair imposes the same restriction.\n\nReturn the number of valid orders. If no order satisfies all restrictions, return 0.",
+  "description": "Count the permutations of `steps` that contain no adjacent pair from `blocked_pairs` in either order.",
   "constraints": [
-    "1 <= len(steps) <= 9",
+    "1 ≤ len(steps) ≤ 9",
     "All step labels are unique non-empty lowercase strings.",
-    "0 <= len(blocked_pairs) <= 100",
+    "0 ≤ len(blocked_pairs) ≤ 100",
     "Every blocked pair contains two different labels from steps.",
     "The order of labels in a blocked pair does not matter. Repeated pairs have the same effect as one pair."
   ],
@@ -25,7 +25,7 @@
     {
       "input": "steps=[\"solo\"], blocked_pairs=[]",
       "output": "1",
-      "explanation": "There is one order for a single drill. It has no neighboring pair."
+      "explanation": "A single name has just one order and no neighbors."
     }
   ],
   "entrypoint": "count_escalation_drill_orders",
@@ -100,9 +100,9 @@
     ]
   },
   "hints": [
-    "The only constraint that matters when placing the next step is its relationship with the previous step.",
-    "If a pair forbids step A next to step B, how can you recognize either order?",
-    "Use backtracking over unused steps, pruning immediately when the next adjacency would be blocked."
+    "When you append a name, which earlier name can create a new conflict?",
+    "How would you check a forbidden pair in either order?",
+    "Try each unused label in turn. If it conflicts with the last label, skip that choice and try another."
   ],
   "followups": [
     "How would you produce the lexicographically smallest valid order instead of the count?",

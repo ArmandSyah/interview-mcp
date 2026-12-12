@@ -50,12 +50,13 @@ from server.practice.schemas import (
 )
 from server.sandbox import bundled_python
 from server.sandbox.client import PistonClient
+from server.sandbox.diagnostics import source_line
+from server.sandbox.examples import public_example_result, public_starter
 from server.sandbox.languages import (
     EXTENSIONS,
     PISTON_VERSIONS,
     PUBLIC_PROBLEMS,
     build_program,
-    build_starter,
     signature_from_python,
 )
 from server.sandbox.result_models import SubmissionResult, TestCaseResult, TestRunResult
@@ -276,7 +277,7 @@ def get_design_hint(session_id: str, depth: int = 1) -> dict[str, object]:
 
 @mcp.tool
 def evaluate_design(session_id: str, checkpoint_id: str) -> DesignReview:
-    """Review discussion coverage against the pinned rubric, not correctness."""
+    """Show which sections have notes and the questions for this checkpoint."""
     return design_repo.evaluate(session_id, checkpoint_id)
 
 
@@ -409,10 +410,7 @@ def start_problem(problem_id: str, language: str = "python") -> StartProblemResu
     starter_code = problem.starter_code.get(language)
     if language != "python" and problem.id in PUBLIC_PROBLEMS:
         signature = signature_from_python(problem.starter_code["python"])
-        example = problem.test_cases["python"][0]
-        starter_code = build_starter(
-            signature, language, _test_input_as_list(example["input"]), example["expected"]
-        )
+        starter_code = public_starter(problem, signature, language)
     elif language != "python":
         raise ValueError(f"Problem {problem.id!r} supports Python only.")
     if starter_code is None:
@@ -445,6 +443,7 @@ def start_problem(problem_id: str, language: str = "python") -> StartProblemResu
             problem_id=problem.id,
             problem_title=problem.title,
             mode="remote",
+            followups=problem.follow_up_questions,
             files_to_create=[
                 ScaffoldFile(
                     relative_path=relative_path,
@@ -506,10 +505,8 @@ def get_problem_description(attempt_id: str) -> str:
     return _question_markdown(problem)
 
 
-def get_saved_question_display(attempt_id: str) -> SavedQuestionDisplay | None:
-    """Read current wording for a compatible built-in question in a local saved attempt."""
-    pinned = repo.get_attempt_problem(attempt_id)
-    if pinned is None or pinned.id not in PUBLIC_PROBLEMS:
+def _current_public_question(pinned: ProblemRead) -> ProblemRead | None:
+    if pinned.id not in PUBLIC_PROBLEMS:
         return None
     current = repo.get_problem(pinned.id, available_only=True)
     if (
@@ -518,18 +515,27 @@ def get_saved_question_display(attempt_id: str) -> SavedQuestionDisplay | None:
         or not same_json_result(current.test_cases, pinned.test_cases)
     ):
         return None
+    return current
+
+
+def get_saved_question_display(attempt_id: str) -> SavedQuestionDisplay | None:
+    """Read current wording for a compatible built-in question in a local saved attempt."""
+    pinned = repo.get_attempt_problem(attempt_id)
+    if pinned is None or (current := _current_public_question(pinned)) is None:
+        return None
     return SavedQuestionDisplay(
         problem_id=pinned.id,
         title=current.title,
         description=_question_markdown(current),
-        examples_changed=current.examples != pinned.examples,
+        examples_changed=[(e.input, e.output) for e in current.examples]
+        != [(e.input, e.output) for e in pinned.examples],
     )
 
 
 def _question_markdown(problem: ProblemRead) -> str:
     examples = "\n\n".join(
         f"### Example {index}\n\nInput: `{example.input}`\n\nOutput: `{example.output}`"
-        + (f"\n\n{example.explanation}" if example.explanation else "")
+        + (f"\n\nExplanation: {example.explanation}" if example.explanation else "")
         for index, example in enumerate(problem.examples, start=1)
     )
     constraints = "\n".join(f"- {item}" for item in problem.constraints)
@@ -555,6 +561,28 @@ def run_tests(attempt_id: str, code: str) -> TestRunResult:
         attempt_id: Identifier returned by start_problem.
         code: Full contents of the user's solution file.
     """
+    run_result = _execute_cases(attempt_id, code)
+    repo.record_event(
+        attempt_id=attempt_id,
+        kind="test_run",
+        payload={
+            "tests_total": run_result.tests_total,
+            "tests_passed": run_result.tests_passed,
+            "all_passed": run_result.all_passed,
+        },
+    )
+
+    return run_result
+
+
+def _execute_cases(
+    attempt_id: str,
+    code: str,
+    custom_input: list[object] | None = None,
+    *,
+    trace: dict[str, object] | None = None,
+) -> TestRunResult:
+    """Run the pinned attempt in its usual sandbox. Only run_tests records a grade."""
     attempt = repo.get_attempt(attempt_id)
     if attempt is None:
         raise ValueError(f"Attempt {attempt_id!r} not found. Call start_problem first.")
@@ -569,6 +597,17 @@ def run_tests(attempt_id: str, code: str) -> TestRunResult:
     if len(code.encode("utf-8")) > 100_000:
         raise ValueError("Solution code must be at most 100 KB.")
 
+    bundled = attempt.language == "python" and getattr(sys, "frozen", False)
+
+    if trace is not None:
+        from server.sandbox.tracing import build_trace_wrapper, split_trace
+
+        if custom_input is None:
+            raise ValueError("Recording requires a custom run.")
+        if not bundled and not _get_piston_client().is_local:
+            raise ValueError("Line tracing requires the bundled Python runner or local Piston.")
+        user_code = code
+
     function_name = extract_function_name(problem.starter_code["python"])
     test_cases = problem.test_cases.get("python", [])
     signature = (
@@ -576,21 +615,28 @@ def run_tests(attempt_id: str, code: str) -> TestRunResult:
         if attempt.language != "python"
         else None
     )
-    bundled = attempt.language == "python" and getattr(sys, "frozen", False)
-
+    inputs = [(_test_input_as_list(case["input"]), case["expected"]) for case in test_cases]
+    if custom_input is not None:
+        if not inputs or len(custom_input) != len(inputs[0][0]):
+            raise ValueError("Supply one JSON value for each function argument.")
+        inputs = [(custom_input, None)]
     case_results: list[TestCaseResult] = []
-    for index, test_case in enumerate(test_cases):
-        test_input = _test_input_as_list(test_case["input"])
-        expected = test_case["expected"]
-        wrapper = (
-            build_program(signature, attempt.language, user_code, test_input)
-            if signature
-            else build_wrapper(
+    for index, (test_input, expected) in enumerate(inputs):
+        if trace is not None and signature:
+            from server.sandbox.statement_trace import instrument, read_steps
+
+            instrumented, sites = instrument(attempt.language, user_code)
+            wrapper = build_program(signature, attempt.language, instrumented, test_input)
+        elif trace is not None:
+            wrapper = build_trace_wrapper(user_code, function_name, test_input)
+        elif signature:
+            wrapper = build_program(signature, attempt.language, user_code, test_input)
+        else:
+            wrapper = build_wrapper(
                 user_code=user_code,
                 function_name=function_name,
                 test_input=test_input,
             )
-        )
         execution = (
             bundled_python.execute(wrapper)
             if bundled
@@ -600,6 +646,7 @@ def run_tests(attempt_id: str, code: str) -> TestRunResult:
                 if attempt.language == "python"
                 else PISTON_VERSIONS[attempt.language],
                 code=wrapper,
+                typescript_source_map=custom_input is not None,
             )
         )
 
@@ -610,21 +657,32 @@ def run_tests(attempt_id: str, code: str) -> TestRunResult:
                 f"Details: {execution.transport_error}"
             )
 
+        stderr = execution.stderr
+        stdout = execution.stdout
+        if trace is not None and signature:
+            stderr, snapshots = read_steps(stderr, sites)
+            trace.update(snapshots)
+        elif trace is not None:
+            stdout, snapshots = split_trace(stdout, code)
+            trace.update(snapshots)
         if execution.timed_out:
+            if trace is not None:
+                trace["truncated"] = True
             case_results.append(
                 TestCaseResult(
                     index=index,
                     passed=False,
                     input=test_input,
                     expected=expected,
-                    user_stderr=execution.stderr,
+                    user_stderr=stderr,
                     error=f"timed out after {execution.wall_time_ms}ms",
                     wall_time_ms=execution.wall_time_ms,
                 )
             )
             continue
 
-        user_stdout, actual, parse_error = parse_result(execution.stdout)
+        line = source_line(attempt.language, code, wrapper, stderr)
+        user_stdout, actual, parse_error = parse_result(stdout)
         if parse_error is not None:
             case_results.append(
                 TestCaseResult(
@@ -633,8 +691,9 @@ def run_tests(attempt_id: str, code: str) -> TestRunResult:
                     input=test_input,
                     expected=expected,
                     user_stdout=user_stdout,
-                    user_stderr=execution.stderr,
+                    user_stderr=stderr,
                     error=parse_error,
+                    line=line,
                     wall_time_ms=execution.wall_time_ms,
                 )
             )
@@ -647,8 +706,9 @@ def run_tests(attempt_id: str, code: str) -> TestRunResult:
                 input=test_input,
                 expected=expected,
                 actual=actual,
+                line=line,
                 user_stdout=user_stdout,
-                user_stderr=execution.stderr,
+                user_stderr=stderr,
                 error=(
                     f"sandbox exited with code {execution.exit_code}"
                     if execution.exit_code != 0
@@ -659,23 +719,15 @@ def run_tests(attempt_id: str, code: str) -> TestRunResult:
         )
 
     tests_passed = sum(1 for result in case_results if result.passed)
+    current = _current_public_question(problem) if custom_input is None else None
     run_result = TestRunResult(
         attempt_id=attempt.id,
         problem_id=problem.id,
         tests_total=len(case_results),
         tests_passed=tests_passed,
         tests=case_results,
+        public_example=public_example_result(current, case_results) if current else None,
         all_passed=tests_passed == len(case_results) and len(case_results) > 0,
-    )
-
-    repo.record_event(
-        attempt_id=attempt.id,
-        kind="test_run",
-        payload={
-            "tests_total": run_result.tests_total,
-            "tests_passed": run_result.tests_passed,
-            "all_passed": run_result.all_passed,
-        },
     )
 
     return run_result

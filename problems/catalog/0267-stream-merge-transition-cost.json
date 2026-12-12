@@ -129,9 +129,9 @@
   ],
   "id": "0267-stream-merge-transition-cost",
   "fallback_hints": [
-    "The consumed prefix lengths do not fully determine the cost of appending the next score.",
-    "Distinguish states by which input supplied the current final score.",
-    "From each state, either continue with the same source or switch to the next item of the other source."
+    "Suppose you have used two elements from each array. Do you know which value comes last in the merged array?",
+    "For each pair of prefix lengths, track the lowest cost for each possible source of the last element.",
+    "Try appending the next unused element from either array. How much does the last pair add to the cost?"
   ],
   "tags": [
     "dynamic-programming",
@@ -143,7 +143,7 @@
     "How would you reconstruct one minimum-cost merged stream with deterministic ties?",
     "What changes if switching between sources adds a fixed penalty?"
   ],
-  "title": "Merge Two Lists with Minimum Total Score Change",
+  "title": "Minimum Sum of Adjacent Differences After Merging Two Arrays",
   "starter_code": {
     "python": "def min_stream_merge_transition_cost(first: list[int], second: list[int]) -> int:\n    'min_stream_merge_transition_cost([1, 10], [4, 6]) returns 9.'\n    pass\n"
   },
@@ -166,10 +166,9 @@
   ],
   "difficulty": "medium",
   "constraints": [
-    "0 <= len(first), len(second) <= 1000",
-    "len(first) * len(second) <= 1000000",
-    "Every score is an integer between -1000000000 and 1000000000.",
-    "All scores from both inputs must appear exactly once in the merged stream."
+    "0 ≤ len(first), len(second) ≤ 1,000",
+    "len(first) * len(second) ≤ 10⁶",
+    "Every score is an integer between -10⁹ and 10⁹."
   ],
   "suboptimal_solutions": [
     {
@@ -178,5 +177,5 @@
       "description": "Explores many merges that share identical consumed-prefix and last-source states."
     }
   ],
-  "description_md": "Merge `first` and `second` into one score sequence. Use every entry exactly once and preserve the order within each list. Each adjacent pair in the result costs the absolute difference between its scores.\n\nReturn the lowest sum of these costs. If one list is empty, use the other list in its existing order. Fewer than two scores give a cost of zero."
+  "description_md": "Merge `first` and `second` into one array using all elements in their original order within each array.\n\nReturn the minimum possible sum of absolute differences between adjacent elements in the merged array. An array with fewer than two elements has cost `0`."
 }

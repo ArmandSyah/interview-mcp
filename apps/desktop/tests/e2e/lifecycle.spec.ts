@@ -2,7 +2,11 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
 import { mkdtemp } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { launchFullDesignWorkspace as launch } from './desktop';
+import {
+  launchFullDesignWorkspace as launch,
+  openCodingExample,
+  waitForExampleCatalog,
+} from './desktop';
 import { gateIpc } from './ipc-gate';
 
 async function focusStaysInside(page: Page, dialog: Locator) {
@@ -24,7 +28,7 @@ for (const mode of ['coding', 'design'] as const) {
     const app = await launch(await mkdtemp(join(tmpdir(), 'interview-modal-focus-')));
     try {
       const page = await app.firstWindow();
-      await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
+      await waitForExampleCatalog(page);
       if (mode === 'design')
         await page.getByRole('button', { name: 'System design', exact: true }).click();
       const opener = page.getByRole('button', { name: 'Open settings' });
@@ -48,9 +52,8 @@ test('settings prevent focus and edits in the code editor behind the dialog', as
   const app = await launch(await mkdtemp(join(tmpdir(), 'interview-modal-editor-')));
   try {
     const page = await app.firstWindow();
-    await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
-    await page.getByRole('button', { name: /Merge Nearby Delivery Holds/ }).click();
-    await expect(page.getByTestId('code-editor')).toBeVisible();
+    await waitForExampleCatalog(page);
+    await openCodingExample(page);
     await page.getByRole('button', { name: 'Open settings' }).click();
     const dialog = page.getByRole('dialog', { name: 'Workbench settings' });
     await expect(dialog).toBeVisible();
@@ -80,7 +83,7 @@ for (const [kind, mode] of [
     const app = await launch(await mkdtemp(join(tmpdir(), 'interview-secondary-modal-')));
     try {
       const page = await app.firstWindow();
-      await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
+      await waitForExampleCatalog(page);
       if (mode === 'design') {
         await page.getByRole('button', { name: 'System design', exact: true }).click();
       }
@@ -121,7 +124,7 @@ test('settings and a long checkpoint history stay usable in a small desktop view
   const app = await launch(await mkdtemp(join(tmpdir(), 'interview-modal-size-')));
   try {
     const page = await app.firstWindow();
-    await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
+    await waitForExampleCatalog(page);
     // WSLg can ignore native resize requests. Set the renderer viewport explicitly.
     await page.setViewportSize({ width: 1040, height: 633 });
     await expect
@@ -185,7 +188,7 @@ test('Escape cannot close settings while a save is pending', async () => {
   let gate: Awaited<ReturnType<typeof gateIpc>> | undefined;
   try {
     const page = await app.firstWindow();
-    await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
+    await waitForExampleCatalog(page);
     await page.getByRole('button', { name: 'Open settings' }).click();
     const dialog = page.getByRole('dialog', { name: 'Workbench settings' });
     gate = await gateIpc(app, 'settings');
@@ -211,7 +214,7 @@ test('settings ignore a drag from inside the dialog and discard edits on a backd
   const app = await launch(await mkdtemp(join(tmpdir(), 'interview-modal-backdrop-')));
   try {
     const page = await app.firstWindow();
-    await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
+    await waitForExampleCatalog(page);
     const opener = page.getByRole('button', { name: 'Open settings' });
     await opener.click();
     const dialog = page.getByRole('dialog', { name: 'Workbench settings' });
@@ -241,7 +244,7 @@ for (const failure of [false, true]) {
       const page = await app.firstWindow();
       const errors: string[] = [];
       page.on('pageerror', (error) => errors.push(error.message));
-      await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
+      await waitForExampleCatalog(page);
       gate = await gateIpc(app, 'snapshot', 'response');
       await page.reload();
       await expect.poll(() => gate!.calls()).toHaveLength(1);
@@ -268,9 +271,8 @@ test('Escape preserves an unsaved recall answer when its write fails and saves i
   let gate: Awaited<ReturnType<typeof gateIpc>> | undefined;
   try {
     const page = await app.firstWindow();
-    await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
-    await page.getByRole('button', { name: /Merge Nearby Delivery Holds/ }).click();
-    await expect(page.getByTestId('code-editor')).toBeVisible();
+    await waitForExampleCatalog(page);
+    await openCodingExample(page);
     const initial = await page.evaluate(() => window.interview.snapshot());
     const opener = page.getByRole('button', { name: 'Practice queue', exact: true });
     await opener.click();
@@ -314,7 +316,7 @@ test('history exposes a failed restore inside the modal and permits a successful
   let gate: Awaited<ReturnType<typeof gateIpc>> | undefined;
   try {
     const page = await app.firstWindow();
-    await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
+    await waitForExampleCatalog(page);
     await page.getByRole('button', { name: 'System design', exact: true }).click();
     await page
       .getByRole('button', { name: /Design a URL Shortener/ })
@@ -364,9 +366,8 @@ test('a failed initial snapshot offers one retry and keeps the saved workspace',
     const page = await app.firstWindow();
     const errors: string[] = [];
     page.on('pageerror', (error) => errors.push(error.message));
-    await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
-    await page.getByRole('button', { name: /Merge Nearby Delivery Holds/ }).click();
-    await expect(page.getByTestId('code-editor')).toBeVisible();
+    await waitForExampleCatalog(page);
+    await openCodingExample(page);
     gate = await gateIpc(app, 'snapshot');
     await page.reload();
     await expect.poll(() => gate!.calls()).toHaveLength(1);

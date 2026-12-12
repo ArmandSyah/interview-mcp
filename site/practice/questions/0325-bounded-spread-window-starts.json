@@ -1,6 +1,6 @@
 {
   "id": "0325-bounded-spread-window-starts",
-  "title": "Find Fixed-Width Windows Within a Spread Limit",
+  "title": "Find Windows Whose Maximum and Minimum Differ by at Most K",
   "difficulty": "Medium",
   "topics": [
     "sliding-window",
@@ -10,23 +10,23 @@
     "monotonic-deque",
     "rolling-extremes"
   ],
-  "description": "Slide a window of exactly `width` entries through `values`, one position at a time. Its spread is its largest value minus its smallest value.\n\nReturn the zero-based start indices of all windows with spread at most `limit`, in increasing order. If none qualifies, return `[]`.",
+  "description": "Given an integer array `values`, find every subarray of length `width` whose largest and smallest elements differ by at most `limit`. Return their zero-based starting indices in increasing order.",
   "constraints": [
-    "1 <= len(values) <= 200000",
-    "-1000000000 <= values[i] <= 1000000000",
-    "1 <= width <= len(values)",
-    "0 <= limit <= 2000000000"
+    "1 ≤ len(values) ≤ 200,000",
+    "-10⁹ ≤ values[i] ≤ 10⁹",
+    "1 ≤ width ≤ len(values)",
+    "0 ≤ limit ≤ 2 × 10⁹"
   ],
   "examples": [
     {
       "input": "values=[4,1,3,2,8,6], width=3, limit=3",
       "output": "[0,1]",
-      "explanation": "The first two windows have spreads 3 and 2. The remaining width-three windows each have spread 6."
+      "explanation": "The first two windows have differences of 4 − 1 = 3 and 3 − 1 = 2. Both remaining windows contain 8 and 2, so the difference is 6."
     },
     {
       "input": "values=[5, 1, 9], width=1, limit=0",
       "output": "[0, 1, 2]",
-      "explanation": "Every one-entry window has spread zero. All three start positions qualify."
+      "explanation": "Each window has one element, so its maximum and minimum are equal."
     }
   ],
   "entrypoint": "bounded_spread_window_starts",
@@ -116,7 +116,7 @@
   "hints": [
     "Rescanning each fixed window repeats almost all of the previous work.",
     "Keep candidate indices for the rolling maximum and minimum in separate ordered structures.",
-    "Expire by index, since duplicate values can coexist at different window positions."
+    "Two equal values can leave the window at different times. Use each index to decide when to remove it."
   ],
   "followups": [
     "Why is each index removed from a monotonic deque at most once?",

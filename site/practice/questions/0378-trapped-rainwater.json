@@ -1,0 +1,124 @@
+{
+  "id": "0378-trapped-rainwater",
+  "diagram": {
+    "caption": "Example 1 · The ten blue squares show the trapped water.",
+    "alt": "Dark bars have heights 4, 1, 3, 0, 2 and 4. Water fills the four inner columns to height 4."
+  },
+  "title": "Trapped Rainwater",
+  "difficulty": "Hard",
+  "topics": [
+    "array",
+    "two-pointers",
+    "two-pointer-maxima"
+  ],
+  "description": "Return the total volume of rainwater that can collect between the bars in `heights`. The bars stand side by side on level ground. Each bar is one unit wide, and water can spill over either end.",
+  "constraints": [
+    "1 ≤ len(heights) ≤ 100,000",
+    "0 ≤ heights[i] ≤ 100,000",
+    "The result can exceed 2³¹ − 1."
+  ],
+  "examples": [
+    {
+      "input": "heights=[4, 1, 3, 0, 2, 4]",
+      "output": "10",
+      "explanation": "The two end bars hold the water at height 4. The four inner bars hold 3, 1, 4 and 2 units of water."
+    },
+    {
+      "input": "heights=[1, 0, 4, 1, 3]",
+      "output": "3",
+      "explanation": "The bar of height 4 separates two pools. The left pool holds 1 unit and the right pool holds 2."
+    },
+    {
+      "input": "heights=[2, 2, 4, 7]",
+      "output": "0",
+      "explanation": "Water flows off the left end because the heights never decrease."
+    }
+  ],
+  "entrypoint": "trapped_water",
+  "params": [
+    {
+      "name": "heights",
+      "type": "list[int]"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def trapped_water(heights: list[int]) -> int:\n    \"trapped_water([4, 1, 3, 0, 2, 4]) returns 10.\"\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// trapped_water(std::vector<long long>{4, 1, 3, 0, 2, 4}) returns 10.\nlong long trapped_water(std::vector<long long> heights) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// trapped_water([]int{4, 1, 3, 0, 2, 4}) returns 10.\nfunc trapped_water(heights []int) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // trapped_water(new long[]{4L, 1L, 3L, 0L, 2L, 4L}) returns 10.\n    public static long trapped_water(long[] heights) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // trapped_water(new long[]{4L, 1L, 3L, 0L, 2L, 4L}) returns 10.\n    public static long trapped_water(long[] heights) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// trapped_water(vec![4, 1, 3, 0, 2, 4]) returns 10.\nfn trapped_water(heights: Vec<i64>) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// trapped_water([4, 1, 3, 0, 2, 4]) returns 10.\nfunction trapped_water(heights) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// trapped_water([4, 1, 3, 0, 2, 4]) returns 10.\nfunction trapped_water(heights: number[]): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          4,
+          1,
+          3,
+          0,
+          2,
+          4
+        ]
+      ],
+      "expected": 10
+    },
+    {
+      "input": [
+        [
+          1,
+          0,
+          4,
+          1,
+          3
+        ]
+      ],
+      "expected": 3
+    },
+    {
+      "input": [
+        [
+          2,
+          2,
+          4,
+          7
+        ]
+      ],
+      "expected": 0
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = trapped_water(std::vector<long long>{4, 1, 3, 0, 2, 4});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = trapped_water(std::vector<long long>{1, 0, 4, 1, 3});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = trapped_water(std::vector<long long>{2, 2, 4, 7});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := trapped_water([]int{4, 1, 3, 0, 2, 4})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := trapped_water([]int{1, 0, 4, 1, 3})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := trapped_water([]int{2, 2, 4, 7})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.trapped_water(new long[]{4L, 1L, 3L, 0L, 2L, 4L}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.trapped_water(new long[]{1L, 0L, 4L, 1L, 3L}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.trapped_water(new long[]{2L, 2L, 4L, 7L}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.trapped_water(new long[]{4L, 1L, 3L, 0L, 2L, 4L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.trapped_water(new long[]{1L, 0L, 4L, 1L, 3L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.trapped_water(new long[]{2L, 2L, 4L, 7L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = trapped_water(vec![4, 1, 3, 0, 2, 4]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = trapped_water(vec![1, 0, 4, 1, 3]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = trapped_water(vec![2, 2, 4, 7]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "For a single bar, what stops the water from escaping to the left and to the right?",
+    "Which of the two tallest barriers sets the water level?",
+    "Keep the tallest bar seen from each end. Which side has enough information to determine its water depth now?"
+  ],
+  "followups": [
+    "How could you compute the water depth above each bar?",
+    "What changes if each bar has its own width?"
+  ]
+}

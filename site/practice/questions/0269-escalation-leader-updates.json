@@ -1,6 +1,6 @@
 {
   "id": "0269-escalation-leader-updates",
-  "title": "Highest-Priority Escalation After Each Update",
+  "title": "Highest Priority After Each Update",
   "difficulty": "Medium",
   "topics": [
     "heap",
@@ -10,13 +10,11 @@
     "mutable-priority",
     "deterministic-tie"
   ],
-  "description": "Start with an empty set of active escalations.\n\nProcess `operations` in order. `['set', id, priority]` activates the ID with the given priority, replacing its previous priority if active.\n\n`['cancel', id]` removes the ID if active. Canceling an inactive ID has no effect.\n\nReturn the leader after every operation as `[id, priority]`. The leader has the largest active priority, with the smallest ID first on a tie.\n\nUse `[-1, -1]` when no ID is active. An empty operation list gives `[]`.",
+  "description": "Starting with no active IDs, process `operations` in order. `['set', id, priority]` adds an ID or replaces its priority. `['cancel', id]` removes the ID if it is active.\n\nAfter each operation, report `[id, priority]` for the highest active priority, choosing the smallest ID on a tie. Return these pairs in order, with `[-1, -1]` whenever no IDs remain.",
   "constraints": [
-    "0 <= len(operations) <= 200000",
+    "0 ≤ len(operations) ≤ 200,000",
     "Each operation is either ['set', id, priority] or ['cancel', id].",
-    "0 <= id <= 1000000000 and -1000000000 <= priority <= 1000000000.",
-    "A set operation replaces any earlier active priority for the same id.",
-    "Canceling an inactive id does not change the active set."
+    "0 ≤ id ≤ 10⁹ and -10⁹ ≤ priority ≤ 10⁹."
   ],
   "examples": [
     {
@@ -27,7 +25,7 @@
     {
       "input": "operations=[[\"set\", 1, 5], [\"set\", 2, 7], [\"set\", 2, 3]]",
       "output": "[[1, 5], [2, 7], [1, 5]]",
-      "explanation": "Lowering the priority of escalation 2 from 7 to 3 puts escalation 1 back on top at priority 5."
+      "explanation": "Lowering the priority of ID 2 from 7 to 3 puts ID 1 back on top with priority 5."
     }
   ],
   "entrypoint": "escalation_leader_updates",

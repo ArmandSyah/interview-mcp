@@ -124,6 +124,21 @@
           0,
           3
         ]
+      },
+      {
+        "input": [
+          [
+            1,
+            2,
+            3,
+            4
+          ],
+          5
+        ],
+        "expected": [
+          1,
+          2
+        ]
       }
     ]
   },
@@ -147,7 +162,7 @@
     "How would this change if prices arrive one at a time?",
     "What if the tie-breaker prioritized smallest first index instead?"
   ],
-  "title": "First Pair of Prices That Meets the Budget",
+  "title": "First Pair With a Given Sum",
   "starter_code": {
     "python": "def budget_pair_order(prices: list[int], budget: int) -> list[int]:\n    'budget_pair_order([4, 4, 9, 3], 7) returns [0, 3].'\n    pass\n"
   },
@@ -166,6 +181,11 @@
       "input": "prices=[14, 14], budget=28",
       "output": "[0, 1]",
       "explanation": "The two items have the same price but occupy different positions. Together they cost 28."
+    },
+    {
+      "input": "prices=[1, 2, 3, 4], budget=5",
+      "output": "[1, 2]",
+      "explanation": "Both [1, 2] and [0, 3] identify prices that total 5. The pair [1, 2] wins because its second index is smaller."
     }
   ],
   "pattern_tags": [
@@ -174,8 +194,8 @@
   ],
   "difficulty": "easy",
   "constraints": [
-    "0 <= len(prices) <= 100000",
-    "Prices and budget are integers between -1000000000 and 1000000000."
+    "0 ≤ len(prices) ≤ 100,000",
+    "Prices and budget are integers between -10⁹ and 10⁹."
   ],
   "suboptimal_solutions": [
     {
@@ -184,5 +204,5 @@
       "description": "Directly checks every pair and does not use complement lookup."
     }
   ],
-  "description_md": "Find two different items in `prices` whose prices add up to `budget`. Return their zero-based indices as `[i, j]`, with the earlier item first.\n\nChoose the pair whose second item appears earliest. If two pairs have the same second item, choose the earlier first item. Return `[]` if no pair qualifies."
+  "description_md": "Return two zero-based indices `[i, j]` in `prices` such that `i < j` and `prices[i] + prices[j] == budget`. Choose the smallest possible `j`. If several pairs share that `j`, choose the smallest `i` among them. Return `[]` if no pair qualifies."
 }

@@ -1,6 +1,6 @@
 {
   "id": "0222-missing-badge-rank",
-  "title": "Kth Missing Positive Badge ID",
+  "title": "Kth Missing Positive Integer",
   "difficulty": "Medium",
   "topics": [
     "array",
@@ -8,23 +8,23 @@
     "missing-count-prefix",
     "monotonic-index"
   ],
-  "description": "The sorted list `issued` contains distinct positive badge IDs already in use. Start counting missing IDs at 1. Continue past the largest issued ID if necessary.\n\nReturn the `k`th missing ID in increasing order, counting from one. If `issued` is empty, return `k`.",
+  "description": "Given a strictly increasing array of positive integers `issued`, return the `k`th smallest positive integer missing from the array.",
   "constraints": [
-    "0 <= len(issued) <= 100000",
+    "0 ≤ len(issued) ≤ 100,000",
     "issued is strictly increasing and contains only positive integers.",
-    "1 <= k <= 1000000000",
-    "Each issued id is at most 1000000000."
+    "1 ≤ k ≤ 10⁹",
+    "Each value in issued is at most 10⁹."
   ],
   "examples": [
     {
       "input": "issued=[2, 4, 5, 9], k=3",
       "output": "6",
-      "explanation": "The missing positive ids begin 1, 3, 6, 7, 8, so the third missing id is 6."
+      "explanation": "The missing positive integers start with 1, 3, 6, 7, 8. The third is 6."
     },
     {
       "input": "issued=[1, 2, 3, 4], k=2",
       "output": "6",
-      "explanation": "The first four positive IDs are present. The missing IDs start at 5, so the second is 6."
+      "explanation": "The first two missing numbers are 5 and 6."
     }
   ],
   "entrypoint": "kth_missing_badge_id",
@@ -98,13 +98,13 @@
     ]
   },
   "hints": [
-    "Ask how many positive ids are missing before a particular issued position.",
-    "That missing-count value only moves upward as the index moves right.",
-    "Once you find the first position with enough missing ids before it, convert the index and k into the id value."
+    "How many positive integers are missing before the value at index i?",
+    "This count never decreases as i increases.",
+    "Find the first position with at least k missing numbers before it. How many array elements lie below the answer?"
   ],
   "followups": [
     "How would the method change if issued could contain duplicates?",
     "How would you answer many k queries against the same issued list?",
-    "What if badge ids could start from zero instead of one?"
+    "What changes if the missing numbers start at zero?"
   ]
 }

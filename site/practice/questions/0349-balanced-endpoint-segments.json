@@ -1,6 +1,6 @@
 {
   "id": "0349-balanced-endpoint-segments",
-  "title": "Count Segments Whose Endpoints Sum to the Interior Total",
+  "title": "Count Subarrays with Equal Endpoint and Interior Sums",
   "difficulty": "Medium",
   "topics": [
     "arrays",
@@ -10,22 +10,22 @@
     "algebraic-prefix-key",
     "subarray-counting"
   ],
-  "description": "Pick at least three consecutive entries from `nums` to form a segment. Its interior consists of all entries except its first and last. The segment qualifies if the sum of its interior equals the sum of its two endpoints.\n\nReturn the number of qualifying segments. Count different endpoint positions separately, even when their values repeat. Fewer than three entries give `0`.",
+  "description": "Return the number of subarrays of `nums` with at least three elements whose endpoints add up to the sum of the elements between them.",
   "constraints": [
-    "1 <= len(nums) <= 200000",
-    "-1000000000 <= nums[i] <= 1000000000",
+    "1 ≤ len(nums) ≤ 200,000",
+    "-10⁹ ≤ nums[i] ≤ 10⁹",
     "The answer fits in a signed 64-bit integer"
   ],
   "examples": [
     {
       "input": "nums=[1,1,1,1]",
       "output": "1",
-      "explanation": "Only the full segment qualifies. Its two interior entries sum to 2, as do its endpoints."
+      "explanation": "Only the full subarray qualifies. Its two middle elements sum to 2, just like its endpoints."
     },
     {
       "input": "nums=[0, 0, 0, 0]",
       "output": "3",
-      "explanation": "Two segments have length three and one has length four. In each, the endpoint sum and the interior sum are both zero."
+      "explanation": "Both subarrays of length three and the full array qualify because both sums are zero."
     }
   ],
   "entrypoint": "count_balanced_endpoint_segments",

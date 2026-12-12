@@ -94,3 +94,23 @@ def test_version_three_adds_queue_after_preserving_a_database_backup(monkeypatch
         )
     saved.dispose()
     engine.dispose()
+
+
+def test_index_creation_failure_rolls_back_schema_changes(monkeypatch, tmp_path) -> None:
+    import pytest
+    from sqlalchemy.exc import OperationalError
+
+    engine = create_engine(f"sqlite:///{tmp_path / 'collision.sqlite'}")
+    with engine.begin() as connection:
+        connection.execute(text("CREATE TABLE problems (id VARCHAR PRIMARY KEY)"))
+        # An existing table prevents SQLite from creating the index with this name.
+        connection.execute(text("CREATE TABLE ix_attempts_user_id (id INTEGER)"))
+    monkeypatch.setattr(base, "engine", engine)
+    with pytest.raises(OperationalError, match="ix_attempts_user_id"):
+        base.initialize_database()
+    with engine.connect() as connection:
+        inspector = inspect(connection)
+        assert set(inspector.get_table_names()) == {"problems", "ix_attempts_user_id"}
+        assert [column["name"] for column in inspector.get_columns("problems")] == ["id"]
+        assert connection.scalar(text("PRAGMA user_version")) == 0
+    engine.dispose()

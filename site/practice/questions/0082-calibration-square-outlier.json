@@ -9,11 +9,11 @@
     "bounding-box-extremes",
     "single-removal"
   ],
-  "description": "The sensor locations are the coordinate pairs `[x, y]` in `points`. Different entries can record the same position. You can discard at most one entry.\n\nReturn the shortest side length of a square that contains every remaining point. Its sides must be parallel to the coordinate axes. Points on its boundary count as inside.\n\nIf at most one point remains, the required side length is `0`.",
+  "description": "You may remove one entry from `points`, an array of `[x, y]` pairs. Return the minimum side length of an axis-aligned square that contains all remaining points, including points on its boundary. Zero or one remaining point needs a side length of 0.",
   "constraints": [
-    "0 <= len(points) <= 200000",
+    "0 ≤ len(points) ≤ 200,000",
     "Each point is a list [x, y] of two integers.",
-    "-1000000000 <= x, y <= 1000000000",
+    "-10⁹ ≤ x, y ≤ 10⁹",
     "Duplicate coordinate pairs are allowed and count as separate recorded points."
   ],
   "examples": [
@@ -119,7 +119,7 @@
   "hints": [
     "A set of points fits in a square once both its x-span and y-span fit within the side length.",
     "Only points that affect a coordinate extreme can improve the bounding square when removed.",
-    "Track primary and backup extremes so each possible removal can be evaluated without rescanning all points."
+    "Track the two smallest and two largest coordinates on each axis, including duplicates. Which values remain if you remove one point?"
   ],
   "followups": [
     "How would you adapt this if exactly one point must be discarded?",

@@ -2,13 +2,13 @@ import { expect, test } from '@playwright/test';
 import { mkdtemp } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { launch } from './desktop';
+import { launch, waitForExampleCatalog } from './desktop';
 
 test('question library filters without starting attempts and reopens the same saved session', async () => {
   const app = await launch(await mkdtemp(join(tmpdir(), 'interview-question-library-')));
   try {
     const page = await app.firstWindow();
-    await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
+    await waitForExampleCatalog(page);
     const browse = page.getByRole('button', { name: 'Browse questions' });
     const dialog = page.getByRole('dialog', { name: 'Question library' });
     const search = dialog.getByRole('textbox', { name: 'Search the question library' });

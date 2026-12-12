@@ -156,8 +156,8 @@
   ],
   "difficulty": "medium",
   "constraints": [
-    "0 <= len(level_order) <= 100000",
-    "Each entry is either None or an integer between -1000000000 and 1000000000.",
+    "0 ≤ len(level_order) ≤ 100,000",
+    "Each entry is either None or an integer between -10⁹ and 10⁹.",
     "The list uses queue-style level-order encoding: missing nodes do not contribute children.",
     "Return column sums ordered from smallest column index to largest."
   ],
@@ -168,5 +168,5 @@
       "description": "Scans the tree separately for each possible column instead of aggregating during one traversal."
     }
   ],
-  "description_md": "Read the node loads from `level_order`. The entries form a binary tree. The first entry is the root.\n\nFor each present node in breadth-first order, the next two entries give its left and right children, when available. A `None` entry has no children and consumes no further entries.\n\nThe root is in column 0. Each left child is one column left of its parent, and each right child is one column right.\n\nReturn the sum of loads in each occupied column, from left to right. If the list is empty or its first entry is `None`, return `[]`."
+  "description_md": "Return the sum of the node values in each occupied column of a binary tree, from left to right. The root lies in column zero. A left child lies one column to the left of its parent and a right child one column to the right.\n\nThe array `level_order` lists the root, then the left and right children of each present node in breadth-first order. A `None` entry uses no child entries. Return `[]` if the root is absent."
 }

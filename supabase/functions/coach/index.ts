@@ -46,6 +46,15 @@ function configuredHandler() {
       return data;
     },
     createOpenAiCoach(required('OPENAI_API_KEY'), required('COACH_OPENAI_MODEL')),
+    async (args) => {
+      const { data, error } = await client.rpc('iwb_chat_receipt', {
+        ...args,
+        user_cap: userCap,
+        global_cap: globalCap,
+      });
+      if (error || !data) throw new Error('Chat receipt unavailable');
+      return data;
+    },
   );
 }
 

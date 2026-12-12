@@ -1,6 +1,6 @@
 {
   "id": "0226-shared-replay-multiplicity",
-  "title": "Find Codes That Repeat Enough in Both Lists",
+  "title": "Frequent Values in Both Sorted Arrays",
   "difficulty": "Easy",
   "topics": [
     "array",
@@ -9,23 +9,23 @@
     "run-length-scan",
     "sorted-intersection"
   ],
-  "description": "The sorted lists `primary_codes` and `replica_codes` record observations from two replay systems. Count occurrences in each list separately. Repeated observations in one list all count toward its own total.\n\nReturn the codes that occur at least `min_repeats` times in each list. Return each qualifying code once, in increasing order. If no code qualifies, return `[]`.",
+  "description": "Given two sorted arrays `primary_codes` and `replica_codes`, return the distinct values that appear at least `min_repeats` times in each array, in increasing order.",
   "constraints": [
-    "0 <= len(primary_codes), len(replica_codes) <= 100000",
+    "0 ≤ len(primary_codes), len(replica_codes) ≤ 100,000",
     "primary_codes and replica_codes are sorted in nondecreasing order.",
-    "-1000000000 <= every event code <= 1000000000",
-    "1 <= min_repeats <= 100000"
+    "Each value is an integer between -10⁹ and 10⁹.",
+    "1 ≤ min_repeats ≤ 100,000"
   ],
   "examples": [
     {
       "input": "primary_codes=[1, 1, 2, 2, 2, 5], replica_codes=[1, 2, 2, 3, 5, 5], min_repeats=2",
       "output": "[2]",
-      "explanation": "Only code 2 reaches the repeat threshold in both sorted streams."
+      "explanation": "Only 2 appears often enough in both arrays."
     },
     {
       "input": "primary_codes=[1, 1, 1], replica_codes=[1, 1], min_repeats=2",
       "output": "[1]",
-      "explanation": "Code 1 reaches the threshold in both lists. Include it once in the output."
+      "explanation": "The value 1 appears often enough in both arrays, so it appears once in the result."
     }
   ],
   "entrypoint": "shared_replay_multiplicity",

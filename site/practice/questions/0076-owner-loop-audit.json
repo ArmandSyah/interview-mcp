@@ -1,6 +1,6 @@
 {
   "id": "0076-owner-loop-audit",
-  "title": "Longest Service Loop With Different Adjacent Owners",
+  "title": "Longest Cycle With Different Adjacent Labels",
   "difficulty": "Medium",
   "topics": [
     "graph",
@@ -8,23 +8,23 @@
     "functional-graph",
     "cycle-detection"
   ],
-  "description": "For service `i`, `owners[i]` names its team. The service passes an escalation to `next_service[i]`. A value of `-1` ends the route. A loop follows these links back to its first service without repeating another service.\n\nA loop qualifies if every neighboring pair has different owners, including the last and first services. A loop of one service never qualifies.\n\nReturn the largest number of services in a qualifying loop. If none qualifies, return `-1`.",
+  "description": "Return the length of the longest directed cycle in which adjacent nodes have different labels, including the last and first nodes. Return -1 if no such cycle exists.\n\nNode `i` has label `owners[i]` and points to `next_service[i]`, where `-1` means no outgoing edge. Count each node in the cycle once.",
   "constraints": [
-    "1 <= len(next_service) == len(owners) <= 200000",
+    "1 ≤ len(next_service) == len(owners) ≤ 200,000",
     "next_service[i] is -1 or an integer in the range [0, len(next_service) - 1]",
     "owners[i] is a non-empty lowercase string with length at most 20",
-    "A loop of one service cannot qualify because both ends of its only link have the same owner."
+    "A self-loop cannot qualify because it connects a node to itself."
   ],
   "examples": [
     {
       "input": "next_service=[1,2,0,4,3], owners=[\"api\",\"db\",\"web\",\"ml\",\"ml\"]",
       "output": "3",
-      "explanation": "Services 0, 1, and 2 form a three-service loop with different neighboring owners. Services 3 and 4 form a loop with the same owner on both sides, so it is not reviewable."
+      "explanation": "Nodes 0, 1, and 2 form a cycle with three different labels. Nodes 3 and 4 have the same label, so their cycle fails the rule."
     },
     {
       "input": "next_service=[1, 2, -1], owners=[\"a\", \"b\", \"a\"]",
       "output": "-1",
-      "explanation": "Following the links reaches an endpoint after service 2. There is no loop."
+      "explanation": "The path ends at node 2. There is no cycle."
     }
   ],
   "entrypoint": "longest_reviewable_loop",
@@ -108,9 +108,9 @@
     ]
   },
   "hints": [
-    "Nodes before a loop should not be counted as part of the loop.",
-    "Because each node has only one outgoing edge, a repeated node inside the current path identifies the exact cycle suffix.",
-    "After finding a cycle, check the owner condition around the cycle boundary as well as inside it."
+    "Which nodes on a path lie outside its cycle?",
+    "When you revisit a node on the current path, where does the cycle start?",
+    "Check the edge back to the first node as well as the edges inside the cycle."
   ],
   "followups": [
     "How would you return the actual services in one longest reviewable loop?",

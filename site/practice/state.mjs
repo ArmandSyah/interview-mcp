@@ -1,3 +1,5 @@
+import { exactJSONString } from "./runner/exact-json.mjs";
+
 const languages = {
   python: ["Python", "py"],
   cpp: ["C++", "cpp"],
@@ -28,9 +30,18 @@ function write(key, value) {
   memory.set(key, value);
   try {
     localStorage.setItem(prefix + key, value);
+    return true;
   } catch {
     durable = false;
+    return false;
   }
+}
+
+export function rememberPractice(entry) {
+  write("resume", JSON.stringify(entry));
+}
+export function lastPractice() {
+  try { return JSON.parse(read("resume")); } catch { return null; }
 }
 
 export function lastSession() {
@@ -38,6 +49,30 @@ export function lastSession() {
 }
 export function remember(id, language) {
   write("last", id + "/" + language);
+}
+
+// The library can compare public examples without loading every question or rounding large integers.
+export function exampleValues({input, expected, inputText, expectedText}) {
+  return [inputText ?? exactJSONString(input), expectedText ?? exactJSONString(expected)];
+}
+
+export function matchesExamples(problem, report) {
+  const examples = problem.cases?.map(exampleValues) ?? problem.exampleValues;
+  if (!examples?.length || !Array.isArray(report)) return false;
+  return report.length === examples.length && report.every((row, i) => {
+    if (typeof row?.passed !== "boolean") return false;
+    const [input, expected] = exampleValues(row);
+    return input === examples[i][0] && expected === examples[i][1];
+  });
+}
+
+function staleReport(session, problem) {
+  const { run, report } = session;
+  return session.stale === true || (Array.isArray(report) && (
+    !matchesExamples(problem, report) ||
+    (run?.revision !== undefined && run.revision !== session.revision) ||
+    (run?.code !== undefined && run.code !== session.code)
+  ));
 }
 
 export function loadSession(problem, language) {
@@ -50,7 +85,13 @@ export function loadSession(problem, language) {
           attemptId: found.attemptId || crypto.randomUUID(),
           revision: found.revision || crypto.randomUUID(),
           run: found.run ?? null,
+          previousRun: Array.isArray(found.previousRun?.report) ? found.previousRun : undefined,
+          previousCustomRun: typeof found.previousCustomRun?.code === "string" ? found.previousCustomRun : undefined,
+          passingRuns: found.passingRuns,
+          customInput: typeof found.customInput === "string" ? found.customInput : undefined,
+          customRun: typeof found.customRun?.code === "string" ? found.customRun : undefined,
           hostedTurns: Array.isArray(found.hostedTurns) ? found.hostedTurns : [],
+          history: Array.isArray(found.history) ? found.history : [],
           prediction: typeof found.prediction?.text === "string" ? found.prediction : null,
           code: found.code,
           hints: Math.max(
@@ -67,9 +108,18 @@ export function loadSession(problem, language) {
                 )
                 .slice(-12)
             : [],
+          pendingChats: Array.isArray(found.pendingChats)
+            ? found.pendingChats.filter(
+                (item) =>
+                  typeof item?.owner === "string" &&
+                  typeof item.turnId === "string" &&
+                  /^[a-f0-9]{64}$/.test(item.turnId),
+              )
+            : [],
+          questionOwner: typeof found.questionOwner === "string" ? found.questionOwner : undefined,
           question: typeof found.question === "string" ? found.question : "",
           report: Array.isArray(found.report) ? found.report : null,
-          stale: found.stale === true || (Array.isArray(found.report) && found.report.length !== problem.cases.length),
+          stale: staleReport(found, problem),
           opened: true,
         };
       }
@@ -82,6 +132,7 @@ export function loadSession(problem, language) {
     revision: crypto.randomUUID(),
     run: null,
     prediction: null,
+    history: [],
     code: problem.starters[language],
     hints: 0,
     chat: [],
@@ -94,7 +145,7 @@ export function loadSession(problem, language) {
 
 export function saveSession(id, lang, session) {
   session.opened = true;
-  write(id + "/" + lang, JSON.stringify(session));
+  return write(id + "/" + lang, JSON.stringify(session));
 }
 
 // The library index contains no starter code. Read saved progress without loading questions.
@@ -124,8 +175,8 @@ export function libraryProgress(problem, saved) {
       const session = JSON.parse(raw);
       if (typeof session?.code !== "string") continue;
       language ??= lang;
-      if (!session.stale && Array.isArray(session.report) &&
-          session.report.length === problem.caseCount && session.report.every(item => item?.passed)) {
+      if (Array.isArray(session.report) && !staleReport(session, problem) &&
+          session.report.every(item => item?.passed)) {
         passed = true;
       }
     } catch {

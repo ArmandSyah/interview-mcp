@@ -1,6 +1,6 @@
 {
   "id": "0091-rotated-build-lookup",
-  "title": "Find a Build ID in a Rotated Sorted List",
+  "title": "Search a Rotated Sorted Array",
   "difficulty": "Medium",
   "topics": [
     "array",
@@ -9,10 +9,11 @@
     "target-lookup",
     "binary-search-invariant"
   ],
-  "description": "`build_ids` contains distinct integers. It starts in ascending order. A rotation may move a suffix to the front without changing the order within either part.\n\nReturn the zero-based index of `target` in the supplied list. If the list is empty or lacks `target`, return `-1`.",
+  "description": "The array `build_ids` contains distinct integers in increasing order, possibly with a final group moved to the front. Return the zero-based index of `target` in `build_ids`. Return -1 if the target is absent, including when the array is empty.",
   "constraints": [
-    "0 <= len(build_ids) <= 100000",
+    "0 ≤ len(build_ids) ≤ 100,000",
     "All values in build_ids are unique integers.",
+    "−10⁹ ≤ build_ids[i], target ≤ 10⁹",
     "build_ids is formed by rotating an ascending sorted list zero or more positions.",
     "The intended solution should run in O(log n) time."
   ],
@@ -20,7 +21,7 @@
     {
       "input": "build_ids=[40, 50, 60, 10, 20, 30], target=20",
       "output": "4",
-      "explanation": "In the supplied list, build 20 is at index 4."
+      "explanation": "The value 20 is at index 4."
     },
     {
       "input": "build_ids=[1, 2, 3, 4, 5], target=4",
@@ -102,9 +103,9 @@
     ]
   },
   "hints": [
-    "Even after rotation, one side of any midpoint remains normally ordered.",
-    "Use the ordered side to decide whether the target can be inside it.",
-    "The uniqueness constraint removes the duplicate-value ambiguity that can otherwise complicate this search."
+    "Which side of the midpoint is still sorted?",
+    "Can the target lie in that sorted part?",
+    "Use the endpoints to rule out one half at each step."
   ],
   "followups": [
     "How would duplicates change the worst-case time complexity?",

@@ -1,6 +1,6 @@
 {
   "id": "0227-shadowed-maintenance-windows",
-  "title": "Count Windows That No Other Window Fully Covers",
+  "title": "Count Intervals That No Other Interval Contains",
   "difficulty": "Medium",
   "topics": [
     "intervals",
@@ -9,11 +9,11 @@
     "sort-and-scan",
     "containment"
   ],
-  "description": "Each pair `[start, end]` in `windows` gives a distinct maintenance window. A window includes its start and excludes its end. Another window covers it completely if that window starts no later and ends no earlier.\n\nReturn the number of windows that no other window covers completely. A shorter window can still be covered if it shares the longer window’s start or end. An empty list gives `0`.",
+  "description": "Given an array `windows` of distinct intervals `[start, end)`, return the number of intervals that no other interval contains.\n\nAn interval contains another if it starts no later and ends no earlier.",
   "constraints": [
-    "0 <= len(windows) <= 100000",
+    "0 ≤ len(windows) ≤ 100,000",
     "Each window is [start, end] with start < end.",
-    "-1000000000 <= start < end <= 1000000000",
+    "-10⁹ ≤ start < end ≤ 10⁹",
     "All windows are distinct."
   ],
   "examples": [
@@ -114,8 +114,8 @@
     "A single running farthest endpoint is enough after the right ordering is chosen."
   ],
   "followups": [
-    "How would duplicate windows affect the definition of shadowed?",
-    "How would you list the actual unshadowed windows in original input order?",
+    "What changes if the input includes duplicate intervals?",
+    "How would you return the intervals that remain in their original order?",
     "What changes if windows are closed intervals instead of half-open intervals?"
   ]
 }

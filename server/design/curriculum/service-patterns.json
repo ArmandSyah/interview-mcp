@@ -1,0 +1,175 @@
+[
+  {
+    "id": "design-distributed-cache",
+    "title": "Design a Distributed Cache",
+    "difficulty": "medium",
+    "tags": [
+      "caching",
+      "partitioning",
+      "expiration"
+    ],
+    "brief_md": "A passenger checks the next trains at Central Station. Thousands of other passengers open the same timetable just as its saved copy expires. The app needs fresh departures without sending every request to the timetable service.\n\nDesign a distributed cache, a set of servers that share the work of saving and returning timetables. The app uses a station ID to look up departures. What should it show if the timetable service responds too slowly?",
+    "requirements": [
+      "Look up departures by station ID. Request a new timetable when the cache has no current copy.",
+      "A cached timetable expires 5 seconds after the cache starts the original fetch. A read must never extend that deadline.",
+      "If no fresh timetable is available within 200 milliseconds, tell the caller to try again. Do not show expired departures."
+    ],
+    "constraints": [
+      "The app receives 120,000 lookups per second. The busiest station accounts for 8,000 of them.",
+      "The timetable service can accept at most 3,000 fetches per second across all stations.",
+      "A typical fetch takes 80 milliseconds. The entire cache may hold 50,000 timetables."
+    ],
+    "scenarios": [
+      "The busiest station has no cached timetable. Requests arrive evenly for 80 milliseconds. How many callers could try to fetch it before the first reply?",
+      "A cache server fails while waiting for a timetable. Its replacement gets a newer timetable. What happens when the first server returns?"
+    ],
+    "hints": [
+      "Trace the first two lookups for the same station after expiry.",
+      "Which callers can share the same fetch? How long can each caller wait?",
+      "What if a server sends a delayed reply after another server has taken over the station?"
+    ],
+    "rubric": [
+      "Which response can a passenger see when the timetable service is slow?",
+      "What does the app receive when a copy is fresh, missing or too slow to arrive?",
+      "Which server handles each station? How can it identify the current request?",
+      "What fraction of lookups can cause separate fetches at peak load?",
+      "Compare sharing a fetch on each app server with sharing it across all servers.",
+      "How do you stop the original server from replacing a newer timetable?"
+    ],
+    "starter_diagram": {
+      "source": "App server",
+      "target": "Cache",
+      "label": "Read departures for station 42",
+      "connections": [
+        {
+          "source": "Cache",
+          "target": "Timetable service",
+          "label": "Fetch departures"
+        }
+      ]
+    },
+    "worked_design": [
+      "Assign each station ID to one cache server. Store the timetable, its expiry time and any request in progress there. When space runs out, remove the entries that have gone unused the longest.",
+      "When no fresh timetable exists, queue one fetch for the station. Let later callers wait for the same reply. Start the five-second clock when the cache sends the request. Check expiry again before replying to each caller.",
+      "The busiest station receives 8,000 × 0.08 = 640 lookups during a typical fetch. One shared fetch can serve all 640. A separate fetch on each app server would use more capacity.",
+      "At most 3,000 of 120,000 lookups per second can start separate fetches. That is 2.5%. For example, use one shared queue that starts at most 3,000 fetches in any second across all servers. Count queue time toward each caller’s 200 milliseconds. If no fresh timetable arrives in time, ask that caller to retry.",
+      "Number each assignment of a station to a server. When another server takes over, increase the number and start with an empty entry. Accept only replies for the current assignment and request. Discard the returning server's old copy."
+    ]
+  },
+  {
+    "id": "design-trending-videos",
+    "title": "Design a Trending Videos Chart",
+    "difficulty": "hard",
+    "tags": [
+      "stream-processing",
+      "ranking",
+      "sliding-window"
+    ],
+    "brief_md": "A viewer opens the worldwide chart of the 20 most watched videos. The noon chart covers views from 11:50 up to noon. The next chart covers 11:51 up to 12:01. Design a chart that updates every minute using the last ten complete minutes.\n\nA video ranks 21st in every region. Could it still lead the worldwide chart? What information must each region send?",
+    "requirements": [
+      "Count each view ID once. Use the time of the view, even if a player sends the same event again.",
+      "Rank videos worldwide by view count. Break ties by smaller numeric video ID. Include only videos with views in the window.",
+      "Use the ten minutes before each minute boundary. Include the start and exclude the end. Publish the final chart within 3 minutes of the boundary."
+    ],
+    "constraints": [
+      "Players send 200,000 events per second. Each event contains a view ID, a video ID and the time of the view.",
+      "All copies of a view arrive within 2 minutes of that view. They have identical fields.",
+      "The chart receives 40,000 reads per second. Each reader must see a complete chart and its window end time."
+    ],
+    "scenarios": [
+      "The noon chart includes a view from 11:59. Its first copy arrives at 12:01. When can the service finalize that chart?",
+      "Two regions each have 20 local leaders with 100 views each. None has views elsewhere. Another video has 90 views in both regions. Which video wins worldwide?"
+    ],
+    "hints": [
+      "Compare the time ranges that end at noon and at 12:01. Which minute leaves the count?",
+      "Where do all copies of the same view meet?",
+      "Compare splitting work by region with splitting it by video ID."
+    ],
+    "rubric": [
+      "Which views count toward the noon chart? When is the result final?",
+      "Which chart do viewers see while the service counts the next ten-minute period?",
+      "Which worker owns a view ID and which worker computes the total for a video?",
+      "How many events arrive during one window at the stated rate?",
+      "When can you merge short ranked lists without losing a worldwide winner?",
+      "If a worker stops before it reports a complete minute, how can you recover its totals?"
+    ],
+    "starter_diagram": {
+      "source": "Video player",
+      "target": "View log",
+      "label": "Record a view",
+      "connections": [
+        {
+          "source": "Chart reader",
+          "target": "Chart service",
+          "label": "Get latest chart"
+        }
+      ]
+    },
+    "worked_design": [
+      "Save each view in a log that survives a restart. Group reports by view ID and ignore duplicates. Remember each ID until all reports through the two-minute arrival limit have been processed. After a failure, restore the IDs and the matching position in the log together.",
+      "Send each accepted view to the worker for its video ID. Count views by video and minute. At 200,000 events per second, ten minutes bring 120 million events before duplicate removal.",
+      "For noon, count views from 11:50 up to 12:00. Wait until 12:02 and process all eligible log entries before closing the window. Publish by 12:03. For 12:01, drop the 11:50 minute and add the 12:00 minute.",
+      "The shared video has 180 views. Each regional leader has only 100 worldwide. A list of the top 20 from each region would omit the winner.",
+      "Once each worker has worldwide totals for its own videos, take its top 20 with the same tie rule. A video below that cutoff already has 20 videos ahead of it worldwide.",
+      "Merge the lists for the same ten minutes and publish the complete chart in one update. Save a copy for readers. If a worker fails, restart from its last saved position in the log. Show the previous chart with its end time until recovery. Report any missed deadline."
+    ]
+  },
+  {
+    "id": "design-price-tracker",
+    "title": "Design a Price Alert Service",
+    "difficulty": "medium",
+    "tags": [
+      "event-ordering",
+      "subscriptions",
+      "notifications"
+    ],
+    "brief_md": "A shopper wants to know when a $95 camera costs $80 or less. The next prices are $80, $75, $90 and $79. Which changes should trigger alerts?\n\nDesign a service that lets shoppers choose products and target prices, receive alerts when prices fall and cancel those alerts. Explain what counts as the current price if updates are missing. When does an alert count as created if delivery must wait?",
+    "requirements": [
+      "A watch pairs a shopper with a product and a target price in US cents. Let shoppers create and cancel watches.",
+      "Start at the current price without sending an alert. Alert only when a price above the target falls to the target or below it.",
+      "After cancellation, create no alerts for later changes. An alert that the service already created may still arrive."
+    ],
+    "constraints": [
+      "The shop sends 5,000 updates per second. Each product has consecutive version numbers. A duplicate version carries the same price.",
+      "Updates can arrive out of order. The shop can resend missing versions. A popular product has 200,000 active watches.",
+      "The delivery service accepts 10,000 alerts per second. If it receives the same alert ID twice, it delivers the alert only once."
+    ],
+    "scenarios": [
+      "A sale triggers all watches for the popular product at once. How long does delivery take if no other alerts compete?",
+      "Version 7 costs $95. The shop sends version 9 at $90 before version 8 at $80. Which alert would you lose by keeping only the latest price?"
+    ],
+    "hints": [
+      "Write the prices before and after each change. What happens when the price exactly equals the target?",
+      "Which version must you know before you process version 9?",
+      "What identifies the same alert after a worker retries delivery?"
+    ],
+    "rubric": [
+      "What happens when a shopper starts a watch while the product is already on sale?",
+      "What does the cancellation receipt promise about pending alerts?",
+      "How do you order watch changes and price changes for one product?",
+      "Estimate the time to send all alerts for the most popular product.",
+      "Compare checking every watch with looking up only the targets between the two prices.",
+      "A worker loses the delivery receipt. How can it retry without sending another alert?"
+    ],
+    "starter_diagram": {
+      "source": "Shopper",
+      "target": "Watch service",
+      "label": "Watch camera at 8,000 cents",
+      "connections": [
+        {
+          "source": "Shop",
+          "target": "Watch service",
+          "label": "Publish price version"
+        }
+      ]
+    },
+    "worked_design": [
+      "Process watch changes and price updates in order for each product. In this design, the current price comes from the last version the service applied without gaps. Save the watch ID, shopper, target and that starting version. Return the ID, price and version. On cancellation, record the last applied version before confirming.",
+      "If a price version is missing, hold later updates until the shop resends it. Apply versions in order and ignore repeats. For a price drop, select targets at or above the new price and below the previous price.",
+      "The shopper gets alerts at $80 and $79. The drop to $75 stays below the target. The rise to $90 makes another crossing possible. Skipping version 8 would miss the first alert.",
+      "Index watches by product and target to skip unrelated watches. Save each price change and the IDs of all matching active watches in one transaction. That transaction creates the alerts. A watch qualifies only if it started before this version and was still active when the service applied it.",
+      "Cancellation prevents new alerts. Workers can still deliver alerts saved before cancellation. Use the watch ID and price version as the delivery ID. Retry a missing receipt with that same ID.",
+      "Sending 200,000 alerts at 10,000 per second takes at least 20 seconds. Queue them, track the oldest pending alert and reserve delivery capacity for other products."
+    ]
+  }
+]

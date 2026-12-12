@@ -15,7 +15,9 @@ The MCP engine can also supply practice tools to VS Code.
 There is no VS Code whiteboard extension.
 
 Local practice must continue without an account or internet connection after installation.
-The Windows preview at `3637aac` includes a Python runner. Install it, open a Python question, and select **Run tests**. The Linux and Mac previews at `e9f2c5f` use Docker and Piston for grading. [Windows preview](https://github.com/ArmandSyah/interview-mcp/releases/tag/desktop-v0.2.0-windows-preview.3637aac) · [Linux and Mac previews](https://github.com/ArmandSyah/interview-mcp/releases/tag/desktop-v0.2.0-preview.e9f2c5f)
+The [Windows and Linux previews](https://github.com/ArmandSyah/interview-mcp/releases/tag/desktop-v0.2.0-online-preview.fa34425) at `fa34425` include offline Python tests.
+The [Mac previews](https://github.com/ArmandSyah/interview-mcp/releases/tag/desktop-v0.2.0-preview.e9f2c5f) at `e9f2c5f` need a compatible Piston server for grading.
+Check the [installation notes](windows-install.md) before sharing an installer.
 On first launch, the desktop app selects an installed local Ollama model if it supports chat and tool calls.
 Other users can choose a provider in Settings or use built-in hints.
 The user supplies a local model or an API key for the user's account.
@@ -202,6 +204,22 @@ Windows users need Docker only for languages that use Piston in the selected bui
 The package formats are Linux AppImage, Linux Debian package, Windows installer, and macOS disk image.
 The Desktop workflow runs native jobs on Linux, Windows, Apple silicon Macs, and Intel Macs. Check the native job for the commit listed with each download. [Desktop workflow](../.github/workflows/desktop.yml)
 Local Linux artifacts are unsigned previews.
+
+Linux runs service tests, source tests and packaging in parallel.
+Linux splits the source and installed suites into three jobs each.
+The three installed jobs and a separate offline job extract the same Debian package.
+The third installed job checks both clients after the UI tests, even if those tests fail.
+The offline job runs with only loopback available. It must pass, and a failure does not stop the installed tests.
+
+Windows and full Mac runs split the service tests across the source jobs.
+The packaging jobs run the five tests that require the bundled backend.
+An ordinary Mac run has no separate source jobs, so its packaging job runs all service tests.
+The Windows jobs install the same Windows package. Both Mac jobs for one architecture use the same disk image.
+
+For each sharded suite, CI compares the reported test IDs with the list that Playwright discovered before the split.
+Each test must occur exactly once. Missing shards, unfinished tests and runner errors fail the check.
+The temporary 99% threshold counts only tests that ran. CI applies it separately to each complete source or installed suite.
+Review the failed test names in the job summary even if the suite meets the threshold.
 
 Before a public release:
 

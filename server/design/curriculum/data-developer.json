@@ -8,32 +8,32 @@
       "storage",
       "developer-tools"
     ],
-    "brief_md": "A build server pushes an image in layers. An operator deploys the image by tag. Show what the operator can pull while the build server uploads the last layer.\n\nTwo teams share a base layer. One team deletes its image during the other team's deployment. Explain when it is safe to delete the shared bytes.",
+    "brief_md": "A developer uploads a version of an app called web:2. An operator uses that name to download the files needed to run the app. The files form a container image. A registry stores each image in parts called layers. A tag such as web:2 names an image, and a manifest lists its layers.\n\nWhat can the operator download while the last layer is still uploading? Two teams use the same base layer. If one deletes its image while the other installs an update, when can the registry delete the shared layer?",
     "requirements": [
-      "Push and pull layers by digest.",
-      "Publish a tag only when its manifest is usable.",
+      "Upload and download a layer by its digest, a value calculated from its contents.",
+      "Make a tag available only when an operator can download every layer in its manifest.",
       "Allow each team to delete its own images."
     ],
     "constraints": [
       "Serve 8,000 layer reads per second at peak.",
-      "Keep newly unreferenced layers for at least 24 hours."
+      "Store a layer for at least 24 hours after the last image stops using it."
     ],
     "scenarios": [
       "A build loses its connection halfway through a 4 GB layer. How does it resume?",
       "A cleanup job starts before another team finishes publishing a manifest. What protects that image?"
     ],
     "hints": [
-      "Separate a name from the bytes it identifies.",
+      "Can two tags refer to the same files?",
       "Choose the point at which a tag becomes visible.",
-      "List every reference a cleanup job must honor."
+      "If two teams use the same layer, what must the cleanup job check before deleting it?"
     ],
     "rubric": [
-      "What can a successful pull return during a push?",
+      "What can an operator download while a developer updates a tag?",
       "How does a retry identify the same upload?",
-      "Which references keep a layer alive?",
+      "Which uploads and images still need a layer?",
       "What network traffic does a popular base layer cause?",
       "When is copying layers per team worth the cost?",
-      "Can cleanup remove a layer promised by a successful push?"
+      "Can cleanup delete a layer after the registry confirms an upload?"
     ],
     "starter_diagram": {
       "source": "Build server",
@@ -41,9 +41,9 @@
       "label": "Publish image manifest"
     },
     "worked_design": [
-      "Upload a layer to a private session. Return its token and confirmed byte offset after each part. Verify the final digest. Publish a tag and manifest only after claiming references to all layers.",
-      "Keep upload leases and retained manifests as collection roots. After the grace period, claim an unreachable layer for deletion with a conditional generation change. Publishing a reference must win that same race or re-upload the layer.",
-      "Separate stores per team simplify deletion and access control. They cost extra space when many teams use the same base image."
+      "Give each upload a private ID. After each part, return the ID and the number of bytes saved. Resume at that position. Verify the digest before accepting a complete layer. Publish the tag only after reserving every layer in the manifest.",
+      "Protect layers during active uploads and while any saved manifest lists them. After 24 hours without a reference, mark a layer for deletion only if its record has not changed. A publisher must reserve the layer before that mark or upload the layer again.",
+      "Separate storage for each team simplifies access checks and deletion. It uses more space when teams share a base image."
     ]
   },
   {
@@ -55,32 +55,32 @@
       "fairness",
       "developer-tools"
     ],
-    "brief_md": "Developers submit test suites to a shared build farm. A small change needs a one-minute check. A release needs 6,000 tests. Explain which work starts next.\n\nA machine disconnects after it finishes a test. The developer also cancels the suite. Decide which result the build page shows.",
+    "brief_md": "A developer submits a one-minute check for a small change. The release team has already submitted a suite of 6,000 tests. How should the scheduler divide the shared machines between them?\n\nOne machine finishes a release test and loses its connection just as the release team cancels its suite. What should the team see for that test on the build page?",
     "requirements": [
-      "Queue suites and report individual results.",
-      "Reserve capacity for interactive work.",
-      "Let the developer cancel a suite."
+      "Queue groups of tests, called suites, and show the result of each test.",
+      "Reserve machines for checks that developers start while they wait for a result.",
+      "Let developers cancel a suite they submitted."
     ],
     "constraints": [
-      "Use 400 workers. Each runs one test at a time.",
-      "Start 95% of interactive checks within 20 seconds under the stated normal load of 5 arrivals per minute."
+      "Use 400 workers, each of which can run one test at a time.",
+      "When developers submit five short checks per minute, start at least 95% within 20 seconds."
     ],
     "scenarios": [
       "One release fills the queue with two-hour jobs. How does a new check start?",
-      "A worker returns after its lease expires. How do you handle two different results?"
+      "A worker reports a result after its assignment expires and another worker reruns the test. Which result counts?"
     ],
     "hints": [
-      "Distinguish a suite from one execution.",
-      "Account for work already running.",
-      "Give each assignment an identity."
+      "How can you distinguish two attempts to run the same test?",
+      "How soon can a busy machine start a new check?",
+      "What happens to a test assignment when the release team cancels its suite?"
     ],
     "rubric": [
-      "Which work can miss its target under overload?",
+      "Which tests can wait if all machines are busy?",
       "What does an accepted cancellation promise?",
-      "Which result can close a test?",
-      "How much capacity must remain free for short tests?",
-      "What does preemption cost compared with reserved slots?",
-      "How do two workers finish the same test safely?"
+      "Which attempt can supply the final result?",
+      "How many workers should you reserve? State how long checks take and when they arrive. For one-minute checks, compare five evenly spaced arrivals per minute with ten at once every two minutes.",
+      "What would it cost to pause a long test instead of reserving an idle machine?",
+      "How do you handle two workers reporting results for the same test?"
     ],
     "starter_diagram": {
       "source": "Developer",
@@ -88,9 +88,9 @@
       "label": "Submit a test suite"
     },
     "worked_design": [
-      "Keep a queue per class and dispatch from both. Reserve short-job slots and lend only slots that can return in time. Record a lease generation for each assignment.",
-      "Treat cancel as a terminal suite transition. Accept results only for the current generation of an active test. Keep late results as diagnostics.",
-      "Separate worker pools offer predictable waits. A shared pool with preemption can use idle machines better if interrupted jobs can resume cheaply."
+      "Use separate queues for short checks and release tests. Assume each short check takes one minute and workers can start another immediately. Five workers can handle one check every 12 seconds. Ten checks at once every two minutes need ten available workers to meet the target. Lend workers to longer tests only if they can return in time. Give each assignment a unique number and an expiry time.",
+      "When the scheduler accepts a cancellation, mark the suite as canceled. Accept a result only if the test is active and its assignment is still current. Save late reports for investigation without changing the displayed result.",
+      "Separate groups of workers make wait times easier to predict. Sharing workers uses idle machines more efficiently when long tests can pause and resume at little cost."
     ]
   },
   {
@@ -102,11 +102,11 @@
       "authorization",
       "indexing"
     ],
-    "brief_md": "An engineer searches for a method name across repositories they can read. Return the file and matching lines at a named revision.\n\nAn administrator removes access while an index update is still running. Explain what the engineer can see on the next search and when they open an old result.",
+    "brief_md": "An engineer searches for a method named calculateTax. Its name appears in several projects, but the engineer has access to only two. Show the matching lines, file name and exact version of each file the engineer can read.\n\nA repository stores a project's files and their history. A branch points to a revision, or saved version of the project. A team can replace that history with a force-push. How should search track the files on each branch?\n\nAn administrator revokes access while the search index updates. What can the engineer see on the next search or when opening an earlier result?",
     "requirements": [
-      "Find exact identifiers and text fragments.",
-      "Link a match to the indexed revision.",
-      "Enforce current repository access on search and retrieval."
+      "Find exact names in code and fragments of text.",
+      "Link each match to the revision that supplied the text.",
+      "Check current access when searching and again when opening a file."
     ],
     "constraints": [
       "Index 500 million lines in 40,000 repositories.",
@@ -114,20 +114,20 @@
     ],
     "scenarios": [
       "A team force-pushes a branch. Which matches still belong to that branch?",
-      "A common identifier matches two million files. How do you bound the query?"
+      "A common identifier matches two million files. How can the search return the first page without reading every matching file?"
     ],
     "hints": [
-      "Decide what an indexed document names.",
+      "Which repository, file and revision does each search result identify?",
       "Check access before showing paths or snippets.",
-      "Limit candidate files before reading complete blobs."
+      "How can you narrow the list of files before reading their contents?"
     ],
     "rubric": [
       "Which text and revisions can callers search?",
-      "How does a result name an immutable file?",
-      "Who owns repository membership and branch heads?",
-      "What limits work for a frequent term?",
-      "When would per-repository indexes help?",
-      "Can revoked users read a snippet from cache?"
+      "How does a result link to the same file version after another edit?",
+      "Which service records who can read a repository and which revision each branch points to?",
+      "How much work does a search for a common name require?",
+      "When would you build a separate index for each repository?",
+      "Can someone still read saved snippets after losing access?"
     ],
     "starter_diagram": {
       "source": "Engineer",
@@ -135,9 +135,9 @@
       "label": "Search accessible code"
     },
     "worked_design": [
-      "Index immutable blobs and maintain a branch-to-revision map. Intersect candidate matches with allowed repositories and current branch membership. Check the original content before returning lines.",
-      "Read access decisions from the authority or a versioned cache that meets the revocation contract. Recheck when opening a result. Invalidate cached responses across membership changes.",
-      "Per-repository indexes simplify deletion and access checks. A shared index can serve wide searches faster if access filtering precedes snippets and counts."
+      "Index each saved file version and record the revision of each branch. Find possible matches. Exclude files outside the requested branch and files the engineer cannot read. Verify each match against the original file before showing it.",
+      "Check current permissions before returning file names, text or counts. Check again when opening a result. If you cache results, reject old entries as soon as permissions change.",
+      "Separate indexes simplify deletion and access checks. A shared index can speed up searches across many repositories if the service filters results before displaying them."
     ]
   },
   {
@@ -149,11 +149,11 @@
       "replication",
       "ordering"
     ],
-    "brief_md": "A billing database must send committed changes to analytics. A transaction edits an invoice and its line items. Explain what a consumer can observe before and after commit.\n\nA consumer needs a copy of existing rows before it reads new changes. Show how a write during that copy reaches the consumer.",
+    "brief_md": "An accountant changes an invoice total and its line items together. The database saves both edits as one transaction. When the database commits the transaction, both edits become final. What should the reporting app see before and after that point?\n\nDesign a feed that sends database changes to the app. The app first needs a copy of the existing rows. If the accountant edits another invoice during that copy, how will the app receive the change?",
     "requirements": [
       "Publish committed changes and deletions.",
-      "Preserve transaction boundaries within one database.",
-      "Let consumers resume from a recorded position."
+      "Send changes from the same database transaction together.",
+      "Let a reader resume at a saved position in the feed."
     ],
     "constraints": [
       "Capture 12,000 row changes per second at peak.",
@@ -164,16 +164,16 @@
       "A publisher restarts after sending a transaction but before saving its position. What can repeat?"
     ],
     "hints": [
-      "Identify a repeatable snapshot and a log position.",
-      "Do not confuse event time with commit order.",
+      "How do you choose the position in the change log that corresponds to the initial copy?",
+      "Can an earlier edit finish after a later one?",
       "Decide where to remember the last applied transaction."
     ],
     "rubric": [
-      "What ordering can consumers rely on?",
-      "What does a resume token identify?",
+      "In what order will readers receive transactions?",
+      "What does the position a reader saves identify?",
       "How are deleted rows represented?",
-      "How many bytes must 48 hours of logs hold?",
-      "When could periodic snapshots suffice?",
+      "Assume an average number of changes per second and bytes per change. How much space do 48 hours of changes need? Compare that with 48 hours at the peak rate.",
+      "When would regular full copies be enough?",
       "Can a restart skip or duplicate a committed change?"
     ],
     "starter_diagram": {
@@ -182,9 +182,9 @@
       "label": "Resume from commit position"
     },
     "worked_design": [
-      "Take a consistent snapshot tied to a log position. Deliver snapshot rows and replay later committed transactions. Apply a whole transaction and its position atomically. If replay is row-based, include the row ordinal within the transaction.",
-      "Save the consumer position in the same transaction as its effects when possible. Require a new snapshot after retention expires.",
-      "An application outbox can publish business events instead of row edits. It needs changes to every relevant writer and a plan for historical rows."
+      "Copy the database as it stood at a known position in the change log. Send that copy first, then the transactions committed after that position. Include the key of each deleted row. If rows travel separately, include the transaction ID, row number and total row count for that transaction.",
+      "Wait for every distinct row number in the next transaction. Apply the whole transaction and save its position together so both succeed or both fail. Ignore transactions already applied. A reader three days behind needs a new copy because the log covers only 48 hours.",
+      "Alternatively, each app could save a description of the change alongside its edits for later delivery. Every app that writes to the database must participate. Readers would still need an initial copy."
     ]
   },
   {
@@ -196,31 +196,31 @@
       "versioning",
       "analytics"
     ],
-    "brief_md": "An analyst changes the definition of daily revenue. Recompute a year of partitions while the current pipeline still publishes today's numbers.\n\nA dashboard reads several days at once. Explain how it can read one version of the definition during the transition.",
+    "brief_md": "An analyst changes how the company counts revenue. For example, the new calculation subtracts refunds. The analyst needs to recalculate a year of daily totals while the service continues to publish today's revenue.\n\nA manager opens a chart for an entire month during the change. How can the chart use the same calculation for every day?",
     "requirements": [
-      "Select a date range and input version.",
-      "Track progress and allow retries of failed partitions.",
-      "Publish a consistent set of replacement results."
+      "Let the analyst select a date range and a version of the input data.",
+      "Show progress and let the analyst retry failed days.",
+      "Publish the replacement totals together."
     ],
     "constraints": [
-      "Rebuild 365 partitions of 100 GB each.",
-      "Leave at least 60% of normal compute capacity for the live pipeline."
+      "Recalculate 365 daily sets of records, called partitions. Each contains 100 GB.",
+      "Leave at least 60% of normal processing capacity for current revenue reports."
     ],
     "scenarios": [
       "Seven partitions fail after the other workers finish. What can users read?",
-      "Late invoices arrive during the rebuild. Which input version includes them?"
+      "Late invoices arrive during the calculation. Which version of the input data includes them?"
     ],
     "hints": [
       "Record the chosen inputs before work starts.",
       "Keep temporary output separate from visible results.",
-      "Make publication a small operation."
+      "How can you publish all 365 days together without copying the results again?"
     ],
     "rubric": [
-      "Which changes count toward the rebuilt total?",
-      "How does a retry name the same partition?",
-      "Which record selects the visible version?",
-      "How long will the scan take at the allowed bandwidth?",
-      "When can partitions publish independently?",
+      "Which invoices and refunds belong in the new total?",
+      "How does a retry select the same day and input data?",
+      "How does the dashboard choose the version to show?",
+      "Assume a total read rate for the service. How long would it take to read all 365 days at 40% of that rate?",
+      "When could you publish each day separately?",
       "What happens after a crash during publication?"
     ],
     "starter_diagram": {
@@ -229,9 +229,9 @@
       "label": "Recompute a date range"
     },
     "worked_design": [
-      "Record a manifest with the input cutoff, transform version and partition list. Write outputs under a new version and verify row counts and totals. Move the dashboard's version pointer once all required partitions pass.",
-      "Retry only incomplete partitions. Apply late data to a defined subsequent revision. Retain the previous manifest for rollback.",
-      "Independent partition updates reduce delay when days are unrelated. Version the complete view when a query must use a single revenue definition."
+      "Use a snapshot, a copy of the input records at a specific time. Save the selected snapshot ID, date range and calculation version. Write each day’s result under a new version. Check the number of records and the totals. Change the dashboard to that version only after every day passes.",
+      "Retry only failed days using the same snapshot. Include late invoices in the next version, even if their dates fall inside the original range. Keep the previous results so the dashboard can switch back if needed.",
+      "Publishing one day at a time reduces the wait for independent reports. A chart that compares days needs a single version for the whole period."
     ]
   },
   {
@@ -243,31 +243,31 @@
       "workflows",
       "retention"
     ],
-    "brief_md": "A user asks a company to delete their data. Their profile, search entries and analytics records live in different systems. Show what the user receives and how the company tracks completion.\n\nAn old backup is restored after the company has confirmed deletion. Explain how the restored data stays unavailable.",
+    "brief_md": "A customer asks to delete an account. Their name appears in a profile, in search results and in reports. How will your service track deletion in each system? What confirmation will the customer receive?\n\nAfter the customer receives confirmation, an operator restores an older backup. How will you stop the deleted records from appearing again?",
     "requirements": [
-      "Authenticate the deletion request.",
-      "Track each storage owner's result.",
+      "Verify that the account owner requested deletion.",
+      "Track the outcome of each deletion request in every storage system.",
       "Prevent restoration from exposing previously deleted records."
     ],
     "constraints": [
       "Handle 30,000 requests per day across 12 storage systems.",
-      "Finish live-store deletions within 30 days. Offline backups expire after 90 days."
+      "Delete records from active systems within 30 days. Offline backups expire after 90 days."
     ],
     "scenarios": [
-      "A storage owner is unavailable for four days. What status does the user see?",
+      "One of the 12 storage systems is offline for four days. What status does the user see?",
       "A user creates a new account with the old email address. Which records does the request cover?"
     ],
     "hints": [
-      "Use an account generation independent of an email address.",
-      "Keep evidence of completion small.",
-      "Include restore procedures in the deletion contract."
+      "If someone reuses an email address, how will you distinguish the old account from the new one?",
+      "What evidence do you need to confirm completion without retaining personal details?",
+      "What must happen before users can read data from a restored backup?"
     ],
     "rubric": [
       "Which records and backup copies does completion cover?",
-      "Can a retry create a second deletion scope?",
-      "How is an account generation identified?",
+      "Can a retry delete records outside the original request?",
+      "How can you tell two accounts with the same email address apart?",
       "How large can the pending queue become during an outage?",
-      "When is per-user encryption practical?",
+      "When would a separate encryption key for each customer help?",
       "What stops restored records from becoming visible?"
     ],
     "starter_diagram": {
@@ -276,9 +276,9 @@
       "label": "Request account deletion"
     },
     "worked_design": [
-      "Create a durable request keyed to the account generation. Block new writes for that generation. Record per-store acknowledgments and retry outstanding deletes until all live stores confirm.",
-      "Restore backups into isolation. Apply retained deletion markers before re-enabling reads. Retain markers long enough to cover every eligible backup and document backup expiry separately.",
-      "Per-account encryption keys can accelerate erasure where all copies use them. Indexes, derived records and keys held outside that boundary still need explicit handling."
+      "Save each request under a permanent ID for the account. Never reuse that ID for a new account. Block further writes to the old account. Record which systems confirm deletion and retry the others. Show the request as pending until every active system confirms.",
+      "Keep a current list of deleted account IDs outside the data that a restore can replace. Retain each ID until every affected backup expires. Restore backups where users cannot read them. Check the restored records against the current list and remove all matches before allowing access. Tell the customer separately when the last backup expires.",
+      "If all copies use a separate encryption key for each account, destroying that key can make the data unreadable quickly. Check for extra keys, search entries and reports stored separately."
     ]
   },
   {
@@ -290,32 +290,32 @@
       "compatibility",
       "developer-tools"
     ],
-    "brief_md": "Several teams publish events to a shared topic. An older consumer must continue to read new events after a producer release.\n\nA producer wants to rename a required field. Decide what the registry checks, and show how both teams can complete the change.",
+    "brief_md": "A store sends an order update to several apps. The billing app expects a field named total. A developer wants to rename it to amount. How can the store change the name while older billing apps still read new orders?\n\nA schema lists the fields in an update and the values each field permits. A topic is the stream of updates that apps share. Design a registry where teams can publish and check new schema versions for that topic.",
     "requirements": [
-      "Register immutable schema versions.",
-      "Check compatibility against the topic's declared policy.",
-      "Allow a consumer to fetch the schema used for one event."
+      "Give each schema version a permanent ID and prevent edits to that version.",
+      "Check new versions against the topic's rules for supporting older readers.",
+      "Let a reader retrieve the schema for any event, such as one order update."
     ],
     "constraints": [
       "Manage 20,000 event types and 200 new versions per day.",
-      "Consumers must continue decoding known schemas during a ten-minute registry outage."
+      "Readers must still interpret events with known schemas during a ten-minute registry outage."
     ],
     "scenarios": [
-      "Two teams submit different changes against version 7. Which versions can publish?",
-      "A producer reuses a field name with a different unit. What can automated checks detect?"
+      "Two teams submit different changes based on version 7. If the registry accepts the first change, how should it check the second?",
+      "A sender changes a field from dollars to cents without changing its name. Which checks can detect the difference?"
     ],
     "hints": [
-      "Separate a schema ID from a mutable latest pointer.",
-      "Choose the set of readers covered by compatibility.",
-      "Consider defaults and semantic changes."
+      "When version 8 is available, how can a reader tell that an event uses version 7?",
+      "Which earlier versions must the registry check?",
+      "Can a field have the right type but the wrong meaning?"
     ],
     "rubric": [
       "Which older readers are supported?",
-      "What does a successful registration reserve?",
+      "What does the registry promise when it accepts a version?",
       "Can an ID change its definition?",
-      "What can a consumer cache indefinitely?",
-      "When should a breaking change create another topic?",
-      "How do concurrent registrations preserve compatibility?"
+      "Which schema versions can a reader safely reuse without asking the registry again?",
+      "When should senders publish to a new topic?",
+      "What happens if two teams register changes at the same time?"
     ],
     "starter_diagram": {
       "source": "Producer",
@@ -323,9 +323,9 @@
       "label": "Register a schema version"
     },
     "worked_design": [
-      "Validate a candidate against the configured reader history. Advance the topic version with a compare-and-set. Store the immutable schema by ID and include that ID in each event.",
-      "For a rename, add an optional replacement, migrate writers and readers, then retire the original under a new compatibility boundary. Cached immutable schemas let existing records decode during an outage.",
-      "A new topic with a new contract isolates breaking changes. It costs extra migration work but also allows changes in meaning that a type checker cannot establish."
+      "Test each proposed version against all supported readers. Save it only if the latest version has not changed since the check. Otherwise, check again. Include the permanent schema ID in every event.",
+      "If all supported older readers ignore extra fields, add amount as an optional field. Send the same value in total and amount while readers switch. Keep total while any supported reader requires it. Readers can save known schemas locally and use them while the registry is offline.",
+      "If any supported reader rejects extra fields, keep the original format on the old topic. Send the new format on a separate topic while teams move their apps. Check changes in meaning separately because a number can represent either dollars or cents."
     ]
   },
   {
@@ -337,10 +337,10 @@
       "integrity",
       "access-control"
     ],
-    "brief_md": "An administrator changes a customer's permissions. An auditor needs to see who authorized it, the old and new settings, and when the change took effect.\n\nThe permissions database succeeds, but the audit store is unavailable. Decide whether the change can complete and explain the evidence that remains.",
+    "brief_md": "An administrator lets a customer edit a shared report. An auditor later needs to find who authorized the change, which permission changed and when it took effect.\n\nThe permissions database accepts the change while the service that records the history is offline. Can the customer edit the report? What evidence will the auditor find?",
     "requirements": [
-      "Associate each permission change with its actor and request.",
-      "Expose an access-controlled history for a customer.",
+      "Record the person and request behind each permission change.",
+      "Show a customer's history only to authorized users.",
       "Make later edits to recorded events detectable."
     ],
     "constraints": [
@@ -349,20 +349,20 @@
     ],
     "scenarios": [
       "An administrator tries to remove their own event. What can an independent auditor verify?",
-      "A relay sends the same record twice after a restart. What does the history show?"
+      "The service sends the same record twice after a restart. What does the history show?"
     ],
     "hints": [
-      "Find the boundary of the permission transaction.",
-      "Keep a stable change ID.",
-      "Put verification material outside the writer's authority."
+      "What must the permissions database save together with the change?",
+      "How will you identify a repeated copy of a change?",
+      "What evidence could an auditor check even if an administrator can edit the audit log?"
     ],
     "rubric": [
       "What evidence must accompany a permission change?",
       "When does a successful request return?",
-      "Which fields bind an event to the state transition?",
-      "How much indexed history is needed per customer?",
+      "Which details connect a history entry to the permission that changed?",
+      "How much history must you search to find one customer's latest changes?",
       "What does independent verification cost?",
-      "Can a missing event be distinguished from an empty period?"
+      "How can the auditor tell a missing entry from a period with no changes?"
     ],
     "starter_diagram": {
       "source": "Administrator",
@@ -370,9 +370,9 @@
       "label": "Change a customer permission"
     },
     "worked_design": [
-      "Write the permission change and an outbox record in one transaction. Relay the outbox to append-only storage. Index copies by customer and change ID. Deduplicate relay retries using that ID.",
-      "Sign periodic sequence checkpoints and store them under separate authority. An auditor verifies continuity and compares the index against those checkpoints.",
-      "Making the audit log the source of truth also gives a single commit point. It shifts complexity to permission reads and reconstruction after a failure."
+      "Save the permission change and a numbered copy of the original event in the same transaction. Keep that copy where the administrator cannot alter or remove it. The permission can take effect when both records are safe, even if the history service is offline. When it returns, send the event and ignore repeat deliveries with the same change ID.",
+      "Sign summaries of the history at regular intervals and keep them under independent control. A signature alone cannot reveal an edit made before signing. An auditor can compare event numbers and contents with the protected originals to find missing or changed entries.",
+      "Alternatively, record changes in the log first and calculate permissions from it. This gives one place to confirm a change, but reading permissions and recovery after a failure can take more work."
     ]
   },
   {
@@ -384,11 +384,11 @@
       "graphs",
       "analytics"
     ],
-    "brief_md": "A dashboard owner asks which source tables produced yesterday's revenue figure. A nightly job has already run again. Show the inputs and code that produced the earlier result.\n\nA source column will change next week. Help its owner find downstream datasets that may need work and explain how complete that answer is.",
+    "brief_md": "Each night, a store calculates daily revenue from a table of invoices. Each time the store calculates revenue, it records a new run. Data lineage describes how data moves from its sources through calculations to a result. Design a catalog that records these links.\n\nA manager questions yesterday’s revenue after the calculation has run again. How can an analyst find the exact data and code versions that produced yesterday’s figure?\n\nNext week, the owner of the invoices table will change a column. Which reports and datasets use that column, directly or through other tables? How can the owner tell if the list is complete?",
     "requirements": [
-      "Record versioned inputs and outputs for each job run.",
+      "For each run, record the code version and the versions of the data it read and wrote.",
       "Trace a published result back to its sources.",
-      "Find downstream users of a changed dataset."
+      "Find reports and datasets that depend on a changed table or column. Show where the available records leave the answer uncertain."
     ],
     "constraints": [
       "Collect two million job runs per day.",
@@ -396,18 +396,18 @@
     ],
     "scenarios": [
       "A job publishes output but fails to report its inputs. How do you show that gap?",
-      "A workflow loops through intermediate tables with the same names. How does a trace stop?"
+      "A job repeatedly reads and writes a table with the same name. How can you trace each version without following a loop?"
     ],
     "hints": [
       "Separate dataset names from dataset versions.",
       "Give every run a distinct identity.",
-      "Make unknown dependencies visible."
+      "How will you show a missing link in the history?"
     ],
     "rubric": [
       "Which questions need actual run history?",
-      "How can an emitter retry without duplicating a run?",
-      "What is the direction of a dependency edge?",
-      "How do you bound a deep impact query?",
+      "How can a job send its report again without creating a second run?",
+      "How does a link show which table supplied data to another?",
+      "How far can the search follow links in one request?",
       "When is table-level tracking sufficient?",
       "Can a missing report lead to a false claim of completeness?"
     ],
@@ -417,9 +417,9 @@
       "label": "Trace a published dataset"
     },
     "worked_design": [
-      "Record a job run with immutable input and output version IDs plus the transform version. Build forward and reverse indexes. Traverse from the published output with a visited set and query limits.",
-      "Report missing producers and partial results explicitly. Reconcile observed publishes with run reports and attach late reports to their original IDs.",
-      "Declared dependencies are cheaper to collect and can help before a release. Actual run events describe conditional reads and support historical reconstruction."
+      "Give each run an ID. Record the code version and every input and output version. For each output column or report, record which input columns supplied values, filtered rows or joined tables. Follow those links back to sources or forward to affected reports. Visit each column of each version once. Report any limit that stops the search.",
+      "Compare published results with run reports. Flag any result without a report as incomplete. If the report lists only tables, show possible dependencies and mark column use as unknown. Attach delayed details to the original run ID.",
+      "A list of tables a job expects to read is cheap to collect and useful before a release. Run records show which tables the job actually read on a particular day."
     ]
   },
   {
@@ -431,32 +431,32 @@
       "scheduling",
       "delivery"
     ],
-    "brief_md": "A customer schedules a report for 09:00 in their local time zone. The scheduler has several replicas. Describe how one occurrence becomes a job.\n\nA replica pauses after handing off the job. Its replacement starts before the first replica recovers. Decide what duplicate execution means to the customer.",
+    "brief_md": "A customer wants a report every morning at 09:00 in their time zone. Several servers check which reports are due. How will they arrange for a worker to run this morning's report?\n\nOne server sends the job to a worker and stops responding. Its replacement starts before the first server recovers. What happens if both send the same job? How many reports does the customer receive?",
     "requirements": [
       "Create, pause and change recurring schedules.",
-      "Specify what happens to missed occurrences.",
-      "Track the outcome of each scheduled occurrence."
+      "Decide which missed reports to run after an outage.",
+      "Record what happened to each scheduled report."
     ],
     "constraints": [
       "Store five million schedules.",
-      "During normal operation dispatch 99% of due jobs within 30 seconds."
+      "During normal operation, send 99% of due jobs to workers within 30 seconds."
     ],
     "scenarios": [
-      "A local clock hour occurs twice during a time change. How many reports run?",
-      "The service is down for two hours. How do you prevent catch-up work from delaying current jobs?"
+      "A customer schedules a report for 01:30. The clocks go back and 01:30 occurs twice. How many reports should run?",
+      "The service is down for two hours. How do you stop missed reports from delaying current jobs?"
     ],
     "hints": [
-      "Define occurrence identity before choosing a lock.",
-      "Separate scheduling from execution.",
+      "How can two schedulers tell whether they are about to start the same report?",
+      "How can you tell whether a worker received a job and whether it finished?",
       "Keep the customer's time zone with the rule."
     ],
     "rubric": [
       "What does a local-time schedule promise?",
-      "What does pausing do to already dispatched work?",
-      "Which fields identify one occurrence?",
-      "How large is a top-of-hour burst?",
+      "What happens to jobs already sent to workers when a customer pauses the schedule?",
+      "Which fields identify one scheduled report?",
+      "How many reports can become due at the start of an hour?",
       "When is skipping missed work appropriate?",
-      "How can an executor make a repeated dispatch harmless?"
+      "How can a worker handle a repeated request without sending a second report?"
     ],
     "starter_diagram": {
       "source": "Customer",
@@ -464,9 +464,9 @@
       "label": "Schedule a recurring report"
     },
     "worked_design": [
-      "Store the local rule, time zone and explicit overlap policy. Compute the next UTC instant. Insert a unique occurrence and enqueue work transactionally before advancing the schedule.",
-      "A replacement can retry the same occurrence. Pass its ID to an idempotent executor. Bound catch-up per customer and reserve workers for current work.",
-      "A sharded timer wheel lowers scan cost at high volume. An indexed due-time table is simpler when a measured scan meets the dispatch target."
+      "Save the local time, time zone and rule for repeated clock times. For example, run at the first 01:30 only. Convert the next run to a single instant in universal time. Save its unique ID, queue the job and advance the schedule in one transaction.",
+      "A replacement worker uses the same run ID. Assume the delivery service publishes once per ID and saves the result as part of that operation. If a worker stops after publication, a retry returns the saved result. Without that guarantee, a retry after a lost reply could send a second report. Limit missed jobs per customer and reserve workers for current reports.",
+      "An index on the next scheduled time is simple. If that search takes too long, group jobs by due time and divide the groups among servers."
     ]
   },
   {
@@ -478,28 +478,28 @@
       "mobile",
       "analytics"
     ],
-    "brief_md": "A phone records a checkout event in a tunnel. Later it sends the event twice. A product manager wants an hourly count of completed checkouts.\n\nDescribe what the collection endpoint promises and when an analyst can consider an hourly total final.",
+    "brief_md": "Several stores share a checkout service. A shopper completes a purchase on a phone at 10:55. The phone stays offline until 11:10 and sends the same purchase record twice. The analyst needs one checkout in the 10:00 hour.\n\nDesign a service that counts completed checkouts by hour. What does the service promise when it accepts a record? How late can a phone send its first report under your design? When can the analyst treat an hourly count as final?",
     "requirements": [
-      "Accept events in batches.",
-      "Report recent totals by event time.",
-      "Avoid counting a retried event twice within the retry window."
+      "Accept several checkout records in one request.",
+      "Report totals by the hour when each purchase occurred.",
+      "Count each purchase once during the retry period. Explain how you distinguish purchases if two stores use the same purchase number."
     ],
     "constraints": [
-      "Accept 80,000 events per second at peak.",
+      "Accept 80,000 checkout records per second at peak.",
       "Phones may retry for seven days. Show preliminary totals within two minutes of receipt."
     ],
     "scenarios": [
       "A phone clock is a day ahead. Where does its event go?",
-      "A customer sends ten times its usual traffic. Which other customers are affected?"
+      "One store sends ten times its usual traffic. How will that affect other stores?"
     ],
     "hints": [
-      "Separate arrival time from event time.",
-      "Use an identifier that survives a retry.",
-      "Give each customer a measurable share of capacity."
+      "Which time determines the hour, and which time starts the retry period?",
+      "Which ID stays the same on a retry? Can two stores use the same purchase ID for different purchases?",
+      "If a store sends a burst of records, how much capacity remains for other stores?"
     ],
     "rubric": [
       "Which totals can still change?",
-      "How does a caller identify accepted records in a partial batch?",
+      "If a request succeeds for only some records, how does the phone know which to resend?",
       "How long must duplicate IDs remain available?",
       "How many IDs arrive during the retry window?",
       "When would exact counts justify the added storage?",
@@ -511,9 +511,9 @@
       "label": "Upload an event batch"
     },
     "worked_design": [
-      "Persist accepted events with tenant ID, event ID and both timestamps. Acknowledge durable records. Deduplicate against the tenant and event ID for the retry window. Advance provisional totals as events arrive.",
-      "Validate extreme clock skew and document late corrections. Replay from a durable position and atomically apply event IDs with counter updates.",
-      "A nightly distinct-count query over stored events gives slower but simpler exact results. Use it to reconcile the live estimate when freshness matters more than immediate finality."
+      "Save the store ID, purchase ID, purchase time and arrival time. Confirm only records that will survive a restart. Use the store and purchase IDs to detect repeats for seven days. Update the preliminary count for the purchase hour.",
+      "Flag times too far in the future. State when a store must send its first report before promising a final count. A retry limit alone cannot bound offline delays. Save the purchase ID and count change together so a restart cannot count the purchase twice.",
+      "A nightly query can count distinct purchases from the stored records. It gives an exact total for the records received so far. Compare that total with the live counts to find errors."
     ]
   },
   {
@@ -525,42 +525,42 @@
       "versioning",
       "reproducibility"
     ],
-    "brief_md": "A researcher trains a model on a dataset called current. Next week another researcher must repeat the run with exactly the same input bytes.\n\nTeams also need to remove records they no longer have permission to use. Explain the limit this places on reproducibility.",
+    "brief_md": "A researcher trains a model on today's collection of images. Next week, a colleague needs to run the same code on exactly the same files, even if the collection has changed.\n\nEach published version of the collection is a revision. It may contain many files or parts of files, called shards. How will you record which revision a run used? What happens if a team loses permission to use one image and must delete it?",
     "requirements": [
       "Publish and name a dataset revision.",
-      "Allow users to pin the exact training inputs.",
+      "Record the exact revision that each training run uses.",
       "Record when a revision becomes unavailable."
     ],
     "constraints": [
-      "Manage 50 TB in 200 daily revisions.",
+      "Manage 200 daily revisions. Each complete revision contains 50 TB of data.",
       "Most revisions replace less than 1% of the data."
     ],
     "scenarios": [
       "A publisher crashes before the final shard arrives. Can a reader open that revision?",
-      "A deletion affects one object shared by 30 old revisions. What should repeat runs report?"
+      "One file belongs to 30 old revisions. After its deletion, what should a repeat run report?"
     ],
     "hints": [
-      "Give a name to an immutable manifest.",
-      "Distinguish integrity from permission to read.",
-      "Count physical bytes as well as logical dataset size."
+      "Which list of files must stay fixed for each revision?",
+      "How can you check both file contents and current permission to read them?",
+      "How do you distinguish the size of each revision from the space all revisions use together?"
     ],
     "rubric": [
       "When is a run reproducible?",
       "What does publishing a revision promise?",
-      "How does a manifest identify each input?",
+      "How does the list identify each file version?",
       "What is the storage cost of full copies?",
-      "When is copying preferable to shared chunks?",
-      "Can a deleted object silently change a pinned run?"
+      "When would separate copies be worth the extra space?",
+      "Could deleting a file silently change a repeat run?"
     ],
     "starter_diagram": {
       "source": "Researcher",
       "target": "Dataset catalog",
-      "label": "Pin training inputs"
+      "label": "Save the exact input version"
     },
     "worked_design": [
-      "Store immutable data shards by digest. Validate a manifest before publishing its revision ID. Resolve a friendly name once at run start and record that ID with the training run.",
-      "Check access when opening each shard. If required data is removed, mark affected revisions unavailable and report the reason. Never substitute another revision silently.",
-      "Physical snapshots simplify isolation and disposal. Shared shards save substantial storage when most daily data is identical."
+      "Store each shard under a value calculated from its contents. Make a fixed list of all the shards in a revision. Verify the entire list before publishing the revision ID. When a researcher selects the latest revision, record its ID at the start of the run.",
+      "Check permission when opening each shard. If a required shard disappears, mark every affected revision unavailable. Explain why the run cannot continue without substituting different data.",
+      "Separate copies simplify access control and deletion. Sharing unchanged shards saves space when less than 1% of the data changes."
     ]
   },
   {
@@ -572,11 +572,11 @@
       "distribution",
       "versioning"
     ],
-    "brief_md": "A cyclist downloads a city map before a trip. The app must still show streets without a signal. A bridge closes while the cyclist has a weak connection.\n\nExplain how the app updates a region without leaving the cyclist with a partly updated map.",
+    "brief_md": "A cyclist downloads a city map to use without an internet connection. The app stores the map in small sections called tiles. A bridge closes while the cyclist has a weak connection.\n\nHow will the app download the changed tiles and show the closure without leaving the cyclist with a partly updated map?",
     "requirements": [
       "Download a region for offline use.",
-      "Apply a region update within a storage budget.",
-      "Show which map revision the app can use."
+      "Update the region within the available space.",
+      "Show which version of the map is ready to use."
     ],
     "constraints": [
       "A region contains 200 MB of tiles. Devices allow 270 MB for that region.",
@@ -587,17 +587,17 @@
       "A route crosses a boundary between two regions with different revisions. What does the app promise?"
     ],
     "hints": [
-      "Keep publication separate from download progress.",
-      "Account for temporary and retained bytes.",
-      "Agree on a boundary policy for routes."
+      "When should the app switch to the new map?",
+      "How much space do the changed tiles need in total? Include the previous map and the data for directions in your estimate.",
+      "What happens when a route crosses into a region that still uses the old map?"
     ],
     "rubric": [
       "Which offline actions must work?",
       "Can an interrupted download resume by tile?",
-      "Which manifest selects the visible tiles?",
+      "Which record identifies the tiles the app displays?",
       "Will a large update fit before old tiles are removed?",
       "When would a full region download cost less?",
-      "What does a checksum failure change on screen?"
+      "What does the cyclist see if a tile fails verification?"
     ],
     "starter_diagram": {
       "source": "Cyclist's app",
@@ -605,9 +605,9 @@
       "label": "Download a city revision"
     },
     "worked_design": [
-      "Publish a signed region manifest that names immutable tile digests. Fetch missing tiles, verify them and switch the active manifest atomically. Keep old tiles until the switch commits.",
-      "On restart, resume missing downloads or keep the previous complete map. Check available space before an update. Warn when crossing inconsistent route data.",
-      "Whole-region archives simplify verification but two 200 MB copies cannot fit in 270 MB. Apply small updates through shared tiles. If the complete replacement cannot fit safely, keep the old map and offer an explicit replacement with temporary loss of offline access."
+      "Sign a list of tiles and route data for each region. Include a checksum for each file so the app can check its contents. Download missing files and verify every checksum. Switch to the new list in one operation after all checks pass. Only then remove unused files.",
+      "After a restart, open the last complete map and resume missing downloads. Warn the cyclist if two regions disagree about a route across their border.",
+      "Two complete 200 MB maps cannot fit in 270 MB. Reuse unchanged tiles. Before downloading, add the sizes of all new files to the space already in use. If the update would exceed the limit, keep the current map and defer the update."
     ]
   },
   {
@@ -619,11 +619,11 @@
       "fan-out",
       "mobile"
     ],
-    "brief_md": "A weather agency issues a flood alert for an irregular polygon. A commuter has subscribed to alerts near their home and workplace.\n\nFind subscriptions inside the warning area and explain how the commuter hears about a revised or canceled warning.",
+    "brief_md": "A subscriber registers home and work addresses for flood warnings. A weather agency draws a warning area on a map. The connected lines that enclose this area form a polygon. Both addresses lie inside it.\n\nHow can the service send the subscriber one warning? How will the subscriber learn that the area changed or that the warning ended?",
     "requirements": [
-      "Accept a versioned warning polygon.",
+      "Accept each version of a warning and its area.",
       "Match registered locations to that polygon.",
-      "Queue one logical notification per person and warning version. Describe how recipients recognize repeated deliveries."
+      "Queue one notice per person and warning version. Explain who needs a notice when the area grows, shrinks or disappears. Explain how a recipient recognizes a repeated delivery."
     ],
     "constraints": [
       "Store 60 million locations.",
@@ -631,18 +631,18 @@
     ],
     "scenarios": [
       "A polygon crosses the international date line. How do you keep locations near the boundary?",
-      "An evacuation zone shrinks before every initial message is sent. How do you prioritize corrections?"
+      "The flood warning area shrinks while some initial notices are still in the queue. How do you prioritize corrections?"
     ],
     "hints": [
-      "Use a cheap candidate search before an exact geometry check.",
-      "Distinguish a location from a recipient.",
-      "Consider slow delivery after supersession."
+      "How can you narrow the list of locations before you check which ones lie inside the polygon?",
+      "Which subscribers have at least one address in the new area? Who had an address only in the previous area?",
+      "What if a subscriber receives an old warning after the correction?"
     ],
     "rubric": [
       "Which points count as inside the boundary?",
       "How does an agency cancel one version?",
       "Which records connect points and recipients?",
-      "What dispatch rate meets the 90-second target?",
+      "How many notifications must you queue each second to meet the 90-second target?",
       "When is searching by district adequate?",
       "What prevents an old warning from replacing an update?"
     ],
@@ -652,9 +652,9 @@
       "label": "Publish warning area"
     },
     "worked_design": [
-      "Index locations in geographic cells. Cover the polygon with cells, then test points against the exact polygon using a documented boundary rule. Deduplicate matches by warning version and recipient.",
-      "Write one outbox entry per recipient and version. Retry with the same delivery ID. Have the device suppress duplicates if the provider cannot. Check for supersession before dispatch and process corrections by version on receipt.",
-      "Precomputed districts make fan-out cheaper when official warnings follow district borders. Arbitrary polygons need exact testing near boundaries."
+      "Group locations by map cell. Find the cells the warning area touches, then test each location against the exact boundary. Specify whether points on the boundary count. Treat longitudes on either side of the date line as neighbors.",
+      "Compare the previous and current sets of subscribers. Queue one notice per person and version for everyone in either set. Warn new recipients, update continuing recipients and clear the warning for those no longer covered. A cancellation clears the warning for everyone still covered. Skip outdated notices and reuse the same delivery ID on retries. Devices keep the latest version even after a cancellation and ignore older or repeated notices.",
+      "Lists of subscribers by district speed up delivery when warnings follow district borders. An area that cuts across a district requires individual location checks."
     ]
   },
   {
@@ -666,31 +666,31 @@
       "lookups",
       "machine-learning"
     ],
-    "brief_md": "A payment service asks for a customer's transaction count over the previous hour. A model trainer wants the count that was available when each historical payment was scored.\n\nShow how a late transaction affects the next live score and a training run that repeats an earlier decision.",
+    "brief_md": "At 10:00 a model scores a payment using the customer's transaction count for the previous hour. The model sees four transactions. The payment then completes and the service records it. A purchase from 09:50 reaches the service at 10:05. By 10:06 the service has processed both transactions. No other transactions arrive or leave the one-hour window.\n\nWhat count should the model use for a new payment at 10:06? A model input such as this count is a feature. Design a service that provides current counts. Later, a researcher must be able to retrieve the count the model actually used for each score.",
     "requirements": [
-      "Serve current feature values by customer.",
-      "Reconstruct values available at a past decision time.",
-      "Version the calculation used by a model."
+      "Return the current hourly count for a customer.",
+      "Return the count the model used when it scored a past payment.",
+      "Identify which version of the calculation each model uses."
     ],
     "constraints": [
-      "Serve 40,000 lookups per second with a 15 millisecond service budget.",
+      "Serve 40,000 lookups per second. Allow 15 milliseconds for each lookup.",
       "Input events can arrive 20 minutes late."
     ],
     "scenarios": [
-      "A stream restore replays an hour of transactions. How do totals avoid growth?",
-      "A new definition counts refunds differently. How do two model versions serve together?"
+      "A stream processor restarts and replays an hour of transactions. How do you avoid counting them twice?",
+      "A new model counts refunds differently. How can both models get the counts they need during the rollout?"
     ],
     "hints": [
-      "Track event time and availability time.",
-      "Name the transformation version.",
-      "Separate serving latency from update lag."
+      "When did each purchase happen, and when did it first affect the count?",
+      "How can two models request different versions of the calculation?",
+      "Can a fast lookup still return an old count?"
     ],
     "rubric": [
       "What does a historical lookup mean?",
-      "What does a missing feature return?",
+      "What does the service return if no count is available?",
       "What keys identify a value and its definition?",
-      "How much hot state does one hour require?",
-      "When is a batch refresh accurate enough?",
+      "How much data must stay ready for immediate access during one hour?",
+      "When would periodic updates be accurate enough?",
       "Can training accidentally include events that arrived later?"
     ],
     "starter_diagram": {
@@ -699,9 +699,9 @@
       "label": "Read an hourly count"
     },
     "worked_design": [
-      "Deduplicate input IDs and update buckets by event time. A late event corrects its historical bucket and the current sum only if it still belongs in the live window. Store when each corrected value became available.",
-      "Use point-in-time joins for training. Replay into a new namespace during definition changes. Switch each model to the new feature version after backfill.",
-      "Scheduled batch snapshots are simpler when minutes of lag are acceptable. Streaming updates reduce lag but require explicit replay and late-data policies."
+      "Track each transaction ID once. Group transactions by purchase time. Correct the group's count when a late purchase arrives. Add it to the current total only if it still falls within the last hour. Record when each correction became available.",
+      "Save the count and calculation version with each score. Training reads that record even if a newer count was already available elsewhere. The original score still uses four. At 10:06 the current count is six, including the completed 10:00 payment and the late purchase. When the calculation changes, rebuild counts under a separate version before switching models.",
+      "Scheduled updates are simpler if counts can lag by several minutes. Processing each purchase on arrival reduces that delay but requires checks for repeated and late records."
     ]
   },
   {
@@ -713,30 +713,30 @@
       "operations",
       "availability"
     ],
-    "brief_md": "A database accepts credentials from 600 services. The operator rotates a credential while some clients still maintain connections with the old one.\n\nDesign the rollout so a routine rotation avoids downtime. Explain how the procedure changes when an old credential must stop working immediately.",
+    "brief_md": "An operator must replace the credentials that 600 services use to sign in to a database. For example, a service may need a new password while its old connection is still open. How can routine changes avoid interrupting users?\n\nDuring a routine change, both credentials work for a short overlap. In an emergency, how will the database reject new connections with the old credential? What happens to existing connections?",
     "requirements": [
       "Issue a new credential version.",
-      "Show which services have adopted it.",
-      "Retire the old version under a stated deadline."
+      "Show which services use the new version.",
+      "Stop accepting the old version by the deadline."
     ],
     "constraints": [
       "Manage 50,000 service credentials.",
-      "For a routine change, allow 30 minutes of overlap. For an emergency, stop new old-key sessions within 60 seconds."
+      "During routine changes, allow both versions for 30 minutes. In an emergency, reject new connections that use the old credential within 60 seconds."
     ],
     "scenarios": [
       "One service is offline throughout the overlap. How does it reconnect?",
-      "The database has cached authentication decisions. How can the operator verify revocation?"
+      "The database reuses earlier sign-in decisions. How can the operator verify that it rejects the old credential?"
     ],
     "hints": [
-      "Model accepted versions at the verifier.",
-      "Distinguish new authentication from existing sessions.",
-      "Avoid putting credential values in telemetry."
+      "How can you tell which credential versions the database still accepts?",
+      "Does a service sign in again for each request on an open connection?",
+      "How can you report the version a service uses without recording its password?"
     ],
     "rubric": [
       "Which sessions does the deadline cover?",
       "What can an operator safely retry?",
-      "Who owns the active and accepted versions?",
-      "How many clients refresh during a large rotation?",
+      "Which service decides what to issue, and which decides what to accept?",
+      "How many services need a new credential at the same time?",
       "When would short-lived credentials reduce coordination?",
       "How does a disconnected client regain access?"
     ],
@@ -746,9 +746,9 @@
       "label": "Rotate a service credential"
     },
     "worked_design": [
-      "Issue a second credential, install it at the database and publish its version through the authenticated distribution channel. Track version-only adoption. Drain the old version after the overlap.",
-      "For an emergency, revoke first and coordinate verifier cache expiry against the deadline. State whether existing connections must close. Have returning clients obtain a current version through their identity.",
-      "Short-lived credentials reduce overlap tracking. They increase dependency on the issuer and need a concrete plan for an issuer outage."
+      "Install a new credential at the database. Let each service prove its identity and retrieve the new version over a protected connection. For each successful sign-in, record the time, service ID, credential ID and version. Omit the credential value. List services with no recent sign-in separately. Stop accepting the old credential after 30 minutes.",
+      "In an emergency, revoke the old credential immediately. Clear saved sign-in decisions within 60 seconds. Specify whether to close existing connections. A service that was offline must use its own identity to fetch the current credential before reconnecting.",
+      "Credentials that expire quickly reduce the need to track overlapping versions. Services then need a reliable way to renew them and a plan if the issuer goes offline."
     ]
   },
   {
@@ -760,32 +760,32 @@
       "caching",
       "latency"
     ],
-    "brief_md": "A campus operates a recursive DNS resolver. Many devices request the same course website at the start of class. Trace one lookup from a cold cache.\n\nThe website changes its address while an upstream name server is unavailable. Explain which answer the resolver can give and for how long.",
+    "brief_md": "At the start of class, hundreds of students open the same website. Each device needs the network address for the site's name. The Domain Name System (DNS) supplies that address. A recursive resolver asks other name servers on the device's behalf and saves answers for reuse.\n\nTrace the first lookup when the resolver has no saved answer. The website then changes its address while a name server is offline. Which address can the resolver return, and for how long? What happens if every resolver on campus needs to refresh the same answer at once?",
     "requirements": [
-      "Resolve address queries through DNS delegation.",
-      "Cache successful answers and authoritative negative answers.",
-      "Bound the work one lookup can trigger."
+      "Follow referrals from one name server to the next to find the address.",
+      "Save successful answers and confirmed reports from the responsible server that a name or record does not exist.",
+      "Limit the time and number of requests for one lookup."
     ],
     "constraints": [
       "Serve 200,000 queries per second at peak.",
-      "The normal cached-response target is 10 milliseconds for the 99th percentile."
+      "Return 99% of cached answers within 10 milliseconds under normal load."
     ],
     "scenarios": [
       "A popular record expires across the fleet at once. What keeps refreshes bounded?",
-      "A zone contains a circular alias. How do you end the lookup and report the failure?"
+      "Two names point to each other. How will you detect the loop and report the failure?"
     ],
     "hints": [
-      "Identify which authority supplies each lifetime.",
-      "Combine concurrent refreshes for the same key.",
-      "Budget both recursion depth and elapsed time."
+      "Which name server determines how long you can reuse each answer?",
+      "Which devices can share a lookup while they wait for the same address?",
+      "How many referrals can you follow before the deadline?"
     ],
     "rubric": [
       "Which queries and failures are in scope?",
       "What does the resolver return after a timeout?",
-      "How do name, class and record type identify a cache entry?",
-      "What hit rate relieves the upstream limit?",
-      "When can serving stale data be acceptable?",
-      "Can an alias cycle consume workers indefinitely?"
+      "Which name, query class and type of record belong in a saved answer's key?",
+      "How many queries must the resolver answer locally to stay within the other servers' limits?",
+      "When can you return an expired answer?",
+      "Can a loop between names occupy workers indefinitely?"
     ],
     "starter_diagram": {
       "source": "Campus device",
@@ -793,9 +793,9 @@
       "label": "Look up an address"
     },
     "worked_design": [
-      "Keep positive and negative caches with their applicable expiry rules. On a miss, follow delegations under a deadline and depth limit. Combine concurrent misses for the same question.",
-      "Expire entries or use an explicit, bounded stale-answer policy during upstream failure. Detect cycles and distinguish temporary server failure from an authoritative missing name.",
-      "Shared caches reduce duplicate upstream work. Per-node caches keep the fast path local and need coordination or jitter to avoid synchronized refreshes."
+      "Save addresses and confirmed missing records until their respective expiry times. When no answer is available, follow referrals with limits on elapsed time and the number of steps. Let simultaneous requests for the same record share that lookup.",
+      "A referral can send the resolver to a different server for the same name. Track repeated referral steps separately from loops where one name points back to an earlier name. Report a temporary failure separately from a confirmed missing name. If the responsible server is offline, either reject expired answers or set a fixed limit for their use.",
+      "A shared cache reduces repeated requests to other servers. Local caches give each resolver faster access. Stagger early refreshes or coordinate them so the servers do not all refresh at once."
     ]
   },
   {
@@ -807,11 +807,11 @@
       "workflows",
       "retries"
     ],
-    "brief_md": "An administrator wants a TLS certificate for a new domain. The service must confirm domain control before it issues the certificate.\n\nA signing request completes but the response is lost. Explain how the administrator obtains the right result after a retry.",
+    "brief_md": "A site owner wants browsers to recognize a secure connection to shop.example. A Transport Layer Security (TLS) certificate links that domain name to a public key. The owner must prove control of the domain and possession of the matching private key.\n\nDesign a service that checks the proof and signs a certificate. The service finishes signing, but the owner never receives the reply. How can the owner retrieve that same certificate?",
     "requirements": [
-      "Verify a time-limited proof of domain control.",
-      "Accept a certificate request tied to its public key.",
-      "Let a client renew and retrieve the result of an earlier order."
+      "Require valid proof of domain control when the service signs the certificate.",
+      "Connect each certificate request to the applicant's public key.",
+      "Let applicants renew certificates and retrieve results from earlier orders."
     ],
     "constraints": [
       "Process 500,000 orders each day.",
@@ -819,18 +819,18 @@
     ],
     "scenarios": [
       "Two clients submit requests with different keys for the same domain. What can each retrieve?",
-      "Validation expires while an order is queued. Can the signer proceed?"
+      "Proof of domain control expires while an order waits. Can the service still sign the certificate?"
     ],
     "hints": [
-      "Separate domain ownership from possession of the signing key.",
-      "Record the authorized names and expiry.",
-      "Give the signing operation a recoverable identity."
+      "What proves control of the domain? What proves possession of the private key that matches the applicant’s public key?",
+      "Which domain names did the service verify, and when does that proof expire?",
+      "If the reply is lost, how can the service find the certificate it already signed?"
     ],
     "rubric": [
-      "Which proof permits issuance for which names?",
-      "What can polling an order reveal?",
-      "Which fields bind authorization to the order?",
-      "How deep can the signing queue grow?",
+      "Which names can the service include in a certificate?",
+      "What can a client learn by checking an order's status?",
+      "How does the service link the proof to one order?",
+      "How many orders could be waiting for signatures?",
       "When should a client create a fresh order?",
       "Can a timed-out request issue a different certificate?"
     ],
@@ -840,9 +840,9 @@
       "label": "Create a certificate order"
     },
     "worked_design": [
-      "Create an account-bound order with the requested names and public key. Store verified challenges with expiry. Require valid authorization when granting the signing operation. Persist the certificate under its order.",
-      "A retry checks the original signing operation and retrieves the same completed result. Refuse expired validation and offer revalidation before continuing.",
-      "An integrated signer simplifies consistency. A separate signer limits key access and needs a durable request identity and recovery protocol."
+      "Save the applicant's account, domain names and public key under an order ID. Verify the applicant's signature on the request with that public key. The signature must cover the names and key. Record when proof of control expires for each domain. At signing, require valid proof for every name. Save the certificate under the order ID.",
+      "If proof expires before signing, ask for fresh proof. On retry, check the applicant's access to the original order and return its status or the same completed certificate. For renewal, create a new order and verify both domain control and possession of the matching private key.",
+      "Signing within the order service makes it easier to save a single result. A separate signer limits access to the signing key. It must remember request IDs and recover completed results after a failure."
     ]
   },
   {
@@ -854,11 +854,11 @@
       "integrity",
       "authorization"
     ],
-    "brief_md": "A release manager approves a desktop installer. The build system can produce a newer file with the same filename before signing finishes.\n\nDefine what the reviewer approves and how a client verifies the exact bytes it downloads.",
+    "brief_md": "A reviewer approves an installer named setup.exe. Before the release service signs it, the build system replaces the file under the same name. Which file did the reviewer approve?\n\nDesign a signing service that lets a user's computer verify that the installer it downloaded contains exactly the bytes the reviewers approved.",
     "requirements": [
-      "Bind approval to a specific artifact.",
-      "Record required approvers and the release channel.",
-      "Distribute verifiable signed release metadata."
+      "Record the exact file each reviewer approved.",
+      "Record who must approve the release and who will receive it, such as testers or all users.",
+      "Publish signed release details that the user’s computer can verify before running the installer."
     ],
     "constraints": [
       "Process 2,000 release candidates per day.",
@@ -866,30 +866,30 @@
     ],
     "scenarios": [
       "A build is replaced after one approval. Which approvals apply?",
-      "A signing key is retired while some clients are offline. How do they learn which metadata to trust?"
+      "The service retires a signing key while some computers are offline. How do those computers learn which keys to trust?"
     ],
     "hints": [
-      "Use artifact identity that survives a rename.",
-      "Separate signing authority from build permissions.",
-      "Track metadata versions as well as artifact versions."
+      "If a file keeps the same name but its contents change, how will the signer detect the change?",
+      "Should the same account be able to build and sign a file?",
+      "How can a client tell that its list of trusted keys is out of date?"
     ],
     "rubric": [
       "Which files can a client accept?",
-      "How is an approval tied to a digest and channel?",
+      "How does an approval identify both the file contents and the intended audience?",
       "Which identities can satisfy the two approvals?",
-      "How often do clients refresh trust metadata?",
-      "What is the tradeoff between online and offline keys?",
-      "How does an old client detect rollback when it reconnects?"
+      "How often do clients check the list of trusted keys?",
+      "What changes when the signing key stays offline?",
+      "How can a returning client detect an attempt to install an older release?"
     ],
     "starter_diagram": {
       "source": "Release manager",
       "target": "Signing service",
-      "label": "Approve an installer digest"
+      "label": "Approve an installer version"
     },
     "worked_design": [
-      "Store candidates by digest. Collect independent approvals for the same digest, release version and channel. A restricted signer checks the policy and signs a manifest with expiry and sequence information.",
-      "A changed digest starts a new approval record. Rotate signing trust with versioned metadata authorized by a separate trust root. Clients check the artifact digest and metadata before installing.",
-      "Offline release keys reduce exposure but delay frequent releases. Delegated short-lived signing keys allow automation within narrower channel and time limits."
+      "Calculate a digest, a value derived from every byte of the installer. Record two independent approvals for the same digest, version and release channel. Only the signing service can sign those details, along with an expiry time and sequence number.",
+      "If the digest, version or release channel changes, collect new approvals. Use a separate trusted key to sign numbered updates to the list of valid release keys. Before installation, clients check the list, signature, sequence number, expiry and file digest.",
+      "Offline keys reduce exposure but slow releases. A trusted key can authorize an automated signer for a short period and a specific channel."
     ]
   },
   {
@@ -901,11 +901,11 @@
       "analytics",
       "quotas"
     ],
-    "brief_md": "Analysts request aggregate statistics from a dataset. A trusted calculation service assigns a privacy cost to each query. Your ledger enforces a fixed spending limit per dataset and accounting period.\n\nTwo analysts submit queries that each fit the remaining allowance, but the pair does not. Decide when a result may leave the service.",
+    "brief_md": "Two analysts ask for totals from the same collection of private records. The collection has five privacy units left this month. A trusted service assigns a cost of three units to each query. Either analyst could receive a result, but releasing both would exceed the limit.\n\nThis limit is the privacy budget. Design a service that tracks the budget for each dataset and period. When may a result leave the service?",
     "requirements": [
-      "Reserve a supplied cost before exposing a result.",
+      "Reserve the cost supplied by the trusted service before sharing a result.",
       "Return the same outcome when a caller retries one request.",
-      "Expose available and committed allowance to the dataset owner."
+      "Show the dataset owner how many units are available and how many the service has charged."
     ],
     "constraints": [
       "Accept 600 query requests per second across 5,000 datasets.",
@@ -916,16 +916,16 @@
       "A query reads two datasets with separate budgets. What if only one can pay?"
     ],
     "hints": [
-      "Keep the calculation policy distinct from the ledger.",
-      "Choose a boundary for revealing results.",
-      "A refund is safe only under a stated condition."
+      "Which service calculates the cost, and which records the charge?",
+      "At what point can the analyst first read the result?",
+      "What must you prove about an unfinished query before returning its reserved units to the budget?"
     ],
     "rubric": [
       "What does the budget protect across retries?",
       "What does a successful reservation promise?",
       "Which records prevent double spending?",
-      "How many writes hit the hottest dataset?",
-      "When would allocating smaller sub-budgets help?",
+      "How many updates per second could one dataset receive?",
+      "When would dividing the allowance among workers help?",
       "Can a caller receive a result after its charge is refunded?"
     ],
     "starter_diagram": {
@@ -934,9 +934,9 @@
       "label": "Reserve query cost"
     },
     "worked_design": [
-      "Use a conditional transaction to reserve the supplied units and save the request identity. Store a generated result privately. Commit the charge and make it retrievable before allowing disclosure.",
-      "Return the original result on retry. Release a reservation only when the service can establish no result was or can be disclosed. Acquire multiple dataset budgets transactionally or with ordered reservations and a safe abort.",
-      "Sub-budgets reduce contention but can strand unused units. A single serialized ledger per dataset keeps the invariant simple at lower throughput."
+      "In one transaction, record the request ID and either reserve the supplied units or record a refusal for insufficient budget. Calculate an approved result in private. Record the final charge and enable access to the saved result in one transaction.",
+      "A retry returns the saved outcome, including a refusal even if more units have since become available. Refund a reservation only if nobody received the result and no worker can still release it. For a query that uses two datasets, reserve both costs together or neither.",
+      "Splitting an allowance among workers reduces the wait for updates to a busy dataset. Some workers may run out while others have unused units. A single account per dataset is simpler at lower rates."
     ]
   },
   {
@@ -948,11 +948,11 @@
       "migration",
       "consistency"
     ],
-    "brief_md": "A growing database shard no longer fits on its server. Move half its customer keys to another shard while the application keeps serving requests.\n\nA client caches the old routing table and writes during cutover. Show where that write goes and how a subsequent read finds it.",
+    "brief_md": "A customer updates a delivery address while the store moves account records to a new database server. The store confirms the update. How will the next lookup find the new address?\n\nEach server holds a group of customer IDs called a shard. One shard has outgrown its server. Move half its customer IDs to another shard while the store stays open. What happens when a client still sends updates to the old server after the move?",
     "requirements": [
-      "Copy selected key ranges online.",
-      "Handle writes during the copy.",
-      "Switch ownership without losing an acknowledged write."
+      "Copy the selected ranges of customer IDs while the database continues to serve requests.",
+      "Apply changes made during the copy.",
+      "Change the responsible server without losing any confirmed update."
     ],
     "constraints": [
       "Move a 2 TB range while the source handles 15,000 writes per second.",
@@ -963,17 +963,17 @@
       "The destination fails just after ownership changes. Is it safe to route writes back?"
     ],
     "hints": [
-      "Tie the copy to a log position.",
-      "Version the owner map.",
-      "Separate rollback before cutover from recovery after cutover."
+      "Which entry in the change log corresponds to the start of the copy?",
+      "How can clients tell which version of the routing table they have?",
+      "What changes if the new shard has already accepted a write when it fails?"
     ],
     "rubric": [
-      "Which read guarantees apply during migration?",
-      "How does a stale router learn the new owner?",
-      "What prevents two writers from owning one range?",
-      "Can the replay rate catch up with live writes?",
-      "When is a maintenance window better?",
-      "Which acknowledged writes exist only at the destination?"
+      "Which version of a record can a customer read during the move?",
+      "How does a client with old directions find the current server?",
+      "What stops two servers from accepting updates for the same range?",
+      "Can the new server apply changes faster than they arrive?",
+      "When would a planned outage be preferable?",
+      "Which confirmed updates exist only on the new server?"
     ],
     "starter_diagram": {
       "source": "Routing service",
@@ -981,9 +981,9 @@
       "label": "Write a customer record"
     },
     "worked_design": [
-      "Take a snapshot and record its log position. Copy in resumable chunks. Replay changes and verify the copy. Fence old writes, record the final source position, then catch up to that position before advancing the route generation.",
-      "Reject or forward stale-generation requests exactly as the routing contract specifies. After accepting new writes at the destination, restore from its history or synchronize changes back before rollback.",
-      "Dual writes can shorten cutover but require reconciliation for partial failures. A brief write fence simplifies the ownership transition when the latency budget permits."
+      "Take a consistent copy and record the corresponding position in the change log. Transfer the data in parts and save progress after each part. Apply later changes and verify the copy. Pause writes to the range only when the new server can catch up within two seconds.",
+      "Block writes on the old server, apply the remaining changes and publish the new routing table. Redirect old requests to the new server. If that server fails after accepting writes, recover its changes before switching back.",
+      "Writing to both servers can reduce the pause. It also requires a way to repair updates that reached only one server. A short pause simplifies the switch."
     ]
   },
   {
@@ -995,22 +995,22 @@
       "mobile",
       "storage"
     ],
-    "brief_md": "A field researcher uploads a long recording over an unreliable satellite link. The app restarts without knowing whether the last segment reached the server.\n\nDesign a protocol that resumes the upload and lets another researcher read only a complete recording.",
+    "brief_md": "A researcher uploads a field recording over an unreliable connection. The app sends the recording in parts called segments. After a restart, the app cannot tell whether the last segment reached the server.\n\nHow can the researcher resume without sending the entire recording again? How can a colleague open only a complete recording?",
     "requirements": [
       "Create a private upload session.",
       "Retry segments without corrupting the recording.",
-      "Publish only after validating length and integrity."
+      "Check the length and contents of the recording before publishing it."
     ],
     "constraints": [
       "Accept recordings up to 80 GB.",
       "Connections average 2 megabits per second while available. Keep incomplete sessions for ten days after their last accepted segment."
     ],
     "scenarios": [
-      "The same segment number arrives with different bytes. What response should it receive?",
+      "The uploader retries a segment with different bytes under the same segment number. How should the server respond?",
       "A cleanup job and a completion request act on the same session. Which one succeeds?"
     ],
     "hints": [
-      "Name an upload separately from its published file.",
+      "How will the app identify an unfinished upload before a colleague can open the recording?",
       "Choose how to identify accepted byte ranges.",
       "Estimate how much work a failed segment repeats."
     ],
@@ -1018,8 +1018,8 @@
       "When does an upload become readable?",
       "How does a client discover missing segments?",
       "Which record fixes the final order and length?",
-      "How does segment size affect retries and metadata?",
-      "When would sequential offsets simplify the protocol?",
+      "How does segment size affect retries and the number of records you store?",
+      "When would it be simpler to resume at the next missing byte?",
       "What prevents cleanup from deleting a newly published recording?"
     ],
     "starter_diagram": {
@@ -1028,9 +1028,9 @@
       "label": "Resume a recording"
     },
     "worked_design": [
-      "Allocate a private session and record expected size. Accept segments keyed by session, position and digest. Return an accepted-range list or an offset. Verify the final manifest before atomically publishing a file reference.",
-      "Use a conditional state transition for completion and expiry. Repeated completions return the original published ID. Keep abandoned segments private until cleanup commits.",
-      "A sequential append protocol uses little metadata and suits a single weak connection. Independent parts can resume out of order and use several good links."
+      "Give the upload a private ID. Ask the app for the length and checksum of the original recording. A checksum is a value calculated from the file contents. Save the position and checksum of each numbered segment. Accept identical retries and reject different bytes for the same segment. Return the saved ranges so the app can fill gaps.",
+      "Assemble the segments in order and compare the total length and checksum with the original values. If both match, publish the recording and mark the session complete in one operation. Only an open session can become complete or expire. Repeated completion requests return the original recording ID.",
+      "On a single weak connection, uploading in order requires only the next byte position to resume. Independent segments can arrive out of order and use multiple connections."
     ]
   },
   {
@@ -1042,29 +1042,29 @@
       "search",
       "retention"
     ],
-    "brief_md": "An on-call engineer has a request ID and a rough time of failure. Let the engineer find related logs across services without scanning the entire fleet.\n\nA slow host sends yesterday's logs today. Explain where the records appear and which searches include them.",
+    "brief_md": "A customer's checkout fails shortly after noon. A support engineer has the request ID and needs to find messages from the services that handled it. How will the engineer search without reading every machine's logs?\n\nA slow machine sends yesterday's messages today. Which searches include those messages? Each customer, also called a tenant, sets how long its records remain available.",
     "requirements": [
-      "Collect timestamped log records by tenant.",
+      "Collect each customer's log records with the time each event occurred.",
       "Search by request ID, service and time range.",
-      "Expire records by event time. Exclude a late record if its event time falls outside the tenant's retention period."
+      "Apply each customer's time limit from the event time. Exclude late records already past that limit."
     ],
     "constraints": [
       "Receive 2 TB per day before compression.",
       "Return the first matching page within three seconds for a one-hour search on indexed fields."
     ],
     "scenarios": [
-      "A team logs a unique value in every field. What prevents runaway index growth?",
+      "A team logs a different value for every field in each request. How do you limit the size of the index?",
       "A tenant reduces retention from 30 days to three. Which old results can still appear?"
     ],
     "hints": [
-      "Separate event time from ingestion time.",
+      "Which timestamp tells you when the failure occurred, and which tells you when the log arrived?",
       "Choose specific fields to index.",
-      "Include tenant identity in every lookup."
+      "How will every lookup restrict results to one customer?"
     ],
     "rubric": [
-      "Which fields have a query latency target?",
-      "How does a cursor handle late arrivals?",
-      "What maps an index hit to stored lines?",
+      "Which fields must support the three-second search target?",
+      "Can a late arrival change the next page of results?",
+      "How does an index entry locate a stored line?",
       "How much can one query scan?",
       "What belongs in cheap archived storage?",
       "Can a deleted entry survive through an old index?"
@@ -1075,9 +1075,9 @@
       "label": "Find a request by ID"
     },
     "worked_design": [
-      "Write compressed time blocks and build tenant-scoped indexes for declared fields. Store both event and arrival times. Point index entries to block offsets. Pin pagination to a search snapshot.",
-      "Enforce the retention cutoff at read time while old blocks and index entries await removal. Bound unindexed scans and report any partial result.",
-      "A column store can serve common field filters without a separate text index. Index only the queries that need the latency guarantee."
+      "Compress records in time blocks. Save the event time and arrival time. For each customer, index the request ID, service and event time. Each entry gives a block and the position of the line inside it. Save the index version when the first page opens.",
+      "Use that index version for later pages. Start a new search to include late arrivals. Check the current retention limit on every read, even if old blocks or index entries still exist. Limit searches on other fields and flag incomplete results.",
+      "Storing values by column can speed up common filters without a separate text index. Reserve extra indexes for searches with a response deadline."
     ]
   },
   {
@@ -1089,10 +1089,10 @@
       "replication",
       "ownership"
     ],
-    "brief_md": "A retailer loses contact with its primary region. A second region has a replica. The last successful purchase may not have reached it.\n\nTrace a purchase during this interval. Decide who is allowed to accept new orders and how a customer checks an earlier charge.",
+    "brief_md": "A customer pays for an order and loses the connection before receiving confirmation. The store can no longer reach its main group of servers. Its backup in another region may have no record of the order.\n\nHow will the customer find out whether the charge succeeded? Which region may accept new purchases during the outage?",
     "requirements": [
-      "Restore order intake in a second region.",
-      "Detect and reconcile missing or uncertain orders.",
+      "Resume taking orders in the backup region.",
+      "Find missing orders and check uncertain purchases against payment records.",
       "Prevent two regions from claiming the same order ID."
     ],
     "constraints": [
@@ -1104,17 +1104,17 @@
       "The payment provider reports a charge for a missing order. What should the customer see?"
     ],
     "hints": [
-      "Separate failure detection from authority to write.",
-      "Keep a stable client operation ID.",
-      "Identify an independent source for reconciliation."
+      "How can the backup tell whether the original region can still accept orders?",
+      "Which ID can the customer supply after a lost reply? When does the app save it?",
+      "If a charge is missing from the backup, where else could you verify it?"
     ],
     "rubric": [
-      "What loss and recovery targets does the user observe?",
-      "How does a client retry an ambiguous order?",
-      "Who grants the active writer generation?",
-      "How large is a 30-second reconciliation gap?",
-      "When is synchronous cross-region replication warranted?",
-      "Can the old region accept a stale write?"
+      "How long might a customer wait, and what records might be missing? Does your design also cover a second regional loss during recovery?",
+      "How does a client retry an order with an unknown outcome?",
+      "Who decides which region may accept orders?",
+      "How many writes could be missing after 30 seconds?",
+      "When should the store wait for both regions to save an order before confirming it?",
+      "Can the old region still accept an update after the switch?"
     ],
     "starter_diagram": {
       "source": "Customer",
@@ -1122,9 +1122,9 @@
       "label": "Place an order"
     },
     "worked_design": [
-      "Replicate a durable order log. Confirm a remote durable position within the 30-second loss window or stop accepting new writes before the limit. Fence the old writer through a quorum authority before promotion. Use the same operation ID for the order and charge.",
-      "Reconcile the missing interval against client retries and payment records. Surface an uncertain state until resolved. Rejoin the old region as a follower after comparing histories.",
-      "Synchronous replication across regions reduces acknowledged loss but adds write latency. Choose it for orders that cannot meet the stated policy through reconciliation."
+      "Assume no second regional loss during recovery. Copy the order log to the backup and pause writes if the delay would exceed 30 seconds. Require a majority of independent coordinators to authorize the writer. Revoke the old region's authority before activating the backup. While the old region is offline, the backup can accept orders but cannot promise the same protection against another loss.",
+      "The app saves a purchase ID before submission. Use that ID for the order, charge, retries and status checks. Show an uncertain purchase as pending until the payment provider confirms its status. Reconcile missing orders with payment records and customer retries. Compare histories and restore replication before returning the old region to service as a read-only copy.",
+      "Waiting for both regions to save each order reduces possible losses but delays confirmation. Use this option when payment records and retries cannot recover missing orders."
     ]
   },
   {
@@ -1136,11 +1136,11 @@
       "time",
       "operations"
     ],
-    "brief_md": "A monitor detects an outage at 01:58. The on-call shift changes at 02:00. Show who gets called and who can acknowledge the incident.\n\nTwo monitors report the same outage. A delayed acknowledgment arrives after escalation. Define the incident state callers should see.",
+    "brief_md": "A store goes offline at 01:58. The support shift changes at 02:00. Which engineer gets the call, and who can acknowledge it to say they are handling the outage?\n\nTwo monitors report the same outage. If nobody responds in time, the service calls the next engineer. This is an escalation. What should both engineers see if the first engineer responds after the second call?",
     "requirements": [
       "Group repeated alerts for an open incident.",
-      "Route pages through a time-zone-aware roster.",
-      "Escalate when nobody acknowledges in time."
+      "Choose whom to call from the shift schedule in the team's time zone.",
+      "Call the next person if nobody responds in time."
     ],
     "constraints": [
       "Support 8,000 teams and 20,000 incoming alerts per minute.",
@@ -1151,17 +1151,17 @@
       "A phone provider times out after accepting a page. Which deliveries can repeat?"
     ],
     "hints": [
-      "Choose an incident correlation key.",
-      "Record a roster version when assigning a responder.",
-      "Distinguish delivered from acknowledged."
+      "How can the service tell whether two alerts describe the same outage?",
+      "Which version of the shift schedule led to each call?",
+      "Does a delivered message mean someone has accepted responsibility?"
     ],
     "rubric": [
       "When do two alerts describe the same incident?",
       "Can an old acknowledgment stop a new incident?",
       "Which event starts the escalation timer?",
-      "How many timers fire during a broad incident?",
+      "How many timers can expire at once during a widespread outage?",
       "When should an acknowledgment transfer across shifts?",
-      "Can a timed-out provider hide an unacknowledged incident?"
+      "What if the phone company never confirms delivery and no engineer responds?"
     ],
     "starter_diagram": {
       "source": "Monitor",
@@ -1169,24 +1169,24 @@
       "label": "Open an incident"
     },
     "worked_design": [
-      "Store incidents by team and correlation key. Pin an escalation policy or roster version according to the team's handoff rule. Create durable timer events tied to the incident generation.",
-      "Acknowledge with a conditional state transition. Ignore obsolete timers. Retry an uncertain delivery with its delivery ID and show delivery separately from human acknowledgment.",
-      "Evaluate schedules at each escalation if the latest shift should own the work. Save the resolved person and policy for audit and avoid reassigning a delivered page silently."
+      "Group alerts by team and the details that identify a single outage. In this example, call the engineer on duty at 01:58 and start a five-minute timer for this incident. If nobody acknowledges by 02:03, call the engineer on duty then. Save the schedule used for each call.",
+      "Either engineer can acknowledge the same open incident. In one operation, check that it has no owner and assign it to the first responder. Stop further escalations. Show both engineers the owner and any later replies. A later reply leaves ownership unchanged.",
+      "Use the latest schedule for each escalation so a shift swap changes whom the service calls next. Retry an uncertain delivery to its original recipient with the same delivery ID. Preserve the call history and distinguish delivery from the engineer's response."
     ]
   },
   {
     "id": "design-distributed-id",
-    "title": "Design Sortable IDs for Offline Devices",
+    "title": "Design Offline Inspection IDs and Report Ordering",
     "difficulty": "medium",
     "tags": [
       "identifiers",
       "ordering",
       "offline"
     ],
-    "brief_md": "A technician records inspections on a tablet without a network connection. The tablet must assign each inspection an ID before it can upload.\n\nTwo tablets return with clocks several hours apart. The supervisor wants a stable list and a way to identify duplicate uploads.",
+    "brief_md": "An inspector saves a report on a tablet with no connection. The tablet must give the report a unique ID before upload. When a connection returns, the tablet sends the report twice.\n\nAnother inspector's tablet has a clock several hours ahead. How can the supervisor see each inspection once and in a stable order? What can the supervisor tell about the actual order of inspections?",
     "requirements": [
       "Generate IDs without contacting a central service.",
-      "Deduplicate retries of the same local record.",
+      "Recognize repeated uploads of the same inspection.",
       "Specify which ordering the server can guarantee."
     ],
     "constraints": [
@@ -1195,18 +1195,18 @@
     ],
     "scenarios": [
       "A tablet clock moves backward during a shift. Which ID comes next?",
-      "A device backup is restored onto two tablets. How do you avoid assigning the same IDs?"
+      "An operator restores the same backup to two tablets. How do you prevent them from assigning identical IDs?"
     ],
     "hints": [
-      "Separate uniqueness from clock accuracy.",
+      "Can two tablets record different inspections at the same time?",
       "Distinguish a device installation from its user account.",
-      "Estimate collision risk for any random part."
+      "If part of the ID is random, how likely are two identical IDs?"
     ],
     "rubric": [
       "Which ordering must remain stable?",
       "What is the response to the same ID with different content?",
       "Which state must survive a restart?",
-      "How many IDs fit in one clock tick?",
+      "How many IDs might a tablet need before its clock changes?",
       "When are random IDs simpler?",
       "What happens if two devices restore the same counter?"
     ],
@@ -1216,9 +1216,9 @@
       "label": "Upload a locally identified record"
     },
     "worked_design": [
-      "Give each new record a random ID with sufficient entropy. Retain it across retries. Sort accepted records by a stable server key and show device-reported time separately. Detect conflicting content for one ID.",
-      "If offline ordering matters, include a local sequence and installation epoch. Rotate the installation identity after a clone and preserve IDs on existing records.",
-      "A timestamp-prefixed ID improves storage locality. Keep a monotonic suffix for clock rollback and do not treat lexical order as proof of real-world event order."
+      "Generate a long random ID on the tablet and save it with the inspection. Reuse that ID for every retry. If the same ID arrives with different contents, report a conflict. Order accepted reports by a permanent server sequence and show tablet times separately.",
+      "For a reliable local order, give each installation its own ID and counter. After restoring a backup to another tablet, assign a fresh installation ID before creating reports. Preserve all existing report IDs.",
+      "Starting an ID with a timestamp can place nearby records together in storage. Use a counter that still increases when the clock moves back. Sorting those IDs cannot prove which inspector finished first."
     ]
   },
   {
@@ -1230,31 +1230,31 @@
       "consistency",
       "storage"
     ],
-    "brief_md": "A team has one terabyte of shared storage. Two members start large uploads when little space remains. Explain what each uploader is promised.\n\nAn upload stalls for a day while another member deletes old files. Decide when the stalled upload's space becomes available again.",
+    "brief_md": "Two teammates share one terabyte of storage. Only 15 GB remains when each starts a 10 GB upload. How much space can the service promise each person?\n\nOne upload stalls for a day. The other teammate deletes old files. When can someone else use the space reserved for the stalled upload?",
     "requirements": [
       "Reserve space before accepting bytes.",
       "Return unused reservations after cancellation or expiry.",
-      "Show committed and reserved usage to workspace members."
+      "Show members how much space their files use and how much remains reserved for uploads."
     ],
     "constraints": [
       "Support 100,000 workspaces.",
-      "Limit any workspace to 5,000 pending uploads. Objects range from 1 KB to 20 GB."
+      "Limit each workspace to 5,000 pending uploads. Files range from 1 KB to 20 GB."
     ],
     "scenarios": [
-      "A client promises 50 MB and sends 60 MB. Where should the extra bytes stop?",
-      "Completion races with expiration. Which transition can increase visible usage?"
+      "A client reserves 50 MB and sends 60 MB. When does the service reject the excess data?",
+      "An upload finishes just as its reservation expires. When do the bytes count toward the workspace’s stored files?"
     ],
     "hints": [
-      "Define what quota measures.",
-      "Track reservations independently of object bytes.",
-      "Choose one transaction for final charging."
+      "Which stored and unfinished files count toward the limit?",
+      "How will you track space already promised for bytes that have not arrived?",
+      "Which changes must happen together when an upload finishes?"
     ],
     "rubric": [
       "Which bytes count against the limit?",
       "Can a caller retry a completion without a second charge?",
-      "What protects the workspace counter?",
-      "How much state comes from abandoned uploads?",
-      "When would local quota grants help?",
+      "How do you stop two requests from reserving the same space?",
+      "How many records can abandoned uploads leave behind?",
+      "When would assigning part of the limit to each region help?",
       "Could deletion and completion cause a negative or inflated counter?"
     ],
     "starter_diagram": {
@@ -1263,9 +1263,9 @@
       "label": "Reserve bytes for an upload"
     },
     "worked_design": [
-      "Use a conditional reservation against committed plus reserved bytes. Enforce the promised maximum at the upload endpoint. On completion, move the actual length to committed usage and release the remainder atomically.",
-      "Give each reservation a generation and expiry. A conditional completion loses if expiry committed first. Reclaim inaccessible temporary objects separately from the quota decision.",
-      "Distribute bounded quota grants to upload regions to reduce latency. Unused grants can strand space and need an explicit return protocol."
+      "Reserve space only if completed files, pending reservations and the new request fit within one terabyte. Check and reserve in one operation. Stop an upload before it exceeds its reservation. On completion, replace the reservation with the actual file size in one operation.",
+      "Give each reservation a unique ID and expiry time. Allow only one change from pending to complete, canceled or expired. If expiry wins, reject completion. Delete temporary files separately without changing the count again.",
+      "Each region could receive part of the allowance to make local decisions faster. Unused space then needs a way to return to the shared pool."
     ]
   },
   {
@@ -1277,7 +1277,7 @@
       "accounting",
       "queries"
     ],
-    "brief_md": "A finance team asks for an account's balance at Friday close. On Monday it posts a correction that takes effect on Thursday.\n\nSupport two questions. What did the team report on Friday? What is the Friday balance after Monday's correction?",
+    "brief_md": "An analyst reported an account balance of $500 at closing time on Friday. On Monday, the team records a correction that adds $20 as of the previous Thursday.\n\nHow can the analyst recover both the $500 reported on Friday and the corrected Friday balance of $520? Design a service that can answer either question for a chosen date.",
     "requirements": [
       "Record transfers and corrections without rewriting the original entry.",
       "Distinguish effective time from the time a change was recorded.",
@@ -1285,34 +1285,34 @@
     ],
     "constraints": [
       "Accept 10,000 ledger entries per second.",
-      "Answer a one-account point-in-time query over seven years of history within two seconds."
+      "A balance query can cover any date in the past seven years. Return the balance for one account within two seconds."
     ],
     "scenarios": [
       "Two transfers arrive with the same effective timestamp. How are results ordered?",
-      "A correction predates six monthly snapshots. Which snapshots can a query reuse?"
+      "A correction takes effect before six monthly balances the service already saved. Which saved balances can a query reuse?"
     ],
     "hints": [
-      "Name both time coordinates in the request.",
-      "Use stable entries for each side of a transfer.",
-      "Treat a cached balance as a result with a cutoff."
+      "Which date describes when the balance applies? Which date limits the information available to the query?",
+      "How will you link the debit and credit for each transfer?",
+      "Which corrections did the service know about when it saved a balance?"
     ],
     "rubric": [
-      "Which historical question does each endpoint answer?",
+      "How does the caller choose between the original and corrected balance?",
       "Can a client repeat one transfer safely?",
       "How are corrections linked to their originals?",
-      "How often should the service take snapshots?",
-      "When does replay beat updating older aggregates?",
+      "How often should the service save a copy of the balance?",
+      "When is it cheaper to read the entries again than to update earlier totals?",
       "Can a partially applied transfer appear in a balance?"
     ],
     "starter_diagram": {
       "source": "Finance analyst",
       "target": "Ledger service",
-      "label": "Read a balance at two cutoffs"
+      "label": "Look up a past balance"
     },
     "worked_design": [
-      "Append balanced postings in one transaction. Store effective time and commit order. Query both the effective-date boundary and the known-at boundary. Preserve correction links and stable IDs for retries.",
-      "Build snapshots with both cutoffs. Replay later qualifying entries. Invalidate or recompute derived views affected by backdated corrections while retaining historical reports.",
-      "A temporal SQL database can implement the two axes directly. An append-only stream with explicit projections makes reconstruction easier at the cost of query maintenance."
+      "Save both sides of a transfer in one transaction. Give each entry an ID and record when it took effect and when the service learned about it. Link corrections to the original entry. Reuse transfer IDs for retries.",
+      "Check both dates. The Friday report excludes a correction recorded on Monday. The corrected Friday report includes it because it took effect on Thursday. Save both dates with each stored balance. Apply later qualifying entries or recalculate affected balances without changing the original reports.",
+      "A database that tracks both dates can answer these queries directly. A permanent history of entries also lets you rebuild balances, but you must maintain the calculations for each report."
     ]
   },
   {
@@ -1324,11 +1324,11 @@
       "sampling",
       "graphs"
     ],
-    "brief_md": "A request passes through 15 services. The support team wants to see where its three seconds went, even if spans arrive out of order.\n\nOnly a small fraction of requests fail. Preserve useful failed traces without storing every successful request forever.",
+    "brief_md": "A customer waits three seconds for a request that passes through 15 services. An engineer needs to see where the time went. Each service reports a timed operation, called a span. Together, the related spans form a trace. One operation can start another, so a parent span may have several child spans.\n\nHow do you display a trace when the reports arrive out of order? Errors are rare. How can you save every failed trace without storing every successful request indefinitely?",
     "requirements": [
-      "Ingest linked spans by trace ID.",
-      "Show partial traces and missing spans.",
-      "Retain every observed error trace within the stated load."
+      "Group related spans by their shared trace ID.",
+      "Show partial traces and mark missing spans that other reports reference.",
+      "Save every trace that contains a reported error at the stated event rate."
     ],
     "constraints": [
       "Receive 1 million spans per second.",
@@ -1339,17 +1339,17 @@
       "A service clock is five seconds ahead. How should the timeline represent durations?"
     ],
     "hints": [
-      "Route related spans to the same sampling decision.",
-      "Separate local duration from global wall time.",
-      "Estimate the buffer needed for late errors."
+      "Where will all reports for a request meet before the service decides whether to save them?",
+      "Can a service measure elapsed time accurately even if its clock differs from another service's clock?",
+      "How much data must the collector hold while it waits for late errors?"
     ],
     "rubric": [
       "When does an observed trace qualify as failed?",
       "What can a caller infer from a missing span?",
       "What identifies duplicate spans and parent relationships?",
       "How much temporary storage does the wait window need?",
-      "When is head sampling acceptable?",
-      "What is recoverable when the collector exceeds its buffer?"
+      "When could you choose which traces to save at the start of each request?",
+      "What can you recover if temporary storage fills up?"
     ],
     "starter_diagram": {
       "source": "Application service",
@@ -1357,9 +1357,9 @@
       "label": "Report a completed span"
     },
     "worked_design": [
-      "Buffer spans by trace ID and span ID. Allow up to three minutes from the first span for a one-minute request and two minutes of delivery delay. Promote observed error traces. Sample successful traces only after the window closes.",
-      "Track missing parents and late arrivals explicitly. Use local elapsed times for durations and dependency edges for sequence. Label uncertain cross-host ordering.",
-      "Head sampling is cheap but cannot guarantee retention of rare errors discovered later. A tail decision needs enough buffer and a stated overload policy."
+      "Group spans by trace ID and ignore repeated span IDs. Allow up to three minutes from the first span for execution and delivery. Save every trace with an error. Only after the deadline, select at most 2% of the successful traces.",
+      "If a child names a parent whose report has yet to arrive, mark that gap. A child that no report mentions may leave no visible gap. Use each service's own elapsed time for duration. Use links between operations to show which one started another. Mark uncertain ordering between different machines.",
+      "Deciding at the start costs less but can miss later errors. Waiting can require room for 180 million spans at the stated rate. Specify where to save incoming reports if temporary storage fills up."
     ]
   },
   {
@@ -1371,11 +1371,11 @@
       "rollouts",
       "offline"
     ],
-    "brief_md": "A retailer changes the configuration of 80,000 checkout terminals. Some stores lose their network for a week. A new configuration causes a crash on one hardware model.\n\nExplain how each terminal selects a compatible version and how operators stop further installations.",
+    "brief_md": "A store operator changes the settings on 80,000 checkout terminals. Some terminals stay offline for a week. How can each terminal find settings that work on its model when it reconnects?\n\nThe new settings cause one model to crash. How can operators stop further installations? How can they roll back the change and restore the previous settings on affected terminals?",
     "requirements": [
-      "Target devices by model and rollout group.",
-      "Keep a last-known-good configuration locally.",
-      "Report the version the device actually applied."
+      "Choose terminals by model and by the group scheduled for the update.",
+      "Save a working copy of the previous settings on each terminal.",
+      "Report which version the terminal actually uses."
     ],
     "constraints": [
       "Devices check for updates every 15 minutes while connected.",
@@ -1386,17 +1386,17 @@
       "A terminal crashes before sending its success report. How is it recovered?"
     ],
     "hints": [
-      "Distinguish a desired version from an applied one.",
-      "Version the rollout decision as well as the payload.",
-      "Choose a local signal of a healthy start."
+      "Can an operator tell the difference between a requested version and the one in use?",
+      "How will a terminal know that the operator withdrew an update it already downloaded?",
+      "How can the terminal tell that it started successfully with the new configuration?"
     ],
     "rubric": [
-      "What can a rollout stop promise to offline devices?",
+      "What can an operator stop while some terminals are offline?",
       "What does a success acknowledgment mean?",
-      "Which manifest binds model compatibility to a version?",
+      "How does a terminal identify versions that support its model?",
       "How many downloads occur in the first wave?",
-      "When is an operator rollback better than local fallback?",
-      "What stops a stale cached decision after reconnect?"
+      "When should an operator restore a previous version rather than letting each device decide?",
+      "How will a returning terminal recognize an outdated instruction?"
     ],
     "starter_diagram": {
       "source": "Terminal",
@@ -1404,9 +1404,9 @@
       "label": "Fetch configuration for this device"
     },
     "worked_design": [
-      "Publish versioned, authenticated manifests with hardware constraints and stable rollout groups. Stage a candidate locally. Keep the previous version until a health check confirms startup. Send an applied-version receipt.",
-      "Use a higher rollout generation to withdraw a bad version. On reconnect, read current policy before applying cached changes. Offline devices can revert locally when startup fails.",
-      "Per-store staging can reduce bandwidth and speed local recovery. It also requires checking that a store cache cannot override newer rollout policy."
+      "Sign a numbered list of approved settings for each model and group. Start with 1% of eligible devices. Download the new settings alongside the previous copy. Confirm that the terminal starts successfully before reporting the active version.",
+      "If startup fails, restore the previous settings even when offline. For a rollback, publish the earlier working settings under a new version number. Issue a newer list that withdraws the faulty version and names its replacement. At their next check, terminals running the faulty settings install the replacement and report the active version. Returning terminals check the latest list before installing saved settings.",
+      "A store can download a copy once and share it among terminals to reduce traffic. Each terminal must still check that the latest instructions allow installation."
     ]
   },
   {
@@ -1418,32 +1418,32 @@
       "privacy",
       "hashing"
     ],
-    "brief_md": "A team uploads the same large video from two laptops. The service should save storage while keeping each user's file name and sharing settings independent.\n\nA user from another team guesses the contents of a private video. Explain which signals the upload interface may reveal.",
+    "brief_md": "Two teammates upload the same video with different file names. One shares it and the other marks it private. How can the service store the contents once while letting each person control their own file?\n\nEach team has a separate storage account, called a tenant. A person on another team guesses what a private video contains. Could uploading a copy reveal whether the first team has it?",
     "requirements": [
-      "Detect identical content within a tenant.",
+      "Identify identical files within one team by checking the bytes and a digest, a value calculated from the file contents.",
       "Keep names, permissions and deletions independent.",
-      "Prevent upload responses from revealing another tenant's files."
+      "Do not let the upload response reveal files that belong to other teams."
     ],
     "constraints": [
       "Accept 30 TB of new uploads each day.",
-      "About 35% of bytes repeat within a tenant. Limit objects to 8 GB."
+      "About 35% of bytes repeat within a team. Limit each file to 8 GB."
     ],
     "scenarios": [
       "Two uploads finish at the same time with the same digest. What is saved?",
-      "A legal hold protects one file reference. Can another owner delete their copy?"
+      "An order requires the service to preserve one person's file as evidence. Can the other owner still delete their copy?"
     ],
     "hints": [
-      "Separate file metadata from content storage.",
-      "Choose the identity and scope of a deduplication key.",
-      "Check reachability before removing shared data."
+      "Which details belong to each owner, and which bytes can both owners share?",
+      "Which team and file details identify a stored copy?",
+      "Which other files could still need the same bytes after one owner deletes a file?"
     ],
     "rubric": [
       "What is an identical file for this service?",
-      "Can an uploader skip sending bytes based on a guessed hash?",
-      "Which records own permissions and retention?",
+      "Can a user skip the upload by guessing the digest?",
+      "Where do you record who may read a file and how long it must remain available?",
       "How much physical storage could deduplication save?",
-      "When would chunk-based matching justify extra metadata?",
-      "What prevents collection of a protected object?"
+      "When would matching parts of a file justify extra records?",
+      "What stops cleanup from deleting a file that must remain available?"
     ],
     "starter_diagram": {
       "source": "Team member",
@@ -1451,9 +1451,9 @@
       "label": "Upload a file"
     },
     "worked_design": [
-      "Receive bytes into a private upload and verify the full digest and size. Use a tenant-scoped unique content key. Attach independent file metadata after an atomic reference claim. Authorize all access through that metadata.",
-      "Retain objects with active file or hold references. Fence garbage collection against new references. Keep success responses independent of uploads by other tenants.",
-      "Chunk-level deduplication helps when revisions share most bytes. Whole-file matching costs fewer index entries and makes deletion easier to reason about."
+      "Receive the entire file privately. Find files on the same team with the same size and digest. Compare every byte before reusing a copy. Keep separate copies if any byte differs. Coordinate simultaneous uploads so only one copy of identical contents remains. Give each owner a separate file record with its own name and permissions.",
+      "Check the owner's file record on every read. Delete the stored bytes only when no file or preservation order needs them. Check for new references before completing deletion. Give the same upload response regardless of what another team stores.",
+      "Matching parts of files saves space when versions differ only slightly. Matching entire files requires fewer records and simpler deletion checks."
     ]
   },
   {
@@ -1465,42 +1465,42 @@
       "privacy",
       "scheduling"
     ],
-    "brief_md": "A service team wants to replay a busy hour against a staging system before a release. Some recorded requests contain customer data or instructions that send emails.\n\nDesign a replay that keeps useful arrival patterns and has a clear boundary around side effects.",
+    "brief_md": "A release engineer wants to repeat the busiest hour of orders in a test system before a software update. Real orders can trigger emails. How can the engineer reproduce the timing of requests without exposing customer data or contacting anyone?\n\nThe separate test system is called staging. It creates its own order IDs. How can a later request find the test order that an earlier request created?",
     "requirements": [
-      "Capture permitted request shapes and relative arrival times.",
-      "Map dependent operations to synthetic staging identities.",
-      "Stop a run if a configured rate or destination limit is exceeded."
+      "Record only approved request fields and the time between arrivals.",
+      "Use test accounts and connect later requests to the test records they need.",
+      "Stop the test before it can exceed an approved rate or contact a destination outside the approved list."
     ],
     "constraints": [
       "Replay up to 20,000 requests per second.",
-      "Retain sanitized captures for seven days. Allow runs from one-half to twice the recorded speed."
+      "Save recordings without customer data for seven days. Allow tests from one-half to twice the recorded speed."
     ],
     "scenarios": [
       "A response creates a new order ID used by the next request. How does replay find the staging ID?",
-      "One target slows down and queues grow. Which original traffic property do you preserve?"
+      "One test service slows down and requests start to wait. Which parts of the original timing can you still reproduce?"
     ],
     "hints": [
-      "Separate open-loop arrivals from response-paced actors.",
-      "Mark fields that carry identity or secrets.",
-      "Make destinations part of the approved run definition."
+      "Which requests must wait for an earlier reply? Which can start at their recorded times?",
+      "Which fields could identify a customer or contain a secret?",
+      "Which destinations may the test contact?"
     ],
     "rubric": [
-      "Which production properties must the capture preserve?",
+      "Which parts of real traffic must the test reproduce?",
       "What does a stopped run do with queued requests?",
       "How are request dependencies represented?",
-      "How much pacing error can the generator tolerate?",
-      "When is synthetic traffic preferable?",
-      "Can replay invoke a real external side effect?"
+      "How much can request times differ from the recording?",
+      "When would you generate test requests from scratch?",
+      "Can any test request send a real email or place a real order?"
     ],
     "starter_diagram": {
       "source": "Release engineer",
       "target": "Replay coordinator",
-      "label": "Start an approved staging replay"
+      "label": "Repeat an hour of test requests"
     },
     "worked_design": [
-      "Capture allowlisted fields and timing metadata. Replace sensitive values with synthetic equivalents. Resolve resource IDs from staging responses for dependent requests. Run generators inside a staging boundary with approved destinations and fake side-effect services.",
-      "Limit in-flight work and record drops, lateness and overload. Report deviations from the requested arrival pattern instead of calling an underloaded run successful.",
-      "Synthetic workloads avoid collecting customer data and are easier to repeat. Recorded shapes reveal correlations and bursts a synthetic model can miss."
+      "Record only approved fields and relative times. Replace customer values with invented test values. Read each new order ID from the test response and use it for related requests. Restrict network access to approved test destinations. Replace email and payment services with test versions.",
+      "Check the planned rate before starting. At twice the speed, a peak of 15,000 requests per second becomes 30,000, so reject that run. Before each request, stop if sending it would exceed the approved rate or 20,000 requests per second. Stop before contacting any unapproved destination. Limit requests waiting for replies. Report late or dropped requests and the actual rate.",
+      "Invented requests avoid collecting customer data and are easy to repeat. A recording can reveal bursts and related requests that an invented workload misses."
     ]
   }
 ]

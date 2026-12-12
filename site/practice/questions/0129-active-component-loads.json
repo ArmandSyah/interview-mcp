@@ -1,6 +1,6 @@
 {
   "id": "0129-active-component-loads",
-  "title": "Total Load of Each Connected Service Group",
+  "title": "Sum of Each Connected Component After Vertex Removal",
   "difficulty": "Medium",
   "topics": [
     "graphs",
@@ -10,23 +10,24 @@
     "node-filtering",
     "component-aggregation"
   ],
-  "description": "The services use IDs from 0 through `n - 1`. Service `i` carries `loads[i]`. Each pair in `edges` connects two services in both directions.\n\nRemove each service in `offline` and all links that touch it. Repeated IDs in `offline` have the same effect as one occurrence.\n\nGroup the remaining services by connectivity. Each isolated service forms its own group.\n\nReturn one sum of loads per group in ascending order, including repeated sums. If no services remain, return `[]`.",
+  "description": "The undirected graph has `n` vertices numbered from `0`. Vertex `i` has load `loads[i]`. Each pair in `edges` connects two vertices.\n\nRemove each vertex in `offline` and all edges that touch it. Repeated removals have no effect. In the remaining graph, vertices connected by paths form a component. An isolated vertex forms its own component.\n\nReturn the total load of each remaining component in increasing order. Keep repeated totals. If no vertices remain, return `[]`.",
   "constraints": [
-    "0 <= n <= 100000",
-    "len(loads) == n and every load is a nonnegative integer.",
-    "0 <= len(edges) <= 200000 and every edge endpoint is between 0 and n - 1.",
+    "0 ≤ n ≤ 100,000",
+    "len(loads) == n",
+    "Each load is an integer from 0 through 10⁹.",
+    "0 ≤ len(edges) ≤ 200,000 and every edge endpoint is between 0 and n - 1.",
     "Every ID in offline is between 0 and n - 1. An ID may occur more than once."
   ],
   "examples": [
     {
       "input": "n=6, edges=[[0,1],[1,2],[3,4],[2,3]], offline=[2], loads=[5,1,4,2,3,7]",
       "output": "[5,6,7]",
-      "explanation": "Removing service 2 leaves groups {0, 1}, {3, 4}, and {5}. Their sums are 6, 5, and 7."
+      "explanation": "Removing vertex 2 leaves groups {0, 1}, {3, 4}, and {5}. Their sums are 6, 5, and 7."
     },
     {
       "input": "n=3, edges=[[0, 1], [1, 2]], offline=[0, 1, 2], loads=[5, 6, 7]",
       "output": "[]",
-      "explanation": "All three services are excluded. No connected group remains."
+      "explanation": "All three vertices are excluded. No connected group remains."
     }
   ],
   "entrypoint": "active_component_loads",
@@ -149,12 +150,12 @@
     ]
   },
   "hints": [
-    "Remove offline services from consideration before thinking about components.",
-    "A component traversal can carry a running load total.",
-    "The requested output order is by component load, not by service label."
+    "Which edges can you still follow after the removals?",
+    "Add each load to the component total when you first visit that vertex.",
+    "Keep one total per component, including equal totals. Sort the totals before you return them."
   ],
   "followups": [
-    "How would you report the service labels in each component as well?",
+    "How would you report the vertex indexs in each component as well?",
     "How would the answer change if links were directed?",
     "How could you process many different offline lists against the same graph?"
   ]

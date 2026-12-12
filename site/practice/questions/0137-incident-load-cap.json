@@ -1,6 +1,6 @@
 {
   "id": "0137-incident-load-cap",
-  "title": "Smallest Load Cap Within a Deferral Budget",
+  "title": "Smallest Cap on Array Values",
   "difficulty": "Medium",
   "topics": [
     "array",
@@ -8,12 +8,13 @@
     "monotonic-feasibility",
     "answer-search"
   ],
-  "description": "`loads` lists the number of units in each incident. A nonnegative integer cap applies separately to each incident.\n\nFor a load above the cap, defer the difference. A load at or below the cap defers zero units.\n\nReturn the smallest cap that defers at most `defer_budget` units in total. If there are no loads, return 0.",
+  "description": "A cap limits each value in `loads`. Values above the cap drop to that limit, and smaller values stay the same.\n\nReturn the smallest nonnegative integer cap that reduces the total by at most `defer_budget`. Return `0` if `loads` is empty.",
   "constraints": [
-    "0 <= len(loads) <= 100000",
-    "0 <= loads[i] <= 1000000000",
-    "0 <= defer_budget <= 10^18",
-    "The answer must be an integer cap between 0 and max(loads), or 0 when loads is empty."
+    "0 ≤ len(loads) ≤ 100,000",
+    "0 ≤ loads[i] ≤ 10⁹",
+    "0 ≤ defer_budget ≤ 10¹⁸",
+    "The answer must be an integer cap between 0 and max(loads), or 0 when loads is empty.",
+    "In JavaScript and TypeScript, defer_budget is a BigInt."
   ],
   "examples": [
     {
@@ -49,8 +50,8 @@
     "java": "class Solution {\n    // minimum_incident_load_cap(new long[]{10L, 20L, 30L}, 15L) returns 18.\n    public static long minimum_incident_load_cap(long[] loads, long defer_budget) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
     "csharp": "class Solution {\n    // minimum_incident_load_cap(new long[]{10L, 20L, 30L}, 15L) returns 18.\n    public static long minimum_incident_load_cap(long[] loads, long defer_budget) {\n        throw new System.NotImplementedException();\n    }\n}\n",
     "rust": "// minimum_incident_load_cap(vec![10, 20, 30], 15) returns 18.\nfn minimum_incident_load_cap(loads: Vec<i64>, defer_budget: i64) -> i64 {\n    todo!()\n}\n",
-    "javascript": "// minimum_incident_load_cap([10, 20, 30], 15n) returns 18.\nfunction minimum_incident_load_cap(loads, defer_budget) {\n    throw new Error(\"Implement this function\");\n}\n",
-    "typescript": "// minimum_incident_load_cap([10, 20, 30], 15n) returns 18.\nfunction minimum_incident_load_cap(loads: number[], defer_budget: bigint): number {\n    throw new Error(\"Implement this function\");\n}\n"
+    "javascript": "// minimum_incident_load_cap([10, 20, 30], BigInt(\"15\")) returns 18.\nfunction minimum_incident_load_cap(loads, defer_budget) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// minimum_incident_load_cap([10, 20, 30], BigInt(\"15\")) returns 18.\nfunction minimum_incident_load_cap(loads: number[], defer_budget: bigint): number {\n    throw new Error(\"Implement this function\");\n}\n"
   },
   "cases": [
     {
@@ -101,7 +102,7 @@
   "hints": [
     "Think about how total deferred load changes as the cap goes up.",
     "A cap is feasible when the summed excess above it fits within the budget.",
-    "Search the cap value directly instead of sorting or trying every possible cap."
+    "Use binary search between zero and the largest load to find the smallest cap that fits the budget."
   ],
   "followups": [
     "How would the answer change if the cap had to be selected from a provided list of allowed values?",

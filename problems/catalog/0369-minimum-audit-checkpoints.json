@@ -106,20 +106,20 @@
   ],
   "id": "0369-minimum-audit-checkpoints",
   "fallback_hints": [
-    "How far can you skip from the last checkpoint you audited?",
-    "The possible previous audited checkpoints form a contiguous window of indices.",
-    "Use zero-cost virtual boundaries before and after the list so prefix, suffix, and empty-selection cases follow the same gap rule."
+    "How far apart can two consecutive chosen indices be?",
+    "For each index, what range of earlier indices could you have chosen immediately before it?",
+    "Imagine a zero just before and just after the array. Choosing both zeros lets you use the same rule at the ends."
   ],
   "tags": [
     "dynamic-programming",
     "monotonic-queue"
   ],
   "follow_up_questions": [
-    "How would you reconstruct one minimum-cost checkpoint set?",
-    "What changes if at least one checkpoint must be audited?",
-    "How would negative audit rebates affect the monotonic-window argument?"
+    "How would you recover the indices of the chosen elements?",
+    "What if you had to choose at least one element?",
+    "Would a sliding minimum still work if costs could be negative?"
   ],
-  "title": "Minimum Audit Cost with a Limit on Skipped Checkpoints",
+  "title": "Minimum Sum with a Limit on Consecutive Skips",
   "starter_code": {
     "python": "def minimum_checkpoint_cost(costs: list[int], max_skip: int) -> int:\n    'minimum_checkpoint_cost([5, 1, 4, 2, 6], 1) returns 3.'\n    pass\n"
   },
@@ -127,12 +127,12 @@
     {
       "input": "costs=[5, 1, 4, 2, 6], max_skip=1",
       "output": "3",
-      "explanation": "Audit checkpoints 1 and 3 for a total cost of 1 + 2 = 3. Each skipped checkpoint is alone, so the longest skipped run has length 1."
+      "explanation": "Choose 1 and 2 at indices 1 and 3. You skip only one element at a time, and the sum is 1 + 2 = 3."
     },
     {
       "input": "costs=[3], max_skip=1",
       "output": "0",
-      "explanation": "The one checkpoint can be skipped because the limit is one. The audit costs nothing."
+      "explanation": "You can skip the only element, so the minimum sum is 0."
     }
   ],
   "pattern_tags": [
@@ -142,9 +142,9 @@
   ],
   "difficulty": "medium",
   "constraints": [
-    "1 <= costs.length <= 200000",
-    "0 <= costs[i] <= 10^9",
-    "0 <= max_skip <= costs.length",
+    "1 ≤ costs.length ≤ 200,000",
+    "0 ≤ costs[i] ≤ 10⁹",
+    "0 ≤ max_skip ≤ costs.length",
     "The minimum total cost fits in a signed 64-bit integer"
   ],
   "suboptimal_solutions": [
@@ -159,5 +159,5 @@
       "description": "Use the same dynamic-programming state but scan every legal predecessor, leading to quadratic work when the skip limit is large."
     }
   ],
-  "description_md": "The checkpoints appear in `costs` in order. Each entry tells you what you pay to audit that checkpoint. You may skip up to `max_skip` consecutive checkpoints anywhere, including at the beginning or end.\n\nReturn the smallest total cost of the checkpoints you audit. If the whole list fits within the skip limit, return 0. A skip limit of zero requires an audit at every checkpoint."
+  "description_md": "Choose elements from `costs` so that you never skip more than `max_skip` consecutive elements, including at the beginning and end of the array.\n\nReturn the minimum sum of the chosen elements. If you can skip the entire array, the sum is `0`."
 }
