@@ -64,6 +64,12 @@ Larger results reach the original caller only. The database retains the request 
 The next request with an ID removes expired data. Account deletion removes these records immediately.
 Rotating the key makes earlier results unreadable. Allow the ten-minute window to end before rotation.
 
+Direct examples and custom runs return the program result separately from standard output and standard error.
+The client receives up to 2,500 characters per stream. The guest reads the first 2,500 bytes of diagnostic text.
+On failure, the guest returns the diagnostic as the error and up to 2,500 bytes of prior standard output.
+On timeout, only text that the program already flushed can be available.
+Older guests can omit these fields. Graded reports exclude both streams, including output from private cases.
+
 ## Run lifecycle
 
 Send new jobs to `/api/code-runs` at the gateway. Use `/functions/v1/code-runs` at Supabase for other actions. The handler derives the owner from the verified token. Its `capabilities` action returns the available languages and modes.
@@ -97,6 +103,14 @@ Then add `INTERVIEW_TEST_REAL_PISTON_LANGUAGES=1` to the command.
 
 For a fresh virtual machine per case, first [build the QEMU image and guest filesystem](firecracker/README.md#local-guest-check-without-kvm).
 Use the same shell so that `testdir` points to the guest files. Select only one runner per test.
+
+Check the two output streams in all eight languages and the output before a Python exception.
+
+```sh
+IWB_QEMU_ROOTFS="$testdir/rootfs" uv run pytest -q tests/test_guest_output.py
+```
+
+To check the full grading queue, run the following command.
 
 ```sh
 INTERVIEW_TEST_CLOUD_POSTGRES=1 INTERVIEW_TEST_QEMU_GRADING=1 IWB_QEMU_ROOTFS="$testdir/rootfs" \

@@ -42,12 +42,20 @@ def _piston_typescript_line(wrapper: str, stderr: str) -> int | None:
     if not frame or header[1] + ":" not in frame[0]:
         return None
     statement = header[2].strip()
-    if not statement or wrapper.count(statement) != 1:
+    words = re.findall(r"[\w$]+", statement)
+    if not words or wrapper.count(statement) != 1:
         return None
+    position = None
     for index, text in enumerate(wrapper.split("\n"), 1):
         if text.strip() == statement:
-            return index
-    return None
+            position = index
+            continue
+        # Both a!.value and (a as T).value can compile to a.value. Reject a
+        # competing line with the same words in order. Never infer a link from it.
+        other = iter(re.findall(r"[\w$]+", text))
+        if all(word in other for word in words):
+            return None
+    return position
 
 
 def source_line(language: str, code: str, wrapper: str, stderr: str) -> int | None:

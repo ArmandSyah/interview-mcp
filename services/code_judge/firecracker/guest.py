@@ -114,15 +114,21 @@ def run():
                 },
             )
         except subprocess.TimeoutExpired:
-            return {"status": "timeout"}
+            out.seek(0)
+            return {"status": "timeout", "stdout": out.read(2500).decode(errors="replace")}
         out.seek(0)
         err.seek(0)
+        diagnostic = err.read(2500).decode(errors="replace")
         if proc.returncode:
-            return {"status": "error", "message": err.read(2500).decode(errors="replace")}
+            return {
+                "status": "error",
+                "message": diagnostic,
+                "stdout": out.read(2500).decode(errors="replace"),
+            }
         data = out.read(100001)
         if len(data) > 100000:
             return {"status": "error", "message": "The result exceeded the output limit."}
-        return {"status": "ok", "stdout": data.decode(errors="replace")}
+        return {"status": "ok", "stdout": data.decode(errors="replace"), "stderr": diagnostic}
 
 
 if __name__ == "__main__":
