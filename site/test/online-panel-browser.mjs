@@ -50,6 +50,9 @@ try {
     const events = [{
       seq: 1, stage: "transfer", action: "answer", answer: "An earlier saved answer",
       feedback: {source: "authored", quote: "An earlier saved answer", observation: "A distinct observation", question: "Which case would you test?"},
+    }, {
+      seq: 2, stage: "transfer", action: "attachRun",
+      evidence: {source: "judge-verified", caseIndex: 0, outcome: "wrong_answer", draftRevision: "ab".repeat(32)},
     }];
     const snapshot = {
       sessionId: "first",
@@ -211,6 +214,13 @@ try {
   await page.evaluate(() => window.finishRestore());
   await resume;
   assert.equal(await page.getByText("An earlier saved answer", {exact:true}).count(), 1);
+  const result = page.locator(".online-event").filter({hasText: "Verified judge result"});
+  const history = await result.innerText();
+  assert.match(history, /Transfer · Shared test result/);
+  assert.match(history, /Example 1 · Wrong answer/);
+  const draft = result.getByText("Draft " + "ab".repeat(6), {exact: true});
+  assert.equal(await draft.getAttribute("title"), "ab".repeat(32));
+  assert.doesNotMatch(history, /attachRun|wrong_answer/);
   await page.getByText("A distinct observation", {exact:true}).waitFor();
   await page.getByText("Which case would you test?", {exact:true}).waitFor();
   assert.equal(await page.getByLabel("Run mode").inputValue(), "submit");
@@ -397,6 +407,7 @@ async function verifyDesignQuestions(page, click) {
     : designCatalog.filter((question) => question.id === "design-request-admission");
   assert.ok(designCases.length, "Expected a saved design question from the published catalog");
   for (const viewport of [
+    { width: 1440, height: 900 },
     { width: 1280, height: 720 },
     { width: 390, height: 700 },
   ]) {

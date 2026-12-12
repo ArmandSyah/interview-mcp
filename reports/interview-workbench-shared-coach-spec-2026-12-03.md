@@ -74,7 +74,8 @@ All 45 related source checks and 45 Linux package checks passed. Median coach se
 ### Cross-device checks and CI findings from PR #97
 
 The [coding test](../docs/local-interview-continuity.md#run-a-coding-interview) used a local build, simulated sign-in and the real submission handler.
-All eight Piston interviews passed. Each used its own PostgreSQL database.
+All 16 coding interviews passed across eight languages with Piston and QEMU.
+Each interview used a separate PostgreSQL database. QEMU started a new virtual machine for each case.
 The browser sent three drafts through the gateway. Two runs tested the same incorrect solution. The third submitted the correction.
 Both clients showed 97 of 100 starts remaining. Six retries created no extra events or receipts.
 The [guest checks](../tests/test_diagnostics.py) identified the draft line for one compiler or syntax error and one runtime error in each language.
@@ -86,6 +87,15 @@ The revised reporter identifies failed tests and retries in GitHub warnings, inc
 The [backend log](https://github.com/ArmandSyah/interview-mcp/actions/runs/48998368219/job/150708892547) contained a test name over 524,000 characters long.
 The timestamps around that line spanned eight minutes and 37 seconds. Pytest reported 13.71 seconds for the suite.
 Short test names replace the long input strings. The workflow saves individual test results in `backend.xml`.
+The [next backend test step](https://github.com/ArmandSyah/interview-mcp/actions/runs/49001037368) took 15 seconds and passed 506 tests.
+
+The [Windows custom case test](https://github.com/ArmandSyah/interview-mcp/actions/runs/49001037332/job/150717923021) did not show an error on the Java line.
+The parser recognized `Solution.java` and missed `solution.java`. It now recognizes both filenames.
+The original desktop test passed twice on Linux across all eight languages without retries.
+
+At 1440 × 900, the rate limiter interview clipped the next question after the candidate read the feedback.
+Both clients now center the question when the stage changes. The same test passed with the entire question visible.
+The interview history shows the first 12 characters of a draft hash. The export still contains the full value.
 
 ## 1. Outcome
 

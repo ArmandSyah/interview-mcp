@@ -223,6 +223,10 @@ test.describe('Online interviews across devices', () => {
         .filter({ has: second.getByRole('heading', { name: 'Verified judge result' }) }),
     ).toHaveCount(2);
     await expect(native.locator('.online-event').getByText('6 of 6 tests passed.')).toBeVisible();
+    await expect(native.getByText('Example 1 · Wrong answer', { exact: true })).toBeVisible();
+    await expect(
+      native.locator('.online-event strong').filter({ hasText: 'Shared test result' }),
+    ).toHaveCount(2);
     const transfer = 'I would test a negative-only window and a window with one reading.';
     await answer(native, transfer);
     await native.getByRole('button', { name: 'Finish interview' }).click();
@@ -241,6 +245,7 @@ test.describe('Online interviews across devices', () => {
     website,
     desktop,
   }, testInfo) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto(new URL('practice/design/#' + design, website).href);
     const panel = await openInterview(page);
     await signIn(panel);
@@ -286,9 +291,9 @@ test.describe('Online interviews across devices', () => {
     await checkLocalLimits(native, true);
     await panel.getByRole('button', { name: 'Refresh interview', exact: true }).click();
     await expect(panel.getByRole('heading', { name: 'Interview summary' })).toBeVisible();
-    await expect(panel.locator('.online-event').filter({ hasText: 'Data · revise' })).toContainText(
-      revision,
-    );
+    await expect(
+      panel.locator('.online-event').filter({ hasText: 'Data · Revised answer' }),
+    ).toContainText(revision);
     await expect(panel.getByRole('button', { name: 'Finish interview' })).toHaveCount(0);
     await checkLocalLimits(panel, true);
     if (process.env.IWB_E2E_DEBRIEF === '1') {

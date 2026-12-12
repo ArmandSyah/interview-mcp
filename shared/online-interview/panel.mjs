@@ -49,6 +49,30 @@ const stageNames = {
   path: 'Request path',
   capacity: 'Capacity and failures',
 };
+const actionNames = {
+  start: 'Interview started',
+  answer: 'Answer',
+  revise: 'Revised answer',
+  hint: 'Hint',
+  clarify: 'Clarification',
+  continue: 'Next stage',
+  skip: 'Stage skipped',
+  revisit: 'Stage reopened',
+  requestReview: 'Review requested',
+  reviewReady: 'Review ready',
+  shareRun: 'Shared local result',
+  attachRun: 'Shared test result',
+  consent: 'Sharing preferences updated',
+  finish: 'Interview finished',
+  cancel: 'Interview canceled',
+};
+const outcomeNames = {
+  wrong_answer: 'Wrong answer',
+  execution_error: 'Execution error',
+  error: 'Error',
+  timeout: 'Time limit exceeded',
+  passed: 'Passed',
+};
 function display(value) {
   return typeof value === 'string' ? value : JSON.stringify(value);
 }
@@ -142,7 +166,9 @@ export function openInterview(account, getContext, openQuestion, initialMode = '
           snap.status === 'active' &&
           (previous?.sessionId !== snap.sessionId || previous?.stage !== snap.stage)
         ) {
-          body.querySelector('#online-stage-prompt')?.focus();
+          const prompt = body.querySelector('#online-stage-prompt');
+          prompt?.focus({ preventScroll: true });
+          prompt?.scrollIntoView({ block: 'center' });
         }
       }
     }
@@ -400,7 +426,7 @@ export function openInterview(account, getContext, openQuestion, initialMode = '
     for (const e of records) {
       const row = el('article');
       row.className = 'online-event';
-      row.append(el('strong', [stageNames[e.stage] || e.stage, e.action].filter(Boolean).join(' · ')));
+      row.append(el('strong', [stageNames[e.stage] || e.stage, actionNames[e.action] || e.action].filter(Boolean).join(' · ')));
       if (e.state) row.append(el('p', 'Review status: ' + e.state));
       if (e.answer) row.append(el('p', e.answer));
       if (e.feedback?.observation || e.feedback?.question)
@@ -422,7 +448,7 @@ export function openInterview(account, getContext, openQuestion, initialMode = '
         if (Number.isInteger(v.total))
           row.append(el('p', v.passed + ' of ' + v.total + ' tests passed.'));
         if (Number.isInteger(v.caseIndex))
-          row.append(el('p', 'Example ' + (v.caseIndex + 1) + ' · ' + v.outcome));
+          row.append(el('p', 'Example ' + (v.caseIndex + 1) + ' · ' + (outcomeNames[v.outcome] || v.outcome)));
         for (const [key, label] of [
           ['input', 'Input'],
           ['expected', 'Expected'],
@@ -430,7 +456,12 @@ export function openInterview(account, getContext, openQuestion, initialMode = '
         ]) {
           if (Object.hasOwn(v, key)) row.append(el('p', label + ' ' + display(v[key])));
         }
-        if (v.draftRevision) row.append(el('p', 'Draft ' + v.draftRevision));
+        if (v.draftRevision) {
+          const id = v.draftRevision;
+          const draft = el('p', 'Draft ' + (/^[a-f0-9]{64}$/i.test(id) ? id.slice(0, 12) : id));
+          draft.title = id;
+          row.append(draft);
+        }
       }
       if (e.diagram)
         row.append(
@@ -633,8 +664,7 @@ export function openInterview(account, getContext, openQuestion, initialMode = '
         section.append(el('p', run.report.passed + ' of ' + run.report.total + ' tests passed.'));
         for (const item of run.report.cases || []) {
           const row = el('article');
-          const labels = { wrong_answer: 'Wrong answer', error: 'Error', timeout: 'Time limit exceeded', passed: 'Passed' };
-          row.append(el('h4', 'Case ' + (item.index + 1) + ' · ' + (labels[item.status] || item.status)));
+          row.append(el('h4', 'Case ' + (item.index + 1) + ' · ' + (outcomeNames[item.status] || item.status)));
           for (const [key, label] of [['input', 'Input'], ['expected', 'Expected'], ['actual', 'Returned']]) {
             if (!(key in item) || (key === 'actual' && item.error)) continue;
             const output = key === 'actual' && item.actualText !== undefined
@@ -843,7 +873,10 @@ export function openInterview(account, getContext, openQuestion, initialMode = '
         if (turn.run) {
           section.append(el('p', turn.run.source === 'judge-verified' ? 'Verified judge run' : 'Candidate-reported run'));
           for (const [key, label] of [['input','Input'],['expected','Expected'],['actual','Returned'],['outcome','Result']])
-            if (Object.hasOwn(turn.run, key)) section.append(el('p', label + ' · ' + display(turn.run[key])));
+            if (Object.hasOwn(turn.run, key)) {
+              const value = turn.run[key];
+              section.append(el('p', label + ' · ' + (key === 'outcome' ? outcomeNames[value] || value : display(value))));
+            }
         }
         if (turn.observation) section.append(el('p', turn.observation));
         if (turn.feedbackSource === 'model') section.append(el('small', 'Model feedback from turn ' + turn.feedbackTurn));
@@ -871,7 +904,8 @@ export function openInterview(account, getContext, openQuestion, initialMode = '
         el('p', 'Select up to six shared turns. One debrief uses one review allowance. You can reopen and export it after cancellation. Interviews expire after 30 days of inactivity. Export a copy to keep it longer.'));
       const turns = (s.events || []).filter(e => ['answer', 'revise', 'shareRun', 'attachRun'].includes(e.action));
       const choices = turns.map(e => {
-        const description = e.answer || e.evidence?.outcome || e.action;
+        const outcome = e.evidence?.outcome;
+        const description = e.answer || outcomeNames[outcome] || outcome || actionNames[e.action] || e.action;
         const choice = check('Turn ' + e.seq + ' · ' + (stageNames[e.stage] || e.stage) + ' · ' + description);
         section.append(choice.node);
         return {seq: e.seq, input: choice.input};
