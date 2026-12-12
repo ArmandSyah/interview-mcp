@@ -7,9 +7,10 @@ import { existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, relative, resolve } from 'node:path';
 import { connectedStatus } from '../published-catalog';
-import { launchFullDesignWorkspace as launch } from '../e2e/desktop';
+import { launch } from '../e2e/desktop';
 import { expectBundledCatalog, gradeBundledPython } from '../e2e/bundled-python';
 import { pasteAccountDraft } from '../e2e/account-fixture';
+import { capturePractice, restoreCheckpoint, savePractice } from './profile-upgrade';
 
 const execute = promisify(execFile);
 
@@ -132,14 +133,7 @@ test('the Windows installer preserves practice after removal and reinstallation'
       await page.getByRole('button', { name: 'Practice offline', exact: true }).click();
     }
     await expect(page.getByText('Practicing offline', { exact: true })).toBeVisible();
-    await page.getByRole('button', { name: 'System design', exact: true }).click();
-    await page
-      .getByRole('button', { name: /Design a URL Shortener/ })
-      .first()
-      .click();
-    const notes = 'Keep this design requirement after installer removal and reinstallation.';
-    await page.getByRole('textbox', { name: 'Requirements', exact: true }).fill(notes);
-    await page.getByRole('button', { name: '+ Client', exact: true }).click();
+    const saved = await savePractice(page, code);
     const selected = await page.evaluate(() => window.interview.snapshot());
     const draftPath = join(
       data,
@@ -172,10 +166,7 @@ test('the Windows installer preserves practice after removal and reinstallation'
     await expect(page.getByText('Practicing offline', { exact: true })).toBeVisible({
       timeout: 20_000,
     });
-    await expect(page.getByRole('textbox', { name: 'Requirements', exact: true })).toHaveValue(
-      notes,
-      { timeout: 20_000 },
-    );
+    await expectBundledCatalog(page);
     const restored = await page.evaluate(
       (id) => window.interview.loadDesignDraft(id),
       selected.activeDesignSessionId!,
@@ -183,13 +174,16 @@ test('the Windows installer preserves practice after removal and reinstallation'
     const savedDraft = JSON.parse(draft.toString());
     expect(restored.notes).toEqual(savedDraft.notes);
     expect(restored.scene.elements).toEqual(savedDraft.scene.elements);
+    expect(await capturePractice(page)).toEqual(saved);
+    await restoreCheckpoint(page, saved);
     await page.getByRole('button', { name: 'Coding', exact: true }).click();
     await expect(page.getByTestId('code-editor')).toBeVisible();
     expect((await page.evaluate(() => window.interview.snapshot())).sessions[0]).toMatchObject({
-      code,
+      code: saved.code,
+      testedCode: code,
       submitted: true,
     });
-    await pasteAccountDraft(page, code + '# Run again after reinstallation.\n');
+    await pasteAccountDraft(page, saved.code + '# Run again after reinstallation.\n');
     expect((await page.evaluate(() => window.interview.snapshot())).sessions[0].resultStale).toBe(
       true,
     );

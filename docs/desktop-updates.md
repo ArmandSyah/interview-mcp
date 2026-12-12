@@ -140,8 +140,24 @@ bash scripts/test-offline-linux.sh --upgrade
 
 The script starts a temporary network namespace with only loopback. It uses a fresh profile for all three launches.
 The previous build submits Python code and saves a design checkpoint with notes and a diagram.
+It then edits the solution and the notes without submitting them.
 The candidate checks the saved attempt, revisions, grade, and design data. It changes the code and submits again.
-The previous build then checks the updated submission and design data. The test saves a screenshot under `test-results-installer`.
+After rollback, the previous build checks the updated submission and restores the design checkpoint.
+The test verifies that the edit before restoration remains in the history.
+It saves a screenshot under `test-results-installer`.
+
+## Test two Windows or macOS versions
+
+Install the two versions in separate locations on one test machine.
+Set `INTERVIEW_DESKTOP_PREVIOUS_EXECUTABLE` and `INTERVIEW_DESKTOP_EXECUTABLE` to their full executable paths.
+On macOS, use the executable inside each application bundle.
+Disconnect the test machine from the network. Run the following command from `apps/desktop`.
+
+```sh
+npx playwright test --config playwright.installer.config.ts tests/installers/native-upgrade.spec.ts
+```
+
+Repeat the test on Windows, Apple silicon and Intel Macs. The Windows installer workflow also tests removal and reinstallation of one build.
 
 This check covers profile compatibility between the selected builds. Package signing, installer replacement, and backup recovery require separate tests.
 Use a disposable profile for a downgrade. Restore a compatible backup before reopening real data with an older release.
