@@ -6,7 +6,7 @@ import { WordingReport } from './WordingReport';
 import figureIndex from '../../../../problems/figures/index.json';
 import { isLanguage, languages, sessionKey, solutionFile } from '../shared/languages';
 import { DISCUSS_FAILED_CASE, desktopCoachStep, latestPublicResult } from '../shared/coach';
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import { Fragment, lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import {
   ArrowDownToLine,
   ArrowRight,
@@ -45,7 +45,7 @@ import { ActionProvider, cleanError, useActions } from './actions';
 import { Modal } from './Modal';
 import { matchesQuestionSearch } from './question-search';
 import { questionAccess } from './question-access';
-import { QuestionCatalog } from './QuestionCatalog';
+import { QuestionCatalog, VariantNote } from './QuestionCatalog';
 import { useChatStop } from './chat-stop';
 import { ApprovalDialog } from './ApprovalDialog';
 import type { Approval, ChatItem, PracticeSession, Snapshot, TestCase } from '../shared/types';
@@ -91,6 +91,7 @@ function Workbench() {
   const [tab, setTab] = useState<'solution' | 'problem'>('solution');
   const [bottomTab, setBottomTab] = useState<'tests' | 'progress' | 'custom'>('tests');
   const [diagnostic, setDiagnostic] = useState<{ line: number; attempt: string } | null>(null);
+  const [debugLine, setDebugLine] = useState<number>();
   const [customInputs, setCustomInputs] = useState<Record<string, string>>({});
   const [settingsOpen, setSettingsOpen] = useState<boolean | 'runner'>(false);
   const [queueOpen, setQueueOpen] = useState(false);
@@ -124,6 +125,8 @@ function Workbench() {
   const [coachVisible, setCoachVisible] = useState(true);
   const [chatWidth, setChatWidth] = useState(360);
   const [bottomHeight, setBottomHeight] = useState(220);
+  const [debugHeight, setDebugHeight] = useState(345);
+  const panelHeight = debugLine ? debugHeight : bottomHeight;
   const drafts = useRef(new DraftWriter<string>((id, code) => window.interview.saveCode(id, code)));
   const inputDrafts = useRef(
     new DraftWriter<{ workspaceId: string; attemptId: string; input: string }>(
@@ -487,14 +490,16 @@ function Workbench() {
     const initial =
       target === 'chat'
         ? (handle.nextElementSibling?.getBoundingClientRect().width ?? chatWidth)
-        : bottomHeight;
+        : (handle.nextElementSibling?.getBoundingClientRect().height ?? panelHeight);
     const x = event.clientX;
     const y = event.clientY;
     const move = (next: PointerEvent) => {
       if (next.pointerId !== pointerId) return;
       target === 'chat'
         ? setChatWidth(Math.max(280, Math.min(540, initial + x - next.clientX)))
-        : setBottomHeight(Math.max(130, Math.min(450, initial + y - next.clientY)));
+        : (debugLine ? setDebugHeight : setBottomHeight)(
+            Math.max(130, Math.min(450, initial + y - next.clientY)),
+          );
     };
     const stop = (next: Event) => {
       if (next instanceof PointerEvent && next.pointerId !== pointerId) return;
@@ -831,9 +836,8 @@ function Workbench() {
                     (item) => item.problem.id === problem.id,
                   );
                   const session = attempts.find((item) => item.submitted) ?? attempts[0];
-                  return (
+                  const card = (
                     <button
-                      key={problem.id}
                       aria-current={active?.problem.id === problem.id ? true : undefined}
                       className={`problem-card ${active?.problem.id === problem.id ? 'active' : ''}`}
                       disabled={busy || access.locked}
@@ -851,6 +855,17 @@ function Workbench() {
                         </span>
                       )}
                     </button>
+                  );
+                  return (
+                    <Fragment key={problem.id}>
+                      {card}
+                      <VariantNote
+                        snapshot={snapshot}
+                        id={problem.id}
+                        disabled={busy}
+                        onSelect={(id) => void openCodingProblem(id, 'solution')}
+                      />
+                    </Fragment>
                   );
                 })}
                 {!filtered.length && (
@@ -1085,6 +1100,7 @@ function Workbench() {
                           : undefined
                       }
                       diagnostic={diagnostic?.attempt === active.attemptId ? diagnostic : null}
+                      debugLine={debugLine}
                       clearDiagnostic={() => setDiagnostic(null)}
                       onChange={edit}
                       onRun={run}
@@ -1143,7 +1159,7 @@ function Workbench() {
             aria-label="Resize results panel"
             onPointerDown={(event) => resize(event, 'bottom')}
           />
-          <section className="results-panel" style={{ height: bottomHeight }}>
+          <section className="results-panel" style={{ height: panelHeight }}>
             <div className="results-tabs">
               <button
                 className={bottomTab === 'tests' ? 'active' : ''}
@@ -1188,6 +1204,14 @@ function Workbench() {
                   running={!!snapshot.customRunning}
                   disabled={busy || !connected || !runner?.custom}
                   run={(args) => void action(() => window.interview.runCustomCase(args))}
+                  highlight={setDebugLine}
+                  debug={(args, show) =>
+                    void action(async () => {
+                      setTab('solution');
+                      const result = await window.interview.runCustomCase(args, true);
+                      if (result) show(result);
+                    })
+                  }
                 />
               ) : (
                 <TestResults

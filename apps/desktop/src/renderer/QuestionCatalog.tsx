@@ -15,6 +15,31 @@ type Props = {
   onSelect: (id: string) => void;
 };
 
+export function VariantNote({
+  snapshot,
+  id,
+  disabled,
+  onSelect,
+}: Pick<Props, 'snapshot' | 'onSelect'> & { id: string; disabled: boolean }) {
+  const variant = variants.get(id);
+  const primary = variant && snapshot.problems.find((p) => p.id === variant.primary);
+  if (!primary) return null;
+  const main = questionAccess(snapshot, primary);
+  return (
+    <small className="variant-note">
+      Variant of{' '}
+      <button
+        disabled={disabled || main.locked}
+        aria-label={`Open main question ${main.label}`}
+        onClick={() => onSelect(primary.id)}
+      >
+        {main.label}
+      </button>
+      . {variant.difference}
+    </small>
+  );
+}
+
 function topicLabel(value: string) {
   return value.replace(/[-_]/g, ' ');
 }
@@ -167,10 +192,7 @@ export function QuestionCatalog({ snapshot, busy, error, onClose, onSelect }: Pr
             </thead>
             <tbody>
               {visible.map(({ problem, status, topics }) => {
-                const variant = variants.get(problem.id);
-                const primary = variant && snapshot.problems.find((p) => p.id === variant.primary);
                 const access = questionAccess(snapshot, problem);
-                const main = primary && questionAccess(snapshot, primary);
                 return (
                   <tr key={problem.id}>
                     <td>
@@ -180,19 +202,12 @@ export function QuestionCatalog({ snapshot, busy, error, onClose, onSelect }: Pr
                       >
                         {access.label}
                       </button>
-                      {primary && main && (
-                        <small>
-                          Variant of{' '}
-                          <button
-                            disabled={unavailable || main.locked}
-                            aria-label={`Open main question ${main.label}`}
-                            onClick={() => onSelect(primary.id)}
-                          >
-                            {main.label}
-                          </button>
-                          . {variant.difference}
-                        </small>
-                      )}
+                      <VariantNote
+                        snapshot={snapshot}
+                        id={problem.id}
+                        disabled={unavailable}
+                        onSelect={onSelect}
+                      />
                       <small>{topics.map(topicLabel).join(' · ')}</small>
                     </td>
                     <td>

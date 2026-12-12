@@ -11,13 +11,21 @@ import { pasteAccountDraft } from './account-fixture';
 import { launch } from './desktop';
 import { gateIpc } from './ipc-gate';
 
+type Program = { language: string; files: { name?: string; content: string }[] };
+function draftSource(request: Program) {
+  // TypeScript custom runs send the source map helper before the solution.
+  return request.files.length === 1
+    ? request.files[0].content
+    : request.files.find((file) => file.name === 'file0.code')!.content;
+}
+
 async function localPistonFixture() {
   test.skip(
     !!process.env.INTERVIEW_DESKTOP_EXECUTABLE,
     'Source test uses a loopback Piston fixture.',
   );
   const data = await mkdtemp(join(tmpdir(), 'iw-custom-'));
-  const requests: { language: string; files: { content: string }[] }[] = [];
+  const requests: Program[] = [];
   const server = createServer(async (request, response) => {
     if (request.method === 'GET' && request.url === '/api/v2/runtimes') {
       response.setHeader('Content-Type', 'application/json');
@@ -35,7 +43,7 @@ async function localPistonFixture() {
     for await (const chunk of request) body += chunk;
     const payload = JSON.parse(body);
     requests.push(payload);
-    const line = payload.files[0].content.split('\n').indexOf('fixture_error') + 1;
+    const line = draftSource(payload).split('\n').indexOf('fixture_error') + 1;
     const location =
       payload.language === 'python'
         ? `File "solution.py", line ${line}, in solve`
@@ -97,7 +105,7 @@ test('the desktop sidecar runs and reruns saved inputs in every language without
         await expect(marker).toHaveCount(0);
         await expect(page.getByRole('button', { name: 'Go to line 2' })).toHaveCount(0);
         expect(requests.at(-1)?.language).toBe(id);
-        expect(requests.at(-1)?.files[0].content).toMatch(/123L?, 456/);
+        expect(draftSource(requests.at(-1)!)).toMatch(/123L?, 456/);
         const editable = page.getByLabel('Function arguments as a JSON array');
         await editable.fill('[[[999,1000]],1]');
         const count = requests.length;
@@ -107,7 +115,7 @@ test('the desktop sidecar runs and reruns saved inputs in every language without
         await expect(marker).toHaveCount(0);
         await expect(editable).toHaveValue('[[[999,1000]],1]');
         expect(requests.at(-1)?.language).toBe(id);
-        expect(requests.at(-1)?.files[0].content).toMatch(/123L?, 456/);
+        expect(draftSource(requests.at(-1)!)).toMatch(/123L?, 456/);
         const snapshot = await page.evaluate(() => window.interview.snapshot());
         expect(snapshot.sessions.every((s) => s.result === null && !s.submitted)).toBe(true);
       }
@@ -261,7 +269,12 @@ test('the installed Python sandbox links a runtime error, then reruns the same i
     });
     await page.getByRole('button', { name: 'Go to line 2' }).click();
     await expect(editor).toBeFocused();
-    const corrected = 'def merge_delivery_holds(holds, grace_days):\n    return holds';
+    const corrected = [
+      'def merge_delivery_holds(holds, grace_days):',
+      '    end = holds[0][1]',
+      '    end += grace_days',
+      '    return holds if holds[0][0] <= end else []',
+    ].join('\n');
     await pasteAccountDraft(page, corrected);
     await expect(page.getByText('This result belongs to an earlier draft.')).toBeVisible();
     await expect(input).toHaveValue('[[[123,456]],9]');
@@ -272,6 +285,53 @@ test('the installed Python sandbox links a runtime error, then reruns the same i
     expect(JSON.parse(saved.customRun!.output)).toEqual([[123, 456]]);
     expect(saved.result).toBeNull();
     expect(saved.submitted).toBe(false);
+
+    await test.step('Step through one offline run without changing the saved result', async () => {
+      const debugInput = '[[[111,450]],15]';
+      await input.fill(debugInput);
+      const debug = await gateIpc(app, 'run-custom-case');
+      try {
+        await page.getByRole('button', { name: 'Debug custom input' }).click();
+        await expect.poll(debug.calls).toEqual([[debugInput, true]]);
+        await debug.release(0);
+        const first = page.getByText(/\bStep 1 of \d+\b/);
+        await expect(first).toBeVisible({ timeout: 20_000 });
+        await expect(page.getByText(/\bLine 2\b/)).toBeVisible();
+        const locals = page.getByRole('table', { name: 'Local variables' });
+        const end = locals.getByRole('row').filter({ has: page.getByText('end', { exact: true }) });
+        await expect(locals).toBeVisible();
+        await expect(end).toHaveCount(0);
+        await page.getByRole('button', { name: 'Step forward' }).click();
+        await expect(page.getByText(/\bLine 3\b/)).toBeVisible();
+        await expect(end.getByRole('cell', { name: '450', exact: true })).toBeVisible();
+        await page.getByRole('button', { name: 'Step back' }).click();
+        await expect(first).toBeVisible();
+        await expect(end).toHaveCount(0);
+        await page.getByRole('spinbutton', { name: 'Breakpoint line' }).fill('4');
+        await page.getByRole('button', { name: 'Continue to breakpoint' }).click();
+        await expect(page.getByText(/\bLine 4\b/)).toBeVisible();
+        await expect(end.getByRole('cell', { name: '465', exact: true })).toBeVisible();
+        const highlight = page.locator('.monaco-editor .debug-current-line');
+        await expect(highlight).toBeVisible();
+        if (process.env.DEBUGGER_SCREENSHOT) {
+          await page.screenshot({ path: process.env.DEBUGGER_SCREENSHOT });
+        }
+        await page.getByRole('button', { name: 'Close debugger' }).click();
+        await expect(highlight).toHaveCount(0);
+        await expect(locals).toHaveCount(0);
+        await expect(page.getByText(/\bStep \d+ of \d+\b/)).toHaveCount(0);
+        expect(await debug.calls()).toHaveLength(1);
+        await expect(input).toHaveValue(debugInput);
+        const session = (await page.evaluate(() => window.interview.snapshot())).sessions[0];
+        expect(session.code).toBe(corrected);
+        expect(session.customRun).toEqual(saved.customRun);
+        expect(session.result).toBeNull();
+        expect(session.submitted).toBe(false);
+        expect(session.runId).toBe(saved.runId);
+      } finally {
+        await debug.restore();
+      }
+    });
 
     // A failed run on a new input must not relabel the last successful result.
     await pasteAccountDraft(page, 'def merge_delivery_holds(holds, grace_days):\n    return 1 / 0');
@@ -301,6 +361,7 @@ test('the installed Python sandbox links a runtime error, then reruns the same i
       timeout: 20_000,
     });
     await reopened.getByRole('button', { name: 'CUSTOM INPUT' }).click();
+    await expect(reopened.getByRole('table', { name: 'Local variables' })).toHaveCount(0);
     await expect(reopened.getByLabel('Function arguments as a JSON array')).toHaveValue(unfinished);
     await expect(reopened.locator('.custom-case > .test-detail')).toContainText('[[[777,888]],2]');
     await expect(reopened.locator('.custom-case > .test-detail')).toContainText('[[777,888]]');

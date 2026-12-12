@@ -2338,6 +2338,47 @@ it('keeps a custom run on its captured draft without changing the grade', async 
   }
 });
 
+it('returns local variables only to the debugger and rejects invalid or obsolete recordings', async () => {
+  const { service, mcp, store, events } = await fixture();
+  const gate = deferred();
+  try {
+    await service.startProblem(problem.id);
+    mcp.tools.push({ name: 'run_custom_case', inputSchema: { type: 'object' } });
+    await service.runTests(false);
+    const before = service.snapshot().sessions[0];
+    const step = { line: 1, locals: [{ name: 'value', value: 'private-value-417' }] };
+    const recording = { steps: [step], truncated: false };
+    const output = { output: '42', stderr: '', error: null };
+    const reply = { trace: recording, ...output };
+    mcp.call.mockResolvedValueOnce(reply);
+    await expect(service.runCustomCase('[1]', true)).resolves.toEqual({ ...recording, ...output });
+    expect(mcp.call).toHaveBeenLastCalledWith(
+      'run_custom_case',
+      { attempt_id: before.attemptId, code, input_json: '[1]', trace: true },
+      expect.any(AbortSignal),
+    );
+    expect(service.snapshot().sessions[0]).toEqual(before);
+    expect(JSON.stringify([events, store.state])).not.toContain('private-value-417');
+    for (const steps of [[{ ...step, line: 2 }], Array(201).fill(step)]) {
+      mcp.call.mockResolvedValueOnce({ ...output, trace: { ...recording, steps } });
+      await expect(service.runCustomCase('[1]', true)).rejects.toThrow('invalid recording');
+    }
+    mcp.call.mockImplementationOnce(async () => {
+      await gate.promise;
+      return reply;
+    });
+    const running = service.runCustomCase('[1]', true);
+    await service.saveCode(problem.id, '# edited during recording');
+    gate.resolve();
+    await expect(running).rejects.toThrow('draft changed');
+    expect(service.snapshot().customRunning).toBe(false);
+    expect(service.snapshot().sessions[0].customRun).toBeUndefined();
+  } finally {
+    gate.resolve();
+    await service.close();
+  }
+});
+
 it('keeps the prior tests and custom input after execution errors and a restart', async () => {
   const { service, store, mcp } = await fixture();
   try {

@@ -1873,3 +1873,38 @@ svg {
   color: var(--secondary);
   margin-left: 8px;
 }
+.custom-case button + button {
+  margin-left: 8px;
+}
+.debug-current-line {
+  background: color-mix(in srgb, var(--link) 14%, transparent);
+  border-left: 3px solid var(--link);
+}
+.debug-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.debug-controls input {
+  width: 6em;
+}
+.debug-steps table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.debug-steps th,
+.debug-steps td {
+  padding: 4px 8px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+}
+.debug-steps p {
+  margin: 6px 0;
+}
+.debug-steps code,
+.debug-steps pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

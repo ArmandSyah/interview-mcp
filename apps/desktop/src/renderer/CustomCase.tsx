@@ -1,5 +1,6 @@
-import { useState } from 'react';
-import type { PracticeSession, Snapshot } from '../shared/types';
+import { useEffect, useState } from 'react';
+import type { DebugRecording, PracticeSession, Snapshot } from '../shared/types';
+import { DebugSteps } from './DebugSteps';
 
 export function CustomCase({
   reveal,
@@ -8,6 +9,8 @@ export function CustomCase({
   edit,
   runner,
   run,
+  debug,
+  highlight,
   running,
   disabled,
 }: {
@@ -17,10 +20,38 @@ export function CustomCase({
   edit: (input: string) => void;
   runner: Snapshot['customRunner'];
   run: (args: string) => void;
+  debug: (args: string, show: (result: DebugRecording) => void) => void;
+  highlight: (line?: number) => void;
   running: boolean;
   disabled: boolean;
 }) {
   const [warning, setWarning] = useState('');
+  const [recording, setRecording] = useState<{
+    result: DebugRecording;
+    input: string;
+    code: string;
+  }>();
+  useEffect(() => setRecording(undefined), [session.code, input, runner]);
+  function start(trace: boolean) {
+    try {
+      if (!Array.isArray(JSON.parse(input))) throw new Error();
+    } catch {
+      setWarning('Enter the function arguments as a JSON array.');
+      return;
+    }
+    setWarning('');
+    if (trace) debug(input, (result) => setRecording({ result, input, code: session.code }));
+    else run(input);
+  }
+  if (recording && recording.input === input && recording.code === session.code)
+    return (
+      <DebugSteps
+        recording={recording.result}
+        input={input}
+        highlight={highlight}
+        close={() => setRecording(undefined)}
+      />
+    );
   function renderResult(result: NonNullable<PracticeSession['customRun']>, previous = false) {
     const matching = session.result?.tests.find(
       (test) => JSON.stringify(test.input) === result.input,
@@ -112,22 +143,20 @@ export function CustomCase({
             Cancel custom run
           </button>
         ) : (
-          <button
-            className="secondary small"
-            disabled={disabled || !runner}
-            onClick={() => {
-              try {
-                if (!Array.isArray(JSON.parse(input))) throw new Error();
-              } catch {
-                setWarning('Enter the function arguments as a JSON array.');
-                return;
-              }
-              setWarning('');
-              run(input);
-            }}
-          >
-            Run custom input
-          </button>
+          <>
+            <button
+              className="secondary small"
+              disabled={disabled || !runner}
+              onClick={() => start(false)}
+            >
+              Run custom input
+            </button>
+            {runner && (session.language ?? 'python') === 'python' && (
+              <button className="secondary small" disabled={disabled} onClick={() => start(true)}>
+                Debug custom input
+              </button>
+            )}
+          </>
         )}
         <small>
           {runner === 'bundled'

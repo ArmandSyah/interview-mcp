@@ -121,3 +121,25 @@
 .catalog-empty {
   padding: 16px 0;
 }
+.problem-list .problem-card:has(+ .variant-note) {
+  padding-bottom: 4px;
+  border-bottom: 0;
+}
+.problem-list .variant-note {
+  display: block;
+  padding: 0 10px 11px;
+  border-bottom: 1px solid var(--outline);
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--secondary);
+  overflow-wrap: anywhere;
+}
+.problem-list .variant-note button {
+  padding: 0;
+  background: transparent;
+  border: 0;
+  color: var(--link);
+  text-align: left;
+  text-decoration: underline;
+  font: inherit;
+}

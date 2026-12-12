@@ -40,6 +40,7 @@ import { gradeEvidence } from './grading';
 import type {
   AppEvent,
   ChatItem,
+  DebugRecording,
   PracticeSession,
   RunnerInfo,
   Problem,
@@ -1339,11 +1340,13 @@ export class WorkbenchService {
     this.customRequest?.abort();
   }
 
-  async runCustomCase(input: string): Promise<void> {
+  async runCustomCase(input: string, trace = false): Promise<DebugRecording | undefined> {
     this.idle();
     const session = this.requiredSession();
     if (!this.customRunner())
       throw new Error('Custom input needs a local runner for this language.');
+    if (trace && (session.language ?? 'python') !== 'python')
+      throw new Error('This runner cannot record steps for this language.');
     if (Buffer.byteLength(input, 'utf8') > 100_000 || !Array.isArray(JSON.parse(input)))
       throw new Error('Enter a JSON array of arguments up to 100 KB.');
     const code = session.code;
@@ -1356,12 +1359,33 @@ export class WorkbenchService {
     try {
       const response = await this.execute(
         'run_custom_case',
-        { input_json: input },
+        { input_json: input, ...(trace ? { trace: true } : {}) },
         session,
         code,
         request.signal,
       );
       request.signal.throwIfAborted();
+      if (trace) {
+        const lines = code.split(/\r\n?|\n/).length;
+        const local = z.object({ name: z.string().max(160), value: z.string().max(320) });
+        const frame = z.object({
+          line: z.number().int().min(1).max(lines),
+          locals: z.array(local).max(12),
+        });
+        const data = z
+          .object({
+            trace: z.object({ steps: z.array(frame).max(200), truncated: z.boolean() }),
+            output: z.string(),
+            error: z.string().nullable(),
+            stderr: z.string(),
+          })
+          .safeParse(response);
+        if (!data.success) throw new Error('The runner returned an invalid recording.');
+        if (session.code !== code || session.draftRevision !== revision)
+          throw new Error('The draft changed. Debug the current draft again.');
+        const { trace: recording, ...outcome } = data.data;
+        return { ...recording, ...outcome };
+      }
       const result = z
         .object({
           output: z.string(),
@@ -1375,6 +1399,7 @@ export class WorkbenchService {
       session.previousCustomRun = result.error ? session.customRun : undefined;
       session.customRun = { code, revision, input, ...result };
       await this.store.persist();
+      return undefined;
     } catch (error) {
       this.error = request.signal.aborted ? 'Custom run canceled.' : this.sanitize(error);
       throw new Error(this.error);

@@ -11,6 +11,7 @@ export function CodeEditor({
   language,
   code,
   diagnostic,
+  debugLine,
   tests,
   customRun,
   clearDiagnostic,
@@ -22,6 +23,7 @@ export function CodeEditor({
   language: Language;
   code: string;
   diagnostic: { line: number } | null;
+  debugLine?: number;
   tests?: TestCase[];
   customRun?: PracticeSession['customRun'];
   clearDiagnostic: () => void;
@@ -57,6 +59,9 @@ export function CodeEditor({
     editor.current?.setDiagnostics('Tests', tests ?? []);
     editor.current?.setDiagnostics('Custom input', customRun ? [customRun] : []);
   }, [id, language, tests, customRun]);
+  useEffect(() => {
+    editor.current?.showStep(debugLine);
+  }, [id, language, debugLine]);
   useEffect(() => {
     if (diagnostic) {
       editor.current?.reveal(diagnostic.line);

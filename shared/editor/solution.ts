@@ -281,8 +281,18 @@ export function openSolution(
     timer = window.setTimeout(() => checkBrackets(model), 250);
     options.onChange(model.getValue());
   });
+  const step = editor.createDecorationsCollection();
   return {
     focus: () => editor.focus(),
+    showStep(line?: number) {
+      step.clear();
+      if (!line || line > model.getLineCount()) return;
+      step.set([{
+        range: new monaco.Range(line, 1, line, 1),
+        options: { isWholeLine: true, className: "debug-current-line" },
+      }]);
+      editor.revealLineInCenterIfOutsideViewport(line);
+    },
     // Keep runner errors separate from local bracket checks. Several tests can
     // fail at the same source line with the same compiler message.
     setDiagnostics(

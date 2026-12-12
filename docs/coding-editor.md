@@ -171,13 +171,34 @@ Another statement can compile to the same text after TypeScript removes a type a
 Workbench omits the link if the same words appear in order elsewhere in the draft, even across lines.
 If another change prevents a match, the result shows the error without a link.
 
-## Debugger work
+## Step through a desktop Python run
 
-The current runners return results after execution. They do not expose a live debugger.
-Keep the following items open until the corresponding runner supports breakpoints, step controls, and variable inspection.
+Use **Custom input** with the bundled Python runner or a local Piston installation.
+**Debug custom input** runs the draft once and records local variables before each executed line.
+The app lets you inspect that recording after execution ends.
+It cannot pause a running process or change a variable during execution.
+
+1. Enter the function arguments in **Custom input**.
+2. Select **Debug custom input**.
+3. Use **Step forward** or **Step back** to compare values before and after an assignment.
+4. Enter a line number in **Breakpoint line**.
+5. Select **Continue to breakpoint** to find the next recorded visit to that line.
+6. Select **Close debugger** to return to the previous result.
+
+For example, suppose line 3 adds 15 to a variable named `end`.
+If `end` is 450 before line 3, the next step shows 465.
+Use the same breakpoint again to compare different iterations of a loop.
+
+The app displays at most 200 steps and 12 variables per step. The recording can occupy up to 24 KiB.
+Long values and collections can appear in shortened form. Custom objects appear as `<object>`.
+A Python exception can leave earlier steps available. A timeout can leave no recording.
+
+Editing the draft, closing the debugger or leaving **Custom input** discards the recording.
+The app saves your draft and input as usual. Debugging does not replace the previous custom result or change your grade.
+
+## Remaining debugger work
 
 - [ ] Verify Python, C++, Go, Java, C#, Rust, JavaScript, and TypeScript in hosted microVMs.
-- [ ] Verify each of the eight desktop Piston runtimes.
-- [ ] Verify Python in the bundled offline runner.
-- [ ] For each runtime, stop on a selected line and inspect a variable before and after one step.
-- [ ] Close or cancel the run. Verify that the next attempt has no access to prior variables.
+- [ ] Add recorded steps to C++, Go, Java, C#, Rust, JavaScript and TypeScript in local Piston.
+- [ ] Verify the offline Python recording on Windows and both Mac architectures.
+- [ ] Test live pause, step, variable inspection and cancellation where a runner supports these operations.

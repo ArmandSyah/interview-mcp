@@ -606,8 +606,11 @@ void app.whenReady().then(async () => {
       z.string().max(100_000).parse(input),
     ),
   );
-  handler('run-custom-case', (input) =>
-    service.runCustomCase(z.string().max(100_000).parse(input)),
+  handler('run-custom-case', (input, trace) =>
+    service.runCustomCase(
+      z.string().max(100_000).parse(input),
+      z.boolean().optional().parse(trace),
+    ),
   );
   handler('cancel-custom-case', () => service.cancelCustomCase());
   handler('run', (submit) => service.runTests(z.boolean().parse(submit)));

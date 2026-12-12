@@ -45,6 +45,15 @@ export type ChatItem = {
   status?: 'running' | 'done' | 'error';
   timestamp: number;
 };
+/** The custom input panel owns this recording. Never include it in a saved session. */
+export type DebugRecording = {
+  steps: { line: number; locals: { name: string; value: string }[] }[];
+  truncated: boolean;
+  output: string;
+  error: string | null;
+  stderr: string;
+};
+
 export type PracticeSession = {
   language?: Language;
   problem: Problem;
@@ -240,7 +249,7 @@ export type DesktopAPI = {
   saveCustomInput(workspaceId: string, attemptId: string, input: string): Promise<void>;
   recordPrediction(runId: string, answer?: string): Promise<void>;
   runTests(submit: boolean): Promise<void>;
-  runCustomCase(input: string): Promise<void>;
+  runCustomCase(input: string, trace?: boolean): Promise<DebugRecording | undefined>;
   cancelCustomCase(): Promise<void>;
   hint(): Promise<void>;
   chat(text: string): Promise<void>;
