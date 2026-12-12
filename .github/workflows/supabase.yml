@@ -15,6 +15,33 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  interviews:
+    name: Interview catalog
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm --prefix site ci --ignore-scripts
+      - run: npm --prefix apps/desktop ci --ignore-scripts
+      - name: Check all interviews in two temporary databases
+        working-directory: apps/desktop
+        run: |
+          if ! test -x /usr/lib/postgresql/16/bin/initdb; then
+            sudo apt-get update
+            sudo apt-get install -y postgresql-16
+          fi
+          export PATH="/usr/lib/postgresql/16/bin:$PATH"
+          node scripts/check-local-interview.mjs --catalog coding &
+          coding=$!
+          node scripts/check-local-interview.mjs --catalog design &
+          design=$!
+          result=0
+          wait "$coding" || result=1
+          wait "$design" || result=1
+          exit "$result"
   edge:
     runs-on: ubuntu-24.04
     defaults:

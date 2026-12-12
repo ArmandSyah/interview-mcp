@@ -35,6 +35,35 @@ Omit `INTERVIEW_DESKTOP_EXECUTABLE` to test the built desktop source with Electr
 The script uses a temporary loopback port and a private PostgreSQL socket.
 It stops PostgreSQL and removes the temporary database after the check.
 
+## Check a mock interview
+
+From `apps/desktop`, run the design check with the same desktop executable.
+
+```sh
+node scripts/check-local-interview.mjs --mock
+```
+
+The test returns HTTP 503 after the database saves the first answer.
+The browser retries the same request and receives the original reply.
+The test checks that the database records each answer once.
+Both clients must hide feedback until the candidate selects **Finish**.
+The final report must identify which answer or run each comment describes.
+
+## Check every question
+
+These checks need the website and desktop dependencies and PostgreSQL.
+They use local test accounts and run without a browser, desktop package or judge.
+From `apps/desktop`, run both commands.
+
+```sh
+node scripts/check-local-interview.mjs --catalog coding
+node scripts/check-local-interview.mjs --catalog design
+```
+
+The coding check compares each saved interview with the published examples.
+The design check submits and revises an answer at each step in guided and mock interviews.
+Both checks delete the sessions they create and verify that the account used no runs or reviews.
+
 ## Check a saved report after Pro expires
 
 From `apps/desktop`, run the design test with the optional report check.
@@ -76,6 +105,7 @@ The Linux workflow uses the Python runtime that it installed for the desktop tes
 
 ```sh
 node scripts/check-local-interview.mjs --coding python --runner piston
+node scripts/check-local-interview.mjs --mock --coding python --runner piston
 ```
 
 For a fresh virtual machine per case, [build the QEMU guest](../services/code_judge/firecracker/README.md#local-guest-check-without-kvm).

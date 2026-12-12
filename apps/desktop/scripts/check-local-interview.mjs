@@ -12,13 +12,21 @@ import { build } from 'esbuild';
 import { localGrading } from './check-local-grading.mjs';
 
 const {
-  values: { coding: language, runner, debrief },
+  values: { coding: language, runner, debrief, mock, catalog },
 } = parseArgs({
-  options: { coding: { type: 'string' }, runner: { type: 'string' }, debrief: { type: 'boolean' } },
+  options: {
+    coding: { type: 'string' },
+    runner: { type: 'string' },
+    debrief: { type: 'boolean' },
+    mock: { type: 'boolean' },
+    catalog: { type: 'string' },
+  },
 });
 assert.ok(
-  (!language && !runner) || (!debrief && language && ['qemu', 'piston'].includes(runner)),
-  'Use check-local-interview.mjs [--debrief | --coding LANGUAGE --runner qemu|piston]',
+  catalog !== undefined
+    ? ['coding', 'design'].includes(catalog) && !language && !runner && !mock && !debrief
+    : (!language && !runner) || (!debrief && language && ['qemu', 'piston'].includes(runner)),
+  'Use --catalog coding|design or [--mock] [--debrief | --coding LANGUAGE --runner qemu|piston]',
 );
 let grading;
 const root = mkdtempSync(join(tmpdir(), 'iw-resume-'));
@@ -39,6 +47,7 @@ const publicKey = 'sb_publishable_local';
 const tokens = [];
 const writes = [];
 const reads = [];
+let interrupted;
 const migrations = '../../supabase/migrations';
 // Ignore connection defaults such as PGHOSTADDR and PGSERVICE, even when a shell exports them.
 const localEnv = Object.fromEntries(
@@ -166,7 +175,7 @@ function checkUsage() {
 
 const server = createServer();
 let started = false;
-try {
+async function checkInterview() {
   execFileSync('initdb', ['-D', db, '-U', 'postgres', '-A', 'trust', '--no-locale', '-E', 'UTF8'], {
     env: localEnv,
   });
@@ -304,7 +313,7 @@ try {
         });
         // Before desktop saves a revision, try the same live session from another account.
         const command = JSON.parse(body);
-        if (command.action === 'revise' || command.action === 'attachRun') {
+        if (!catalog && (command.action === 'revise' || command.action === 'attachRun')) {
           for (const probe of [{ action: 'read', sessionId: command.sessionId }, command]) {
             const denied = await handle(
               new Request(request.url, {
@@ -327,8 +336,19 @@ try {
         const response = await handle(request.clone());
         const data = await response.json();
         if (!response.ok) console.error(command.action, data);
-        if (command.action === 'read') reads.push({ request, data });
-        if (command.commandId) writes.push({ command, request, data });
+        // Simulate a gateway failure after the database commits the first mock answer.
+        if (mock && command.action === 'answer' && writes.length === 1 && response.ok) {
+          if (!interrupted) {
+            interrupted = { command, data };
+            return res
+              .writeHead(503, { 'content-type': 'application/json' })
+              .end(JSON.stringify({ error: 'interrupted_reply' }));
+          }
+          assert.deepEqual(command, interrupted.command, 'The retry must reuse the command ID.');
+          assert.deepEqual(data, interrupted.data, 'The retry must return the saved receipt.');
+        }
+        if (!catalog && command.action === 'read') reads.push({ request, data });
+        if (!catalog && command.commandId) writes.push({ command, request, data });
         return res
           .writeHead(response.status, Object.fromEntries(response.headers))
           .end(JSON.stringify(data));
@@ -355,6 +375,17 @@ try {
       res.writeHead(404).end();
     }
   });
+  if (catalog) {
+    // Run the same HTTP checks as a disposable Supabase stack with only local credentials.
+    tokens.push(randomUUID());
+    process.env.SUPABASE_URL = origin;
+    process.env.SUPABASE_ANON_KEY = publicKey;
+    process.env.INTERVIEW_TEST_ACCESS_TOKEN = tokens[0];
+    await import(`../../../supabase/tests/${catalog}-interviews.mjs`);
+    assert.equal(sql('select count(*) from iwb_private.interview_sessions'), '0');
+    checkUsage();
+    return;
+  }
   await grading?.start();
   const child = spawn(
     process.execPath,
@@ -375,6 +406,7 @@ try {
         IWB_E2E_SITE_URL: origin,
         ...(grading ? { IWB_E2E_LANGUAGE: language, IWB_E2E_DRAFTS: grading.drafts } : {}),
         IWB_E2E_LOCAL_LIMITS: '1',
+        IWB_E2E_MOCK: mock ? '1' : '0',
         INTERVIEW_SUPABASE_URL: origin,
         INTERVIEW_SUPABASE_PUBLISHABLE_KEY: publicKey,
         IWB_E2E_EMAIL: user.email,
@@ -432,6 +464,29 @@ try {
     actions,
   );
   const sessionId = writes[0].data.sessionId;
+  assert.equal(writes[0].command.mode, mock ? 'mock' : 'guided');
+  if (mock) {
+    assert.ok(interrupted, 'Expected a discarded reply after saving the first answer.');
+    for (const { data } of [...writes, ...reads, interrupted]) {
+      assert.equal(data.mode, 'mock');
+      for (const event of data.events) {
+        assert.equal(event.feedback, undefined, 'Mock feedback belongs only in the summary.');
+        if (event.action !== 'finish') assert.equal(event.summary, undefined);
+      }
+    }
+    const events = writes.at(-1).data.events;
+    const turns = events.filter((e) => ['answer', 'revise', 'attachRun'].includes(e.action));
+    const feedback = events.at(-1).summary.deferredFeedback;
+    assert.deepEqual(
+      feedback.map((f) => f.evidenceSeq),
+      turns.map((e) => e.seq),
+    );
+    for (const [index, item] of feedback.entries()) {
+      assert.equal(item.stage, turns[index].stage);
+      assert.ok(item.observation && item.question);
+    }
+    console.log('The retry returned the saved answer. Feedback appeared only at Finish.');
+  }
   for (const [index, { command, request, data }] of writes.entries()) {
     assert.equal(request.headers.get('authorization'), 'Bearer ' + tokens[index < 4 ? 0 : 1]);
     assert.equal(data.sessionId, sessionId);
@@ -506,6 +561,10 @@ try {
   console.log(
     'Six replays returned the original replies. PostgreSQL has six ordered events and six matching receipts.',
   );
+}
+
+try {
+  await checkInterview();
 } finally {
   await grading?.stop();
   server.close();

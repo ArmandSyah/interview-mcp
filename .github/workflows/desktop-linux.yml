@@ -247,8 +247,10 @@ jobs:
             openbox --sm-disable > /tmp/interview-resume-openbox.log 2>&1 &
             failed=0
             node scripts/check-local-interview.mjs || failed=1
+            node scripts/check-local-interview.mjs --mock || failed=1
             node scripts/check-local-interview.mjs --debrief || failed=1
             node scripts/check-local-interview.mjs --coding python --runner piston || failed=1
+            node scripts/check-local-interview.mjs --mock --coding python --runner piston || failed=1
             exit "$failed"
           '
       - *logs

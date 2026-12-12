@@ -32,6 +32,7 @@ async function signIn(panel: Locator) {
 
 const localDebrief =
   process.env.IWB_E2E_LOCAL_LIMITS === '1' && process.env.IWB_E2E_DEBRIEF === '1';
+const mock = process.env.IWB_E2E_LOCAL_LIMITS === '1' && process.env.IWB_E2E_MOCK === '1';
 
 async function checkLocalLimits(panel: Locator, refresh = false, remaining?: number) {
   if (process.env.IWB_E2E_LOCAL_LIMITS !== '1') return;
@@ -56,12 +57,47 @@ async function checkLocalLimits(panel: Locator, refresh = false, remaining?: num
   ).toBeVisible();
 }
 
-async function answer(panel: Locator, value: string) {
+async function answer(panel: Locator, value: string, interrupted = false) {
   const input = panel.getByRole('textbox', { name: 'Your answer', exact: true });
   await input.fill(value);
   await expect(input).toHaveValue(value);
   await panel.getByRole('button', { name: 'Share answer', exact: true }).click();
+  if (interrupted) {
+    await expect(panel.locator('.online-status')).toContainText('interrupted_reply');
+    await expect(input).toHaveValue(value);
+    await panel.getByRole('button', { name: 'Share answer', exact: true }).click();
+  }
   await expect(panel.locator('.online-event').filter({ hasText: value }).first()).toBeVisible();
+}
+
+async function checkMockExport(page: Page, panel: Locator, turns: number[] = []) {
+  const download = page.waitForEvent('download');
+  await panel.getByRole('button', { name: 'Export interview', exact: true }).click();
+  const path = await (await download).path();
+  const { interview } = JSON.parse(await readFile(path, 'utf8'));
+  expect(interview.mode).toBe('mock');
+  expect(interview.status).toBe(turns.length ? 'finished' : 'active');
+  expect(interview.events).toHaveLength(turns.length ? 6 : 4);
+  for (const entry of interview.events) {
+    expect(entry.feedback).toBeUndefined();
+    if (entry.action !== 'finish') expect(entry.summary).toBeUndefined();
+  }
+  if (!turns.length) {
+    await expect(panel.getByRole('heading', { name: /feedback|Interview summary/i })).toHaveCount(
+      0,
+    );
+    return;
+  }
+  const feedback = interview.events.at(-1).summary.deferredFeedback;
+  expect(feedback.map((item: { evidenceSeq: number }) => item.evidenceSeq)).toEqual(turns);
+  const summary = panel.locator('.online-event').last();
+  for (const item of feedback) {
+    await expect(summary).toContainText(item.observation);
+    await expect(summary).toContainText(item.question);
+    await expect(
+      summary.getByRole('heading', { name: new RegExp('Turn ' + item.evidenceSeq + '$') }),
+    ).toHaveCount(1);
+  }
 }
 
 const coding = '0002-peak-signal-window';
@@ -193,9 +229,10 @@ test.describe('Online interviews across devices', () => {
     );
     await panel.getByLabel('Store my shared answers', { exact: false }).check();
     await panel.getByLabel('Allow code execution').check();
+    if (mock) await panel.getByLabel('Interview mode').selectOption('mock');
     await panel.getByRole('button', { name: 'Start online interview' }).click();
     const prediction = 'I predict that my loop skipped the last adjacent pair.';
-    await answer(panel, prediction);
+    await answer(panel, prediction, mock);
     await grade('examples', wrong);
     await panel.getByRole('button', { name: 'Share verified result with coach' }).click();
     await expect(
@@ -247,8 +284,10 @@ test.describe('Online interviews across devices', () => {
       native.locator('.online-event strong').filter({ hasText: 'Shared test result' }),
     ).toHaveCount(2);
     await expectSameHistory(panel, native);
+    if (mock) await checkMockExport(page, panel);
     const transfer = 'I would test a negative-only window and a window with one reading.';
     await answer(native, transfer);
+    if (mock) await expect(native.getByRole('heading', { name: /feedback/i })).toHaveCount(0);
     await native.getByRole('button', { name: 'Finish interview' }).click();
     await expect(native.getByRole('heading', { name: 'Interview summary' })).toBeVisible();
     await checkLocalLimits(native, true, 97);
@@ -258,6 +297,7 @@ test.describe('Online interviews across devices', () => {
       panel.locator('.online-event').filter({ hasText: transfer }).first(),
     ).toBeVisible();
     await expectSameHistory(native, panel);
+    if (mock) await checkMockExport(page, panel, [2, 3, 4, 5]);
     await checkLocalLimits(panel, true, 97);
   });
 
@@ -273,17 +313,22 @@ test.describe('Online interviews across devices', () => {
     await checkLocalLimits(panel);
     await panel.getByLabel('Store my shared answers', { exact: false }).check();
     const compare = process.env.IWB_E2E_COMPARISON === '1';
+    if (mock) await panel.getByLabel('Interview mode').selectOption('mock');
     if (compare || localDebrief) await panel.getByLabel(/Allow model/).check();
     await panel.getByRole('button', { name: 'Start online interview' }).click();
 
     const proposal = 'Allow 60 requests per account per minute. Both regions share that limit.';
-    await answer(panel, proposal);
+    await answer(panel, proposal, mock);
     const event = panel
       .locator('.online-event')
       .filter({ has: page.getByText(proposal, { exact: true }) });
     await expect(event.getByText(proposal, { exact: true })).toHaveCount(1);
-    await expect(event.getByRole('heading', { name: 'Coach feedback' })).toBeVisible();
-    await expect(event).toContainText(/100 requests per second/i);
+    if (mock) {
+      await expect(event).not.toContainText(/100 requests per second/i);
+    } else {
+      await expect(event.getByRole('heading', { name: 'Coach feedback' })).toBeVisible();
+      await expect(event).toContainText(/100 requests per second/i);
+    }
 
     await panel.getByRole('button', { name: 'Next stage' }).click();
     await expect(panel.getByText(/Data · active/)).toBeVisible();
@@ -293,6 +338,7 @@ test.describe('Online interviews across devices', () => {
     const original =
       'During the partition, disconnected servers reject all requests because they cannot read the shared count.';
     await answer(panel, original);
+    if (mock) await checkMockExport(page, panel);
 
     const native = await openInterview(await desktop.firstWindow());
     await signIn(native);
@@ -307,6 +353,7 @@ test.describe('Online interviews across devices', () => {
     const revision =
       'Before a partition the authority grants the zone four permits. Disconnected servers can accept four requests before they must reject the rest.';
     await answer(native, revision);
+    if (mock) await expect(native.getByRole('heading', { name: /feedback/i })).toHaveCount(0);
     await native.getByRole('button', { name: 'Finish interview' }).click();
     await expect(native.getByRole('heading', { name: 'Interview summary' })).toBeVisible();
 
@@ -317,6 +364,10 @@ test.describe('Online interviews across devices', () => {
       panel.locator('.online-event').filter({ hasText: 'Data · Revised answer' }),
     ).toContainText(revision);
     await expectSameHistory(native, panel);
+    if (mock) {
+      await checkMockExport(page, panel, [2, 4, 5]);
+      await expect(panel.locator('.online-event').last()).toContainText(/100 requests per second/i);
+    }
     await expect(panel.getByRole('button', { name: 'Finish interview' })).toHaveCount(0);
     await checkLocalLimits(panel, true);
     if (process.env.IWB_E2E_DEBRIEF === '1') {

@@ -298,7 +298,13 @@ def test_linux_coverage_uses_every_shard_and_runs_interviews_after_ui_failures()
         resume[0]["if"] == "!cancelled() && matrix.shard == 3 && steps.runtime.outcome == 'success'"
     )
     assert any(step.get("id") == "runtime" for step in installed)
-    for args in ("", " --debrief", " --coding python --runner piston"):
+    for args in (
+        "",
+        " --mock",
+        " --debrief",
+        " --coding python --runner piston",
+        " --mock --coding python --runner piston",
+    ):
         assert f"node scripts/check-local-interview.mjs{args} || failed=1" in resume[0]["run"]
 
 
