@@ -4,6 +4,8 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { smoke } from "../production/smoke.mjs";
+import { checkPreview } from "../staging/smoke.mjs";
+import { origin } from "../staging/settings.mjs";
 
 function fixture(t) {
   const directory = mkdtempSync(join(tmpdir(), "iw-smoke-"));
@@ -82,6 +84,33 @@ test("reject the wrong host and digest before any request", async (t) => {
       /project|verified deployment/,
     );
   assert.deepEqual(seen, []);
+});
+
+test("preview checks the callback and each coding file without sign-in or production search files", async (t) => {
+  const { directory, env, request, seen, files } = fixture(t);
+  env.IWB_PUBLIC_URL = origin + "/";
+  const first = "/practice/questions/0001-first.json";
+  const second = "/practice/questions/0002-second.json";
+  for (const path of [first, second, "/auth-callback", "/auth-callback.js", "/practice/wording-report.mjs"]) {
+    const target = join(directory, path === "/auth-callback" ? path + ".html" : path);
+    mkdirSync(dirname(target), { recursive: true });
+    files[path] = path;
+    writeFileSync(target, path);
+  }
+  const preview = (url, options) => {
+    const response = request(url, options);
+    response.headers.set("X-Robots-Tag", "noindex, nofollow");
+    return response;
+  };
+  const count = await checkPreview(directory, preview);
+  assert.equal(count, seen.length);
+  assert.deepEqual(seen.sort(), [
+    ...Object.keys(files).filter(path => !["/robots.txt", "/sitemap.xml"].includes(path)),
+    "/iwb-missing-page-check",
+  ].sort());
+  await assert.rejects(checkPreview(directory, request), /X-Robots-Tag/);
+  files[second] = "old question";
+  await assert.rejects(checkPreview(directory, preview), /0002-second\.json.*local staging build/);
 });
 
 test("stop on a redirect, wrong bytes, unsafe headers, or a missing page served as 200", async (t) => {

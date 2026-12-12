@@ -1,6 +1,10 @@
 # Test Cloudflare Pages and move local work
 
 The existing GitHub Pages site remains available. The staging workflow has no production deploy step.
+After a preview deployment, the workflow runs `node staging/smoke.mjs` from `site`.
+It compares the public files with the verified build, including each coding question and the design catalog.
+It also checks the sign-in callback, privacy headers and missing page without sending credentials.
+The preview uses a noindex header. Only the production check requires a sitemap and search instructions.
 Cloudflare Pages can serve the existing static app and route new runs through same-origin functions.
 Supabase still provides authentication and hosted interviews. GitHub Releases still serves installers and checksums.
 
