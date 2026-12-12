@@ -62,6 +62,16 @@ export function createHostedSession(config) {
       return Response.json({ state: "missing" });
     if (result.status === 502 && action === "coach-turn")
       return Response.json({ state: "failed" });
+    if (action === "coach" && [409, 410, 502].includes(result.status)) {
+      const failure = await result.json().catch(() => ({}));
+      if (failure?.error === "turn_in_progress")
+        throw new Error("The coach is still working. Ask again in a few seconds to check the same reply.");
+      if (["turn_expired", "turn_conflict", "provider_unavailable"].includes(failure?.error)) {
+        const error = new Error("This reply is unavailable. Asking again will use a new coaching request.");
+        error.turnEnded = true;
+        throw error;
+      }
+    }
     if (!result.ok && ["interview-session", "code-runs"].includes(action)) {
       const body = await result.json().catch(() => ({}));
       const err = new Error("Online service ("+result.status+"): "+String(body.error || "Request failed.").slice(0,180));

@@ -17,18 +17,18 @@ const user = {
 };
 const encode = (data) =>
   Buffer.from(JSON.stringify(data)).toString("base64url");
-const token =
+const tokenFor = (id) =>
   encode({ alg: "HS256", typ: "JWT" }) +
   "." +
   encode({
-    sub: user.id,
+    sub: id,
     aud: "authenticated",
     role: "authenticated",
     exp: Math.floor(Date.now() / 1000) + 3600,
   }) +
   ".test";
 const session = {
-  access_token: token,
+  access_token: tokenFor(user.id),
   refresh_token: "test-refresh",
   token_type: "bearer",
   expires_in: 3600,
@@ -69,7 +69,7 @@ await context.route("**/*", async (route) => {
     }
     if (url.pathname === "/auth/v1/logout") return reply(route, 200, {});
     if (url.pathname === "/functions/v1/coach" && request.method() === "POST") {
-      assert.equal(request.headers().authorization, "Bearer " + token);
+      assert.equal(request.headers().authorization, "Bearer " + session.access_token);
       assert.equal(request.headers().apikey, publicKey);
       assert.equal(request.headers().referer, undefined);
       payloads.push(request.postDataJSON());
@@ -115,6 +115,7 @@ try {
     .waitFor();
   assert.equal(await question.inputValue(), "What should I check first?");
   assert(!Object.hasOwn(payloads[0], "draft"));
+  assert.match(payloads[0].turnId, /^[a-f0-9]{64}$/);
   response = { status: 200, data: { reply: "Which intervals overlap?" } };
   await click("Ask coach");
   await page.getByText("Which intervals overlap?", { exact: true }).waitFor();
@@ -122,6 +123,8 @@ try {
   await page.getByLabel("Include my code draft").check();
   await ask("Can you explain this code?");
   await page.getByText("Can you explain this code?", { exact: true }).waitFor();
+  assert.equal(payloads[0].turnId, payloads[1].turnId);
+  assert.notEqual(payloads[2].turnId, payloads[1].turnId);
   assert.equal(payloads[2].draft, privateDraft);
   assert.deepEqual(
     payloads[2].messages.map((turn) => turn.role),
@@ -158,10 +161,52 @@ try {
   await page.waitForURL("**/*python");
   await click("Practice coach");
   release();
+  await question.waitFor();
   assert.equal(await question.inputValue(), pendingQuestion);
   assert.equal(await page.getByText("STALE_REPLY", { exact: true }).count(), 0);
   assert.equal(payloads.length, 5);
   assert(!Object.hasOwn(payloads[4], "draft"));
+  assert.equal(payloads[3].turnId, payloads[4].turnId);
+
+  // Recover an interrupted request across a page reload and a delayed receipt.
+  await page.reload();
+  await click("Practice coach");
+  response = { status: 409, data: { error: "turn_in_progress" } };
+  await click("Ask coach");
+  await page.getByText(/The coach is still working/).waitFor();
+  assert.deepEqual(payloads[5], payloads[4]);
+  response = { status: 503, data: { error: "coach_unavailable" } };
+  await click("Ask coach");
+  await page.getByText(/Hosted coaching is unavailable/).waitFor();
+  assert.deepEqual(payloads[6], payloads[4]);
+  response = { status: 200, data: { reply: "Recovered reply." } };
+  await click("Ask coach");
+  await page.getByText("Recovered reply.", { exact: true }).waitFor();
+  assert.deepEqual(payloads[7], payloads[4]);
+  assert.equal(await page.getByText(pendingQuestion, { exact: true }).count(), 1);
+
+  response = { status: 502, data: { error: "provider_unavailable" } };
+  await ask("A fresh question");
+  await page.getByText(/Asking again will use a new coaching request/).waitFor();
+  response = { status: 409, data: { error: "turn_in_progress" } };
+  await click("Ask coach");
+  await page.getByText(/The coach is still working/).waitFor();
+  assert.notEqual(payloads[8].turnId, payloads[9].turnId);
+  response = { status: 503, data: { error: "coach_unavailable" } };
+  await ask("A changed question");
+  await page.getByText(/Hosted coaching is unavailable/).waitFor();
+  assert.notEqual(payloads[9].turnId, payloads[10].turnId);
+  await page.getByText("Coaching account", { exact: true }).click();
+  await click("Sign out");
+  session.user = { ...user, id: "22222222-2222-4222-8222-222222222222" };
+  session.access_token = tokenFor(session.user.id);
+  await signIn();
+  assert.equal(await question.inputValue(), "");
+  assert.equal(await page.getByText("Recovered reply.", { exact: true }).count(), 0);
+  await ask("A changed question");
+  await page.getByText(/Hosted coaching is unavailable/).waitFor();
+  assert.notEqual(payloads[10].turnId, payloads[11].turnId);
+  assert.deepEqual(payloads[11].messages, [{ role: "user", content: "A changed question" }]);
 
   configuration = { project: "https://invalid.example", publicKey };
   await page.reload();
@@ -185,7 +230,7 @@ try {
   assert.deepEqual(unexpected, []);
   assert.deepEqual(errors, []);
   console.log(
-    "Hosted coach passed mocked authentication, subscription denial, follow-ups, code opt-in, cancellation, and project validation.",
+    "Hosted coach passed mocked authentication, retries, reload, account isolation, code opt-in, cancellation, and project validation.",
   );
 } finally {
   await browser.close();

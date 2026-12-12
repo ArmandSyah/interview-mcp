@@ -952,6 +952,62 @@ def test_original_dispatcher_is_private_after_recovery_migration(database, role)
     )
 
 
+def test_chat_receipts_reserve_once_and_keep_replies_private(database: Database) -> None:
+    database.sql("truncate iwb_private.coach_daily_total, iwb_private.coach_daily_accounts")
+    turn = uuid4().hex * 2
+    sealed = "x" * 64
+
+    def rpc(action, owner=ALICE, fingerprint="a" * 64, key=turn, reply=None):
+        args = f"'{action}','{owner}','{key}','{fingerprint}',1,10"
+        if reply:
+            args += f",'{reply}'"
+        return json.loads(
+            database.sql(f"set role service_role; select public.iwb_chat_receipt({args})")
+        )
+
+    for role in ("anon", "authenticated", "service_role"):
+        assert "permission denied" in database.sql(
+            f"set role {role}; select * from iwb_private.chat_receipts", success=False
+        )
+        if role != "service_role":
+            assert "permission denied" in database.sql(
+                f"set role {role};"
+                f" select public.iwb_chat_receipt('start','{ALICE}','{turn}','{turn}')",
+                success=False,
+            )
+    assert rpc("start") == {"state": "inactive"}
+    database.bind(mode="live")
+    database.call("apply_event", mode="live", **event())
+    with ThreadPoolExecutor(max_workers=6) as pool:
+        states = [r["state"] for r in pool.map(lambda _: rpc("start"), range(6))]
+    assert sorted(states) == ["dispatch"] + ["running"] * 5
+    assert rpc("finish", fingerprint="b" * 64, reply=sealed) == {"state": "conflict"}
+    assert rpc("start") == {"state": "running"}
+    ready = {"state": "ready", "ciphertext": sealed}
+    assert rpc("finish", reply=sealed) == ready
+    assert rpc("finish", reply="z" * 64) == rpc("fail") == rpc("start") == ready
+    assert rpc("start", fingerprint="b" * 64) == {"state": "conflict"}
+    assert rpc("finish", owner=BOB, reply=sealed) == {"state": "missing"}
+    assert rpc("start", owner=BOB) == {"state": "inactive"}
+    assert rpc("start", key=uuid4().hex * 2) == {"state": "quota"}
+    database.sql("update iwb_private.chat_receipts set expires_at=now()")
+    assert rpc("start") == {"state": "expired"}
+    assert database.sql("select count(ciphertext) from iwb_private.chat_receipts") == "0"
+    assert database.sql("select sum(requests) from iwb_private.coach_daily_total") == "1"
+    for failure in ("provider", "timeout"):
+        database.sql("truncate iwb_private.coach_daily_total, iwb_private.coach_daily_accounts")
+        key = uuid4().hex * 2
+        assert rpc("start", key=key) == {"state": "dispatch"}
+        if failure == "timeout":
+            database.sql(
+                f"update iwb_private.chat_receipts set deadline=now() where turn_key='{key}'"
+            )
+        else:
+            assert rpc("fail", key=key) == {"state": "failed"}
+        assert rpc("finish", key=key, reply=sealed) == rpc("start", key=key) == {"state": "failed"}
+        assert database.sql("select sum(requests) from iwb_private.coach_daily_total") == "1"
+
+
 def test_hosted_example_receipts_replay_cancel_and_expire(database: Database):
     database.sql("truncate iwb_private.coach_daily_total, iwb_private.coach_daily_accounts")
     turn, revision = uuid4(), uuid4()

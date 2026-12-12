@@ -77,6 +77,15 @@ export function loadSession(problem, language) {
                 )
                 .slice(-12)
             : [],
+          pendingChats: Array.isArray(found.pendingChats)
+            ? found.pendingChats.filter(
+                (item) =>
+                  typeof item?.owner === "string" &&
+                  typeof item.turnId === "string" &&
+                  /^[a-f0-9]{64}$/.test(item.turnId),
+              )
+            : [],
+          questionOwner: typeof found.questionOwner === "string" ? found.questionOwner : undefined,
           question: typeof found.question === "string" ? found.question : "",
           report: Array.isArray(found.report) ? found.report : null,
           stale: found.stale === true || (Array.isArray(found.report) && found.report.length !== problem.cases.length),

@@ -11,6 +11,14 @@ let unsubscribe;
 let stopLogin;
 let identity;
 
+const hex = (bytes) =>
+  Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
+
+async function chatFingerprint(payload) {
+  const data = new TextEncoder().encode(JSON.stringify(payload));
+  return hex(new Uint8Array(await crypto.subtle.digest("SHA-256", data)));
+}
+
 async function support() {
   if (!("LanguageModel" in globalThis)) return "unavailable";
   try {
@@ -39,7 +47,7 @@ export function renderConversation(
   unsubscribe = null;
   const form = document.createElement("section");
   form.className = "conversation";
-  form.innerHTML = `<h2>Ask a follow-up</h2><div class="transcript">${(session.chat || []).map((turn) => `<div><strong>${turn.role === "user" ? "You" : "Coach"}</strong><p>${esc(turn.content)}</p></div>`).join("")}</div>
+  form.innerHTML = `<h2>Ask a follow-up</h2><div class="transcript"></div>
     <p class="meta availability">Checking this browser’s on-device model…</p>
     <form hidden><label for="coach-question">Your question</label><textarea id="coach-question" rows="2" maxlength="1500" placeholder="Ask about your approach or a failed example"></textarea>
     <div class="actions"><button class="btn primary" type="submit">Ask coach</button><button class="btn stop" type="button" hidden>Stop response</button></div></form>
@@ -51,9 +59,9 @@ export function renderConversation(
     question = form.querySelector("textarea"),
     submit = controls.querySelector("[type=submit]"),
     stop = controls.querySelector(".stop");
-  question.value = session.question || "";
   question.oninput = () => {
     session.question = question.value;
+    session.questionOwner = hosted ? identity : undefined;
     save();
   };
   const setControls = () => {
@@ -77,13 +85,20 @@ export function renderConversation(
         }
         identity = userId;
         if (!form.isConnected) return;
+        question.value = !session.questionOwner || session.questionOwner === userId
+          ? session.question || ""
+          : "";
+        form.querySelector(".transcript").innerHTML = (session.chat || [])
+          .filter((turn) => !turn.owner || turn.owner === userId)
+          .map((turn) => `<div><strong>${turn.role === "user" ? "You" : "Coach"}</strong><p>${esc(turn.content)}</p></div>`)
+          .join("");
         hosted = userId && account.chatEnabled !== false ? account : null;
         form.querySelector(".coach-account")?.remove();
         status.textContent = "";
         controls.hidden = !hosted && state === "unavailable";
         if (hosted) {
           label.textContent =
-            "Signed in. When you ask, the hosted coach checks your subscription and receives this question and recent chat.";
+            "Signed in. When you ask, the hosted coach checks your subscription and receives your question. It also receives recent chat from this account. You can recover the encrypted reply for 24 hours.";
         } else if (state === "unavailable") {
           label.innerHTML =
             'This browser does not offer an on-device language model. Use the hints above or <a href="../">open the desktop coach</a>.';
@@ -191,6 +206,11 @@ export function renderConversation(
     const account = hosted;
     const userId = identity;
     const includeDraft = account && form.querySelector(".send-draft").checked;
+    function forgetPending() {
+      session.pendingChats = (session.pendingChats || []).filter(
+        (item) => item.owner !== userId,
+      );
+    }
     let model;
     try {
       const { codingPrompt, runCoachTurn } = await import("./coach-turn.mjs");
@@ -205,21 +225,32 @@ export function renderConversation(
       });
       async function replyWithModel(message) {
         if (account) {
-          return account.reply(
-            userId,
-            {
-              question: `${problem.title}\n${problem.description}`.slice(0, 5000),
-              ...(includeDraft ? { draft: context.draft.slice(0, 8000) } : {}),
-              messages: [
-                ...(session.chat || []).slice(-3).map((turn) => ({
+          const payload = {
+            question: `${problem.title}\n${problem.description}`.slice(0, 5000),
+            ...(includeDraft ? { draft: context.draft.slice(0, 8000) } : {}),
+            messages: [
+              ...(session.chat || [])
+                .filter((turn) => turn.owner === userId)
+                .slice(-3)
+                .map((turn) => ({
                   role: turn.role,
                   content: turn.content.slice(0, 1500),
                 })),
-                { role: "user", content: message },
-              ],
-            },
-            controller.signal,
-          );
+              { role: "user", content: message },
+            ],
+          };
+          const fingerprint = await chatFingerprint(payload);
+          controller.signal.throwIfAborted();
+          const previous = session.pendingChats?.find((item) => item.owner === userId);
+          const turnId =
+            previous?.fingerprint === fingerprint
+              ? previous.turnId
+              : hex(crypto.getRandomValues(new Uint8Array(32)));
+          // Save before dispatch. If the response is lost, a reload can recover this turn.
+          forgetPending();
+          session.pendingChats.push({ owner: userId, turnId, fingerprint });
+          save();
+          return account.reply(userId, { ...payload, turnId }, controller.signal);
         } else {
           model = await globalThis.LanguageModel.create({
             ...preferences,
@@ -236,7 +267,7 @@ export function renderConversation(
           return model.prompt(
             JSON.stringify({
               context,
-              recentTurns: (session.chat || []).slice(-4),
+              recentTurns: (session.chat || []).filter((turn) => !turn.owner).slice(-4),
               question: message,
             }),
             { signal: controller.signal },
@@ -244,14 +275,20 @@ export function renderConversation(
         }
       }
       if (controller.signal.aborted) return;
+      if (account) forgetPending();
+      const owner = account ? userId : undefined;
       session.chat = [
         ...(session.chat || []),
-        { role: "user", content: text },
-        { role: "assistant", content: String(answer).slice(0, 8000) },
+        { role: "user", content: text, owner },
+        { role: "assistant", content: String(answer).slice(0, 8000), owner },
       ].slice(-12);
       if (session.question.trim() === text) session.question = "";
       save();
     } catch (error) {
+      if (account && !controller.signal.aborted && error.turnEnded) {
+        forgetPending();
+        save();
+      }
       if (!controller.signal.aborted)
         status.textContent = "Your question is saved. " + error.message;
       else status.textContent = "Response stopped. Your question is saved.";
