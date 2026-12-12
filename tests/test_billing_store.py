@@ -8,6 +8,7 @@ The Auth fixture tests SQL permissions and ownership, not Supabase token verific
 
 from __future__ import annotations
 
+import csv
 import json
 import os
 import subprocess
@@ -1708,3 +1709,83 @@ def test_idle_network_and_concurrent_cleanup(database):
         )
         == "4"
     )
+
+
+def _judge_cost_report(hourly_usd="3.6", other_usd="0.04"):
+    return (
+        "\\pset format csv\n\\pset tuples_only off\n"
+        "\\set window_start 2026-01-01T00:00:00Z\n"
+        "\\set window_end 2026-01-01T00:01:00Z\n"
+        f"\\set hourly_usd {hourly_usd}\n"
+        f"\\set other_usd {other_usd}\n"
+        + (ROOT / "docs/design-and-coaching/judge-cost.sql").read_text()
+    )
+
+
+def test_judge_cost_counts_full_grades_and_allocates_idle_time(database: Database) -> None:
+    database.sql(f"""
+        with attempt as (
+          insert into public.iwb_attempts(owner_id,problem_id,revision)
+          select '{ALICE}',problem_id,revision from public.iwb_content
+          where kind='coding' and available limit 1 returning *
+        )
+        insert into iwb_private.code_runs(
+          owner_id,request_id,attempt_id,problem_id,question_revision,draft_revision,language,
+          mode,source_hash,request_hash,status,claims,created_at,started_at,ended_at,report)
+        select owner_id,gen_random_uuid(),id,problem_id,revision,'draft',lang,
+          mode,repeat('a',64),'digest',state,claims,
+          base + arrive * interval '1 second', base + start_s * interval '1 second',
+          base + finish * interval '1 second', '{{"allPassed":false}}'::jsonb
+        from attempt cross join (select '2026-01-01T00:00Z'::timestamptz as base) clock
+        cross join (values
+          ('python','submit','finished',2,0,5,15),
+          ('python','tests','unavailable',1,15,16,21),
+          ('rust','tests','finished',1,20,21,31),
+          ('rust','examples','finished',1,31,32,37),
+          ('java','submit','canceled',1,32,33,43),
+          ('go','submit','canceled',0,40,null,43),
+          ('cpp','tests','finished',1,60,60,90)
+        ) jobs(lang,mode,state,claims,arrive,start_s,finish);
+    """)
+    # 40 claim seconds overlap by 4 seconds. 24 idle seconds cost $0.024.
+    rows = {
+        row["language"]: row
+        for row in csv.DictReader(database.sql(_judge_cost_report()).splitlines())
+    }
+    assert set(rows) == {"go", "java", "python", "rust", "all"}
+    assert rows["all"] == {
+        "language": "all",
+        "admitted": "6",
+        "started": "5",
+        "allowance_used": "3",
+        "grades": "2",
+        "service_failures": "1",
+        "canceled": "2",
+        "lease_retries": "1",
+        "p95_queue_s": "5.000000",
+        "finished_s": "25.000000",
+        "failed_s": "5.000000",
+        "canceled_s": "10.000000",
+        "idle_s": "24.000000",
+        "idle_usd": "0.02400000",
+        "estimated_usd": "0.10000000",
+        "usd_per_grade": "0.05000000",
+    }
+    assert rows["python"]["usd_per_grade"] == "0.03750000"
+    assert rows["rust"]["usd_per_grade"] == "0.03750000"
+    assert rows["rust"]["allowance_used"] == "2"
+    assert rows["java"]["estimated_usd"] == "0.02500000"
+    assert rows["java"]["usd_per_grade"] == ""
+    assert rows["go"]["p95_queue_s"] == ""
+    database.sql("set role authenticated;\n" + _judge_cost_report(), success=False)
+    database.sql("update iwb_private.code_runs set ended_at=null where language='rust'")
+    assert "drained window" in database.sql(_judge_cost_report(), success=False)
+
+
+def test_judge_cost_requires_explicit_prices_even_when_idle(database: Database) -> None:
+    (row,) = csv.DictReader(database.sql(_judge_cost_report()).splitlines())
+    assert row["idle_s"] == "60.000000"
+    assert row["estimated_usd"] == "0.10000000"
+    assert row["usd_per_grade"] == ""
+    for price in ("-0.1", "Infinity", "NaN"):
+        assert "nonnegative USD" in database.sql(_judge_cost_report(price), success=False)

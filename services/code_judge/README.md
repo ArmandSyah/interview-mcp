@@ -93,3 +93,31 @@ uv run python -m services.code_judge.check_catalog --workers 1
 ```
 
 The earlier Python runtime passed 3,004 grading cases and matched 800 examples on December 2, 2026. Repeat this check on the new host. The check uses each catalog's expected values to test the driver, argument transport and exact JSON comparison. Independent solutions are outside this check.
+
+## Estimate the cost of queued grades
+
+Use a local operator account with read access to `iwb_private.code_runs` on a disposable pilot database.
+Keep the host dedicated to the queue during one continuous paid window. Stop admission and finish all jobs first.
+Run the [read-only report](../../docs/design-and-coaching/judge-cost.sql) before deleting sessions or accounts.
+The example uses a local Unix socket and invented prices in US dollars. Replace the dates, database and amounts.
+
+```sh
+psql -X -h /var/run/postgresql -d workbench_pilot --csv \
+  -v window_start=2026-12-01T10:00:00Z -v window_end=2026-12-01T12:00:00Z \
+  -v hourly_usd=0.10 -v other_usd=0.02 -f docs/design-and-coaching/judge-cost.sql
+```
+
+The window includes its start and excludes new arrivals at its end. Enter the combined hourly rate for the host and address.
+Enter other costs for this window once in `other_usd`. Include storage, transfer, and minimum charges that the hourly rate omits.
+The script rejects incomplete timing records, unfinished work and jobs that cross the window boundaries.
+
+- `p95_queue_s` measures admission to first claim for started jobs. At least 95% waited this many seconds or less.
+- `lease_retries` counts extra worker claims. A client retry with the same request ID reuses the original row.
+- `finished_s`, `failed_s` and `canceled_s` sum seconds from first claim to final status. Lease recovery delays count towards that time.
+- `allowance_used` counts all finished reports. `grades` counts finished tests and submissions, including wrong answers. Queued examples use allowance but do not count as full grades.
+- The `all` row estimates idle seconds outside all claimed intervals. Overlap counts once. Idle cost uses the hourly rate only.
+- Each language receives a share of the total cost proportional to its elapsed seconds, including failures and cancellations. This share includes idle costs.
+- A blank unit cost means there were no grades. Without measured runtime, only the total row has an estimated cost.
+
+The report measures recorded queue activity. It cannot recover deleted jobs or distinguish startup probes and direct API traffic from idle time.
+Run direct examples on a separate host during this measurement. The report neither changes usage allowances nor starts infrastructure.
