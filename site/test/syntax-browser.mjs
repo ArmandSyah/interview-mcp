@@ -110,6 +110,19 @@ try {
     await page.locator("#editor .suggest-widget").getByText("return", {exact:true}).first().waitFor();
     await editor.press("Enter");
     assert.equal(await editor.inputValue(), "return", language);
+    for (const [initial, left, suggestion, expected] of [
+      ["retun", 1, "return", "return"],
+      ["accumulatedWindow\naccumulatedWindw()", 3, "accumulatedWindow", "accumulatedWindow\naccumulatedWindow()"],
+    ]) {
+      await editor.fill(initial);
+      for (let i = 0; i < left; i++) await editor.press("ArrowLeft");
+      await editor.press("Control+Space");
+      await suggestions.getByText(suggestion, {exact:true}).first().waitFor();
+      await editor.press("Enter");
+      assert.equal(await editor.inputValue(), expected, language + " complete inside " + initial);
+      await editor.press("ControlOrMeta+z");
+      assert.equal(await editor.inputValue(), initial, language + " undo " + suggestion);
+    }
     await editor.fill("return value\nret");
     await editor.press("Control+Space");
     const keyword = suggestions.getByText("return", {exact:true});

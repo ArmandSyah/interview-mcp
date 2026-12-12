@@ -146,6 +146,47 @@ test('all languages retain syntax colors, keyboard navigation and separate draft
   }
 });
 
+test('completion replaces the entire word and undo restores the typo in every language', async () => {
+  const app = await launch(
+    await mkdtemp(join(tmpdir(), 'iw-completion-')),
+    '',
+    undefined,
+    packaged ? 'bundled' : 'examples',
+  );
+  try {
+    await app.context().setOffline(true);
+    const page = await app.firstWindow();
+    await openOfflineEditor(page);
+    const select = page.getByRole('combobox', { name: 'Solution language' });
+    const suggestions = page.locator('.monaco-editor .suggest-widget');
+    for (const [id, [label]] of Object.entries(languages)) {
+      await select.selectOption(id);
+      const input = page.getByRole('textbox', { name: label + ' solution editor' });
+      for (const [initial, left, suggestion, expected] of [
+        ['retun', 1, 'return', 'return'],
+        [
+          'accumulatedWindow\naccumulatedWindw()',
+          3,
+          'accumulatedWindow',
+          'accumulatedWindow\naccumulatedWindow()',
+        ],
+      ] as const) {
+        await input.press('ControlOrMeta+a');
+        await page.keyboard.insertText(initial);
+        for (let i = 0; i < left; i++) await input.press('ArrowLeft');
+        await input.press('Control+Space');
+        await expect(suggestions.getByText(suggestion, { exact: true }).first()).toBeVisible();
+        await input.press('Enter');
+        await expect(input).toHaveValue(expected);
+        await input.press('ControlOrMeta+z');
+        await expect(input).toHaveValue(initial);
+      }
+    }
+  } finally {
+    await app.close();
+  }
+});
+
 function luminance(rgb: string) {
   const channels = rgb.match(/\d+/g);
   if (!channels || channels.length < 3)

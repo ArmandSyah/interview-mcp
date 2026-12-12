@@ -87,13 +87,17 @@ monaco.languages.registerCompletionItemProvider("*", {
         ? model.getValue().match(/[$\p{ID_Continue}]+/gu)
         : [],
     );
-    const word = model.getWordUntilPosition(position);
-    const range = new monaco.Range(
+    const word = model.getWordAtPosition(position);
+    const replace = new monaco.Range(
       position.lineNumber,
-      word.startColumn,
+      word?.startColumn ?? position.column,
       position.lineNumber,
-      word.endColumn,
+      word?.endColumn ?? position.column,
     );
+    const range = {
+      insert: replace.setEndPosition(position.lineNumber, position.column),
+      replace,
+    };
     return {
       suggestions: grammars[id].language.keywords
         .filter((label: string) => !words.has(label))
@@ -242,6 +246,8 @@ export function openSolution(
     accessibilitySupport: "on",
     editContext: false,
     wordBasedSuggestions: "currentDocument",
+    // Completing a word from the middle must also replace its remaining letters.
+    suggest: { insertMode: "replace" },
     // Tab always indents. Enter accepts an explicit completion.
     quickSuggestions: false,
   });
