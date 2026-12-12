@@ -55,17 +55,17 @@ function exampleRequest(hash) {
   };
 }
 
-async function authorizeExamples() {
-  const { hostedAccount } = await import("../hosted-coach.js");
-  const account = await hostedAccount("interviewEnabled");
-  if (!account) throw new Error(unavailable);
-  const {owner, token} = await account.exampleAuthorization();
+async function authorizeExamples(consent) {
+  if (!consent?.owner) throw new Error("Sign in from Online interview to run code.");
+  const { account } = consent;
+  const { owner, token } = await account.exampleAuthorization();
+  if (owner !== consent.owner) throw new Error("The account changed. Confirm the run again.");
   const { beginSubmission } = await import("../submission.mjs");
   beginSubmission(owner);
   return {token, owner, account};
 }
 
-export async function runSamples({ problem, language, code, signal, allowRemote = false, customInput }, authorize = authorizeExamples) {
+export async function runSamples({ problem, language, code, signal, allowRemote = false, consent, customInput }, authorize = authorizeExamples) {
   runnerCapability(language);
   signal?.throwIfAborted();
   if (allowRemote !== true) throw new Error("Confirm before sending your code to Interview Workbench.");
@@ -76,7 +76,7 @@ export async function runSamples({ problem, language, code, signal, allowRemote 
   const custom = customInput !== undefined;
   if (custom && !Array.isArray(customInput)) throw new Error("Enter the arguments as a JSON array.");
   const cases = custom ? [{ input: customInput }] : problem.cases;
-  const {token, owner, account} = await authorize();
+  const {token, owner, account} = await authorize(consent);
   signal?.throwIfAborted();
   if (!token) throw new Error("Sign in from Online interview to run code.");
   const body = exactJSONString({ language, questionId: problem.id, code, customInput });

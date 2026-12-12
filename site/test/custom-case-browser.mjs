@@ -39,6 +39,10 @@ await page.route("**/hosted-coach.js", route => route.fulfill({
     export const hostedAccount = async () => ({
       interviewEnabled:true,
       identity: async () => 'owner',
+      allowance: async (owner, kind) => {
+        if (owner !== 'owner' || kind !== 'runs') throw Error("Unexpected allowance");
+        return 'Hosted runs remaining 4 of 7. The oldest run stops counting on Jan 2.';
+      },
       request: async (endpoint, owner, payload) => {
         if (payload.action === "capabilities") return {languages:["python"], modes:["examples","submit"]};
         if (payload.action === "latest") return {run:null};
@@ -65,6 +69,8 @@ try {
     await custom.locator("summary").first().click();
     await args.fill("[[1, 2], 1]");
     await click("Run custom input");
+    const allowance = page.getByRole("dialog").getByRole("status");
+    await allowance.filter({hasText:/Hosted runs remaining 4 of 7.*Jan 2/}).waitFor();
     await click("Cancel");
     assert.equal(await page.evaluate(() => window.calls.length), 0);
     await click("Run custom input");
@@ -87,6 +93,7 @@ try {
     assert.equal(await custom.getByText("Go to line 1").count(), 0);
     await args.fill("[[5,6],2]");
     await click("Rerun saved input");
+    await allowance.filter({hasText:/Hosted runs remaining 4 of 7.*Jan 2/}).waitFor();
     assert.equal(await page.locator("dialog > form > pre").innerText(), "[[1,2],1]");
     await click("Run in isolated VM");
     await page.waitForFunction(() => window.calls.length === 1);

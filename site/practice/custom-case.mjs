@@ -1,5 +1,6 @@
 import { parseExactJSON, exactJSONString } from "./runner/exact-json.mjs";
 import { notePilot } from "./pilot.mjs";
+import { confirmRun as confirmRemoteRun } from "./runner/consent.mjs";
 import { runSamples } from "./runner/index.mjs";
 
 // Custom runs never advance a score, prediction, or coaching turn.
@@ -82,7 +83,7 @@ export function mountCustomCase(host, { problem, language, draft, persist, edito
     source.append(title, code);
     container.append(source);
   }
-  async function execute(customInput, code, revision) {
+  async function execute(customInput, code, revision, consent) {
     const pending = new AbortController();
     controller = pending;
     rerun.disabled = true;
@@ -92,7 +93,7 @@ export function mountCustomCase(host, { problem, language, draft, persist, edito
     const example = problem.cases.find(item => exactJSONString(item.input) === inputText);
     try {
       const report = await runSamples({
-        problem, language, code, customInput, allowRemote: true, signal: pending.signal,
+        problem, language, code, customInput, allowRemote: true, consent, signal: pending.signal,
       });
       pending.signal.throwIfAborted();
       if (!host.isConnected) return;
@@ -139,24 +140,11 @@ export function mountCustomCase(host, { problem, language, draft, persist, edito
       return;
     }
     const {code, revision} = draft;
-    const prompt = document.createElement("dialog");
-    dialog = prompt;
-    prompt.className = "consent run-consent";
-    prompt.setAttribute("aria-labelledby", "custom-consent");
-    prompt.innerHTML = '<form method="dialog"><h2 id="custom-consent">Run custom input?</h2>' +
-      '<p>Interview Workbench runs the selected code and inputs in a temporary microVM on its server.</p>' +
-      '<pre></pre><details><summary>Review code</summary><pre></pre></details>' +
-      '<div class="actions"><button class="btn" value="cancel">Cancel</button>' +
-      '<button class="btn primary" value="run">Run in isolated VM</button></div></form>';
-    prompt.querySelector("pre").textContent = exactJSONString(args);
-    prompt.querySelector("details pre").textContent = code;
-    document.body.append(prompt);
-    prompt.onclose = () => {
+    dialog = confirmRemoteRun({ code, input: exactJSONString(args) }, consent => {
       dialog = undefined;
-      prompt.remove();
-      if (prompt.returnValue === "run" && ready && host.isConnected) void execute(args, code, revision);
-    };
-    prompt.showModal();
+      if (consent && ready && host.isConnected && revision === draft.revision)
+        void execute(args, code, revision, consent);
+    });
   }
   display();
   return {

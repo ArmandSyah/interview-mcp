@@ -94,7 +94,7 @@ if (config.hostedInterview === "enabled") {
 await cp(new URL("../shared/online-interview/panel.css",import.meta.url), join(output,"online-interview.css"));
 const runner = join(output, "runner");
 await mkdir(runner, { recursive: true });
-for (const file of ["index.mjs", "exact-json.mjs", "status.mjs"]) {
+for (const file of ["index.mjs", "exact-json.mjs", "status.mjs", "consent.mjs"]) {
   await cp(join(source, "runner", file), join(runner, file));
 }
 await publishSamples(root, catalog);

@@ -174,3 +174,18 @@ test("only runs that count against the rolling limit have an expiry time", () =>
   assert.equal(allowanceText({runs}, "runs"), "Hosted runs · Allowance unavailable.");
   assert.equal(allowanceText(null, "reviews"), "Coach reviews · Allowance unavailable.");
 });
+
+test("an account change after confirmation blocks both examples and custom input", async t => {
+  const send = t.mock.method(globalThis, "fetch", async () => { throw Error("Unexpected request"); });
+  const consent = {
+    owner: "alice",
+    account: {
+      exampleAuthorization: async () => ({ owner: "bob", token: "different-session" }),
+      identity: async () => "bob",
+    },
+  };
+  for (const customInput of [undefined, [[1, 5], 2]]) {
+    await assert.rejects(sendSamples({...args, consent, customInput}), /account changed/);
+    assert.equal(send.mock.callCount(), 0);
+  }
+});

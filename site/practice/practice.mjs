@@ -24,7 +24,8 @@ self.MonacoEnvironment = {
   getWorker: () => new Worker(new URL("./editor-worker.js", import.meta.url), { type: "module" }),
 };
 import { watchRunner } from "./runner/status.mjs";
-import { runSamples, runnerCapability } from "./runner/index.mjs";
+import { confirmRun } from "./runner/consent.mjs";
+import { runSamples } from "./runner/index.mjs";
 
 import { renderConversation, stopCoach } from "./conversation.mjs";
 
@@ -504,38 +505,13 @@ async function startRun() {
   }
   const p = active;
   const revision = draft.revision;
-  const capability = runnerCapability(language);
-  if (capability.requiresConsent) {
-    const dialog = document.createElement("dialog");
-    dialog.className = "consent run-consent";
-    dialog.innerHTML = `<h2>Run in a temporary virtual machine?</h2><p>This sends your current solution and question ID to <strong>${esc(capability.destination)}</strong> for compilation and execution.</p><p role="status">Checking your run allowance…</p><div class="actions"><button class="btn" value="cancel">Cancel</button><button class="btn primary" value="run" disabled>Run in isolated VM</button></div>`;
-    document.body.append(dialog);
-    for (const btn of dialog.querySelectorAll("button"))
-      btn.onclick = () => dialog.close(btn.value);
-    dialog.addEventListener(
-      "close",
-      () => {
-        const accepted = dialog.returnValue === "run";
-        dialog.remove();
-        if (accepted && examplesEnabled && active === p && revision === draft.revision && !request) void execute(true);
-      },
-      { once: true },
-    );
-    dialog.showModal();
-    const allowance = dialog.querySelector('[role="status"]');
-    try {
-      const { hostedAccount } = await import("./hosted-coach.js");
-      const account = await hostedAccount("interviewEnabled");
-      allowance.textContent = await account.allowance(await account.identity(), "runs", AbortSignal.timeout(5000));
-    } catch {
-      allowance.textContent = "Run allowance unavailable. The server checks your limit before execution.";
-    } finally {
-      dialog.querySelector('[value="run"]').disabled = false;
-    }
-  } else await execute(false);
+  confirmRun({ code: draft.code }, consent => {
+    if (consent && examplesEnabled && active === p && revision === draft.revision && !request)
+      void execute(consent);
+  });
 }
 
-async function execute(allowRemote) {
+async function execute(consent) {
   const controller = new AbortController();
   const code = draft.code;
   const run = { id: crypto.randomUUID(), code, questionId: active.id, language, attemptId: draft.attemptId, revision: draft.revision };
@@ -549,7 +525,7 @@ async function execute(allowRemote) {
       language,
       code,
       signal: controller.signal,
-      allowRemote,
+      allowRemote: true, consent,
     });
     if (request !== controller) return;
     controller.signal.throwIfAborted();
