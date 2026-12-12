@@ -48,15 +48,22 @@ test('retiring a question also removes the screenshot, debrief, recordings and c
     coding.tier = design.tier = screen.tier = 'free';
     await publishSamples(output, catalog);
     assert.equal((await readdir(join(output, 'demos'))).length, 4);
+    const home = () => readFile(join(output, 'index.html'), 'utf8');
+    assert.match(await home(), /id="sample-comparison"/);
+    design.tier = 'pro';
+    await publishSamples(output, catalog);
+    assert.doesNotMatch(await home(), /sample-comparison|opens .*summer|design-link-aliases/);
+    assert.match(await home(), /id="sample-debrief"/);
+    design.tier = 'free';
     screen.tier = coding.tier = 'pro';
     await publishSamples(output, catalog);
-    const html = () => readFile(join(output, 'index.html'), 'utf8');
-    assert.doesNotMatch(await html(), /coding-workbench|sample-debrief|coding-prediction|show-coding/);
+    assert.match(await home(), /id="sample-comparison"/);
+    assert.doesNotMatch(await home(), /coding-workbench|sample-debrief|coding-prediction|show-coding/);
     assert.deepEqual((await readdir(output)).sort(), ['demos', 'index.html']);
     assert.deepEqual((await readdir(join(output, 'demos'))).sort(), ['design-revision.vtt', 'design-revision.webm']);
     design.tier = 'pro';
     await publishSamples(output, catalog);
     assert.deepEqual(await readdir(output), ['index.html']);
-    assert.doesNotMatch(await html(), /sample-sessions|design-revision|workspace-image/);
+    assert.doesNotMatch(await home(), /sample-sessions|design-revision|workspace-image|sample-comparison|design-link-aliases/);
   } finally { await rm(output, { recursive: true, force: true }); }
 });

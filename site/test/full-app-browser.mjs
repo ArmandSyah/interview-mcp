@@ -140,7 +140,24 @@ try {
   const bank = await (await sample.request.get(new URL("practice/questions/0002-peak-signal-window.json", root).href)).json();
   const text = await sample.locator("#sample-debrief").innerText();
   assert.ok(text.includes(bank.followups[0]));
-  assert.ok(text.includes("The bank expects " + bank.examples[1].output + "."));
+  assert.ok(text.includes("The expected sum is " + bank.examples[1].output + "."));
+  await sample.getByRole("link", {name:"Compare two design answers"}).click();
+  const comparison = sample.locator("#sample-comparison");
+  const designs = await (await sample.request.get(new URL("practice/design/briefs.json", root).href)).json();
+  const question = designs.find(q => q.id === "design-link-aliases");
+  assert.ok(question.brief_md.includes("/summer"));
+  await comparison.getByRole("heading", {name:question.title}).waitFor();
+  assert.match(await comparison.innerText(), /First answer[\s\S]+an hour[\s\S]+Revised answer[\s\S]+30 seconds/);
+  for (const width of [1024, 375]) {
+    await sample.setViewportSize({width, height:800});
+    const [first, revised] = await comparison.locator(".sample-answers p").evaluateAll(answers =>
+      answers.map(answer => answer.getBoundingClientRect().toJSON()));
+    assert.ok(revised.right <= width);
+    assert.ok(width === 1024 ? revised.left >= first.right : revised.top >= first.bottom);
+  }
+  await comparison.getByRole("link").click();
+  await sample.locator("#stage-answer").waitFor();
+  assert.equal(sample.url(), url("practice/design/#" + question.id));
   await sample.close();
 
   // Open old invitations with both versions of the same draft in this browser.
