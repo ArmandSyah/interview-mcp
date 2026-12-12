@@ -151,9 +151,10 @@ export class ManagedSandbox {
         'unsupported',
         'Use a local Docker socket or Docker Desktop context, not TCP or SSH.',
       );
-    let info: { OSType?: string; Architecture?: string; CgroupVersion?: string };
+    let info: { NCPU?: number; OSType?: string; Architecture?: string; CgroupVersion?: string };
     try {
       info = JSON.parse(await this.command(['info', '--format', '{{json .}}']));
+      this.dockerEnv.INTERVIEW_PISTON_CPUSET = info.NCPU === 1 ? '0' : '0-1';
       await this.command(['compose', 'version', '--short']);
     } catch {
       this.fail(

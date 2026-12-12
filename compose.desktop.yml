@@ -3,6 +3,8 @@ services:
   piston:
     image: ghcr.io/engineer-man/piston@sha256:2f66b7456189c4d713aa986d98eccd0b6ee16d26c7ec5f21b30e942756fd127a
     privileged: true
+    # Go sizes its compiler pool by visible processors, independently of Docker CPU quotas.
+    cpuset: "${INTERVIEW_PISTON_CPUSET:-0-1}"
     restart: unless-stopped
     ports: ['127.0.0.1:2000:2000']
     environment:

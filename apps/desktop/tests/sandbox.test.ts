@@ -12,6 +12,7 @@ it('keeps the manual and bundled sandbox configuration pinned to the verified im
     expect(config).toContain("PISTON_DISABLE_NETWORKING: 'true'");
     expect(config).toContain('mem_limit: 2g');
     expect(config).toContain('cpus: 1.5');
+    expect(config).toContain('INTERVIEW_PISTON_CPUSET:-0-1');
   }
   expect(await readFile('resources/compose.sandbox.yml', 'utf8')).toContain(
     '${INTERVIEW_SANDBOX_OWNER:?',
@@ -19,6 +20,7 @@ it('keeps the manual and bundled sandbox configuration pinned to the verified im
 });
 function fixture(
   initial: {
+    cpuCount?: number;
     running?: boolean;
     owned?: boolean;
     python?: boolean;
@@ -41,6 +43,7 @@ function fixture(
         return JSON.stringify(initial.host ?? 'unix:///var/run/docker.sock');
       if (args[0] === 'info')
         return JSON.stringify({
+          NCPU: initial.cpuCount ?? 28,
           OSType: 'linux',
           Architecture: initial.architecture ?? 'x86_64',
           CgroupVersion: '2',
@@ -72,6 +75,7 @@ function fixture(
           },
         ]);
       if (args[0] === 'compose') {
+        expect(options.env.INTERVIEW_PISTON_CPUSET).toBe(initial.cpuCount === 1 ? '0' : '0-1');
         expect(options.env.INTERVIEW_SANDBOX_OWNER).toBe(manager.owner);
         expect(options.env.ANTHROPIC_API_KEY).toBeUndefined();
         state.owned = true;
@@ -407,4 +411,13 @@ it('rechecks ownership before stopping instead of trusting an earlier ready resu
   await manager.close();
   expect(state.running).toBe(true);
   expect(mutations()).toHaveLength(1); // initial setup only; no stop of the changed container
+});
+
+it('selects a single valid CPU when Docker has only one', async () => {
+  const { manager } = fixture({ cpuCount: 1 });
+  try {
+    expect((await manager.enable()).phase).toBe('ready');
+  } finally {
+    await manager.close();
+  }
 });

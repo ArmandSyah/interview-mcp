@@ -13,6 +13,8 @@ services:
     container_name: interview-mcp-piston
     restart: unless-stopped
     privileged: true
+    # Go sizes its compiler pool by visible processors, independently of Docker CPU quotas.
+    cpuset: "${INTERVIEW_PISTON_CPUSET:-0-1}"
     ports:
       # Bind to loopback only. Do not publish Piston on 0.0.0.0.
       - "127.0.0.1:2000:2000"
