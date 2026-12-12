@@ -204,7 +204,9 @@ The Desktop workflow runs native jobs on Linux, Windows, Apple silicon Macs, and
 Local Linux artifacts are unsigned previews.
 
 Linux runs service tests, source tests and packaging in parallel.
-Two installed test jobs and a separate offline job extract the same Debian package.
+Linux splits the source and installed suites into three jobs each.
+The three installed jobs and a separate offline job extract the same Debian package.
+The third installed job checks both clients after the UI tests, even if those tests fail.
 The offline job runs with only loopback available. It must pass, and a failure does not stop the installed tests.
 
 Windows and full Mac runs split the service tests across the source jobs.

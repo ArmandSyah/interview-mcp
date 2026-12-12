@@ -163,7 +163,7 @@ jobs:
           compression-level: 0
 
   linux-source:
-    name: Linux source (${{ matrix.shard }}/2)
+    name: Linux source (${{ matrix.shard }}/3)
     needs: desktop-scope
     if: *normal-run
     runs-on: ubuntu-24.04
@@ -172,7 +172,7 @@ jobs:
     strategy: &linux-shards
       fail-fast: false
       matrix:
-        shard: [1, 2]
+        shard: [1, 2, 3]
     env:
       SUITE: source
     steps:
@@ -189,6 +189,7 @@ jobs:
         working-directory: .
         run: docker compose -f compose.desktop.yml up -d --wait --wait-timeout 180
       - &python
+        id: runtime
         name: Install Python in the sandbox
         working-directory: .
         run: uv run --frozen --no-sync python .github/scripts/install-piston-python.py http://127.0.0.1:2000
@@ -201,7 +202,7 @@ jobs:
           INTERVIEW_DESKTOP_TEST_PISTON: '1'
       - &ui
         name: Test the desktop app and real Piston
-        run: xvfb-run -a sh -c 'openbox --sm-disable > /tmp/interview-openbox.log 2>&1 & npm run test:desktop:ci -- --shard=${{ matrix.shard }}/2 --reporter=dot,json,./scripts/desktop-pass-rate.ts'
+        run: xvfb-run -a sh -c 'openbox --sm-disable > /tmp/interview-openbox.log 2>&1 & npm run test:desktop:ci -- --shard=${{ matrix.shard }}/3 --reporter=dot,json,./scripts/desktop-pass-rate.ts'
         env:
           INTERVIEW_DESKTOP_TEST_PISTON: '1'
           DESKTOP_SHARD_SCORE: ${{ env.SUITE }}-${{ matrix.shard }}.json
@@ -237,7 +238,7 @@ jobs:
         run: docker compose -f compose.desktop.yml down
 
   linux-installed:
-    name: Linux installed (${{ matrix.shard }}/2)
+    name: Linux installed (${{ matrix.shard }}/3)
     needs: linux-package
     runs-on: ubuntu-24.04
     timeout-minutes: 45
@@ -276,7 +277,9 @@ jobs:
       - *scores
       - *evidence
       - name: Resume design and coding interviews between the website and the installed app
-        if: matrix.shard == 2
+        # The third group has the shortest measured UI time. Report interview
+        # failures even if the earlier UI test command failed.
+        if: "!cancelled() && matrix.shard == 3 && steps.runtime.outcome == 'success'"
         run: |
           if ! test -x /usr/lib/postgresql/16/bin/initdb; then
             sudo apt-get install -y postgresql-16
@@ -335,7 +338,7 @@ jobs:
           merge-multiple: true
           path: scores
       - name: Verify discovery and apply the 99% gate separately to each suite
-        run: python3 .github/scripts/check-desktop-shards.py scores --source 2 --installed 2
+        run: python3 .github/scripts/check-desktop-shards.py scores --source 3 --installed 3
       - name: Require the offline checks
         if: "!cancelled()"
         run: test "${{ needs.linux-offline.result }}" = success

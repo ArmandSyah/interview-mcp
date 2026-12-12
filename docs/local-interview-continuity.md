@@ -8,8 +8,8 @@ The design test starts no judge. The coding test starts the local judge. Neither
 It simulates password sign-in and supplies two separate tokens for one test account.
 A second account attempts to read and revise the active interview.
 
-The [Desktop workflow](../.github/workflows/desktop.yml) runs both checks after the second Linux group finishes.
-It uses the same Debian package that passed the installed tests. The first group checks offline practice.
+The [Desktop workflow](../.github/workflows/desktop.yml) runs these checks in the third Linux group.
+It uses the same Debian package as the other installed tests. A separate job checks offline practice.
 
 ## Run on Linux
 

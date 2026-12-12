@@ -23,13 +23,18 @@ The branch has no new public release. The [runtime guide](../docs/runtime-stack.
 | Question bank, section 8 | The [audit](../docs/question-catalog-audit.md) covers 380 coding questions and 139 design questions. All 830 worked examples matched grading cases. Ten coding variants remain. | Review the variants with candidates. Record confusing wording by question ID. Matching outputs cannot confirm that a prompt is clear. |
 | Editors, section 9 | [Both editors](../docs/coding-editor.md) support eight languages. Piston returned compiler locations for all eight. Runtime links worked for Python, Go, Java, Rust and JavaScript. Piston can also link a unique, unchanged TypeScript statement. | Verify the hosted runner. Piston omitted C++ and C# runtime lines. TypeScript errors without a unique draft statement still need a source map. Breakpoints, stepping and variable inspection still require debugger support. |
 | Grading, section 10 | The [local grading test](../services/code_judge/README.md#test-grading-locally) ran 96 cases in separate QEMU guests and repeated them through Piston. All 32 [Piston tests](../tests/test_piston_languages.py) passed. The [queue report](../docs/design-and-coaching/judge-cost.sql) leaves unmeasured costs blank. The worker tests used PostgreSQL. All eight languages also passed the browser and desktop interview with Piston. | Measure hosted latency and cost. This machine lacks /dev/kvm for Firecracker. Agree on a spending limit before starting a paid host. |
-| Release checks, section 10 | The [workflow](../.github/workflows/desktop.yml) uses two source jobs on Linux and Windows. Installed checks use two jobs on Linux and three on Windows. Full Mac runs use three source and two installed jobs. The [99% gate](../.github/scripts/check-desktop-shards.py) checks coverage first. | Verify Windows and both Mac architectures in GitHub Actions. Compare the times with the local Linux run below. |
+| Release checks, section 10 | The [workflow](../.github/workflows/desktop.yml) uses three source jobs on Linux and two on Windows. Both systems use three installed jobs. Full Mac runs use three source and two installed jobs. The [99% gate](../.github/scripts/check-desktop-shards.py) checks coverage first. | Verify Windows and both Mac architectures in GitHub Actions. Compare the times with the local Linux run below. |
 | Desktop updates, section 10 | [Recovery](../docs/desktop-updates.md) imports drafts into a new offline profile and preserves the damaged file. Grades and chat stay in the backup. The [release verifier](../apps/desktop/scripts/verify-release.ts) checks file sizes and checksums against a signed manifest. At `9c400c2`, all 15 updater tests passed. When both files exist, AppImage users receive the AppImage. Other Linux users receive the Debian package. | Verify signatures, checksums, installer replacement and recovery before enabling automatic updates. |
 | Pilot and feedback, section 10 | The [pilot report](../docs/friends-pilot.md#summarize-voluntary-results-offline) separates incomplete weeks and unknown outcomes. The [comparison tool](../shared/coaching/EVALUATION.md) supports blinded reviews. Tests used synthetic data. | Recruit ten volunteers and observe five sessions. Measure next-day performance and seven-day returns before choosing prices or allowances. |
 
 ### Linux test results on December 12
 
-All four groups used separate displays on the same Linux machine. Each group ran one Playwright worker.
+The table shows the earlier split into two groups per suite.
+The new split assigns 98, 92 and 95 tests to each suite’s three groups.
+The longest group includes 10 minutes 37 seconds of tests at the earlier measured speeds.
+That estimate excludes setup, queue time and the interview checks in the third group.
+
+All four original groups used separate displays on the same Linux machine. Each group ran one Playwright worker.
 The elapsed time excludes the build, the package download and the wait for a GitHub runner.
 
 | Group | Passed | Skipped | Failed | Time |

@@ -214,3 +214,31 @@ def test_linux_offline_failure_cannot_skip_installed_shards_or_pass_the_gate():
     assert not any("test-offline-linux.sh" in s.get("run", "") for s in installed["steps"])
     for job in (offline, installed):
         assert any("dpkg-deb --extract" in s.get("run", "") for s in job["steps"])
+
+
+def test_linux_coverage_uses_every_shard_and_runs_interviews_after_ui_failures():
+    import yaml
+
+    workflow = Path(__file__).resolve().parents[1] / ".github/workflows/desktop.yml"
+    jobs = yaml.load(workflow.read_text(), Loader=yaml.BaseLoader)["jobs"]
+    gate = next(
+        step["run"]
+        for step in jobs["linux"]["steps"]
+        if "check-desktop-shards.py" in step.get("run", "")
+    )
+    for suite in ("source", "installed"):
+        job = jobs["linux-" + suite]
+        assert job["strategy"]["fail-fast"] == "false"
+        assert job["strategy"]["matrix"]["shard"] == ["1", "2", "3"]
+        assert f"--{suite} 3" in gate
+        ui = next(step for step in job["steps"] if "test:desktop:ci" in step.get("run", ""))
+        assert "--shard=${{ matrix.shard }}/3 " in ui["run"]
+    installed = jobs["linux-installed"]["steps"]
+    resume = [step for step in installed if "check-local-interview" in step.get("run", "")]
+    assert len(resume) == 1
+    assert (
+        resume[0]["if"] == "!cancelled() && matrix.shard == 3 && steps.runtime.outcome == 'success'"
+    )
+    assert any(step.get("id") == "runtime" for step in installed)
+    for args in ("", " --debrief", " --coding python --runner piston"):
+        assert f"node scripts/check-local-interview.mjs{args} || failed=1" in resume[0]["run"]
