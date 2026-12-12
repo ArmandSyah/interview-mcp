@@ -1,10 +1,10 @@
 import { createHash, createPublicKey, randomUUID, verify } from 'node:crypto';
 import { createReadStream } from 'node:fs';
 import { mkdir, open, rename, unlink } from 'node:fs/promises';
-import { basename, join } from 'node:path';
+import { basename, extname, join } from 'node:path';
 import { z } from 'zod';
 import type { ReleaseChannel, UpdateStatus } from '../shared/updates';
-import { DATABASE_SCHEMA_VERSION } from '../shared/practice';
+import { DATABASE_SCHEMA_VERSION } from '../shared/practice.ts';
 
 const version = z.string().regex(/^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-beta\.[1-9]\d*)?$/);
 const artifactSchema = z
@@ -53,7 +53,7 @@ function artifactUrl(value: string): URL {
   const url = new URL(value);
   if (
     url.protocol !== 'https:' ||
-    url.hostname !== 'github.com' ||
+    url.host !== 'github.com' ||
     url.username ||
     url.password ||
     url.search ||
@@ -62,8 +62,6 @@ function artifactUrl(value: string): URL {
     /%|\.\./.test(url.pathname)
   )
     throw new Error('Release artifacts must come from the configured public GitHub repository');
-  if (!/\.(exe|dmg|deb|AppImage)$/.test(url.pathname))
-    throw new Error('Unsupported installer artifact');
   return url;
 }
 export function verifyReleaseManifest(
@@ -99,12 +97,36 @@ export function verifyReleaseManifest(
     manifest.maxSchemaVersion < DATABASE_SCHEMA_VERSION
   )
     throw new Error('Release is incompatible with this database schema');
+  const formats = { linux: ['.deb', '.AppImage'], win32: ['.exe'], darwin: ['.dmg'] };
+  const targets = new Set<string>();
   for (const artifact of manifest.artifacts) {
-    const url = artifactUrl(artifact.url);
-    if (!url.pathname.startsWith('/' + repo + '/releases/download/v' + manifest.version + '/'))
+    const name = basename(artifactUrl(artifact.url).pathname);
+    if (
+      artifact.url !== `https://github.com/${repo}/releases/download/v${manifest.version}/${name}`
+    )
       throw new Error('Artifact is not bound to this release version');
+    if (!formats[artifact.platform].includes(extname(name)) || name.includes(':'))
+      throw new Error('Unsupported installer artifact for this platform');
+    const target = `${artifact.platform}/${artifact.arch}/${extname(name)}`;
+    if (targets.has(target)) throw new Error(`Duplicate installer for ${target}`);
+    targets.add(target);
   }
   return manifest;
+}
+
+export async function matchesInstaller(
+  path: string,
+  artifact: Artifact,
+  signal?: AbortSignal,
+): Promise<boolean> {
+  const hash = createHash('sha256');
+  let size = 0;
+  for await (const chunk of createReadStream(path, { signal })) {
+    size += chunk.length;
+    if (size > artifact.size) return false;
+    hash.update(chunk);
+  }
+  return size === artifact.size && hash.digest('hex') === artifact.sha256;
 }
 
 async function boundedJson(response: Response, limit: number): Promise<unknown> {
@@ -314,14 +336,7 @@ export class ReleaseUpdates {
       // Keep the selected release fixed while the dialog and backup run. Check the bytes last.
       if (!(await confirmAndBackUp())) return;
       this.abort.signal.throwIfAborted();
-      const hash = createHash('sha256');
-      let size = 0;
-      for await (const chunk of createReadStream(this.downloaded, { signal: this.abort.signal })) {
-        size += chunk.length;
-        if (size > this.artifact.size) throw new Error('Downloaded installer changed');
-        hash.update(chunk);
-      }
-      if (size !== this.artifact.size || hash.digest('hex') !== this.artifact.sha256)
+      if (!(await matchesInstaller(this.downloaded, this.artifact, this.abort.signal)))
         throw new Error('Downloaded installer changed; download it again');
       this.abort.signal.throwIfAborted();
       await launch(this.downloaded);

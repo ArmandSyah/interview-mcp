@@ -28,6 +28,34 @@ The [desktop test](../apps/desktop/tests/e2e/signed-update.spec.ts) replaces a f
 It uses a temporary signing key and a simulated installer.
 The release still needs a signed upgrade test on each target platform.
 
+## Verify a signed release locally
+
+The [release verifier](../apps/desktop/scripts/verify-release.ts) checks the files for one release without network access.
+Use Node.js 24.2 or later in the 24.x series with the desktop dependencies installed.
+
+1. Copy the tested installers, `signed-release.json`, and `SHA256SUMS.txt` into one directory.
+2. Obtain the trusted Ed25519 public key in PEM format independently of the release files.
+3. From `apps/desktop`, supply the directory, public key path, expected channel, and expected tag.
+
+```sh
+npm run verify:release -- /path/to/files /path/to/trusted-public.pem beta v0.3.0-beta.1
+```
+
+For a stable release, use `stable` and a tag such as `v0.3.0`.
+Each checksum line must contain the lowercase SHA-256 digest, two spaces, and the exact file name.
+The manifest must link directly to a GitHub release asset for the expected tag.
+It can specify one installer per platform, architecture, and format.
+Windows uses `.exe`, macOS uses `.dmg`, and Linux supports both `.deb` and `.AppImage`.
+
+The command returns zero and reports the number of distinct installers when all checks pass.
+It fails if the updater rejects the signature or metadata, or if an installer is missing or unlisted.
+It compares each file's byte count and checksum with the signed manifest and checks the checksum list.
+The command never launches installers, changes saved practice, or publishes files.
+
+Check platform coverage, processor architecture, publisher signatures, and upgrade behavior separately.
+The verifier does not inspect binary headers or verify manual ZIP downloads.
+The [automated tests](../apps/desktop/tests/updates.test.ts) use a temporary key and synthetic files.
+
 ## Recover drafts after a failed update
 
 If Workbench cannot read `workspace.json`, the **Cannot open workspace** dialog offers recovery.

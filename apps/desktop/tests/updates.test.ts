@@ -3,6 +3,7 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { expect, it, vi } from 'vitest';
+import { verifyRelease } from '../scripts/verify-release';
 import { compareVersions, ReleaseUpdates, verifyReleaseManifest } from '../src/main/updates';
 
 const keys = generateKeyPairSync('ed25519');
@@ -230,4 +231,77 @@ it('rejects corrupted downloads and redirects to loopback or another host', asyn
   expect(updates.info().state).toBe('available');
   redirect = true;
   await expect(updates.download()).rejects.toThrow('redirect');
+});
+
+it.each([
+  ['fixture.exe', 'platform'],
+  ['nested/fixture.AppImage', 'release version'],
+  ['fixture.AppImage?download=1', 'repository'],
+])('rejects a signed Linux installer with an invalid path %s', (name, reason) => {
+  const release = manifest();
+  const artifact = release.artifacts[0];
+  artifact.url = artifact.url.replace('fixture.AppImage', name);
+  expect(() => verifyReleaseManifest(envelope(release), publicKey, 'stable')).toThrow(reason);
+});
+
+it('rejects two installers for the same platform, architecture, and format', () => {
+  const release = manifest();
+  const first = release.artifacts[0];
+  release.artifacts.push({ ...first, url: first.url.replace('fixture.', 'other.') });
+  expect(() => verifyReleaseManifest(envelope(release), publicKey, 'stable')).toThrow('Duplicate');
+});
+
+it('checks all staged installers against a trusted key, expected tag, and checksum file', async ({
+  onTestFinished,
+}) => {
+  const directory = await mkdtemp(join(tmpdir(), 'interview-staged-release-'));
+  onTestFinished(() => rm(directory, { recursive: true, force: true }));
+  const keyFile = join(directory, 'public.pem');
+  const sums = join(directory, 'SHA256SUMS.txt');
+  const signed = join(directory, 'signed-release.json');
+  const release = manifest();
+  const first = release.artifacts[0];
+  const names = ['fixture.AppImage', 'linux.deb', 'windows.exe', 'mac.dmg'];
+  release.artifacts = names.map((name, i) => ({
+    ...first,
+    platform: ['linux', 'linux', 'win32', 'darwin'][i],
+    size: Buffer.byteLength(name),
+    sha256: createHash('sha256').update(name).digest('hex'),
+    url: first.url.replace(names[0], name),
+  }));
+  const checksums = names.map((name, i) => `${release.artifacts[i].sha256}  ${name}\r\n`).join('');
+  const run = (tag = 'v0.3.0') => verifyRelease(directory, keyFile, 'stable', tag);
+  await writeFile(keyFile, publicKey);
+  await writeFile(signed, JSON.stringify(envelope(release)));
+  await writeFile(sums, checksums);
+  for (const name of names) await writeFile(join(directory, name), name);
+  await expect(run()).resolves.toBe(4);
+  await expect(run('v0.4.0')).rejects.toThrow('release tag');
+  const wrongKey = generateKeyPairSync('ed25519').publicKey.export({ type: 'spki', format: 'pem' });
+  await writeFile(keyFile, wrongKey);
+  await expect(run()).rejects.toThrow('signature is invalid');
+  await writeFile(keyFile, publicKey);
+  const bad = envelope(release);
+  bad.signature = Buffer.alloc(64).toString('base64');
+  await writeFile(signed, JSON.stringify(bad));
+  await expect(run()).rejects.toThrow('signature is invalid');
+  await writeFile(signed, JSON.stringify(envelope(release)));
+  await writeFile(sums, checksums.replace(release.artifacts[0].sha256, '0'.repeat(64)));
+  await expect(run()).rejects.toThrow('disagrees with the signed manifest for fixture.AppImage');
+  await writeFile(sums, checksums.split('\r\n').slice(1).join('\r\n'));
+  await expect(run()).rejects.toThrow('disagrees with the signed manifest for fixture.AppImage');
+  await writeFile(sums, checksums + checksums);
+  await expect(run()).rejects.toThrow('duplicate checksum');
+  await writeFile(sums, checksums);
+  const extra = join(directory, 'extra.exe');
+  await writeFile(extra, bytes);
+  await expect(run()).rejects.toThrow('missing from signed manifest: extra.exe');
+  await rm(extra);
+  const last = join(directory, 'mac.dmg');
+  await writeFile(last, 'bad.dmg');
+  await expect(run()).rejects.toThrow('checksum mismatch: mac.dmg');
+  await writeFile(last, 'mac.dmg!');
+  await expect(run()).rejects.toThrow('checksum mismatch: mac.dmg');
+  await rm(last);
+  await expect(run()).rejects.toThrow('Missing regular installer file: mac.dmg');
 });
