@@ -3,7 +3,7 @@
 Choose a coding question, run its worked examples, and resume your draft in the same browser profile. For system design, draw components and save checkpoints.
 [Coding practice](https://armandsyah.github.io/interview-mcp/practice/) · [System design studio](https://armandsyah.github.io/interview-mcp/practice/design/)
 
-Python, JavaScript, and TypeScript run on your device. For C++, C#, Go, Java, and Rust, the browser asks before sending code and example inputs to Wandbox.
+The browser sends code to the Workbench server only after confirmation. Each case requires a fresh microVM. Static hosting alone supports browsing, editing, and saving drafts. [Runner setup](practice/runner/README.md)
 The source catalog contains 370 coding questions and the system design curriculum. Public Pages serves the catalog from its deployed revision.
 [Browser and hosting guide](../docs/browser-practice.md)
 

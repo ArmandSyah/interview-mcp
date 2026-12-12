@@ -1,7 +1,6 @@
 import { build } from "esbuild";
 import { validateConfig } from "./src/config.js";
 import { cp, mkdir, readFile, writeFile } from "node:fs/promises";
-import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { join, resolve } from "node:path";
 
@@ -69,27 +68,9 @@ if (config.hostedInterview === "enabled") {
 await cp(new URL("../shared/online-interview/panel.css",import.meta.url), join(output,"online-interview.css"));
 const runner = join(output, "runner");
 await mkdir(runner, { recursive: true });
-for (const file of ["index.mjs", "local.mjs", "local-worker.mjs", "exact-json.mjs"]) {
+for (const file of ["index.mjs", "exact-json.mjs"]) {
   await cp(join(source, "runner", file), join(runner, file));
 }
-await mkdir(join(runner, "licenses"), { recursive: true });
-for (const file of [
-  "Pyodide-MPL-2.0.txt",
-  "Python-LICENSE.txt",
-  "stackframe-LICENSE.txt",
-]) {
-  await cp(
-    join(source, "runner/licenses", file),
-    join(runner, "licenses", file),
-  );
-}
-const result = spawnSync(
-  process.execPath,
-  [join(source, "runner/prepare-runtime.mjs"), runner],
-  { stdio: "inherit" },
-);
-if (result.status !== 0) process.exit(result.status ?? 1);
-
 if (pilot) {
   for (const file of ["index.html", "design/index.html"]) {
     const target = join(output, file);

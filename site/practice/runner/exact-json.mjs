@@ -19,7 +19,7 @@ export function parseExactJSON(text) {
   return decode(JSON.parse(encoded));
 }
 
-// This function is also passed to the isolated worker. Keep it self-contained.
+// Preserve integer precision in requests and saved results.
 export function exactJSONString(value) {
   if (typeof value === "bigint") return value.toString();
   if (typeof value === "number") {

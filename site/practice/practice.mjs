@@ -350,11 +350,10 @@ function feedback() {
     return;
   }
   if (!draft.report) {
-    const mode = runnerCapability(language);
     const instruction = active.cases.length === 1
       ? "Run the example to compare your output with the expected value."
       : `Run the ${active.cases.length} worked examples to compare your output with the expected values.`;
-    area.innerHTML = `<p>${instruction}</p><small>${mode.requiresConsent ? "You will choose whether to send this solution to the external compiler." : "This language runs on your device."}</small>`;
+    area.innerHTML = `<p>${instruction}</p><small>Interview Workbench runs your code in a temporary virtual machine on the server. You choose when to send it.</small>`;
     return;
   }
   if (draft.report.length !== active.cases.length) {
@@ -390,11 +389,18 @@ function feedback() {
 }
 
 async function startRun() {
+  if (!navigator.onLine) {
+    runError = "Reconnect to run examples. Your draft is still in the editor.";
+    tab = "results";
+    feedback();
+    return;
+  }
+  const revision = draft.revision;
   const capability = runnerCapability(language);
   if (capability.requiresConsent) {
     const dialog = document.createElement("dialog");
     dialog.className = "consent";
-    dialog.innerHTML = `<h2>Run with ${esc(capability.label)}?</h2><p>This sends the current solution and public example inputs to <strong>${esc(capability.destination)}</strong> for compilation and execution.</p><div class="actions"><button class="btn" value="cancel">Cancel</button><button class="btn primary" value="run">Send code and run</button></div>`;
+    dialog.innerHTML = `<h2>Run in a temporary virtual machine?</h2><p>This sends your current solution and question ID to <strong>${esc(capability.destination)}</strong> for compilation and execution.</p><div class="actions"><button class="btn" value="cancel">Cancel</button><button class="btn primary" value="run">Run in isolated VM</button></div>`;
     document.body.append(dialog);
     for (const btn of dialog.querySelectorAll("button"))
       btn.onclick = () => dialog.close(btn.value);
@@ -403,7 +409,7 @@ async function startRun() {
       () => {
         const accepted = dialog.returnValue === "run";
         dialog.remove();
-        if (accepted && active && !request) void execute(true);
+        if (accepted && active && revision === draft.revision && !request) void execute(true);
       },
       { once: true },
     );
