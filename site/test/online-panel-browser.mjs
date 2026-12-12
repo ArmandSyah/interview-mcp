@@ -293,6 +293,7 @@ try {
   await verifyAccountContinuity(page, click);
   await verifyReviewAccess(page, click);
   await verifyDesignQuestions(page, click);
+  await verifyRunRecovery(page, click);
   await verifyPolling(page);
   assert.deepEqual(errors, []);
   console.log(
@@ -615,6 +616,49 @@ async function verifyDesignQuestions(page, click) {
   }
 }
 
+
+async function verifyRunRecovery(page, click) {
+  await page.evaluate(async () => {
+    const {openInterview} = await import("./panel.mjs");
+    const context = {kind:"coding", questionId:"0002-peak-signal-window", code:"return 1", language:"rust"};
+    const report = {passed:1,total:2,cases:[{index:1, input:[-4,-2,-7], expected:-6, actual:7, status:"wrong_answer"}]};
+    const previous = {runId:"graded", problemId:context.questionId, language:"python", attemptId:"py",
+      sourceDigest:"b".repeat(64), status:"finished", report};
+    const canceled = {...previous, runId:"canceled", status:"canceled", report:null};
+    window.recoveryRequests = [];
+    const account = {
+      identity: async () => "run-recovery",
+      request: async (_, owner, payload) => {
+        window.recoveryRequests.push(payload);
+        if (payload.action === "list") return {sessions:[]};
+        if (payload.action === "capabilities") return {languages:["python","rust"], modes:["tests"]};
+        if (payload.action === "latest") return {run:canceled, previous};
+        if (payload.action === "create") return {runId:"new", language:"rust", status:"queued"};
+        if (payload.action === "cancel") return {runId:"new", language:"rust", status:"canceled"};
+        if (payload.action === "read") return {runId:"new", language:"rust", status:"queued"};
+        throw Error("Unexpected action " + payload.action);
+      }
+    };
+    openInterview(account, () => context);
+  });
+  await page.getByText("Run status: canceled").waitFor();
+  const prior = page.locator("[data-online-run] details").filter({hasText:"Previous results"});
+  await prior.locator("summary").click();
+  assert.match(await prior.innerText(), /python.*bbbbbbbbbbbb/i);
+  await prior.getByText("Returned 7").waitFor();
+  assert.equal(await prior.getByRole("button").count(), 0);
+  await click("Share code and run");
+  await page.getByText("Run status: queued").waitFor();
+  const creates = await page.evaluate(() => window.recoveryRequests.filter(p => p.action === "create"));
+  assert.equal(creates.length, 1);
+  assert.equal(creates[0].language, "rust");
+  assert.equal(creates[0].attemptId, undefined, "A Rust run cannot reuse a Python attempt.");
+  await click("Cancel run");
+  await page.getByText("Run status: canceled").waitFor();
+  await prior.locator("summary").click();
+  await prior.getByText("Expected -6").waitFor();
+  await click("Close");
+}
 
 async function verifyPolling(page) {
   await page.clock.install({time:new Date("2030-01-01T00:00:00Z")});

@@ -113,6 +113,7 @@ export function openInterview(account, getContext, openQuestion, initialMode = '
     sessions = [],
     pending = null,
     run = null,
+    previousRun = null,
     capabilities = null,
     pollVersion = 0;
   let stop,
@@ -133,6 +134,7 @@ export function openInterview(account, getContext, openQuestion, initialMode = '
     sessions = [];
     pending = null;
     run = null;
+    previousRun = null;
     runCommand = null;
     runMode = initialMode;
     capabilities = null;
@@ -189,6 +191,7 @@ export function openInterview(account, getContext, openQuestion, initialMode = '
     snap = s;
     pending = null;
     run = null;
+    previousRun = null;
     runCommand = null;
     runMode = 'examples';
     pollVersion++;
@@ -208,6 +211,7 @@ export function openInterview(account, getContext, openQuestion, initialMode = '
     });
     if (!dialog.open || version !== pollVersion || run || !result.run) return;
     run = result.run;
+    previousRun = result.previous ?? null;
     refreshRun();
     startPolling();
   }
@@ -600,7 +604,7 @@ export function openInterview(account, getContext, openQuestion, initialMode = '
                     questionRevision: s.questionRevision,
                   }
                 : {}),
-              ...(run?.attemptId ? { attemptId: run.attemptId } : {}),
+              ...(run?.attemptId && run.language === local.language ? { attemptId: run.attemptId } : {}),
             };
             if (current !== epoch || !dialog.open) return;
             const key = JSON.stringify(payload);
@@ -611,6 +615,7 @@ export function openInterview(account, getContext, openQuestion, initialMode = '
               requestId: runCommand.requestId,
             });
             if (current !== epoch || !dialog.open) return;
+            if (run?.report && run.runId !== result.runId) previousRun = run;
             run = result;
             runCommand = null;
             refreshRun();
@@ -620,6 +625,24 @@ export function openInterview(account, getContext, openQuestion, initialMode = '
       );
     return section;
   }
+  function showCases(section, report, locations) {
+    section.append(el('p', report.passed + ' of ' + report.total + ' tests passed.'));
+    for (const item of report.cases || []) {
+      const row = el('article');
+      row.append(el('h4', 'Case ' + (item.index + 1) + ' · ' + (outcomeNames[item.status] || item.status)));
+      for (const [key, label] of [['input', 'Input'], ['expected', 'Expected'], ['actual', 'Returned']]) {
+        if (!(key in item) || (key === 'actual' && item.error)) continue;
+        const output = key === 'actual' && item.actualText !== undefined
+          ? item.actualText + (item.actualTruncated ? '…' : '')
+          : display(item[key]);
+        row.append(el('p', label + ' ' + output));
+      }
+      if (item.error) row.append(el('p', item.error));
+      if (item.status === 'error' && Number.isSafeInteger(item.line) && item.line > 0)
+        locations?.push({line: item.line, row});
+      section.append(row);
+    }
+  }
   function showResult(section, s, local) {
     if (run) {
       section.append(el('p', 'Run status: ' + run.status));
@@ -627,6 +650,14 @@ export function openInterview(account, getContext, openQuestion, initialMode = '
         reserved: 'This pending run counts as one start.',
         released: 'There is no grade. This run still counts toward the limit on starts.' };
       if (allowance[run.allowance]) section.append(el('p', allowance[run.allowance]));
+      if (previousRun?.report) {
+        const previous = el('details');
+        const digest = previousRun.sourceDigest?.slice(0, 12);
+        const label = [previousRun.language, digest && 'Draft ' + digest].filter(Boolean).join(' · ');
+        previous.append(el('summary', 'Previous results'), el('p', label));
+        showCases(previous, previousRun.report);
+        section.append(previous);
+      }
       const locations = [];
       if (run.sourceDigest && local?.questionId === run.problemId && typeof local.code === 'string') {
         const {sourceDigest, language} = run;
@@ -635,8 +666,8 @@ export function openInterview(account, getContext, openQuestion, initialMode = '
         section.append(revision);
         void sourceRevision(code).then((value) => {
           if (value !== sourceDigest || (language && language !== local.language)) {
-            revision.textContent =
-              'This result is for an earlier draft. Run the current draft to update it.';
+            revision.textContent = (language ? language + ' · ' : '') + revision.textContent +
+              '. This result is for an earlier draft. Run the current draft to update it.';
             return;
           }
           if (!local.revealLine || !language || !locations.length) return;
@@ -661,22 +692,7 @@ export function openInterview(account, getContext, openQuestion, initialMode = '
         });
       }
       if (run.report) {
-        section.append(el('p', run.report.passed + ' of ' + run.report.total + ' tests passed.'));
-        for (const item of run.report.cases || []) {
-          const row = el('article');
-          row.append(el('h4', 'Case ' + (item.index + 1) + ' · ' + (outcomeNames[item.status] || item.status)));
-          for (const [key, label] of [['input', 'Input'], ['expected', 'Expected'], ['actual', 'Returned']]) {
-            if (!(key in item) || (key === 'actual' && item.error)) continue;
-            const output = key === 'actual' && item.actualText !== undefined
-              ? item.actualText + (item.actualTruncated ? '…' : '')
-              : display(item[key]);
-            row.append(el('p', label + ' ' + output));
-          }
-          if (item.error) row.append(el('p', item.error));
-          if (item.status === 'error' && Number.isSafeInteger(item.line) && item.line > 0)
-            locations.push({line: item.line, row});
-          section.append(row);
-        }
+        showCases(section, run.report, locations);
         if (s && !(s.events || []).some((e) => e.evidence?.runId === run.runId))
           section.append(
             button('Share verified result with coach', () =>
@@ -703,6 +719,7 @@ export function openInterview(account, getContext, openQuestion, initialMode = '
     }
   }
   function refreshRun() {
+    if (run?.report?.allPassed) previousRun = null;
     body.querySelector('[data-online-run]')?.replaceWith(runControls());
   }
   function reviewControl(action, label, handle) {

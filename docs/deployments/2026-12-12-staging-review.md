@@ -16,6 +16,9 @@ Before a staging deployment, compare the full migration history again.
 Use the [Supabase CLI preview](https://supabase.com/docs/reference/cli/supabase-db-push) with `--dry-run` and `--include-all` on the intended staging project.
 Check every proposed file against the current project history. Do not apply this historical list without that comparison.
 
+After this review, the branch added [previous report recovery](../../supabase/migrations/20261212173514_recover_previous_report.sql).
+The local upgrade test also passed with all 16 pending files. The original comparison below lists the 15 files available at review time.
+
 ### Files absent from the project history at review time
 
 - [`20261202141856_interview_debriefs_and_run_allowance.sql`](../../supabase/migrations/20261202141856_interview_debriefs_and_run_allowance.sql)

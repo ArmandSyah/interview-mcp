@@ -71,6 +71,15 @@ Each section keeps one earlier report on this device, including the original cod
 The next successful run of that type clears the earlier report.
 Only the latest report supplies editor diagnostics.
 
+In **Online interview**, open **Previous results** to see the last completed report after a failed or canceled run.
+You can also open it while the next run waits for the judge.
+The report shows the language, draft identifier and public cases.
+It belongs to the same account, question and interview. Runs outside an interview have their own history.
+Opening a report uses no additional allowance. A passing run removes the earlier report from this panel.
+
+When you switch languages, the judge starts a separate attempt or resumes one for that language.
+Your earlier draft stays in its original language.
+
 ## Runner availability
 
 The website needs a connection to the hosted runner for examples and custom input.
@@ -96,7 +105,9 @@ Desktop source builds require a configured local Piston sandbox. Existing downlo
 
 Local Piston tests linked compiler or syntax errors to the correct draft line in all eight languages.
 Python, Go, Java, Rust and JavaScript also reported the source line in the runtime tests.
-Piston supplied no runtime line for C++ or C#.
+Piston supplied a line for a failed C++ assertion. It supplied no line for uncaught C++ or C# exceptions.
+A C++ or C# directive such as `#line 2` can change the line number in an error message.
+The editor omits the link when the source contains such a directive.
 
 In [local QEMU tests](../tests/test_diagnostics.py), all eight languages identified the correct line for a compile or syntax error and a runtime failure.
 For C++, the guest can locate an uncaught exception when the stack contains a line from the draft.

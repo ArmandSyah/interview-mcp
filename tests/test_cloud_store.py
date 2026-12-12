@@ -796,6 +796,66 @@ def test_judge_lease_fencing_and_draft_binding(database: Database, judge_account
         )
 
 
+def test_recover_last_report_after_cancel(database: Database, judge_account: str) -> None:
+    problem = "0002-peak-signal-window"
+    attempt = database.call("start_problem", {"problem_id": problem}, owner=judge_account)
+
+    def latest(owner=judge_account, interview="null"):
+        return json.loads(
+            database.sql(
+                "set role service_role; "
+                f"select public.iwb_latest_code_run('{owner}','{problem}',{interview})"
+            )
+        )
+
+    assert latest()["run"] is None
+    database.sql(
+        f"""insert into iwb_private.code_runs
+          (owner_id, request_id, attempt_id, problem_id, question_revision, draft_revision,
+           language, mode, source_hash, request_hash, status, report, created_at)
+        select a.owner_id, gen_random_uuid(), a.id, a.problem_id, a.revision, 'draft-' || n,
+          a.language, 'tests', '{DIGEST}', '{DIGEST}', state,
+          case when state='finished' then '{{"passed":1,"total":2,"allPassed":false}}'::jsonb end,
+          now() - (5-n) * interval '1 minute'
+        from public.iwb_attempts a cross join (values (1,'finished'),(2,'finished'),
+          (3,'unavailable'),(4,'canceled')) history(n,state)
+        where a.id='{attempt["attempt_id"]}'"""
+    )
+    recovered = latest()
+    assert recovered["run"]["status"] == "canceled"
+    assert recovered["previous"]["draftRevision"] == "draft-2"
+    assert recovered["previous"]["report"]["passed"] == 1
+    assert "ciphertext" not in recovered["previous"]
+    assert latest() == recovered
+    assert latest(BOB) == {"run": None}
+    assert latest(interview=f"'{uuid4()}'") == {"run": None}
+    assert (
+        database.sql(
+            f"select count(*) from iwb_private.compute_starts where owner_id='{judge_account}'"
+        )
+        == "0"
+    )
+    # Simulate the next job finishing. A canceled job never changes to finished.
+    database.sql(
+        f"""insert into iwb_private.code_runs
+          (owner_id, request_id, attempt_id, problem_id, question_revision, draft_revision,
+           language, mode, source_hash, request_hash)
+        select owner_id, gen_random_uuid(), attempt_id, problem_id, question_revision,
+          'draft-5', language, mode, source_hash, request_hash
+        from iwb_private.code_runs where id='{recovered["run"]["runId"]}'"""
+    )
+    pending = latest()
+    assert pending["previous"] == recovered["previous"]
+    assert pending["run"]["status"] == "queued"
+    database.sql(
+        f"""update iwb_private.code_runs set status='finished',
+            report=jsonb_build_object('allPassed',true,'passed',2,'total',2,
+              'origin','judge-verified','runtimeDigest','{DIGEST}','driverDigest','{DIGEST}')
+            where id='{pending["run"]["runId"]}'"""
+    )
+    assert "previous" not in latest()
+
+
 def test_revoked_interview_execution_cancels_and_deletes_runs(
     database: Database, judge_account: str
 ) -> None:
