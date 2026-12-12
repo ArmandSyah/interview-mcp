@@ -182,8 +182,8 @@ def test_desktop_diagnostic_location(language, failure, monkeypatch, tmp_path):
         statement = 'raise ValueError("test error")'
     expected = draft[: draft.index(token)].count("\n") + 1
     draft = draft.replace(token, statement)
-    # GCC and Mono omit runtime locations. Node reports generated JavaScript for TypeScript.
-    if failure == "runtime" and language in {"cpp", "csharp", "typescript"}:
+    # GCC and Mono omit runtime locations.
+    if failure == "runtime" and language in {"cpp", "csharp"}:
         expected = None
     port = int(os.environ.get("INTERVIEW_TEST_PISTON_PORT", "2000"))
     piston = PistonClient(f"http://127.0.0.1:{port}", timeout_s=25)

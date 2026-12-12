@@ -10,9 +10,32 @@ _LOCATION = {
     "rust": r"(?:\.rs|\bfile0\.code):(\d{1,8}):",
     "java": r"\.java:(\d{1,8})\b",
     "csharp": r"\.cs[(\:](\d{1,8})\b",
-    "typescript": r"\.ts[(\:](\d{1,8})\b",
+    "typescript": (
+        r"(?m)^(?:[ \t]+at (?:[^\n(]*\()?)?(?:/tmp/|/box/submission/)?"
+        r"(?:solution|file0\.code)\.ts[(:](\d{1,8})\b"
+    ),
     "javascript": r"(?:\.(?:js|mjs|cjs)|\bfile0\.code):(\d{1,8})\b",
 }
+
+
+def _piston_typescript_line(wrapper: str, stderr: str) -> int | None:
+    """Match a unique, unchanged Node error excerpt. JavaScript line numbers can differ."""
+    header = re.search(
+        r"(?m)^(/box/submission/file0\.code\.js:\d{1,8})\r?\n([^\r\n]+)\r?\n[ \t]*\^",
+        stderr,
+    )
+    if not header:
+        return None
+    frame = re.search(r"(?m)^[ \t]+at .+", stderr[header.end() :])
+    if not frame or header[1] + ":" not in frame[0]:
+        return None
+    statement = header[2].strip()
+    if not statement or wrapper.count(statement) != 1:
+        return None
+    for index, text in enumerate(wrapper.split("\n"), 1):
+        if text.strip() == statement:
+            return index
+    return None
 
 
 def source_line(language: str, code: str, wrapper: str, stderr: str) -> int | None:
@@ -32,11 +55,15 @@ def source_line(language: str, code: str, wrapper: str, stderr: str) -> int | No
     leading = code.count("\n", 0, code.index(body))
     size = body.count("\n") + 1
     # Python shows the innermost frame last. The other runtimes show it first.
-    matches = list(re.finditer(_LOCATION[language], stderr))
+    locations = [int(value) for value in re.findall(_LOCATION[language], stderr)]
     if language == "python":
-        matches.reverse()
-    for match in matches:
-        line = int(match[1]) - offset
+        locations.reverse()
+    if language == "typescript" and not locations:
+        position = _piston_typescript_line(wrapper, stderr)
+        if position is not None:
+            locations.append(position)
+    for position in locations:
+        line = position - offset
         if 1 <= line <= size:
             return leading + line
     return None

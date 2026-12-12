@@ -60,3 +60,58 @@ def test_transpiled_javascript_locations_do_not_identify_typescript_lines():
     code = "type Value = number;\nthrow new Error();"
     message = "/box/submission/file0.code.js:1\n    at fail (/box/submission/file0.code.js:1:5)"
     assert source_line("typescript", code, code, message) is None
+
+
+def test_typescript_runtime_matches_source_statement_after_type_erasure():
+    code = (
+        "\n\ntype NumberAlias = number;\n\n"
+        "function probe(x: NumberAlias): NumberAlias {\n"
+        '    throw new Error("runtime check");\n}\n'
+    )
+    wrapper = code.strip() + "\nprobe(42);"
+    # Piston compiles the throw to line 2. Node also prints the failing statement.
+    message = (
+        "/box/submission/file0.code.js:2\n"
+        '    throw new Error("runtime check");\n    ^\n\n'
+        "Error: runtime check\n"
+        "    at probe (/box/submission/file0.code.js:2:11)\n"
+        "    at Object.<anonymous> (/box/submission/file0.code.js:5:18)"
+    )
+    assert source_line("typescript", code, wrapper, message) == 6
+    # The guest has a source map. A changed excerpt must not override that location.
+    guest = "Warning: disabling flag\n/tmp/solution.ts:4\n    throw error;\n    ^"
+    assert source_line("typescript", code, wrapper, guest) == 6
+
+
+@pytest.mark.parametrize(
+    ("code", "excerpt"),
+    [
+        ("return (null as any).toString();", "return null.toString();"),
+        ("run();\nrun();", "run();"),
+        ("throw error;", "probe(42);"),
+        ("probe(42);", "probe(42);"),
+        ("run();\nrun(); // second call", "run();"),
+        ("return x;", ""),
+    ],
+)
+def test_typescript_does_not_link_transformed_repeated_or_driver_lines(code, excerpt):
+    message = (
+        f"/box/submission/file0.code.js:1\n    {excerpt}\n    ^\n\n"
+        "Error: invalid\n    at probe (/box/submission/file0.code.js:1:11)"
+    )
+    assert source_line("typescript", code, code + "\nprobe(42);", message) is None
+
+
+@pytest.mark.parametrize(
+    "message",
+    [
+        "console.d.ts(2,11): error TS1005",
+        "other.ts:2:11",
+        "Error: see solution.ts:2:15",
+        "    at unrelated (/tmp/user-solution.ts:2:11)",
+        "/box/submission/file0.code.js:1\n    run();\n    ^\n    at f (file0.code.js:2:11)",
+    ],
+)
+def test_typescript_does_not_link_unrelated_locations(message):
+    code = "header\nrun();"
+    assert source_line("typescript", code, code, message) is None

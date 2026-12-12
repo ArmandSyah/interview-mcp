@@ -83,8 +83,13 @@ Desktop source builds require a configured local Piston sandbox. Existing downlo
 
 Local Piston tests linked compiler or syntax errors to the correct draft line in all eight languages.
 Python, Go, Java, Rust and JavaScript also reported the source line in the runtime tests.
-C++ and C# supplied no runtime line. The TypeScript runtime reported a location in generated JavaScript.
-Workbench omits links when the runner cannot identify a line in the original draft.
+C++ and C# supplied no runtime line.
+
+The TypeScript compiler can remove type declarations and change line numbers.
+The guest uses a source map to report the line in your TypeScript draft.
+Piston reports the generated JavaScript line and can show the statement that failed.
+Workbench links the statement only if it matches one complete draft line and occurs once in the program.
+If the statement changed or appears twice, the result shows the error without a link.
 
 ## Debugger work
 
