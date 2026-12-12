@@ -81,7 +81,10 @@ globalThis.fetch = async (input, options) => {
       options.signal.addEventListener('abort', state.releaseHeld, { once: true });
     });
   }
-  if (url === 'https://api.github.com/repos/ArmandSyah/interview-mcp/releases/latest') return Response.json({ draft: false, prerelease: false, tag_name: 'v99.0.0', assets: [{ name: 'signed-release.json', browser_download_url: ${JSON.stringify(manifestUrl)} }] });
+  if (url === 'https://api.github.com/repos/ArmandSyah/interview-mcp/releases/latest') return Response.json({ draft: false, prerelease: false, tag_name: 'v99.0.0', assets: [
+    { name: 'signed-release.json', browser_download_url: ${JSON.stringify(manifestUrl)} },
+    { name: ${JSON.stringify('fixture.' + extension)}, browser_download_url: ${JSON.stringify(artifact)}, size: ${bytes.length} }
+  ] });
   if (url === ${JSON.stringify(manifestUrl)}) {
     const envelope = ${JSON.stringify(envelope)};
     if (state.badSignature) { envelope.signature = Buffer.alloc(64).toString('base64'); state.badSignature = false; }

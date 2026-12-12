@@ -224,12 +224,25 @@ export class ReleaseUpdates {
             draft: z.boolean(),
             prerelease: z.boolean(),
             tag_name: z.string(),
-            assets: z.array(z.object({ name: z.string(), browser_download_url: z.string().url() })),
+            assets: z.array(
+              z.object({
+                name: z.string(),
+                browser_download_url: z.string().url(),
+                size: z.number().int().nonnegative().optional(),
+                digest: z.string().nullish(),
+              }),
+            ),
           }),
         )
         .parse(channel === 'stable' ? [metadata] : metadata);
+      // Ignore unrelated preview tags. A broken release on the requested channel must still fail.
       const release = releases.find(
-        (item) => !item.draft && (channel === 'stable' ? !item.prerelease : item.prerelease),
+        (item) =>
+          !item.draft &&
+          item.prerelease === (channel === 'beta') &&
+          item.tag_name.startsWith('v') &&
+          version.safeParse(item.tag_name.slice(1)).success &&
+          item.tag_name.includes('-beta.') === item.prerelease,
       );
       const asset = release?.assets.find((item) => item.name === 'signed-release.json');
       if (
@@ -256,6 +269,14 @@ export class ReleaseUpdates {
           ? candidates.find((item) => item.url.endsWith(linuxFormat))
           : candidates[0];
       if (!artifact) throw new Error('This release has no installer for your platform');
+      const installer = release.assets.find((item) => item.browser_download_url === artifact.url);
+      if (
+        !installer ||
+        installer.name !== basename(new URL(artifact.url).pathname) ||
+        installer.size !== artifact.size ||
+        (installer.digest != null && installer.digest !== 'sha256:' + artifact.sha256)
+      )
+        throw new Error('The release asset is missing or does not match the signed installer');
       this.abort.signal.throwIfAborted();
       this.manifest = manifest;
       this.artifact = artifact;

@@ -33,19 +33,7 @@ it.each(['check', 'download'] as const)('permits retry after cancellation of %s'
         entered();
       });
     }
-    if (metadata)
-      return Response.json({
-        draft: false,
-        prerelease: false,
-        tag_name: 'v0.3.0',
-        assets: [
-          {
-            name: 'signed-release.json',
-            browser_download_url:
-              'https://github.com/ArmandSyah/interview-mcp/releases/download/v0.3.0/signed-release.json',
-          },
-        ],
-      });
+    if (metadata) return Response.json(releaseMetadata());
     if (url.endsWith('signed-release.json')) return Response.json(envelope());
     return new Response(bytes);
   };
@@ -87,24 +75,77 @@ function manifest() {
   };
 }
 
+function releaseMetadata(release = manifest()) {
+  const tag = 'v' + release.version;
+  return {
+    draft: false,
+    prerelease: release.channel === 'beta',
+    tag_name: tag,
+    assets: [
+      {
+        name: 'signed-release.json',
+        size: Buffer.byteLength(JSON.stringify(envelope(release))),
+        digest: null,
+        browser_download_url: `https://github.com/ArmandSyah/interview-mcp/releases/download/${tag}/signed-release.json`,
+      },
+      ...release.artifacts.map((item) => ({
+        name: item.url.split('/').at(-1)!,
+        browser_download_url: item.url,
+        size: item.size,
+        digest: 'sha256:' + item.sha256,
+      })),
+    ],
+  };
+}
+
+it.each(['absent', 'wrong URL', 'wrong size', 'wrong checksum'])(
+  'does not offer a signed installer when the release asset has a problem (%s)',
+  async (issue) => {
+    const metadata = releaseMetadata();
+    const installer = metadata.assets[1];
+    if (issue === 'absent') metadata.assets.pop();
+    if (issue === 'wrong URL') installer.browser_download_url += '.old';
+    if (issue === 'wrong size') installer.size = bytes.length + 1;
+    if (issue === 'wrong checksum') installer.digest = 'sha256:' + '0'.repeat(64);
+    const request = vi
+      .fn()
+      .mockResolvedValueOnce(Response.json(metadata))
+      .mockResolvedValueOnce(Response.json(envelope()));
+    const updates = new ReleaseUpdates('/tmp/unused', '0.2.0', publicKey, 'linux', 'x64', request);
+    await expect(updates.check('stable')).rejects.toThrow('release asset');
+    expect(updates.info().state).toBe('idle');
+    await expect(updates.download()).rejects.toThrow('Check for an available');
+    expect(request).toHaveBeenCalledTimes(2);
+  },
+);
+
+it('finds a signed beta after an unrelated desktop preview', async () => {
+  const beta = manifest();
+  beta.version = beta.engineVersion = '0.3.0-beta.1';
+  beta.channel = 'beta';
+  beta.artifacts[0].url = beta.artifacts[0].url.replace('v0.3.0', 'v' + beta.version);
+  const preview = {
+    draft: false,
+    prerelease: true,
+    tag_name: 'desktop-v0.2.0-preview.e9f2c5f',
+    assets: [],
+  };
+  const data = releaseMetadata(beta);
+  const request = vi
+    .fn()
+    .mockResolvedValueOnce(Response.json([preview, data]))
+    .mockResolvedValueOnce(Response.json(envelope(beta)));
+  const updates = new ReleaseUpdates('/tmp/unused', '0.2.0', publicKey, 'linux', 'x64', request);
+  expect(await updates.check('beta')).toMatchObject({ state: 'available', version: beta.version });
+  expect(request).toHaveBeenLastCalledWith(data.assets[0].browser_download_url, expect.anything());
+});
+
 it('cancels the response body if creating the download file fails', async () => {
   const root = await mkdtemp(join(tmpdir(), 'interview-update-open-failure-'));
   let cancelled = false;
   const request = async (input: string | URL | Request) => {
     const url = String(input);
-    if (url.includes('api.github.com'))
-      return Response.json({
-        draft: false,
-        prerelease: false,
-        tag_name: 'v0.3.0',
-        assets: [
-          {
-            name: 'signed-release.json',
-            browser_download_url:
-              'https://github.com/ArmandSyah/interview-mcp/releases/download/v0.3.0/signed-release.json',
-          },
-        ],
-      });
+    if (url.includes('api.github.com')) return Response.json(releaseMetadata());
     if (url.endsWith('signed-release.json')) return Response.json(envelope());
     const directory = join(root, 'updates', '0.3.0');
     await rm(directory, { recursive: true });
@@ -165,19 +206,7 @@ it('verifies metadata and downloaded bytes, and catches post-download tampering 
   const root = await mkdtemp(join(tmpdir(), 'interview-update-'));
   const request = vi.fn(async (input: string | URL | Request) => {
     const url = String(input);
-    if (url.includes('api.github.com'))
-      return Response.json({
-        draft: false,
-        prerelease: false,
-        tag_name: 'v0.3.0',
-        assets: [
-          {
-            name: 'signed-release.json',
-            browser_download_url:
-              'https://github.com/ArmandSyah/interview-mcp/releases/download/v0.3.0/signed-release.json',
-          },
-        ],
-      });
+    if (url.includes('api.github.com')) return Response.json(releaseMetadata());
     if (url.endsWith('signed-release.json')) return Response.json(envelope());
     return new Response(bytes);
   });
@@ -207,19 +236,7 @@ it('rejects corrupted downloads and redirects to loopback or another host', asyn
   let redirect = false;
   const request = vi.fn(async (input: string | URL | Request) => {
     const url = String(input);
-    if (url.includes('api.github.com'))
-      return Response.json({
-        draft: false,
-        prerelease: false,
-        tag_name: 'v0.3.0',
-        assets: [
-          {
-            name: 'signed-release.json',
-            browser_download_url:
-              'https://github.com/ArmandSyah/interview-mcp/releases/download/v0.3.0/signed-release.json',
-          },
-        ],
-      });
+    if (url.includes('api.github.com')) return Response.json(releaseMetadata());
     if (url.endsWith('signed-release.json')) return Response.json(envelope());
     return redirect
       ? new Response(null, { status: 302, headers: { Location: 'http://127.0.0.1/private' } })
@@ -322,16 +339,7 @@ it.each([
       const base = image.url.slice(0, image.url.lastIndexOf('/') + 1);
       const request = vi.fn(async (input: string | URL | Request) => {
         const url = String(input);
-        if (url.includes('api.github.com')) {
-          return Response.json({
-            draft: false,
-            prerelease: false,
-            tag_name: 'v0.3.0',
-            assets: [
-              { name: 'signed-release.json', browser_download_url: base + 'signed-release.json' },
-            ],
-          });
-        }
+        if (url.includes('api.github.com')) return Response.json(releaseMetadata(release));
         if (url.endsWith('signed-release.json')) return Response.json(envelope(release));
         expect(url).toBe(base + preferred);
         return new Response(bytes);
