@@ -109,8 +109,18 @@ export function createProviderSignIn({
         throw new Error('Sign-in failed or the code expired. Try again.');
       const { access_token, refresh_token, user } = result.data.session;
       if (!user?.id || (owner && owner !== user.id)) throw new Error(changed);
+      if (owner) {
+        const { data, error } = await isolated.getUserIdentities();
+        if (
+          error ||
+          !data.identities.some(
+            (identity) => identity.provider === provider && identity.user_id === owner,
+          )
+        )
+          throw new Error('Could not confirm the link to this account. Try again.');
+      }
       await currentSession();
-      // A link keeps the original session and account. Never persist provider tokens.
+      // Only a new sign-in replaces the session. Never persist provider tokens.
       if (!owner) {
         const saved = await api.setSession({ access_token, refresh_token });
         if (saved.error || saved.data.user?.id !== user.id)

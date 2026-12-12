@@ -49,7 +49,8 @@ try {
   let redirect,
     challenge,
     mode = 'allow',
-    exchanges = 0;
+    exchanges = 0,
+    githubLinked = false;
   const authorize = (url) => {
     assert.equal(url.searchParams.get('code_challenge_method'), 's256');
     challenge = url.searchParams.get('code_challenge');
@@ -74,7 +75,18 @@ try {
         return json({ ...options, project, publicKey: key, interviewEnabled: true });
       return route.continue();
     }
-    if (url.origin === project && url.pathname === '/auth/v1/user') return json(user);
+    if (url.origin === project && url.pathname === '/auth/v1/user') {
+      const identities = [
+        { provider: 'google', user_id: user.id, identity_data: { email: user.email } },
+      ];
+      if (githubLinked)
+        identities.push({
+          provider: 'github',
+          user_id: user.id,
+          identity_data: { email: 'developer@example.invalid' },
+        });
+      return json({ ...user, identities });
+    }
     if (url.origin === project && url.pathname === '/auth/v1/logout')
       return route.fulfill({ status: 204 });
     if (url.origin === project && url.pathname === '/functions/v1/code-runs') {
@@ -89,6 +101,7 @@ try {
       return json({ sessions: [] });
     }
     if (url.origin === project && url.pathname === '/auth/v1/user/identities/authorize') {
+      assert.equal(url.searchParams.get('provider'), 'github');
       authorize(url);
       assert.equal(request.headers().authorization, 'Bearer ' + jwt);
       return json({
@@ -103,15 +116,18 @@ try {
       const { auth_code, code_verifier } = request.postDataJSON();
       assert.equal(auth_code, 'verified');
       assert.equal(createHash('sha256').update(code_verifier).digest('base64url'), challenge);
+      if (mode === 'link') githubLinked = true;
       return json(mode === 'wrong' ? { ...session, user: { ...user, id: 'other-user' } } : session);
     }
     if (url.origin === project && url.pathname === '/auth/v1/authorize') authorize(url);
     else if (url.origin !== 'https://github.com') return route.abort();
     if (mode === 'wait') return route.fulfill({ contentType: 'text/html', body: 'Waiting' });
-    redirect.searchParams.set(
-      mode === 'deny' ? 'error' : 'code',
-      mode === 'deny' ? 'access_denied' : 'verified',
-    );
+    if (mode === 'conflict') redirect.hash = 'error_code=identity_already_exists';
+    else
+      redirect.searchParams.set(
+        mode === 'deny' ? 'error' : 'code',
+        mode === 'deny' ? 'access_denied' : 'verified',
+      );
     return route.fulfill({
       contentType: 'text/html',
       body: '<script>location.replace(' + JSON.stringify(redirect.href) + ')</script>',
@@ -134,13 +150,23 @@ try {
   mode = 'allow';
   await click('Continue with Google');
   await page.locator('#account-email').filter({ hasText: user.email }).waitFor();
+  mode = 'conflict';
+  await click('Link GitHub');
+  await page.locator('#subscription-status').filter({ hasText: 'another account' }).waitFor();
+  assert.equal(exchanges, 1);
   mode = 'wrong';
   await click('Link GitHub');
   await page.locator('#subscription-status').filter({ hasText: 'account changed' }).waitFor();
   assert.equal(await page.locator('#account-email').textContent(), user.email);
-  mode = 'allow';
+  mode = 'missing';
+  await click('Link GitHub');
+  await page.locator('#subscription-status').filter({ hasText: 'Could not confirm' }).waitFor();
+  assert.equal(await page.locator('#account-email').textContent(), user.email);
+  mode = 'link';
   await click('Link GitHub');
   await page.locator('#subscription-status').filter({ hasText: 'linked' }).waitFor();
+  assert.equal(await page.locator('#account-email').textContent(), user.email);
+  mode = 'allow';
   assert(!(await page.evaluate(() => JSON.stringify(localStorage))).includes('private-token'));
   await click('Sign out');
   await page.locator('#account-panel').waitFor({ state: 'hidden' });
@@ -172,7 +198,7 @@ try {
     await panel.getByText('Sign out', { exact: true }).click();
     await panel.getByText('Continue with Google').waitFor();
   }
-  assert.equal(exchanges, 5);
+  assert.equal(exchanges, 6);
   assert.deepEqual(errors, []);
   console.log(
     'PASS Google and GitHub PKCE on home, coding and design. Checked cancellation, expiry, identity conflicts, account linking and sign-out.',

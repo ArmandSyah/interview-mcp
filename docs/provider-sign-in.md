@@ -60,7 +60,9 @@ Supabase can automatically link verified addresses that match.
 If the provider uses another email address, first sign in to the account you want to keep.
 Select **Link Google** or **Link GitHub** from that account.
 An identity already in use by another account cannot move through this flow.
-A link preserves the Supabase user ID, subscription, and shared interview history.
+Both clients check the [linked identities](https://supabase.com/docs/reference/javascript/auth-getuseridentities) after Supabase returns the sign-in code.
+The selected provider must appear under the original account ID before the app confirms the link.
+The original session, subscription and shared interview history stay with that account.
 Signing in does not upload local drafts.
 
 ## Verify the installation
