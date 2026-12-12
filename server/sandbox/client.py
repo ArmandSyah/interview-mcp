@@ -1,7 +1,7 @@
 """
 Piston HTTP client.
 
-This module owns only the transport boundary: send one source file to Piston's
+This module owns only the transport boundary: send a program to Piston's
 execute endpoint and normalize the nested response into a flat result model.
 """
 
@@ -9,6 +9,35 @@ from __future__ import annotations
 
 import httpx
 from pydantic import BaseModel
+
+# The Piston TypeScript 5.0.3 package compiles all files and runs the first.
+# Generate the map inside that same sandbox before the draft runs. Attach it
+# only if the compiler produced exactly the same JavaScript. Keep the source
+# and map inline so Node needs no separate map file when an error occurs.
+_TYPESCRIPT_MAP_DRIVER = """// @ts-nocheck
+(() => {
+    try {
+        const fs = require("node:fs");
+        const ts = require("/piston/packages/typescript/5.0.3/lib/node_modules/typescript");
+        const source = fs.readFileSync("file0.code.ts", "utf8");
+        const js = fs.readFileSync("file0.code.js", "utf8");
+        const emitted = ts.transpileModule(source, {
+            fileName: "file0.code.ts",
+            compilerOptions: {sourceMap: true, inlineSources: true}
+        });
+        if (emitted.outputText === js + "//# sourceMappingURL=file0.code.js.map") {
+            const map = Buffer.from(emitted.sourceMapText).toString("base64");
+            process.setSourceMapsEnabled(true);
+            const prefix = "//# sourceMappingURL=data:application/json;base64,";
+            fs.appendFileSync("file0.code.js", prefix + map);
+        }
+    } catch {
+        // The original compiled program still runs if maps are unavailable.
+    }
+    process.argv[1] = require.resolve("./file0.code.js");
+    require("node:module").runMain();
+})();
+"""
 
 
 class ExecutionResult(BaseModel):
@@ -44,15 +73,27 @@ class PistonClient:
         stdin: str = "",
         run_timeout_ms: int = 3_000,
         memory_limit_bytes: int = 256 * 1024 * 1024,
+        typescript_source_map: bool = False,
     ) -> ExecutionResult:
-        """Execute a single file of code in Piston."""
+        """Execute one program. Local custom runs can request a TypeScript source map."""
+        files = [{"content": code}]
+        if (
+            typescript_source_map
+            and language == "typescript"
+            and version == "5.0.3"
+            and httpx.URL(self._base_url).host in {"localhost", "127.0.0.1", "::1"}
+        ):
+            files = [
+                {"name": "workbench-map", "content": _TYPESCRIPT_MAP_DRIVER},
+                {"name": "file0.code", "content": code},
+            ]
         payload = {
             "language": language,
             "version": version,
             "stdin": stdin,
             "run_timeout": run_timeout_ms,
             "run_memory_limit": memory_limit_bytes,
-            "files": [{"content": code}],
+            "files": files,
         }
 
         try:

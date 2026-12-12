@@ -249,3 +249,36 @@ def test_failed_compile_keeps_diagnostics_out_of_program_output() -> None:
     )
     assert result.exit_code == 2 and not result.stdout
     assert result.stderr == "warning\n" + diagnostic
+
+
+def test_source_map_uses_one_local_request_for_the_pinned_typescript_package() -> None:
+    calls = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        calls.append(json.loads(request.content))
+        return httpx.Response(200, json={"run": {"code": 0}})
+
+    draft = "function fail(): never { throw new Error('failure'); }"
+    for host, language, version, custom, mapped in [
+        ("127.0.0.1", "typescript", "5.0.3", True, True),
+        ("localhost", "typescript", "5.0.3", True, True),
+        ("127.0.0.1", "typescript", "5.0.3", False, False),
+        ("127.0.0.1", "typescript", "5.1.0", True, False),
+        ("127.0.0.1", "javascript", "18.15.0", True, False),
+        ("external.invalid", "typescript", "5.0.3", True, False),
+    ]:
+        client = PistonClient(f"http://{host}:2000", transport=httpx.MockTransport(handler))
+        try:
+            client.execute(
+                language=language, version=version, code=draft, typescript_source_map=custom
+            )
+        finally:
+            client.close()
+        assert len(calls) == 1
+        files = calls.pop()["files"]
+        if mapped:
+            assert len(files) == 2
+            assert files[1] == {"name": "file0.code", "content": draft}
+            assert draft not in files[0]["content"]
+        else:
+            assert files == [{"content": draft}]

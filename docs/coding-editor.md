@@ -20,6 +20,11 @@ Open the same question and language to resume. Use **Save file** on the website 
 | Run examples on the website or tests on desktop | Ctrl+Enter |
 
 Go uses tabs for indentation. The other languages use four spaces. The editor preserves existing indentation when you open a draft.
+
+To correct a word, place the cursor inside it and press Ctrl+Space.
+Select a suggestion and press Enter to replace the whole word.
+For example, accepting `return` before the last letter in `retun` gives `return`.
+Undo restores the original word.
 When you switch languages in the same window, the editor restores the selection and scroll position for each draft.
 The desktop editor also restores the selection when you return from the question tab.
 After **Reset code**, use Undo to restore your text and selection. Reopening a replaced draft clears its old error markers.
@@ -149,8 +154,17 @@ The guest separates compiler warnings from runtime errors so that Rust can ident
 These tests used the guest filesystem with software emulation. The hosted Firecracker runner still needs the same checks.
 
 The TypeScript compiler can remove type declarations and change line numbers.
-The guest uses a source map to report the line in your TypeScript draft.
-Piston reports the generated JavaScript line and can show the statement that failed.
+A source map connects the generated JavaScript line to the original TypeScript line.
+The virtual machine uses this map to locate errors in your draft.
+For custom input on local Piston with TypeScript 5.0.3, Workbench creates a map inside the same sandbox.
+It uses the map only when the two compiler outputs match apart from the map comment.
+This lets the editor distinguish identical statements in different branches.
+
+This extra step costs time and memory. Across five local runs per configuration, median run time rose from 50 to 163 ms.
+Median memory use rose from 11.7 to 50.4 MB. The test used one small program.
+Grading and remote Piston requests use the original compiler path.
+
+Without a map, Piston reports the generated JavaScript line and can show the statement that failed.
 Workbench links the statement if it matches a single complete line in the draft.
 The compiler can add a final semicolon without breaking the link.
 Another statement can compile to the same text after TypeScript removes a type assertion.

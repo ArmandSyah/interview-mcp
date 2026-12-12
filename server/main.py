@@ -627,6 +627,7 @@ def _execute_cases(
                 if attempt.language == "python"
                 else PISTON_VERSIONS[attempt.language],
                 code=wrapper,
+                typescript_source_map=custom_input is not None,
             )
         )
 

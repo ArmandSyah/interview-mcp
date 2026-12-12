@@ -67,3 +67,42 @@ def test_piston_erased_assertion_location(expression: str) -> None:
     evidence = ("probe(42)", draft, expected, actual, result)
     assert result.exit_code == 1 and "TypeError" in result.stderr, evidence
     assert actual == expected, evidence
+
+
+@pytest.mark.skipif(
+    os.environ.get("INTERVIEW_TEST_REAL_PISTON_LANGUAGES") != "1",
+    reason="Requires the local Piston TypeScript package.",
+)
+@pytest.mark.parametrize(
+    ("argument", "prefix", "expected"),
+    [
+        (42, "", 7),
+        (0, "", 9),
+        # tsc removes this enum but transpileModule keeps it. The map would be wrong.
+        (42, "const enum Flag { first = 42 }\n", None),
+    ],
+)
+def test_local_source_map_distinguishes_identical_js_statements(
+    argument: int, prefix: str, expected: int | None
+) -> None:
+    draft, _ = program_for("(a as any).value", "a.value")
+    draft = prefix + draft
+    signature = signature_from_python("def probe(x: int) -> int: pass")
+    program = build_program(signature, "typescript", draft, [argument])
+    port = int(os.environ.get("INTERVIEW_TEST_PISTON_PORT", "2000"))
+    piston = PistonClient(f"http://127.0.0.1:{port}", timeout_s=25)
+    try:
+        result = piston.execute(
+            language="typescript",
+            version=PISTON_VERSIONS["typescript"],
+            code=program,
+            typescript_source_map=True,
+        )
+    finally:
+        piston.close()
+    draft = "\n\n" + draft
+    actual = source_line("typescript", draft, program, result.stderr)
+    evidence = (f"probe({argument})", draft, expected, actual, result)
+    assert ("file0.code.ts:" in result.stderr) == (expected is not None), evidence
+    assert result.exit_code == 1 and "TypeError" in result.stderr, evidence
+    assert actual == expected, evidence
