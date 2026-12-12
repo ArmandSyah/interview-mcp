@@ -11,6 +11,7 @@ const secret = "b".repeat(64);
 const project = "https://fixture.supabase.co";
 const env = {
   WORKBENCH_ORIGIN: origin,
+  IWB_EXAMPLES_TOKEN: "a".repeat(64),
   IWB_GATEWAY_TOKEN: secret,
   IWB_SUPABASE_URL: project,
   IWB_PUBLIC_KEY: "sb_publishable_fixture",
@@ -28,6 +29,7 @@ function send(path, extra = {}, overrides = {}, payload = body) {
     Cookie: "session=data",
     "X-Forwarded-For": "192.0.2.2",
     "X-IWB-Gateway": "spoofed",
+    "X-IWB-Examples": "spoofed",
     ...extra,
   };
   for (const key in headers) if (headers[key] === null) delete headers[key];
@@ -73,6 +75,7 @@ test("both routes use the same private network counter and separate outgoing cre
   );
   assert.equal(result.status, 200);
   assert.deepEqual(bound.headers, {
+    "X-IWB-Examples": env.IWB_EXAMPLES_TOKEN,
     "Content-Type": "application/json",
     Authorization: author,
   });
@@ -122,6 +125,11 @@ test("invalid requests and configuration never contact Supabase", async (t) => {
     assert.equal(
       (await send("/api/code-runs", headers, settings)).status,
       status,
+    );
+  for (const token of ["", secret])
+    assert.equal(
+      (await send("/api/examples", {}, { IWB_EXAMPLES_TOKEN: token })).status,
+      503,
     );
   assert.equal((await submit({})).status, 503);
   assert.equal(fetch.mock.callCount(), 0);

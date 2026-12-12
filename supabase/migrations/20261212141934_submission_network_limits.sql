@@ -22,13 +22,14 @@ begin
   -- Clean a bounded number of stale rows. Never wait on another active network.
   delete from iwb_private.submission_networks where network_key in (
     select network_key from iwb_private.submission_networks
-    where last_request <= statement_timestamp() - interval '1 minute'
+    where network_key <> address_hash and last_request <= statement_timestamp() - interval '1 minute'
     order by last_request limit 32 for update skip locked
   );
+  -- Lock an existing row or create it atomically. Another request can remove an idle row.
   insert into iwb_private.submission_networks(network_key,seen,last_request)
-    values (address_hash,'{}',clock_timestamp()) on conflict do nothing;
-  select seen into strict recent from iwb_private.submission_networks
-    where network_key=address_hash for update;
+    values (address_hash,'{}',clock_timestamp())
+    on conflict (network_key) do update set last_request=clock_timestamp()
+    returning seen into recent;
   instant := clock_timestamp();
   recent := array(select t from unnest(recent) t where t > instant - interval '1 minute' order by t);
   if cardinality(recent) >= 60 then

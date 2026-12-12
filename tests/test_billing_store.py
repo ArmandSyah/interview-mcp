@@ -1586,3 +1586,31 @@ def test_only_judge_can_claim_or_complete_an_example(database: Database):
         ):
             assert "permission denied" in database.sql(f"set role {role}; {sql}", success=False)
     assert database.sql("select count(*) from iwb_private.compute_starts") == "0"
+
+
+def test_idle_network_and_concurrent_cleanup(database):
+    address = uuid4().hex * 2
+    database.sql(
+        "insert into iwb_private.submission_networks(network_key,seen,last_request) "
+        "select md5(n::text)||md5(n::text),'{}',now()-interval '3 minutes' "
+        "from generate_series(1,32) n; "
+        f"insert into iwb_private.submission_networks values ('{address}', "
+        "array[now()-interval '2 minutes'],now()-interval '2 minutes')"
+    )
+    keys = [address, uuid4().hex * 2] * 4
+
+    def check(key):
+        return database.sql(
+            f"set role service_role; select public.iwb_check_submission_network('{key}')"
+        )
+
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        results = list(pool.map(check, keys))
+    assert results == ["0"] * 8, ("concurrent requests after expiry", keys, results)
+    assert (
+        database.sql(
+            "select cardinality(seen) from iwb_private.submission_networks "
+            f"where network_key='{address}'"
+        )
+        == "4"
+    )

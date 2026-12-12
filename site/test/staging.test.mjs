@@ -32,6 +32,7 @@ const body =
 const send = (binding, extra = {}, path = "/api/examples") =>
   onRequest({
     request: new Request(origin + path, { method: "POST", body, headers, ...extra }),
+    data: { exampleToken: "a".repeat(64) },
     env: { WORKBENCH_ORIGIN: origin, WORKBENCH_EXAMPLES: binding },
   });
 test("only same-origin JSON posts reach the bound Workbench service", async () => {
@@ -77,7 +78,7 @@ test("the service gets exact request bytes and a token without cookies or caller
       fetch(url, init) {
         assert.equal(url, "https://workbench.internal/api/examples");
         assert.equal(init.redirect, "manual");
-        assert.deepEqual(init.headers, { "Content-Type": "application/json", Authorization:"Bearer fake" });
+        assert.deepEqual(init.headers, { "Content-Type": "application/json", Authorization:"Bearer fake", "X-IWB-Examples":"a".repeat(64) });
         assert.equal(new TextDecoder().decode(init.body), body);
         return Response.json({ cases: [] }, { headers: { "Set-Cookie": "example=secret" } });
       },
@@ -114,7 +115,7 @@ test("the examples gateway validates retry headers and returns only public statu
   const binding = {fetch(url, init) {
     calls++;
     assert.deepEqual(init.headers, {
-      "Content-Type":"application/json", Authorization:"Bearer fake",
+      "Content-Type":"application/json", Authorization:"Bearer fake", "X-IWB-Examples":"a".repeat(64),
       "Idempotency-Key":id, "X-Example-Retry":"1",
     });
     assert.equal(new TextDecoder().decode(init.body), body);

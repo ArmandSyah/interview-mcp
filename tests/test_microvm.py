@@ -12,6 +12,23 @@ from services.code_judge import examples, worker
 from services.code_judge.firecracker import guest, launch
 
 
+def _gateway_client(monkeypatch, bearer):
+    monkeypatch.setenv("IWB_EXAMPLES_TOKEN", "a" * 64)
+    return TestClient(
+        examples.app, headers={"Authorization": f"Bearer {bearer}", "X-IWB-Examples": "a" * 64}
+    )
+
+
+def test_example_service_requires_gateway_even_with_bearer(monkeypatch):
+    client = TestClient(examples.app, headers={"Authorization": "Bearer session"})
+    monkeypatch.delenv("IWB_EXAMPLES_TOKEN", raising=False)
+    assert client.post("/api/examples", json={}).status_code == 503
+    monkeypatch.setenv("IWB_EXAMPLES_TOKEN", "a" * 64)
+    for value in ["", "fake", "b" * 64]:
+        result = client.post("/api/examples", json={}, headers={"X-IWB-Examples": value})
+        assert (result.status_code, result.json()) == (403, {"error": "gateway_required"})
+
+
 @pytest.mark.parametrize("language", EXTENSIONS)
 def test_grade_and_custom_example_use_same_harness(language, monkeypatch):
     monkeypatch.setattr(examples, "admission", lambda *_: nullcontext())
@@ -39,7 +56,7 @@ def test_grade_and_custom_example_use_same_harness(language, monkeypatch):
     assert worker.grade(job, source, lambda n: False) is None
     assert len(seen) == 3
     body = {"questionId": question, "language": language, "code": source}
-    client = TestClient(examples.app, headers={"Authorization": "Bearer fixture"})
+    client = _gateway_client(monkeypatch, "fixture")
     response = client.post("/api/examples", json=body)
     assert response.status_code == 200, response.text
     assert response.json()["cases"] == [{"actual": 7}] * 3
@@ -50,7 +67,7 @@ def test_grade_and_custom_example_use_same_harness(language, monkeypatch):
 
 
 def test_validation_and_unavailable_vm(monkeypatch):
-    client = TestClient(examples.app, headers={"Authorization": "Bearer fixture"})
+    client = _gateway_client(monkeypatch, "fixture")
     body = {"questionId": "0002-peak-signal-window", "language": "python", "code": "pass"}
     for override in (
         {"language": "unknown"},
@@ -200,9 +217,7 @@ def test_example_admission(monkeypatch, scenario, status):
         "customInput": [[1, 2], 1],
         "user_id": str(uuid4()),
     }
-    response = TestClient(examples.app).post(
-        "/api/examples", json=body, headers={"Authorization": "Bearer session"}
-    )
+    response = _gateway_client(monkeypatch, "session").post("/api/examples", json=body)
     assert response.status_code == status, (scenario, calls, response.text)
     if scenario == "disabled":
         assert calls == []
@@ -403,9 +418,9 @@ def test_example_replay_checks_identity_revision_and_exact_payload(monkeypatch, 
     headers = {"Idempotency-Key": key}
 
     def send(**changes):
-        return TestClient(examples.app).post(
+        return _gateway_client(monkeypatch, "user-session").post(
             "/api/examples",
-            headers={"Authorization": "Bearer user-session", **headers},
+            headers=headers,
             json=body | changes,
         )
 

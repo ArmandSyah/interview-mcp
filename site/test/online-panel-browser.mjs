@@ -256,6 +256,7 @@ try {
   assert.equal(await page.getByLabel("Password").getAttribute("autocomplete"), "current-password");
   await click("Close");
   await verifyDesignQuestions(page, click);
+  await verifyPolling(page);
   assert.deepEqual(errors, []);
   console.log(
     "Shared online interview controls passed standalone grading, capabilities, conflicting edits, account changes, and design question visibility.",
@@ -395,4 +396,49 @@ async function verifyDesignQuestions(page, click) {
       await click("Close");
     }
   }
+}
+
+
+async function verifyPolling(page) {
+  await page.clock.install({time:new Date("2030-01-01T00:00:00Z")});
+  await page.clock.pauseAt(new Date("2030-01-01T00:01:00Z"));
+  await page.evaluate(async () => {
+    const {openInterview} = await import("./panel.mjs");
+    const run = {runId:"active",status:"queued"};
+    window.reads = [];
+    window.hiddenTest = true;
+    Object.defineProperty(document,"hidden",{configurable:true,get:() => window.hiddenTest});
+    openInterview({
+      identity:async () => "test-owner",
+      request:async (_,owner,{action}) => {
+        if (action === "latest") return {run};
+        if (action === "list") return {sessions:[]};
+        if (action === "capabilities") return {languages:["python"],modes:["examples"]};
+        if (action === "read") {
+          window.reads.push(Date.now());
+          return window.reads.length > 6 ? {...run,status:"finished"} : run;
+        }
+        throw Error("Unexpected action " + action);
+      },
+    }, () => ({kind:"coding",questionId:"0002-peak-signal-window",language:"python",code:"pass"}));
+  });
+  const reads = () => page.evaluate(() => window.reads);
+  const refresh = page.getByRole("button",{name:"Refresh run",exact:true});
+  await refresh.waitFor();
+  await page.clock.runFor(60000);
+  assert.deepEqual(await reads(),[], "Hidden clients must not read job status.");
+  await page.evaluate(() => {
+    window.hiddenTest = false;
+    document.dispatchEvent(new Event("visibilitychange"));
+  });
+  await page.clock.runFor(60000);
+  const times = await reads();
+  assert.equal(times.length,6);
+  assert.deepEqual(times.slice(1).map((t,i) => t-times[i]),[1200,2000,4000,8000,14000]);
+  await page.getByText(/Select Refresh run to check/).waitFor();
+  await refresh.evaluate(button => button.click());
+  await page.getByText("Run status: finished",{exact:true}).waitFor();
+  await page.clock.runFor(60000);
+  assert.equal((await reads()).length,7,"Manual refresh must issue one read.");
+  assert.equal(await page.getByText(/Select Refresh run to check/).count(),0);
 }

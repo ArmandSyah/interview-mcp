@@ -4,7 +4,9 @@ from __future__ import annotations
 
 import asyncio
 import hashlib
+import hmac
 import json
+import os
 import re
 from pathlib import Path
 from uuid import UUID
@@ -50,6 +52,12 @@ async def examples(request: Request) -> Response:
     authorization = request.headers.get("authorization", "")
     if not re.fullmatch(r"Bearer [^,\s]+", authorization):
         return reply({"error": "sign_in_required"}, 401)
+    gateway = os.environ.get("IWB_EXAMPLES_TOKEN", "")
+    if not re.fullmatch(r"[0-9a-f]{64}", gateway):
+        return reply({"error": "unavailable"}, 503)
+    supplied = request.headers.get("x-iwb-examples", "")
+    if not re.fullmatch(r"[0-9a-f]{64}", supplied) or not hmac.compare_digest(gateway, supplied):
+        return reply({"error": "gateway_required"}, 403)
     key = request.headers.get("idempotency-key")
     retry = request.headers.get("x-example-retry")
     if retry is not None and (retry != "1" or key is None):

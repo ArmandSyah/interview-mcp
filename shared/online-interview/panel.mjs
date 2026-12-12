@@ -628,7 +628,7 @@ export function openInterview(account, getContext, openQuestion, initialMode = '
           );
       } else if (!terminal(run.status)) {
         section.append(
-          button('Refresh run', startPolling),
+          button('Refresh run', () => perform(() => startPolling(true))),
           button('Cancel run', () =>
             perform(async () => {
               const v = ++pollVersion,
@@ -670,26 +670,30 @@ export function openInterview(account, getContext, openQuestion, initialMode = '
     showPlan();
     refreshRun();
   }
-  function startPolling() {
+  function startPolling(manual = false) {
     const v = ++pollVersion,
       id = run.runId;
+    const active = () => dialog.open && v === pollVersion && !terminal(run.status);
     async function poll() {
-      for (let attempt = 0; attempt < 50; attempt++) {
-        if (!dialog.open || v !== pollVersion || terminal(run.status)) return;
-        await new Promise((resolve) => setTimeout(resolve, 400));
-        if (!dialog.open || v !== pollVersion) return;
-        const result = await contact('code-runs', {
-          action: 'read',
-          runId: id,
-        });
-        if (!dialog.open || v !== pollVersion) return;
+      for (const delay of manual ? [0] : [800, 1200, 2000, 4000, 8000, 14000]) {
+        if (!active()) return;
+        if (delay) await new Promise((resolve) => setTimeout(resolve, delay));
+        while (active() && document.hidden) {
+          await new Promise((resolve) =>
+            document.addEventListener('visibilitychange', resolve, { once: true, signal: lifetime.signal }),
+          );
+        }
+        if (!active()) return;
+        const result = await contact('code-runs', { action: 'read', runId: id });
+        if (!active()) return;
         if (result.status !== run.status || result.completedCases !== run.completedCases) {
           run = result;
           refreshRun();
         }
       }
+      if (active()) message('The run has not finished. Select Refresh run to check its status.');
     }
-    void poll().catch((e) => {
+    return poll().catch((e) => {
       if (dialog.open && v === pollVersion) message(e.message);
     });
   }

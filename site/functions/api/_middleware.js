@@ -59,6 +59,13 @@ export async function onRequest({ request, env, next, data }) {
     !/^sb_publishable_[A-Za-z0-9_-]+$/.test(publicKey ?? "")
   )
     return error(503, "gateway_unavailable");
+  const direct = url.pathname === "/api/examples";
+  if (
+    direct &&
+    (!/^[a-f0-9]{64}$/.test(env.IWB_EXAMPLES_TOKEN ?? "") ||
+      env.IWB_EXAMPLES_TOKEN === secret)
+  )
+    return error(503, "gateway_unavailable");
   const endpoint = project + "/functions/v1/code-runs";
   const headers = {
     "Content-Type": "application/json",
@@ -85,6 +92,7 @@ export async function onRequest({ request, env, next, data }) {
   } catch {
     return error(503, "gateway_unavailable");
   }
-  data.submission = { endpoint, headers };
+  if (direct) data.exampleToken = env.IWB_EXAMPLES_TOKEN;
+  else data.submission = { endpoint, headers };
   return next();
 }

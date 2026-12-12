@@ -1,14 +1,14 @@
 import { languages } from "../../practice/state.mjs";
 
 // This binding must point to the Workbench gateway for services/code_judge/examples.py.
-// The binding fixes the destination. Forward only the token and validated retry headers.
+// The binding fixes the destination. Use separate credentials for the gateway and the signed-in user.
 const limit = 150000;
 const headers = { "Content-Type": "application/json", "Cache-Control": "no-store" };
 const failure = (status) => Response.json({ error: "examples_unavailable" }, {
   status, headers: status === 429 ? { ...headers, "Retry-After": "5" } : headers,
 });
 
-export async function onRequest({ request, env }) {
+export async function onRequest({ request, env, data }) {
   const url = new URL(request.url);
   if (request.method !== "POST") return failure(405);
   if (
@@ -29,7 +29,7 @@ export async function onRequest({ request, env }) {
   if (key !== null && !/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/.test(key))
     return failure(422);
   if (retry !== null && (retry !== "1" || !key)) return failure(422);
-  if (!env.WORKBENCH_EXAMPLES) return failure(503);
+  if (!env.WORKBENCH_EXAMPLES || !data?.exampleToken) return failure(503);
   if (Number(request.headers.get("Content-Length")) > limit) return failure(413);
   const buffer = new Uint8Array(limit);
   let size = 0;
@@ -73,6 +73,7 @@ export async function onRequest({ request, env }) {
       redirect: "manual",
       headers: {
         "Content-Type": "application/json", Authorization: authorization,
+        "X-IWB-Examples": data.exampleToken,
         ...(key && { "Idempotency-Key": key }),
         ...(retry && { "X-Example-Retry": retry }),
       },
