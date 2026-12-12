@@ -120,7 +120,7 @@ try {
             if (payload.action === "capabilities" && window.failPlan) throw Error("Limit check failed");
             if (payload.action === "capabilities")
               return { languages, modes: ["examples", "tests", "submit"], plan:{
-                tier:"free", debrief:false, runs:{limit:100, remaining:owner === "bob" ? 100 : 13 - window.sent.filter(r => r.payload.action === "create").length, resetAt:"2030-01-02T08:00:00Z"},
+                tier:"free", debrief:false, runs:{limit:100, remaining:owner === "bob" ? 100 : window.runBalance ?? 13 - window.sent.filter(r => r.payload.action === "create").length, resetAt:"2030-01-02T08:00:00Z"},
                 reviews:{limit:0, remaining:0, resetAt:"2030-01-02T00:00:00Z"},
               } };
             if (payload.action === "list")
@@ -164,7 +164,7 @@ try {
     page.getByRole("button", { name, exact: true }).click();
   const storage = page.getByRole("checkbox", {name: /Store my shared answers/});
   await storage.waitFor();
-  await page.getByText(/Hosted runs remaining 13 of 100.*oldest run stops counting/).waitFor();
+  await page.locator("[data-plan]").getByText(/Hosted runs remaining 13 of 100.*oldest run stops counting/).waitFor();
   await page.getByText(/New debriefs require Pro/).waitFor();
   const target = await storage.evaluate(el => el.closest("label").getBoundingClientRect().height);
   assert.ok(target >= 48, "Account consent target height was " + target);
@@ -173,17 +173,27 @@ try {
   await page.keyboard.press("Space");
   assert.equal(await storage.isChecked(), true);
   await page.keyboard.press("Space");
+  const startRun = page.getByRole("button", {name:"Share code and run"});
   await click("Share code and run");
   await page.getByText("1 of 1 tests passed.").waitFor();
-  await page.getByText(/Hosted runs remaining 12 of 100/).waitFor();
+  await page.locator("[data-plan]").getByText(/Hosted runs remaining 12 of 100/).waitFor();
   await page.getByText("Coach reviews are unavailable on this plan.").waitFor();
   await page.evaluate(() => {window.failPlan = true;});
   await click("Refresh limits");
   await page.getByText("Account limits are unavailable.").waitFor();
   assert.equal(await page.getByText(/12 of 100/).count(), 0);
-  await page.evaluate(() => {window.failPlan = false;});
+  assert.ok(await startRun.isDisabled(), "A failed limits check must not leave the old run action enabled.");
+  await page.getByText("1 of 1 tests passed.").waitFor();
+  await page.evaluate(() => {window.failPlan = false; window.runBalance = 0;});
   await click("Refresh limits");
-  await page.getByText(/Hosted runs remaining 12 of 100/).waitFor();
+  const runPanel = page.locator("[data-online-run]");
+  await runPanel.getByText(/Hosted runs remaining 0 of 100.*oldest run stops counting/).waitFor();
+  assert.ok(await startRun.isDisabled(), "An exhausted account cannot start another run.");
+  await page.evaluate(() => {delete window.runBalance;});
+  await click("Refresh limits");
+  assert.ok(await startRun.isEnabled());
+  await runPanel.getByText(/Each run counts once.*even if you cancel it.*Hosted runs remaining 12 of 100/).waitFor();
+  await page.locator("[data-plan]").getByText(/Hosted runs remaining 12 of 100/).waitFor();
   const sent = await page.evaluate(() => window.sent);
   const create = sent.find((s) => s.payload.action === "create").payload;
   assert.equal(create.consent, true);
@@ -258,7 +268,7 @@ try {
     window.completeOld();
   });
   await page.getByText("No interviews on this page.").waitFor();
-  await page.getByText(/Hosted runs remaining 100 of 100/).waitFor();
+  await page.locator("[data-plan]").getByText(/Hosted runs remaining 100 of 100/).waitFor();
   assert.equal(await page.getByText(/12 of 100/).count(), 0);
   assert.equal(await page.getByText("Private answer from Alice").count(), 0);
   await click("Close");
@@ -328,6 +338,7 @@ async function verifyAccountContinuity(page, click) {
     window.advanceElsewhere = (changes) => { Object.assign(interview, changes); interview.revision++; };
     openInterview({
       identity: async () => user,
+      signOut: () => new Promise(resolve => { window.completeSignOut = resolve; }),
       observeIdentity(fn) {
         window.switchOwner = (id) => { user = id; fn(id); };
       },
@@ -407,6 +418,13 @@ async function verifyAccountContinuity(page, click) {
   await page.evaluate(() => window.releaseRead());
   assert.equal(await page.getByRole("heading", {name:"Second attempt"}).count(), 1,
     "The old account session must not replace the newly opened interview.");
+  await click("Sign out");
+  await page.waitForFunction(() => typeof window.completeSignOut === "function");
+  await page.evaluate(() => window.switchOwner("bob"));
+  await page.getByText("No interviews on this page.").waitFor();
+  await page.evaluate(() => window.completeSignOut());
+  assert.equal(await page.getByRole("button", {name:"Sign out", exact:true}).count(), 1,
+    "Completing the old sign-out must not sign out the current account.");
   await click("Close");
 }
 
@@ -455,6 +473,9 @@ async function verifyReviewAccess(page, click) {
   await click("Resume Rate limiter");
   const review = control("Request model review");
   assert.equal(await review.isEnabled(), true);
+  await page.locator('[data-review-action="requestReview"]').getByText(
+    /This request uses one coach review.*Coach reviews remaining 1 of 1.*Reviews reset/,
+  ).waitFor();
   await refresh(-1);
   assert.equal(await review.isEnabled(), false, "An expired plan cannot start a model review");
   await click("Finish interview");
@@ -464,6 +485,9 @@ async function verifyReviewAccess(page, click) {
   await refresh(1);
   await page.getByLabel(/Turn 2/).check();
   assert.equal(await create.isEnabled(), true);
+  await page.locator('[data-review-action="createDebrief"]').getByText(
+    /Creating a debrief uses one coach review.*Coach reviews remaining 1 of 1.*Reviews reset/,
+  ).waitFor();
   await refresh(0);
   assert.equal(await create.isEnabled(), false, "A new debrief needs one remaining review");
   assert.equal(await page.getByLabel(/Turn 2/).isChecked(), true);
@@ -479,6 +503,7 @@ async function verifyReviewAccess(page, click) {
   await click("Open interview debrief");
   const compare = control("Share these two answers for comparison");
   assert.equal(await compare.isEnabled(), true, "An included comparison needs no additional review");
+  await page.getByText(/This uses no additional review/).waitFor();
   await refresh(-1);
   assert.equal(await compare.isEnabled(), false, "An expired plan cannot request a new comparison");
   await refresh(null);
@@ -788,7 +813,8 @@ async function verifyRunRecovery(page, click) {
       request: async (_, owner, payload) => {
         window.recoveryRequests.push(payload);
         if (payload.action === "list") return {sessions:[]};
-        if (payload.action === "capabilities") return {languages:["python","rust"], modes:["tests"]};
+        if (payload.action === "capabilities") return {languages:["python","rust"], modes:["tests"],
+          plan:{tier:"free", runs:{remaining:1, limit:1}}};
         if (payload.action === "latest") return {run:canceled, previous};
         if (payload.action === "create") return {runId:"new", language:"rust", status:"queued"};
         if (payload.action === "cancel") return {runId:"new", language:"rust", status:"canceled"};

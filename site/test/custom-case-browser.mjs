@@ -44,7 +44,8 @@ await page.route("**/hosted-coach.js", route => route.fulfill({
         return 'Hosted runs remaining 4 of 7. The oldest run stops counting on Jan 2.';
       },
       request: async (endpoint, owner, payload) => {
-        if (payload.action === "capabilities") return {languages:["python"], modes:["examples","submit"]};
+        if (payload.action === "capabilities") return {languages:["python"], modes:["examples","submit"],
+          plan:{tier:"free", runs:{remaining:4, limit:7, resetAt:"2030-01-02T02:00:00Z"}}};
         if (payload.action === "latest") return {run:{
           problemId:"0002-peak-signal-window", language:window.reportLanguage, status:"finished",
           sourceDigest:"a".repeat(64), report:{passed:1,total:3,cases:[

@@ -531,6 +531,10 @@ export function openInterview(account, getContext, openQuestion, initialMode = '
     }
     return section;
   }
+  function hasAllowance(usage) {
+    return Number.isSafeInteger(usage?.limit) && Number.isSafeInteger(usage.remaining) &&
+      usage.remaining > 0 && usage.remaining <= usage.limit;
+  }
   function runControls() {
     const local = getContext(),
       s = snap;
@@ -612,45 +616,52 @@ export function openInterview(account, getContext, openQuestion, initialMode = '
       preview,
       field('Run mode', mode),
     );
-    if (!run || terminal(run.status))
-      section.append(
-        button('Share code and run', () =>
-          perform(async () => {
-            const current = epoch,
-              selectedMode = mode.value;
-            const payload = {
-              action: 'create',
-              problemId: local.questionId,
-              language: local.language,
-              source: local.code,
-              consent: true,
-              draftRevision: await sourceRevision(local.code),
-              mode: selectedMode,
-              ...(s
-                ? {
-                    sessionId: s.sessionId,
-                    questionRevision: s.questionRevision,
-                  }
-                : {}),
-              ...(run?.attemptId && run.language === local.language ? { attemptId: run.attemptId } : {}),
-            };
-            if (current !== epoch || !dialog.open) return;
-            const key = JSON.stringify(payload);
-            if (runCommand?.key !== key) runCommand = { key, requestId: crypto.randomUUID() };
-            beginSubmission(owner);
-            const result = await contact('code-runs', {
-              ...payload,
-              requestId: runCommand.requestId,
-            });
-            if (current !== epoch || !dialog.open) return;
-            if (run?.report && run.runId !== result.runId) previousRun = run;
-            run = result;
-            runCommand = null;
-            refreshRun();
-            startPolling();
-          }),
-        ),
+    if (!run || terminal(run.status)) {
+      const plan = capabilities.plan;
+      const notice = el('p', plan?.runs
+        ? 'Each run counts once toward your limit, even if you cancel it. ' + allowanceText(plan, 'runs')
+        : 'Use Refresh limits to check your run allowance.');
+      notice.id = 'online-run-cost';
+      const submit = button('Share code and run', () =>
+        perform(async () => {
+          const current = epoch,
+            selectedMode = mode.value;
+          const payload = {
+            action: 'create',
+            problemId: local.questionId,
+            language: local.language,
+            source: local.code,
+            consent: true,
+            draftRevision: await sourceRevision(local.code),
+            mode: selectedMode,
+            ...(s
+              ? {
+                  sessionId: s.sessionId,
+                  questionRevision: s.questionRevision,
+                }
+              : {}),
+            ...(run?.attemptId && run.language === local.language ? { attemptId: run.attemptId } : {}),
+          };
+          if (current !== epoch || !dialog.open) return;
+          const key = JSON.stringify(payload);
+          if (runCommand?.key !== key) runCommand = { key, requestId: crypto.randomUUID() };
+          beginSubmission(owner);
+          const result = await contact('code-runs', {
+            ...payload,
+            requestId: runCommand.requestId,
+          });
+          if (current !== epoch || !dialog.open) return;
+          if (run?.report && run.runId !== result.runId) previousRun = run;
+          run = result;
+          runCommand = null;
+          refreshRun();
+          startPolling();
+        }),
       );
+      submit.disabled = !hasAllowance(plan?.runs);
+      submit.setAttribute('aria-describedby', notice.id);
+      section.append(notice, submit);
+    }
     return section;
   }
   function showCases(section, report, local) {
@@ -744,9 +755,9 @@ export function openInterview(account, getContext, openQuestion, initialMode = '
   function showResult(section, s, local) {
     if (run) {
       section.append(el('p', 'Run status: ' + run.status));
-      const allowance = { used: 'This run used one start. Reopening it uses none.',
-        reserved: 'This pending run counts as one start.',
-        released: 'There is no grade. This run still counts toward the limit on starts.' };
+      const allowance = { used: 'Reopening these results does not count as another run.',
+        reserved: 'This pending run counts toward your limit.',
+        released: 'There is no grade. This run still counts toward your limit.' };
       if (allowance[run.allowance]) section.append(el('p', allowance[run.allowance]));
       if (previousRun?.report) {
         const previous = el('details');
@@ -788,7 +799,11 @@ export function openInterview(account, getContext, openQuestion, initialMode = '
   function reviewControl(action, label, handle) {
     const control = el('div');
     control.dataset.reviewAction = action;
-    control.append(el('p'), button(label, () => perform(handle)));
+    const notice = el('p');
+    notice.id = 'online-cost-' + action;
+    const submit = button(label, () => perform(handle));
+    submit.setAttribute('aria-describedby', notice.id);
+    control.append(notice, submit);
     updateReviewControl(control);
     return control;
   }
@@ -797,7 +812,7 @@ export function openInterview(account, getContext, openQuestion, initialMode = '
     const action = control.dataset.reviewAction;
     const comparison = action === 'compareDebrief';
     const eligible = action === 'requestReview' || plan?.debrief === true;
-    const available = comparison || plan?.reviews?.remaining > 0;
+    const available = comparison || hasAllowance(plan?.reviews);
     control.querySelector('button').disabled = !plan || !eligible || !available;
     let notice = allowanceText(plan, 'reviews');
     if (!plan) notice = 'Use Refresh limits to check your plan.';
@@ -805,6 +820,9 @@ export function openInterview(account, getContext, openQuestion, initialMode = '
       ? 'A new comparison requires Pro. You can still export your debrief.'
       : 'A new debrief requires Pro.';
     else if (comparison) notice = 'The coach can compare these two answers. This uses no additional review.';
+    else if (available) notice = (action === 'requestReview'
+      ? 'This request uses one coach review. '
+      : 'Creating a debrief uses one coach review. ') + notice;
     control.querySelector('p').textContent = notice;
   }
   function showPlan() {
@@ -835,6 +853,7 @@ export function openInterview(account, getContext, openQuestion, initialMode = '
       if (current === epoch && dialog.open) {
         capabilities = { ...capabilities, plan: null };
         showPlan();
+        refreshRun();
       }
       throw error;
     }
@@ -1007,7 +1026,7 @@ export function openInterview(account, getContext, openQuestion, initialMode = '
       if (!current()) return;
       if (result.debrief) { show(result.debrief); return; }
       section.replaceChildren(el('h3', 'Choose evidence for your debrief'),
-        el('p', 'Select up to six shared turns. One debrief uses one review allowance. You can reopen and export it after cancellation. Interviews expire after 30 days of inactivity. Export a copy to keep it longer.'));
+        el('p', 'Select up to six shared turns. You can reopen and export your debrief after cancellation. Interviews expire after 30 days of inactivity. Export a copy to keep it longer.'));
       const turns = (s.events || []).filter(e => ['answer', 'revise', 'shareRun', 'attachRun'].includes(e.action));
       const choices = turns.map(e => {
         const outcome = e.evidence?.outcome;
@@ -1238,8 +1257,9 @@ export function openInterview(account, getContext, openQuestion, initialMode = '
     body.append(
       button('Sign out', () =>
         perform(async () => {
+          const current = epoch;
           await account.signOut();
-          await identity(null);
+          if (current === epoch) await identity(null);
         }),
       ),
     );
