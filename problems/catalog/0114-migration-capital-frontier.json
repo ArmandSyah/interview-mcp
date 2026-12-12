@@ -177,5 +177,5 @@
       "description": "May choose low-gain tasks first and miss a better frontier."
     }
   ],
-  "description_md": "Your budget before you choose any tasks is `initial_budget`. Task `i` requires a budget of at least `requirements[i]`.\n\nCompleting it adds `gains[i]` to the budget without deducting the requirement. You may choose tasks in any order, each at most once.\n\nReturn the largest final budget after at most `rounds` tasks. If you complete no tasks, the final budget equals `initial_budget`."
+  "description_md": "Starting with `initial_budget`, return the largest budget you can reach by completing at most `rounds` tasks in any order.\n\nYou can do task `i` once your budget reaches `requirements[i]`. Completing it adds `gains[i]` without deducting the required amount. You can do each task at most once."
 }

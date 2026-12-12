@@ -156,5 +156,5 @@
       "description": "Recomputes frequencies for many overlapping windows instead of maintaining a sliding count."
     }
   ],
-  "description_md": "`labels` lists event labels in log order. Choose consecutive entries and change at most `k` of their labels so all chosen entries have the same label.\n\nReturn the largest number of entries you can choose. If `labels` is empty, return 0."
+  "description_md": "Return the length of the longest contiguous segment of `labels` that you can make identical by replacing at most `k` entries. An empty array has length zero."
 }

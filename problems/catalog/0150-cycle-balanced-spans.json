@@ -107,7 +107,7 @@
     "What if period was very large compared with the number of deltas?",
     "How would you return one balanced span with maximum length instead of the count?"
   ],
-  "title": "Count Consecutive Runs With Sums Divisible by a Period",
+  "title": "Count Subarrays With a Sum Divisible by a Given Number",
   "starter_code": {
     "python": "def count_cycle_balanced_spans(deltas: list[int], period: int) -> int:\n    'count_cycle_balanced_spans([6, -2, 4, 2], 4) returns 4.'\n    pass\n"
   },
@@ -142,5 +142,5 @@
       "description": "Checks each start and end pair even though equal prefix remainders aggregate the counts directly."
     }
   ],
-  "description_md": "`deltas` lists changes in time order. Choose nonempty runs of consecutive entries without wrapping around the list. A run qualifies when its sum is divisible by `period`, including when the sum is zero or negative.\n\nReturn the number of qualifying runs. Different start or end positions identify different runs. If none qualify, return 0."
+  "description_md": "Given an integer array `deltas`, return the number of nonempty contiguous subarrays whose sum is divisible by `period`. The sum may be zero or negative."
 }

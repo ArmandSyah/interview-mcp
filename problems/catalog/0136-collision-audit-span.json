@@ -105,7 +105,7 @@
     "How would the approach change if the log arrived as a stream and queries were asked after each append?",
     "What extra state would support deleting events from the front of the log?"
   ],
-  "title": "Shortest Span That Preserves the Highest Frequency",
+  "title": "Shortest Subarray With the Same Maximum Frequency",
   "starter_code": {
     "python": "def shortest_collision_audit_span(events: list[int]) -> int:\n    'shortest_collision_audit_span([8, 4, 8, 6, 4, 4, 8, 5]) returns 5.'\n    pass\n"
   },
@@ -139,5 +139,5 @@
       "description": "Builds frequencies repeatedly instead of using first and last occurrence metadata."
     }
   ],
-  "description_md": "Count how often each ID appears in `events`. Keep the highest of those counts as the target. Return the length of the shortest consecutive run in which some ID occurs that many times.\n\nIf several IDs tie for the highest count, any one of them can supply the run. If the list is empty, return 0."
+  "description_md": "Return the length of the shortest contiguous subarray of `events` in which the most frequent value occurs as often as the most frequent value in the entire array.\n\nIf several values tie, any of them can supply the maximum frequency. Return `0` for an empty array."
 }

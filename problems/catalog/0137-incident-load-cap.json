@@ -106,7 +106,7 @@
     "How could you speed up many budget queries over the same loads array?",
     "What if each load had a different deferral weight per excess unit?"
   ],
-  "title": "Smallest Load Cap Within a Deferral Budget",
+  "title": "Smallest Cap on Array Values",
   "starter_code": {
     "python": "def minimum_incident_load_cap(loads: list[int], defer_budget: int) -> int:\n    'minimum_incident_load_cap([10, 20, 30], 15) returns 18.'\n    pass\n"
   },
@@ -141,5 +141,5 @@
       "description": "Works only for tiny values and ignores monotonicity."
     }
   ],
-  "description_md": "`loads` lists the number of units in each incident. A nonnegative integer cap applies separately to each incident.\n\nFor a load above the cap, defer the difference. A load at or below the cap defers zero units.\n\nReturn the smallest cap that defers at most `defer_budget` units in total. If there are no loads, return 0."
+  "description_md": "Find the smallest nonnegative integer cap that reduces the sum of `loads` by at most `defer_budget` when you replace every value above the cap with the cap. Return `0` for an empty array."
 }

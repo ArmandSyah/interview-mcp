@@ -142,7 +142,7 @@
     "What validation would you add if the occurrence promises might be violated?",
     "Can you find the two codes without keeping a count for each distinct code?"
   ],
-  "title": "Find the Codes That Occur Once and Three Times",
+  "title": "Find the Two Values With Odd Frequencies",
   "starter_code": {
     "python": "def find_odd_snapshot_codes(codes: list[int]) -> list[int]:\n    'find_odd_snapshot_codes([4, 7, 4, 9, 7, 7]) returns [9, 7].'\n    pass\n"
   },
@@ -177,5 +177,5 @@
       "description": "Straightforward and correct, but it misses the intended parity insight and uses space for every distinct code."
     }
   ],
-  "description_md": "Exactly one code in `codes` occurs once. A different code occurs three times. Each other code occurs twice.\n\nReturn the two codes in a list. Put the code that occurs once first."
+  "description_md": "In `codes`, one value appears once, another appears three times, and every other value appears twice. Return the two values in a list, with the value that appears once first."
 }

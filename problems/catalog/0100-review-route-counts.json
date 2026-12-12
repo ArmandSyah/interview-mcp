@@ -167,7 +167,7 @@
     "How would you count routes with exactly k turns?",
     "How would you update the count after toggling one blocked cell?"
   ],
-  "title": "Count Paths Through an Obstacle Grid",
+  "title": "Count Paths in a Grid With Obstacles",
   "starter_code": {
     "python": "def count_review_routes(grid: list[list[int]]) -> int:\n    'count_review_routes([[0, 0, 1, 0], [0, 0, 0, 0], [1, 0, 0, 0]]) returns 6.'\n    pass\n"
   },
@@ -207,5 +207,5 @@
       "description": "Counts paths in an empty grid but does not handle blocked cells directly."
     }
   ],
-  "description_md": "Travel through the rectangular `grid`. You can enter a cell marked 0. A cell marked 1 is blocked. Start in the top-left cell and move one cell right or down at each step.\n\nCount the routes to the bottom-right cell that use only open cells.\n\nReturn that count modulo 1,000,000,007. If there are no cells or either endpoint is blocked, return `0`. One open cell has one route."
+  "description_md": "Return the number of paths from the top-left corner of `grid` to the bottom-right corner, modulo 1,000,000,007. You can move one cell right or down through cells marked `0`. Cells marked `1` are blocked.\n\nAn empty grid or a blocked endpoint has no valid path. A single open cell has one path."
 }

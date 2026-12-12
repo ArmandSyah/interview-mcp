@@ -1,5 +1,5 @@
 {
-  "canonical_solution_md": "Run BFS from each start service and record the distance and parent that first reached each service. Tree edges extend shortest paths from the start. If an explored link connects two already reached services and neither is the other's parent, the two BFS paths plus that link form a simple candidate loop. The shortest such candidate over all BFS starts is the answer. The parent check prevents treating the same undirected edge as a two-node loop. Disconnected components need no special handling because each BFS only reaches its own component. The runtime is O(n times n plus edges), acceptable under the given limits, with linear graph storage.",
+  "canonical_solution_md": "Run BFS from each start service and record the distance and parent that first reached each service. Tree edges extend shortest paths from the start. If an explored link connects two already reached vertices and neither is the other's parent, the two BFS paths plus that link form a simple candidate loop. The shortest such candidate over all BFS starts is the answer. The parent check prevents treating the same undirected edge as a two-node loop. Disconnected components need no special handling because each BFS only reaches its own component. The runtime is O(n times n plus edges), acceptable under the given limits, with linear graph storage.",
   "test_cases": {
     "python": [
       {
@@ -223,7 +223,7 @@
   "id": "0198-shortest-feedback-loop",
   "fallback_hints": [
     "A breadth-first search visits nodes in order of distance from the start. How could a search reveal a loop?",
-    "A non-parent link between two already reached services closes a candidate loop.",
+    "A non-parent link between two already reached vertices closes a candidate loop.",
     "Try every start service and keep the smallest loop length discovered."
   ],
   "tags": [
@@ -231,9 +231,9 @@
     "breadth-first-search"
   ],
   "follow_up_questions": [
-    "How would duplicate parallel links change the definition of a loop?",
+    "How would duplicate parallel edges change the definition of a loop?",
     "Once you know the length of one loop, when could you stop the next breadth-first search early?",
-    "How would the problem change for directed links?"
+    "How would the problem change for directed edges?"
   ],
   "title": "Shortest Cycle in an Undirected Graph",
   "starter_code": {
@@ -243,12 +243,12 @@
     {
       "input": "n=5, edges=[[0, 1], [1, 2], [0, 2], [2, 3], [3, 4]]",
       "output": "3",
-      "explanation": "Services 0, 1, and 2 form a three-link loop."
+      "explanation": "Vertices 0, 1, and 2 form a cycle of length 3."
     },
     {
       "input": "n=4, edges=[[0, 1], [1, 2], [2, 3]]",
       "output": "-1",
-      "explanation": "The links form a chain. No simple route returns to its starting node to form a cycle."
+      "explanation": "The edges form a chain. No simple route returns to its starting node to form a cycle."
     }
   ],
   "pattern_tags": [
@@ -270,5 +270,5 @@
       "description": "Finds that some loop exists but does not reliably identify the shortest one."
     }
   ],
-  "description_md": "Look for a cycle among `n` services, numbered from 0 through `n - 1`. Each pair in `edges` connects two services in both directions. A loop follows links through at least three distinct services and returns to its start without revisiting another service.\n\nReturn the fewest links in such a loop. If the network contains no loop, return -1."
+  "description_md": "Given an undirected graph with `n` vertices numbered from `0` to `n - 1` and a list of edges `edges`, return the length of its shortest cycle.\n\nThe length of a cycle is the number of edges it contains. If the graph has no cycle, return `-1`."
 }

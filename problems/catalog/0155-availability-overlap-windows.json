@@ -263,5 +263,5 @@
       "description": "It is correct but unnecessary when each list is already sorted and internally disjoint."
     }
   ],
-  "description_md": "`primary` and `secondary` give the teams' available windows in time order. Each pair `[start, end]` includes its start and excludes its end.\n\nFor each pair of windows from different teams, find the time interval common to both. Keep that interval if its duration is at least `min_duration`.\n\nReturn the retained endpoint pairs in start-time order. If none qualify, return `[]`."
+  "description_md": "Given two teams’ availability in `primary` and `secondary`, return the overlaps that last at least `min_duration`. Each list contains intervals in time order, with the start included and the end excluded.\n\nCompare one interval from each team at a time. Return the matching intervals as `[start, end]` pairs in order of start time."
 }

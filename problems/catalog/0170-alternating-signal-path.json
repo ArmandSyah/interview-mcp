@@ -155,5 +155,5 @@
       "description": "Repeats the same downward work from many ancestors."
     }
   ],
-  "description_md": "Read the binary tree from `values`, starting at its root at index 0. For index `i`, the left and right children occupy indices `2*i+1` and `2*i+2`, when present.\n\nA `None` entry or an index beyond the list represents a missing node. Ignore entries below a missing parent.\n\nA path can start at any present node and move down one child at a time. Each move must alternate between an even value and an odd value.\n\nReturn the largest number of nodes on such a path. A single node qualifies. An empty tree gives 0."
+  "description_md": "Find the longest downward path in a binary tree whose node values alternate between even and odd. Return its length in nodes, or `0` for an empty tree. The path can start at any node.\n\nThe root is at index `0` in `values`. The children of index `i` are at `2*i + 1` and `2*i + 2`. Ignore missing nodes and their descendants. A node is missing if its index is outside the array or its value is `None`."
 }

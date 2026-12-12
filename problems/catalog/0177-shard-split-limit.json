@@ -1,5 +1,5 @@
 {
-  "canonical_solution_md": "The maximum chunk size is the searched value. Smaller limits require at least as many splits as larger limits, so feasibility is monotonic. For a proposed limit, each workload needs the number of chunks implied by that limit, and the split cost is one less than that chunk count. If the total split cost fits the budget, try a smaller limit; otherwise try a larger one. The search range is from one to the largest workload.",
+  "canonical_solution_md": "The maximum number size is the searched value. Smaller limits require at least as many splits as larger limits, so feasibility is monotonic. For a proposed limit, each workload needs the number of numbers implied by that limit, and the split cost is one less than that number count. If the total split cost fits the budget, try a smaller limit; otherwise try a larger one. The search range is from one to the largest workload.",
   "test_cases": {
     "python": [
       {
@@ -67,14 +67,14 @@
     ]
   },
   "common_mistakes": [
-    "Using ordinary division and rounding in the wrong direction when counting chunks.",
-    "Searching over split counts instead of the maximum chunk size.",
+    "Using ordinary division and rounding in the wrong direction when counting numbers.",
+    "Searching over split counts instead of the maximum number size.",
     "Forgetting that zero splits leaves the original largest workload unchanged."
   ],
   "id": "0177-shard-split-limit",
   "fallback_hints": [
-    "Ask whether a proposed maximum chunk size can be checked directly.",
-    "The split budget needed for one workload depends on how many chunks that workload must become under the proposed limit.",
+    "Ask whether a proposed maximum number size can be checked directly.",
+    "The split budget needed for one workload depends on how many numbers that workload must become under the proposed limit.",
     "Once one limit is feasible, every larger limit is also feasible."
   ],
   "tags": [
@@ -87,7 +87,7 @@
     "What is the time complexity in terms of the largest workload value?",
     "How would you handle workloads too large for 32-bit arithmetic?"
   ],
-  "title": "Minimize the Largest Chunk After Splits",
+  "title": "Minimize the Largest Value After Splits",
   "starter_code": {
     "python": "def minimum_chunk_limit(workloads: list[int], extra_splits: int) -> int:\n    'minimum_chunk_limit([11, 4], 3) returns 4.'\n    pass\n"
   },
@@ -105,7 +105,7 @@
     {
       "input": "workloads=[10, 10, 10], extra_splits=3",
       "output": "5",
-      "explanation": "Split each chunk of 10 into two chunks of 5. Three splits give six equal chunks."
+      "explanation": "Split each number of 10 into two numbers of 5. Three splits give six equal numbers."
     }
   ],
   "pattern_tags": [
@@ -118,11 +118,11 @@
     "1 <= len(workloads) <= 100000",
     "1 <= workloads[i] <= 1000000000",
     "0 <= extra_splits <= 1000000000",
-    "Every produced chunk must have a positive integer size."
+    "Every produced number must have a positive integer size."
   ],
   "suboptimal_solutions": [
     {
-      "name": "Split the largest chunk repeatedly",
+      "name": "Split the largest number repeatedly",
       "complexity": "Up to one queue update per split",
       "description": "Repeatedly split the current largest workload with a heap. This can be too slow when the split budget is large."
     },
@@ -132,5 +132,5 @@
       "description": "Try every possible limit from one upward. That ignores the monotonic structure."
     }
   ],
-  "description_md": "Each entry in `workloads` gives the positive integer size of a shard. One split replaces one chunk by two positive integer chunks with the same combined size. You can split a resulting chunk again.\n\nReturn the smallest size of the largest chunk after at most `extra_splits` splits across all shards. With no splits, return the largest original workload."
+  "description_md": "In one operation, replace a positive integer in `workloads` with two positive integers that sum to it. You can split either of the new values again.\n\nReturn the smallest possible maximum value after at most `extra_splits` operations."
 }

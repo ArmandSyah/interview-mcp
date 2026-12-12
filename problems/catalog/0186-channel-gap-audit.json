@@ -132,7 +132,7 @@
     "What changes if each code has its own required gap?",
     "How would you process the stream in chunks while preserving correctness across chunk boundaries?"
   ],
-  "title": "Count Codes That Never Repeat Too Soon",
+  "title": "Count Values With a Minimum Gap Between Occurrences",
   "starter_code": {
     "python": "def count_compliant_channels(event_codes: list[int], min_gap: int) -> int:\n    'count_compliant_channels([7, 1, 7, 2, 1, 7], 3) returns 2.'\n    pass\n"
   },
@@ -167,5 +167,5 @@
       "description": "Checks many non-consecutive pairs that cannot change the compliance decision."
     }
   ],
-  "description_md": "Read the codes in `event_codes` in the order they arrived.\n\nFor each distinct code, check the index difference between every two consecutive occurrences of that code. The code qualifies if every difference is at least `min_gap`. A code that occurs once also qualifies.\n\nReturn the number of distinct qualifying codes, or 0 for an empty stream."
+  "description_md": "How many distinct values in `event_codes` have at least `min_gap` between the indices of any two occurrences? Count each value that appears only once as well."
 }

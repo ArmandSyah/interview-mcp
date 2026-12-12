@@ -1,5 +1,5 @@
 {
-  "canonical_solution_md": "At each stage there are only two meaningful states: the current stage is left as-is, or the current stage is swapped. Track the minimum swaps needed to reach both states. A transition is allowed only when the previous realized pair and current realized pair keep both lanes strictly increasing. This local check is sufficient because earlier stages are summarized by the best cost for the previous swapped or unswapped state. If both states become unreachable, the plan is impossible. The runtime is linear and the extra space is constant.",
+  "canonical_solution_md": "At each position there are only two meaningful states: the current position is left as-is, or the current position is swapped. Track the minimum swaps needed to reach both states. A transition is allowed only when the previous realized pair and current realized pair keep both lanes strictly increasing. This local check is sufficient because earlier positions are summarized by the best cost for the previous swapped or unswapped state. If both states become unreachable, the plan is impossible. The runtime is linear and the extra space is constant.",
   "test_cases": {
     "python": [
       {
@@ -131,8 +131,8 @@
   ],
   "id": "0159-release-lane-swap-plan",
   "fallback_hints": [
-    "A decision at one stage only needs to compare with the realized values at the previous stage.",
-    "Track two costs: current stage unchanged and current stage swapped.",
+    "A decision at one position only needs to compare with the realized values at the previous stage.",
+    "Track two costs: current position unchanged and current position swapped.",
     "Discard transitions that would break strict increase in either lane."
   ],
   "tags": [
@@ -140,9 +140,9 @@
     "array"
   ],
   "follow_up_questions": [
-    "How would the model change if each stage had a different swap cost?",
-    "How would you reconstruct one minimum-swap set of stage indices?",
-    "What if there were three lanes and each stage allowed any permutation?"
+    "How would the model change if each position had a different swap cost?",
+    "How would you reconstruct one minimum-swap set of position indices?",
+    "What if there were three lanes and each position allowed any permutation?"
   ],
   "title": "Fewest Swaps to Make Both Sequences Increase",
   "starter_code": {
@@ -152,7 +152,7 @@
     {
       "input": "top=[1, 5, 4, 9], bottom=[1, 2, 6, 10]",
       "output": "1",
-      "explanation": "Swapping stage 2 produces top=[1, 5, 6, 9] and bottom=[1, 2, 4, 10]."
+      "explanation": "Swapping the values at index 2 produces top=[1, 5, 6, 9] and bottom=[1, 2, 4, 10]."
     },
     {
       "input": "top=[1, 3, 2], bottom=[1, 2, 2]",
@@ -169,15 +169,15 @@
   "constraints": [
     "0 <= len(top) == len(bottom) <= 100000",
     "-1000000000 <= top[i], bottom[i] <= 1000000000",
-    "A stage swap exchanges top[i] and bottom[i] only at that index.",
+    "A position swap exchanges top[i] and bottom[i] only at that index.",
     "Both final lanes must be strictly increasing, not merely nondecreasing."
   ],
   "suboptimal_solutions": [
     {
       "name": "Try every swap subset",
       "complexity": "O(2^n)",
-      "description": "Explores all stage choices even though each prefix can be summarized by two states."
+      "description": "Explores all position choices even though each prefix can be summarized by two states."
     }
   ],
-  "description_md": "A release stage has two values. Read them from the same index in `top` and `bottom`. At any stage, you can exchange its top and bottom scores. Scores stay at the same stage.\n\nReturn the fewest exchanges that make both sequences strictly increasing from left to right. If that is impossible, return -1. If both sequences already qualify, return 0."
+  "description_md": "In one swap, exchange `top[i]` and `bottom[i]` at the same index `i`. Return the fewest swaps that make both arrays strictly increasing, or `-1` if that is impossible."
 }

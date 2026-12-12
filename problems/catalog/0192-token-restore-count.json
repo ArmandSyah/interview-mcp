@@ -84,7 +84,7 @@
     "How would wildcard digits affect the transition count?",
     "How would you stream the input if the token arrived one character at a time?"
   ],
-  "title": "Count Ways to Split Digits into Numbers from 1 to 26",
+  "title": "Count Ways to Split a Digit String",
   "starter_code": {
     "python": "def count_token_restorations(token: str) -> int:\n    \"count_token_restorations('2314') returns 4.\"\n    pass\n"
   },
@@ -119,5 +119,5 @@
       "description": "Recomputes the number of restorations for the same suffix repeatedly."
     }
   ],
-  "description_md": "Read `token` as a string of decimal digits. Its positions determine where you can split it. Split the entire string into consecutive pieces.\n\nEach piece must be a single digit from 1 through 9 or a two-digit number from 10 through 26. A leading zero makes a piece invalid.\n\nReturn the number of valid splits modulo 1,000,000,007. If the token is empty or no split qualifies, return 0."
+  "description_md": "How many ways can you split the digit string `token` into integers from `1` through `26`? Each digit must belong to exactly one number, and no number can start with zero.\n\nReturn the count modulo 1,000,000,007, or `0` if the string is empty."
 }

@@ -157,5 +157,5 @@
       "description": "Enumerates many overlapping suffix routes instead of reusing cell requirements."
     }
   ],
-  "description_md": "Start just outside the top-left cell with a positive integer charge. Move through `grid` to the bottom-right cell. You can move only right or down.\n\nEntering a cell adds its value to your charge. Apply this change in the first and last cells too. Return the lowest starting charge that lets you finish with at least 1 unit at every point on the route."
+  "description_md": "Find the minimum positive starting charge needed to travel from the top-left cell of `grid` to the bottom-right cell, moving only right or down.\n\nEach cell adds its value to your charge when you enter it, including the first and last cells. Your charge must stay at or above 1 throughout the path."
 }

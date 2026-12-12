@@ -158,5 +158,5 @@
       "description": "At each slot, scans all task types to find an available task, which is too slow for large inputs."
     }
   ],
-  "description_md": "`tasks` contains one code per task.\n\nProcess every task in any order, with at most one task per slot. Between two tasks with the same code, leave at least `cooldown` whole slots. Those slots may contain other tasks or be idle.\n\nReturn the fewest slots needed, including idle slots. If there are no tasks, return 0."
+  "description_md": "Each entry in `tasks` takes one time slot. You can reorder the tasks, but two tasks with the same code must have at least `cooldown` slots between them.\n\nReturn the minimum number of slots you need to finish all the tasks, including any idle slots."
 }

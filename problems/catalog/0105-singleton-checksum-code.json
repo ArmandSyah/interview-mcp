@@ -111,7 +111,7 @@
     "How would you support negative integers in a fixed-width language?",
     "Can you express the same idea with two rolling bit masks instead of per-bit counters?"
   ],
-  "title": "Find the Only Checksum Code That Occurs Once",
+  "title": "Find the Number That Appears Once",
   "starter_code": {
     "python": "def single_checksum_code(codes: list[int]) -> int:\n    'single_checksum_code([14, 8, 3, 14, 3, 8, 8, 14, 3, 21]) returns 21.'\n    pass\n"
   },
@@ -151,5 +151,5 @@
       "description": "Avoids a hash table but loses the intended linear-time bit reasoning."
     }
   ],
-  "description_md": "In the list `codes`, one checksum code occurs once. Every other distinct code occurs exactly three times.\n\nReturn the code that occurs once. It can be zero or the only entry in the list. Use only a constant amount of extra memory."
+  "description_md": "Every integer in `codes` appears exactly three times except for one that appears once. Return that integer using constant extra space."
 }

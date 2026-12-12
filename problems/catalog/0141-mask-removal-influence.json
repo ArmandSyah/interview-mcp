@@ -1,5 +1,5 @@
 {
-  "canonical_solution_md": "The full shared mask is the bitwise AND of every service mask. To test one removal efficiently, precompute bitwise AND values from the left and from the right. The shared mask after removing position i is the AND of the prefix before i and the suffix after i, with special handling when one side is empty. A service is influential when that all-except-one mask contains at least one bit absent from the full shared mask. Groups of size zero or one have no meaningful remaining group after removal, so they contribute zero. The approach runs in linear time and uses linear auxiliary space, or constant space per bit if implemented with bit counts.",
+  "canonical_solution_md": "The full shared mask is the bitwise AND of every vertex mask. To test one removal efficiently, precompute bitwise AND values from the left and from the right. The shared mask after removing position i is the AND of the prefix before i and the suffix after i, with special handling when one side is empty. A vertex is influential when that all-except-one mask contains at least one bit absent from the full shared mask. Groups of size zero or one have no meaningful remaining group after removal, so they contribute zero. The approach runs in linear time and uses linear auxiliary space, or constant space per bit if implemented with bit counts.",
   "test_cases": {
     "python": [
       {
@@ -82,14 +82,14 @@
     ]
   },
   "common_mistakes": [
-    "Treating the empty remaining group after removing the only service as if every bit were shared.",
-    "Counting how many new bits appear instead of counting influential services.",
+    "Treating the empty remaining group after removing the only vertex as if every bit were shared.",
+    "Counting how many new bits appear instead of counting influential vertices.",
     "Recomputing the bitwise AND from scratch for every removal."
   ],
   "id": "0141-mask-removal-influence",
   "fallback_hints": [
     "Think about what changes only when one mask is excluded from the group.",
-    "A bit becomes newly shared only if the removed service was the only mask missing that bit.",
+    "A bit becomes newly shared only if the removed vertex was the only mask missing that bit.",
     "Prefix and suffix bitwise intersections let you compute the all-except-one mask for each position."
   ],
   "tags": [
@@ -102,7 +102,7 @@
     "How could bit counts replace prefix and suffix arrays?",
     "What changes if masks can use up to 64 bits instead of 30 bits?"
   ],
-  "title": "Count Removals That Reveal a New Shared Permission",
+  "title": "Count Removals That Change the Bitwise AND",
   "starter_code": {
     "python": "def count_mask_removal_influence(masks: list[int]) -> int:\n    'count_mask_removal_influence([7, 3, 5]) returns 2.'\n    pass\n"
   },
@@ -127,7 +127,7 @@
   "constraints": [
     "0 <= len(masks) <= 100000",
     "0 <= masks[i] < 2^30",
-    "A bit is considered shared only when at least one service remains after removal.",
+    "A bit is considered shared only when at least one vertex remains after removal.",
     "Return a count, not the influential indices."
   ],
   "suboptimal_solutions": [
@@ -137,5 +137,5 @@
       "description": "For each service, scans all other masks to rebuild the shared mask."
     }
   ],
-  "description_md": "Each service has an integer permission mask in `masks`. A bit is shared when every service has that bit set.\n\nRemove one service at a time from the original group. Count that service if the remaining services share a bit that the original group did not share.\n\nReturn the number of services that qualify. For zero or one service, return 0."
+  "description_md": "How many indices can you remove from `masks` to increase the bitwise AND of the remaining integers? Consider each removal independently and return `0` if the array has fewer than two elements."
 }

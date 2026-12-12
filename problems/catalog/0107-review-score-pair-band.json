@@ -123,7 +123,7 @@
     "How would the method change if scores arrived in a stream?",
     "How would you count triples in a similar sum band?"
   ],
-  "title": "Count Score Pairs With Sums in a Range",
+  "title": "Count Pairs With a Sum in a Given Range",
   "starter_code": {
     "python": "def count_review_score_pairs(scores: list[int], low: int, high: int) -> int:\n    'count_review_score_pairs([1, 4, 2, 7, 5], 6, 8) returns 4.'\n    pass\n"
   },
@@ -162,5 +162,5 @@
       "description": "Works only when the numeric range is tiny and handles duplicates awkwardly."
     }
   ],
-  "description_md": "Use the integer scores in `scores` to choose pairs of items. Each position represents one item.\n\nReturn the number of pairs of indices `i < j` for which `low <= scores[i] + scores[j] <= high`. Count each pair of positions once, even when different positions have equal scores. Fewer than two items give a count of `0`."
+  "description_md": "Given an integer array `scores`, return the number of index pairs `i < j` for which `low ≤ scores[i] + scores[j] ≤ high`."
 }

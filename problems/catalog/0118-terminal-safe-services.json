@@ -1,5 +1,5 @@
 {
-  "canonical_solution_md": "Terminal services are safe by definition. Work backward from them using a reverse adjacency list. Track how many outgoing routes from each service have not yet been proven safe. When a service becomes safe, reduce that count for each predecessor that can route to it. A predecessor becomes safe only after all of its outgoing choices lead to services already known safe. Services inside cycles, or services that can still choose a path into a cycle, never reach zero unresolved outgoing choices. The final safe labels are collected in numeric order. The method is linear in services plus routes.",
+  "canonical_solution_md": "Terminal vertices are safe by definition. Work backward from them using a reverse adjacency list. Track how many outgoing routes from each vertex have not yet been proven safe. When a vertex becomes safe, reduce that count for each predecessor that can route to it. A predecessor becomes safe only after all of its outgoing choices lead to vertices already known safe. Vertices inside cycles, or vertices that can still choose a path into a cycle, never reach zero unresolved outgoing choices. The final safe labels are collected in numeric order. The method is linear in vertices plus routes.",
   "test_cases": {
     "python": [
       {
@@ -157,15 +157,15 @@
     ]
   },
   "common_mistakes": [
-    "Marking a service safe when at least one outgoing route is safe instead of all outgoing routes.",
+    "Marking a vertex safe when at least one outgoing route is safe instead of all outgoing routes.",
     "Using plain reachability from terminals, which misses branches into cycles.",
     "Dropping duplicate routes without keeping the outdegree accounting consistent."
   ],
   "id": "0118-terminal-safe-services",
   "fallback_hints": [
-    "A service is safe only when all of its outgoing choices are safe.",
-    "Terminal services give you a starting set of known-safe nodes.",
-    "Reverse the routes so that newly safe services can update their predecessors."
+    "A vertex is safe only when all of its outgoing choices are safe.",
+    "Terminal vertices give you a starting set of known-safe nodes.",
+    "Reverse the routes so that newly safe vertices can update their predecessors."
   ],
   "tags": [
     "graph",
@@ -173,11 +173,11 @@
     "queue"
   ],
   "follow_up_questions": [
-    "How would you output one unsafe cycle when a service is not terminal-safe?",
+    "How would you output one unsafe cycle when a vertex is not terminal-safe?",
     "How would the approach change if routes were added online?",
-    "How could a depth-first search track which services are on the current path? Compare it with your approach."
+    "How could a depth-first search track which vertices are on the current path? Compare it with your approach."
   ],
-  "title": "Which Services Always Reach a Terminal Node?",
+  "title": "Find All Safe Vertices",
   "starter_code": {
     "python": "def terminal_safe_services(service_count: int, routes: list[list[int]]) -> list[int]:\n    'terminal_safe_services(6, [[0, 1], [0, 2], [1, 3], [2, 3], [3, 4], [4, 3], [2, 5]]) returns [5].'\n    pass\n"
   },
@@ -185,17 +185,17 @@
     {
       "input": "service_count=6, routes=[[0,1],[0,2],[1,3],[2,3],[3,4],[4,3],[2,5]]",
       "output": "[5]",
-      "explanation": "Services 3 and 4 form a cycle. Services 0, 1, and 2 can reach it. Only service 5 is safe."
+      "explanation": "Vertices 3 and 4 form a cycle. Vertices 0, 1, and 2 can reach it. Only vertex 5 is safe."
     },
     {
       "input": "service_count=4, routes=[[0,1],[1,2]]",
       "output": "[0,1,2,3]",
-      "explanation": "Services 2 and 3 have no outgoing routes. Every path from 0 or 1 ends at 2."
+      "explanation": "Vertices 2 and 3 have no outgoing routes. Every path from 0 or 1 ends at 2."
     },
     {
       "input": "service_count=3, routes=[[0, 0], [1, 2]]",
       "output": "[1, 2]",
-      "explanation": "Service 0 can stay in its loop forever. Service 1 leads to terminal service 2, so both 1 and 2 qualify."
+      "explanation": "Vertex 0 can stay in its loop forever. Vertex 1 leads to terminal vertex 2, so both 1 and 2 qualify."
     }
   ],
   "pattern_tags": [
@@ -213,15 +213,15 @@
   ],
   "suboptimal_solutions": [
     {
-      "name": "DFS from every service independently",
+      "name": "DFS from every vertex independently",
       "complexity": "O(service_count * (service_count + routes))",
       "description": "Repeats cycle detection work across shared subgraphs."
     },
     {
       "name": "Reachability to any terminal",
       "complexity": "Incorrect",
-      "description": "A service with one safe path and one cyclic path is still unsafe."
+      "description": "A vertex with one safe path and one cyclic path is still unsafe."
     }
   ],
-  "description_md": "Requests can travel between `service_count` services, numbered from 0 through `service_count - 1`. Each entry `[a, b]` in `routes` lets service `a` send work to service `b`. A service is safe if every path from it eventually stops at a service with no outgoing route.\n\nA service with no outgoing route is itself safe. Any reachable cycle makes the starting service unsafe, even if another path stops. Return the safe service IDs in increasing order."
+  "description_md": "Return the vertices from which every possible path ends at a vertex with no outgoing edges. List them in increasing order.\n\nThe directed graph has `service_count` vertices numbered from `0`. Each pair `[a, b]` in `routes` is an edge from `a` to `b`. A vertex is unsafe if any path from it can reach a cycle."
 }

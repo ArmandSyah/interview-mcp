@@ -186,7 +186,7 @@
     "What validation would be needed if the reachable input might contain a cycle?",
     "How would you avoid storing all values if only a new head index were required?"
   ],
-  "title": "Rotate the Values of a Linked List",
+  "title": "Rotate a Linked List to the Right",
   "starter_code": {
     "python": "class ListNode:\n    def __init__(self, val: int = 0, next: \"ListNode | None\" = None):\n        self.val = val\n        self.next = next\n\ndef rotate_checkpoint_chain(values: list[int], next_indices: list[int], head: int, shift: int) -> list[int]:\n    'rotate_checkpoint_chain([10, 20, 30, 40, 50], [1, 2, 3, 4, -1], 0, 2) returns [40, 50, 10, 20, 30].'\n    pass\n"
   },
@@ -222,5 +222,5 @@
       "description": "Moves one value at a time and fails on very large shifts."
     }
   ],
-  "description_md": "For node `i`, read its value from `values[i]` and its successor from `next_indices[i]`. Start at `head` and follow the next indices until -1.\n\nIgnore unreachable nodes. One right rotation moves the last reachable value to the front.\n\nReturn the values in chain order after `shift` right rotations. If `head` is -1, return `[]`."
+  "description_md": "Rotate a linked list `shift` places to the right and return its values in order. Each rotation moves the last node to the front.\n\nStart at index `head`. Node `i` holds `values[i]` and points to `next_indices[i]`, where `-1` marks the end of the list. If `head` is `-1`, return `[]`."
 }

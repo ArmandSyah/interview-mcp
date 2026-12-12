@@ -140,5 +140,5 @@
       "description": "Misses pairs where two partial masks complete each other."
     }
   ],
-  "description_md": "Candidates appear in `masks`, one integer mask per candidate. Its set bits identify the features that candidate supplies. The set bits in `required` identify the features a pair must supply together.\n\nReturn the number of index pairs `i < j` whose bitwise OR contains all required bits. Count pairs of positions even when their masks are equal. If `required` is zero, every pair qualifies."
+  "description_md": "Given an array of integers `masks`, count the pairs of indices `i < j` for which the bitwise OR of `masks[i]` and `masks[j]` contains every set bit in `required`.\n\nIf `required` is zero, every pair qualifies."
 }

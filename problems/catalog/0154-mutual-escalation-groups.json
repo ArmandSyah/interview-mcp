@@ -1,5 +1,5 @@
 {
-  "canonical_solution_md": "The group definition is exactly mutual reachability in a directed graph. Local properties such as matching in-degrees and out-degrees are not enough, because reachability may pass through many intermediate queues. Use a strongly connected component algorithm to partition the graph into maximal mutual-reachability groups. Then count each component whose size is greater than one, plus singleton components that have an explicit self-loop. Duplicate links may be ignored or processed harmlessly. A linear-time component algorithm runs in time proportional to nodes plus links and uses linear extra space.",
+  "canonical_solution_md": "The group definition is exactly mutual reachability in a directed graph. Local properties such as matching in-degrees and out-degrees are not enough, because reachability may pass through many intermediate vertices. Use a strongly connected component algorithm to partition the graph into maximal mutual-reachability groups. Then count each component whose size is greater than one, plus singleton components that have an explicit self-loop. Duplicate links may be ignored or processed harmlessly. A linear-time component algorithm runs in time proportional to nodes plus links and uses linear extra space.",
   "test_cases": {
     "python": [
       {
@@ -178,9 +178,9 @@
   ],
   "id": "0154-mutual-escalation-groups",
   "fallback_hints": [
-    "If two queues can reach each other, must they have a direct link in each direction?",
-    "Start with one queue. Which other queues can both receive a handoff from it and send one back through a path?",
-    "Count each group with multiple queues. For a group of one, check for a link from that queue to itself."
+    "If two vertices can reach each other, must they have a direct link in each direction?",
+    "Start with one queue. Which other vertices can both receive a handoff from it and send one back through a path?",
+    "Count each group with multiple vertices. For a group of one, check for a link from that vertex to itself."
   ],
   "tags": [
     "graph",
@@ -192,7 +192,7 @@
     "What changes if the graph is updated with new links over time?",
     "How would you explain why a one-way edge between two components does not merge them?"
   ],
-  "title": "Count Groups of Queues With Two-Way Reachability",
+  "title": "Count Strongly Connected Components With Cycles",
   "starter_code": {
     "python": "def count_mutual_escalation_groups(n: int, links: list[list[int]]) -> int:\n    'count_mutual_escalation_groups(5, [[0, 1], [1, 0], [2, 3], [3, 4], [4, 2]]) returns 2.'\n    pass\n"
   },
@@ -200,12 +200,12 @@
     {
       "input": "n=5, links=[[0,1],[1,0],[2,3],[3,4],[4,2]]",
       "output": "2",
-      "explanation": "Queues 0 and 1 form one mutual group. Queues 2, 3, and 4 form another."
+      "explanation": "Vertices 0 and 1 form one mutual group. Vertices 2, 3, and 4 form another."
     },
     {
       "input": "n=3, links=[[0, 0], [1, 2], [2, 1]]",
       "output": "2",
-      "explanation": "Queue 0 qualifies through its self-loop. Queues 1 and 2 can reach each other and form the second group."
+      "explanation": "Vertex 0 qualifies through its self-loop. Vertices 1 and 2 can reach each other and form the second group."
     }
   ],
   "pattern_tags": [
@@ -229,8 +229,8 @@
     {
       "name": "Undirected connected components",
       "complexity": "O(n + m) time but incorrect",
-      "description": "It ignores link direction and merges queues that cannot reach each other both ways."
+      "description": "It ignores link direction and merges vertices that cannot reach each other both ways."
     }
   ],
-  "description_md": "The `n` queues have labels from 0 through `n - 1`. Each link `[a, b]` lets a handoff go from queue `a` to queue `b`.\n\nTwo queues belong to the same group if each can reach the other through one or more handoffs. Count each group with at least two queues. Also count a group with one queue if that queue has a link to itself.\n\nReturn the number of qualifying groups. Repeated links do not change group membership."
+  "description_md": "Given a directed graph with `n` vertices numbered from `0`, count the strongly connected components that contain a cycle. Each entry `[a, b]` in `links` represents an edge from `a` to `b`.\n\nA strongly connected component is a maximal set of vertices that can all reach one another. A component with one vertex counts only if that vertex has a self-loop."
 }

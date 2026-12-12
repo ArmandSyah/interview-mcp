@@ -226,5 +226,5 @@
       "description": "Backtracking through day choices becomes infeasible and misses the deadline-greedy structure."
     }
   ],
-  "description_md": "For each job in `jobs`, `[ready_day, deadline_day]` gives the first and last days you can schedule it. It takes one slot on any integer day from `ready_day` through `deadline_day`, inclusive.\n\nDay indices start at zero. Day `d` has `daily_capacity[d]` slots.\n\nReturn the largest number of jobs you can complete using each job at most once. If no job can use a slot, return `0`."
+  "description_md": "Return the maximum number of jobs you can schedule if day `d` has `daily_capacity[d]` available slots. Days start at `0`.\n\nEach entry `[ready_day, deadline_day]` in `jobs` represents one job. You can schedule it once, in any free slot from `ready_day` through `deadline_day`, inclusive."
 }

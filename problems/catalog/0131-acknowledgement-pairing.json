@@ -188,5 +188,5 @@
       "description": "Checks compatibility repeatedly and does not use the sorted order."
     }
   ],
-  "description_md": "`requests` and `acknowledgements` contain timestamps in nondecreasing order. Each entry is a separate event, including entries with equal timestamps.\n\nPair a request at time `r` with an acknowledgement at time `a` only if `min_delay <= a - r <= max_delay`. Use each entry at most once.\n\nReturn the largest number of pairs. If either list is empty, return `0`."
+  "description_md": "Find the maximum number of requests you can match to acknowledgements. A request at time `r` can match an acknowledgement at time `a` if `min_delay ≤ a - r ≤ max_delay`.\n\nThe arrays `requests` and `acknowledgements` contain timestamps in nondecreasing order. Each entry can belong to one pair, even when several entries have the same timestamp."
 }

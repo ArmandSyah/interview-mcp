@@ -129,7 +129,7 @@
     "How would you support many quota queries over the same event stream?",
     "What state would you expose to explain why no satisfying window exists?"
   ],
-  "title": "Shortest Event Window That Meets Every Quota",
+  "title": "Shortest Subarray That Meets All Counts",
   "starter_code": {
     "python": "def shortest_quota_window(events: list[str], quota: dict[str, int]) -> int:\n    \"shortest_quota_window(['a', 'b', 'a', 'c', 'b', 'a'], {'a': 2, 'b': 1}) returns 3.\"\n    pass\n"
   },
@@ -169,5 +169,5 @@
       "description": "Enumerating all start and end positions repeats the same count updates many times."
     }
   ],
-  "description_md": "`events` lists labels in time order. For each key in `quota`, its value gives the minimum number of occurrences of that label.\n\nChoose a consecutive sequence of events that meets every minimum. Other labels may occur in the sequence and count toward its length.\n\nReturn the shortest qualifying length. Return `0` for an empty quota, or `-1` if no sequence qualifies."
+  "description_md": "Find the shortest contiguous subarray of `events` that contains each label in `quota` at least as many times as its value in `quota`. Other labels can also appear.\n\nReturn the length of that subarray, `0` if `quota` is empty, or `-1` if no subarray qualifies."
 }

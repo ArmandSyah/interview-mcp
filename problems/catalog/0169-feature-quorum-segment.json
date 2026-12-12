@@ -128,7 +128,7 @@
     "What if the problem asked for the number of satisfying segments instead?",
     "How would you handle an online stream where only the current best length is needed?"
   ],
-  "title": "Shortest Run That Contains Every Required Feature",
+  "title": "Shortest Subarray That Covers All Required Bits",
   "starter_code": {
     "python": "def shortest_feature_quorum_segment(masks: list[int], required: int) -> int:\n    'shortest_feature_quorum_segment([0, 1, 0, 2, 0, 4], 6) returns 3.'\n    pass\n"
   },
@@ -141,7 +141,7 @@
     {
       "input": "masks=[0, 0], required=0",
       "output": "0",
-      "explanation": "There are no required features. An empty run already contains all of them."
+      "explanation": "There are no required bits. An empty run already contains all of them."
     }
   ],
   "pattern_tags": [
@@ -163,5 +163,5 @@
       "description": "Recomputes segment coverage repeatedly and times out on long arrays."
     }
   ],
-  "description_md": "Each event has an integer mask in `masks`. A set bit means the event has the corresponding feature. Choose consecutive events. Every bit set in `required` must occur in at least one chosen event mask.\n\nReturn the fewest events in a qualifying run. If `required` is zero, return 0 for the empty run. If no run qualifies, return -1."
+  "description_md": "Return the length of the shortest contiguous subarray of `masks` whose bitwise OR contains every bit set in `required`. Return `0` if `required` is zero, or `-1` if no subarray qualifies."
 }

@@ -96,7 +96,7 @@
     "How would you recover the actual grouping, not just its cost?",
     "What optimizations would matter if max_bundle_size were as large as len(durations)?"
   ],
-  "title": "Minimum Sum of Batch Maximums",
+  "title": "Minimum Sum of Group Maximums",
   "starter_code": {
     "python": "def min_bundle_review_cost(durations: list[int], max_bundle_size: int) -> int:\n    'min_bundle_review_cost([2, 100, 2, 2], 2) returns 102.'\n    pass\n"
   },
@@ -141,5 +141,5 @@
       "description": "Fast but can place boundaries poorly around large durations."
     }
   ],
-  "description_md": "`durations` lists the task lengths in order. Divide it into batches of consecutive tasks.\n\nEach batch must contain between 1 and `max_bundle_size` tasks. Use every task exactly once and keep their order.\n\nA batch costs as much as its longest task. Return the smallest sum of the batch costs. If each batch can contain only one task, the total cost is the sum of all durations."
+  "description_md": "Partition `durations` into contiguous groups of one to `max_bundle_size` elements. Return the smallest possible sum of the largest element in each group."
 }

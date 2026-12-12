@@ -143,5 +143,5 @@
       "description": "Repeatedly scans prefixes and suffixes instead of updating counts incrementally."
     }
   ],
-  "description_md": "`labels` lists the event labels in order. Split it between two adjacent events. Leave at least one event on each side.\n\nCount the distinct labels that appear on both sides of the split. Return the largest count you can obtain. If there are fewer than two events, return 0."
+  "description_md": "Split `labels` into two nonempty contiguous parts. Return the largest number of distinct labels that appear in both parts, or `0` if the list has fewer than two entries."
 }

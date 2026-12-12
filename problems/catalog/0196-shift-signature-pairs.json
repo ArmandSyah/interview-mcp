@@ -109,7 +109,7 @@
     "How would you emit the actual groups instead of only the pair count?",
     "What storage trade-offs appear when labels are extremely long but few signatures repeat?"
   ],
-  "title": "Count Label Pairs That Match After a Letter Shift",
+  "title": "Count Pairs of Strings That Differ by a Letter Shift",
   "starter_code": {
     "python": "def count_shift_signature_pairs(labels: list[str]) -> int:\n    \"count_shift_signature_pairs(['az', 'ba', 'yx', 'mn']) returns 3.\"\n    pass\n"
   },
@@ -144,5 +144,5 @@
       "description": "Checks compatibility pairwise and repeats the same signature work many times."
     }
   ],
-  "description_md": "The event names in `labels` use lowercase letters. Each entry names one event label.\n\nTwo labels match if one uniform cyclic shift of every letter in one label produces the other. The alphabet wraps from z to a, and the shift can be zero. The labels must have equal lengths.\n\nReturn the number of matching index pairs, counting each pair of distinct indices once. Repeated strings represent separate entries."
+  "description_md": "A shift moves every letter of a string forward by the same number of places in the alphabet, wrapping from `z` to `a`.\n\nCount the pairs of indices `i < j` for which you can shift `labels[i]` to get `labels[j]`. A shift of zero lets identical strings match."
 }

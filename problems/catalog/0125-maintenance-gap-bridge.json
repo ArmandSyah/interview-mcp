@@ -186,5 +186,5 @@
       "description": "Checking all interval ranges after merging is unnecessary because the gap budget can be maintained incrementally."
     }
   ],
-  "description_md": "The covered time in a window `[start, end]` begins at `start` and stops just before `end`. The input list is `windows`. Overlapping or touching windows form one continuous interval.\n\nYou may fill whole gaps between covered intervals. Their total length must be at most `bridge`. You can fill only gaps with a covered interval on both sides.\n\nReturn the longest continuous duration you can cover, including any gaps you fill. With no windows, return `0`."
+  "description_md": "Return the length of the longest continuous interval you can form by filling gaps between the intervals in `windows`. Each interval includes its start and excludes its end. Touching intervals are continuous.\n\nYou can fill only complete gaps between two covered intervals, and their combined length cannot exceed `bridge`. Return `0` if there are no intervals."
 }

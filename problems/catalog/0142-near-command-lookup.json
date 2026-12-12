@@ -160,7 +160,7 @@
     "How could wildcard-pattern hashing solve the same problem?",
     "How would you return each matching command name along with its index?"
   ],
-  "title": "Find the First Command Exactly One Letter Away",
+  "title": "First String That Differs by One Character",
   "starter_code": {
     "python": "def near_command_indices(commands: list[str], queries: list[str]) -> list[int]:\n    \"near_command_indices(['build', 'guild', 'bold', 'shift'], ['build', 'guilt', 'shaft', 'bald']) returns [1, 1, 3, 2].\"\n    pass\n"
   },
@@ -195,5 +195,5 @@
       "description": "Simple but too slow when both catalogs are large."
     }
   ],
-  "description_md": "`commands` contains command names in priority order. For each string in `queries`, find commands of equal length that differ from the query at exactly one position. An identical name has zero differences.\n\nReturn the smallest zero-based index of a matching command for each query, in query order. Use -1 if no command matches."
+  "description_md": "For each string in `queries`, return the first zero-based index in `commands` whose string has the same length and differs at exactly one position. Return the indices in query order, using `-1` when there is no match."
 }

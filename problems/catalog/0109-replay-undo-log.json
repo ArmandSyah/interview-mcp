@@ -154,5 +154,5 @@
       "description": "Cannot distinguish active events from undone events that are eligible for redo."
     }
   ],
-  "description_md": "Start with an empty log and an empty redo history. Read `operations` in order.\n\n`record:name` adds `name` to the end of the log and clears the redo history.\n\n`undo` removes the last event and saves it for redo.\n\n`redo` puts the most recently undone event back at the end of the log.\n\nIf there is nothing to undo or redo, that operation has no effect. Return the names in the final log, from first to last."
+  "description_md": "Return the final list of event names after applying `operations` in order to an empty log.\n\nThe operation `record:name` appends `name` and clears the redo history. An `undo` removes the last event, and a `redo` restores the most recently undone event. Ignore an undo or redo when there is nothing to remove or restore."
 }

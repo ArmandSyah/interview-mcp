@@ -198,7 +198,7 @@
     "What if both lists were unsorted and could not be sorted in place?",
     "How would you adapt the approach for three sorted lists?"
   ],
-  "title": "First K Pairs by Increasing Sum",
+  "title": "K Pairs With the Smallest Sums",
   "starter_code": {
     "python": "def smallest_backlog_pairs(loads_a: list[int], loads_b: list[int], k: int) -> list[list[int]]:\n    'smallest_backlog_pairs([2, 5, 8], [1, 4, 9], 4) returns [[2, 1], [2, 4], [5, 1], [5, 4]].'\n    pass\n"
   },
@@ -234,5 +234,5 @@
       "description": "Works only for small inputs and ignores that k can be much smaller than the Cartesian product."
     }
   ],
-  "description_md": "The backlog weights come from two sorted lists, `loads_a` and `loads_b`. Form a pair by choosing one index from each list. Rank pairs by increasing sum, then by index in `loads_a`, then by index in `loads_b`.\n\nReturn the values of the first `k` pairs in rank order, or all pairs if fewer exist. Equal values at different indices represent separate choices. For zero requested pairs or an empty input list, return `[]`."
+  "description_md": "Given two sorted arrays `loads_a` and `loads_b`, return the first `k` pairs `[loads_a[i], loads_b[j]]` in order of increasing sum. Break ties by smaller `i`, then smaller `j`.\n\nEach index pair counts separately, even when the values match. If fewer than `k` pairs exist, return them all."
 }

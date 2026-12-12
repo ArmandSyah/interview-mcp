@@ -1,5 +1,5 @@
 {
-  "canonical_solution_md": "Convert the offline list to a set so duplicate removals collapse. Build adjacency only for the given links, then scan active services that have not yet been visited. Starting from each such service, traverse through active neighbors, mark every reached service, and accumulate its load. Collect one total per component and sort those totals before producing the final list.",
+  "canonical_solution_md": "Convert the offline list to a set so duplicate removals collapse. Build adjacency only for the given links, then scan active vertices that have not yet been visited. Starting from each such service, traverse through active neighbors, mark every reached service, and accumulate its load. Collect one total per component and sort those totals before producing the final list.",
   "test_cases": {
     "python": [
       {
@@ -168,15 +168,15 @@
     ]
   },
   "common_mistakes": [
-    "Allowing traversal through an offline service to connect two active regions.",
-    "Forgetting isolated active services with no edges.",
+    "Allowing traversal through an offline vertex to connect two active regions.",
+    "Forgetting isolated active vertices with no edges.",
     "Leaving component loads in discovery order instead of sorting them."
   ],
   "id": "0129-active-component-loads",
   "fallback_hints": [
-    "Remove offline services from consideration before thinking about components.",
+    "Remove offline vertices from consideration before thinking about components.",
     "A component traversal can carry a running load total.",
-    "The requested output order is by component load, not by service label."
+    "The requested output order is by component load, not by vertex index."
   ],
   "tags": [
     "graphs",
@@ -184,11 +184,11 @@
     "bfs"
   ],
   "follow_up_questions": [
-    "How would you report the service labels in each component as well?",
+    "How would you report the vertex indexs in each component as well?",
     "How would the answer change if links were directed?",
     "How could you process many different offline lists against the same graph?"
   ],
-  "title": "Total Load of Each Connected Service Group",
+  "title": "Sum of Each Connected Component After Vertex Removal",
   "starter_code": {
     "python": "def active_component_loads(n: int, edges: list[list[int]], offline: list[int], loads: list[int]) -> list[int]:\n    'active_component_loads(6, [[0, 1], [1, 2], [3, 4], [2, 3]], [2], [5, 1, 4, 2, 3, 7]) returns [5, 6, 7].'\n    pass\n"
   },
@@ -196,12 +196,12 @@
     {
       "input": "n=6, edges=[[0,1],[1,2],[3,4],[2,3]], offline=[2], loads=[5,1,4,2,3,7]",
       "output": "[5,6,7]",
-      "explanation": "Removing service 2 leaves groups {0, 1}, {3, 4}, and {5}. Their sums are 6, 5, and 7."
+      "explanation": "Removing vertex 2 leaves groups {0, 1}, {3, 4}, and {5}. Their sums are 6, 5, and 7."
     },
     {
       "input": "n=3, edges=[[0, 1], [1, 2]], offline=[0, 1, 2], loads=[5, 6, 7]",
       "output": "[]",
-      "explanation": "All three services are excluded. No connected group remains."
+      "explanation": "All three vertices are excluded. No connected group remains."
     }
   ],
   "pattern_tags": [
@@ -223,5 +223,5 @@
       "description": "Checking pairwise reachability repeats traversal work that component discovery performs once."
     }
   ],
-  "description_md": "The services use IDs from 0 through `n - 1`. Service `i` carries `loads[i]`. Each pair in `edges` connects two services in both directions.\n\nRemove each service in `offline` and all links that touch it. Repeated IDs in `offline` have the same effect as one occurrence.\n\nGroup the remaining services by connectivity. Each isolated service forms its own group.\n\nReturn one sum of loads per group in ascending order, including repeated sums. If no services remain, return `[]`."
+  "description_md": "Remove the vertices in `offline` and their incident edges from an undirected graph. Return the sums of the vertex weights in the remaining connected components, sorted in increasing order. Keep repeated sums.\n\nThe graph has `n` vertices numbered from `0`. Vertex `i` has weight `loads[i]`, and each pair in `edges` connects two vertices. Repeated removals have no effect. An isolated vertex forms its own component."
 }

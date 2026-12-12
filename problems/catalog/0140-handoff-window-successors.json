@@ -174,7 +174,7 @@
     "How would closed intervals change the successor condition?",
     "What if you needed the next two possible successors for each window?"
   ],
-  "title": "Find the Next Window for Each End Time",
+  "title": "Find the Next Interval",
   "starter_code": {
     "python": "def handoff_window_successors(windows: list[list[int]]) -> list[int]:\n    'handoff_window_successors([[8, 11], [3, 8], [8, 9], [15, 16]]) returns [3, 0, 3, -1].'\n    pass\n"
   },
@@ -214,5 +214,5 @@
       "description": "Simple but repeats the same successor search independently for every window."
     }
   ],
-  "description_md": "A handoff window `[start, end]` in `windows` starts at `start`. It is no longer active at `end`.\n\nFor each window, find the earliest start time at or after its end. Among windows with that start time, choose the smallest original index. A window with equal endpoints can qualify as its own successor.\n\nReturn the zero-based successor indices in input order. Use -1 for a window without a successor."
+  "description_md": "For each interval `[start, end]` in `windows`, find the interval with the smallest start time greater than or equal to `end`. Break ties by choosing the smallest original index. A zero-length interval can be its own successor.\n\nReturn the zero-based indices in input order, using `-1` for each interval without a successor."
 }

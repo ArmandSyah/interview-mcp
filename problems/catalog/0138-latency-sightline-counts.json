@@ -125,7 +125,7 @@
     "Can you adapt the method to count visible readings to both the left and the right?",
     "What input shapes produce the largest stack size?"
   ],
-  "title": "Count Visible Readings to the Right",
+  "title": "Count Visible Values to the Right",
   "starter_code": {
     "python": "def count_latency_sightlines(latencies: list[int]) -> list[int]:\n    'count_latency_sightlines([7, 3, 5, 5, 9]) returns [3, 1, 1, 1, 0].'\n    pass\n"
   },
@@ -159,5 +159,5 @@
       "description": "Tests visibility directly and repeats blocker checks many times."
     }
   ],
-  "description_md": "`latencies` lists readings from left to right. Reading `i` can see a later reading `j` if every reading between them is strictly lower than both endpoints. A reading can always see its immediate right neighbor, even if their values are equal.\n\nReturn one count per position, in input order. Each count includes only visible readings to its right. An empty list gives `[]`."
+  "description_md": "For each index `i` in `latencies`, count the indices `j > i` where every value between `i` and `j` is strictly smaller than both endpoints. Return the counts in index order.\n\nAdjacent values are always visible to each other, even when they are equal."
 }

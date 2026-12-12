@@ -1,5 +1,5 @@
 {
-  "canonical_solution_md": "Sort the days and repeatedly start a new batch at the earliest certificate not yet covered. That batch can safely include every following day no larger than the start plus span. Any valid solution must place the earliest uncovered day in some batch, and shifting that batch's lower endpoint to this earliest day cannot cover fewer future certificates. This exchange argument makes the greedy scan optimal. Sorting dominates the runtime, and the scan itself is linear.",
+  "canonical_solution_md": "Sort the days and repeatedly start a new batch at the earliest entry not yet covered. That batch can safely include every following day no larger than the start plus span. Any valid solution must place the earliest uncovered day in some batch, and shifting that batch's lower endpoint to this earliest day cannot cover fewer future entries. This exchange argument makes the greedy scan optimal. Sorting dominates the runtime, and the scan itself is linear.",
   "test_cases": {
     "python": [
       {
@@ -101,7 +101,7 @@
   },
   "common_mistakes": [
     "Grouping by original input order instead of sorted day order.",
-    "Using a strict less-than boundary and excluding certificates exactly span days apart.",
+    "Using a strict less-than boundary and excluding entries exactly span days apart.",
     "Counting duplicate days as needing separate batches."
   ],
   "id": "0148-refresh-batch-groups",
@@ -120,7 +120,7 @@
     "What if batches had fixed calendar starts rather than starts chosen by the algorithm?",
     "How would you output the batch assignments as well as the count?"
   ],
-  "title": "Fewest Certificate Refresh Batches",
+  "title": "Minimum Groups With a Bounded Range",
   "starter_code": {
     "python": "def min_refresh_batches(days: list[int], span: int) -> int:\n    'min_refresh_batches([1, 2, 4, 8, 9], 3) returns 2.'\n    pass\n"
   },
@@ -133,7 +133,7 @@
     {
       "input": "days=[5, 5, 5], span=0",
       "output": "1",
-      "explanation": "All three certificates have the same time. They fit in one batch even with a span of zero."
+      "explanation": "All three values are equal. They fit in one batch even with a span of zero."
     }
   ],
   "pattern_tags": [
@@ -146,7 +146,7 @@
     "0 <= len(days) <= 100000",
     "0 <= span <= 1000000000",
     "Each day is an integer between 0 and 1000000000.",
-    "A certificate must belong to exactly one batch."
+    "A entry must belong to exactly one batch."
   ],
   "suboptimal_solutions": [
     {
@@ -155,5 +155,5 @@
       "description": "Explores many equivalent batch choices even though the earliest uncovered day determines a safe greedy step."
     }
   ],
-  "description_md": "Read one refresh day per certificate from `days`. Several certificates can share a day. Assign every certificate to exactly one batch.\n\nWithin each batch, the latest day minus the earliest day must be at most `span`. Equal days can share a batch.\n\nReturn the fewest batches that cover all certificates, or 0 for an empty list."
+  "description_md": "Divide the values in `days` into as few groups as possible so that the largest and smallest values in each group differ by at most `span`. Return the number of groups.\n\nEach entry must belong to exactly one group. You may group entries in any order."
 }

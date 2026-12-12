@@ -101,7 +101,7 @@
     "How would the recurrence change if exactly k days had to be chosen?",
     "Can the memory be reduced without losing the final score?"
   ],
-  "title": "Maximum Score With a Limit on Consecutive Days",
+  "title": "Maximum Sum With a Limit on Consecutive Selections",
   "starter_code": {
     "python": "def max_review_score(scores: list[int], max_consecutive: int) -> int:\n    'max_review_score([4, 5, 6], 2) returns 11.'\n    pass\n"
   },
@@ -136,5 +136,5 @@
       "description": "Brute force checks the cap after constructing too many plans and does not scale."
     }
   ],
-  "description_md": "Read `scores` in time order, one score per day. Choose days so that no run of chosen days exceeds `max_consecutive`. Skipping a day ends the current run.\n\nReturn the largest sum of scores from the chosen days. Choosing no days gives `0`, including when the list is empty."
+  "description_md": "Select elements of `scores` so that you never select more than `max_consecutive` adjacent elements. Return the largest sum you can obtain, allowing an empty selection with sum `0`."
 }

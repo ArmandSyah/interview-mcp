@@ -173,7 +173,7 @@
     "How would you also report the earliest longest stretch?",
     "How would the approach change if max_distinct were replaced by per-label quotas?"
   ],
-  "title": "Longest Event Run Within Both Limits",
+  "title": "Longest Subarray Within a Budget and a Distinct Value Limit",
   "starter_code": {
     "python": "def longest_budgeted_label_span(labels: list[str], costs: list[int], max_distinct: int, budget: int) -> int:\n    \"longest_budgeted_label_span(['a', 'b', 'a', 'c', 'b', 'b'], [2, 1, 2, 3, 1, 1], 2, 6) returns 3.\"\n    pass\n"
   },
@@ -209,5 +209,5 @@
       "description": "Scans many overlapping stretches and ignores the monotonic repair property."
     }
   ],
-  "description_md": "Read `labels[i]` and `costs[i]` together. They give the label and noise cost of event `i`. Choose consecutive events with at most `max_distinct` distinct labels and total cost at most `budget`.\n\nReturn the greatest number of events you can choose. If no nonempty run qualifies, return 0."
+  "description_md": "Each element `labels[i]` has a cost of `costs[i]`. Return the length of the longest contiguous subarray with at most `max_distinct` different labels and a total cost of at most `budget`.\n\nIf no nonempty subarray meets both limits, return `0`."
 }

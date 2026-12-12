@@ -127,7 +127,7 @@
     "What memory optimization is possible when only the minimum cost is needed?",
     "How would you reconstruct one optimal edit script?"
   ],
-  "title": "Minimum Cost to Edit an Ordered Field List",
+  "title": "Minimum Edit Cost Between Two Lists",
   "starter_code": {
     "python": "def min_schema_edit_cost(current: list[str], target: list[str]) -> int:\n    \"min_schema_edit_cost(['auth', 'cache', 'db'], ['auth', 'db', 'queue']) returns 2.\"\n    pass\n"
   },
@@ -162,5 +162,5 @@
       "description": "Matches equal field names as soon as possible and can miss a lower-cost later alignment."
     }
   ],
-  "description_md": "Edit `current` until its fields appear in exactly the same order as the fields in `target`.\n\nYou may insert or delete one field for cost 1, or rename one field for cost 2. Keeping an equal field in place costs nothing. Names can repeat.\n\nReturn the minimum total cost. If either list is empty, the cost is the length of the other list."
+  "description_md": "Return the minimum cost to transform `current` into `target`. Inserting or deleting an element costs 1, and replacing an element costs 2. Elements can repeat, and the final order must match `target` exactly."
 }

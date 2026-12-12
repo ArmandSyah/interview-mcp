@@ -223,5 +223,5 @@
       "description": "Scans all existing lanes for each reservation instead of keeping the earliest release times accessible."
     }
   ],
-  "description_md": "The start and end of each reservation are fixed. Its entry in `windows` is `[start, end]`. Assign each reservation a lane.\n\nAfter a reservation ends, that lane can serve another reservation at time `end + cooldown` or later. Reservations can appear in any order.\n\nReturn the fewest lanes that can serve all reservations. If there are no reservations, return 0."
+  "description_md": "Given a list of reservations `windows`, return the minimum number of lanes needed to honor them all. Each reservation `[start, end]` occupies one lane, which becomes available again at `end + cooldown`.\n\nThe reservations may appear in any order. An empty list needs no lanes."
 }
