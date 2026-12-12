@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { LocalStore } from '../../src/main/storage';
 import { languages } from '../../src/shared/languages';
+import { pasteAccountDraft } from './account-fixture';
 import { launch } from './desktop';
 
 test('the desktop sidecar builds one isolated custom case per language without saving a grade', async () => {
@@ -69,5 +70,51 @@ test('the desktop sidecar builds one isolated custom case per language without s
     }
   } finally {
     server.close();
+  }
+});
+
+test('the installed Python sandbox links a runtime error, then reruns the same input offline', async () => {
+  test.skip(!process.env.INTERVIEW_DESKTOP_EXECUTABLE, 'Requires the installed Python runtime');
+  const app = await launch(await mkdtemp(join(tmpdir(), 'iw-custom-offline-')));
+  try {
+    await app.context().setOffline(true);
+    const page = await app.firstWindow();
+    await expect(page.locator('.statusbar')).toContainText(
+      /MCP connected · 5 problems|Practicing offline/,
+      { timeout: 20_000 },
+    );
+    if (!(await page.evaluate(() => window.interview.snapshot())).settings.offlineMode) {
+      await page.getByRole('button', { name: 'Practice offline', exact: true }).click();
+    }
+    await expect(page.getByText('Practicing offline', { exact: true })).toBeVisible({
+      timeout: 20_000,
+    });
+    await page.getByRole('button', { name: /Merge Nearby Delivery Holds/ }).click();
+    await page.getByRole('button', { name: 'CUSTOM INPUT' }).click();
+    await expect(page.locator('.custom-case')).toContainText('Bundled Python');
+    const editor = page.getByRole('textbox', { name: 'Python solution editor' });
+    await pasteAccountDraft(page, 'def merge_delivery_holds(holds, grace_days):\n    return 1 / 0');
+    const input = page.getByLabel('Function arguments as a JSON array');
+    await input.fill('[[[123,456]],9]');
+    const run = page.getByRole('button', { name: 'Run custom input' });
+    await run.click();
+    await expect(page.locator('.custom-case')).toContainText('ZeroDivisionError', {
+      timeout: 20_000,
+    });
+    await page.getByRole('button', { name: 'Go to line 2' }).click();
+    await expect(editor).toBeFocused();
+    const corrected = 'def merge_delivery_holds(holds, grace_days):\n    return holds';
+    await pasteAccountDraft(page, corrected);
+    await expect(page.getByText('This result belongs to an earlier draft.')).toBeVisible();
+    await expect(input).toHaveValue('[[[123,456]],9]');
+    await run.click();
+    await expect(page.locator('.custom-case')).toContainText('Actual', { timeout: 20_000 });
+    const saved = (await page.evaluate(() => window.interview.snapshot())).sessions[0];
+    expect(saved.customRun?.code).toBe(corrected);
+    expect(JSON.parse(saved.customRun!.output)).toEqual([[123, 456]]);
+    expect(saved.result).toBeNull();
+    expect(saved.submitted).toBe(false);
+  } finally {
+    await app.close();
   }
 });
