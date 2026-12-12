@@ -5,7 +5,8 @@ Start one execution slot during scheduled staging sessions. Never let a submissi
 
 Desktop and development use Piston. The hosted judge already runs compilers directly in Firecracker guests for all eight languages.
 Compare both images on the same judge. Adopt hosted Piston only if it improves runtime compatibility within the same limits.
-Keep public execution disabled until live isolation tests pass.
+Require a confirmed, signed-in account for every hosted run, including examples and custom inputs.
+Visitors can browse, edit, and save locally without signing in. Keep hosted execution disabled until live isolation tests pass.
 
 ## Keep Piston private
 
@@ -26,8 +27,8 @@ Enforce a separate guest deadline and memory ceiling. Destroy each guest and its
 
 ## Share one judge across clients
 
-1. After consent, route browser examples through the [Pages Function](../site/functions/api/examples.js) to the [example service](../services/code_judge/examples.py). Examples cannot grant credit.
-2. Route signed-in submissions through [code-runs](../supabase/functions/code-runs/index.ts). Verify ownership, consent, quota, and request ID.
+1. After sign-in and consent, route browser examples through the [Pages Function](../site/functions/api/examples.js) to the [example service](../services/code_judge/examples.py). Examples cannot grant credit.
+2. Send a bearer token for verification by the private service. Route graded submissions through [code-runs](../supabase/functions/code-runs/index.ts). Verify ownership, consent, quota, and request ID.
 3. Reserve capacity across both paths. Build one program per case with the [shared language drivers](../server/sandbox/languages.py).
 4. Select the guest image on the server. The [private launcher client](../services/code_judge/microvm.py) sends only the language and generated program.
 5. Inside the proposed Piston guest, read the input disk. Call the local execution API with fixed runtime versions and limits.
@@ -38,20 +39,20 @@ Check security updates before pinning cloud versions. Disable a language if its 
 
 ## Bound cost and abuse
 
-The [authenticated queue](../services/code_judge/README.md) allows three active jobs per account and 48 overall.
-Daily limits are 100 per account and 2,000 overall. Anonymous examples bypass these counters. Each case consumes a separate VM.
+Require Supabase to verify the token on both paths. Reject missing, expired, anonymous, or unconfirmed accounts before starting work.
+The shared budget counts direct examples and queued submissions together. It permits 100 starts per account and 2,000 overall per rolling 24 hours.
+It caps active requests at three per account and 48 overall. Direct examples have a five-second cooldown after a start.
+Cancellation and failed execution consume a start. Replaying a queued request with the same ID and payload must not start another job.
 
-For staging, add these controls before connecting the public route.
+Use these **tighter staging targets** from the [cost plan](judge-cost-controls.md) before connecting the runner.
 
-- Reserve the worst-case execution seconds for **all cases** before admission. Use one atomic daily budget for examples, tests, submissions, and retries.
-- Allow one active case and at most two waiting jobs across both paths. Alternate between users. Reject extra work with HTTP 429.
-- Limit bursts by account and source network. Require sign-in after a smaller anonymous allowance runs out.
-- Reuse completed requests with the same ID and payload. Stop at cancellation or expiry. Release unused reservations after a verified terminal result.
-- Stop admission on accounting failure, lost heartbeat, or exhausted budget. Return HTTP 503 and preserve drafts.
+- Open one Oregon host for at most two hours daily. Schedule an independent shutdown. Keep automatic scaling disabled.
+- Admit one active case and at most two waiting jobs. Limit bursts by account and source network. Reject excess work with HTTP 429.
+- Reserve 24 seconds per case before starting each job. Allow 600 seconds per account and 3,600 overall daily, including retries.
+- Enforce these time budgets separately from start counts. Stop admission if accounting fails, the heartbeat expires, or the budget runs out.
 - Disconnect the examples binding and disable `CODE_RUNS_ENABLED` for an emergency stop. Drain active cases before shutting down the host.
 - Track queue age, timeouts, rejected requests, guest seconds, host hours, and cleanup failures. Exclude source, input, output, and tokens from logs.
 
-Schedule an independent shutdown. The [cost plan](judge-cost-controls.md) must include idle hours, storage, traffic, and logs.
 [Budget alerts can arrive late](https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-managing-costs.html). Enforce limits during admission.
 
 ## Compare deployment options
@@ -70,6 +71,6 @@ Schedule an independent shutdown. The [cost plan](judge-cost-controls.md) must i
 - [ ] Boot both images on the target host. Confirm that the Piston guest supports Docker and Isolate without host mounts or external networking.
 - [ ] Measure cold starts, peak memory, and 95th-percentile case and job times for every language. The [existing guest](../services/code_judge/firecracker/README.md) has 1,024 MiB and a 24-second launcher deadline.
 - [ ] Verify correct answers, wrong answers, compile failures, timeout, output limits, cancellation, and repeat runs for all eight languages.
-- [ ] Confirm that another account cannot read or change the run. Check that no file, process, or source survives into the next guest.
+- [ ] Reject signed-out and anonymous requests on both paths. Confirm that another account cannot read or change the run. Check that no file, process, or source survives into the next guest.
 - [ ] Simulate duplicate requests, full queues, budget exhaustion, worker failure, and a disconnected client. Confirm bounded charges and no extra host starts.
 - [ ] Rehearse shutdown and rollback. If either isolation or cost checks fail, disable execution and keep editing available.
