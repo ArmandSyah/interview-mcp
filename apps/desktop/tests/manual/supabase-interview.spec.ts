@@ -30,6 +30,9 @@ async function signIn(panel: Locator) {
   await expect(panel.getByRole('button', { name: 'Refresh interviews' })).toBeVisible();
 }
 
+const localDebrief =
+  process.env.IWB_E2E_LOCAL_LIMITS === '1' && process.env.IWB_E2E_DEBRIEF === '1';
+
 async function checkLocalLimits(panel: Locator, refresh = false, remaining = 100) {
   if (process.env.IWB_E2E_LOCAL_LIMITS !== '1') return;
   const plan = panel.locator('[data-plan]');
@@ -38,9 +41,15 @@ async function checkLocalLimits(panel: Locator, refresh = false, remaining = 100
     await plan.getByRole('button', { name: 'Refresh limits' }).click();
     await previous.waitForElementState('hidden');
   }
-  await expect(plan.getByText('Free plan', { exact: true })).toBeVisible();
+  await expect(
+    plan.getByText(localDebrief ? 'Pro plan' : 'Free plan', { exact: true }),
+  ).toBeVisible();
   await expect(plan.getByText(`Hosted runs remaining ${remaining} of 100.`)).toBeVisible();
-  await expect(plan.getByText('Coach reviews are unavailable on this plan.')).toBeVisible();
+  await expect(
+    plan.getByText(
+      localDebrief ? /Coach reviews remaining/ : 'Coach reviews are unavailable on this plan.',
+    ),
+  ).toBeVisible();
 }
 
 async function answer(panel: Locator, value: string) {
@@ -252,7 +261,7 @@ test.describe('Online interviews across devices', () => {
     await checkLocalLimits(panel);
     await panel.getByLabel('Store my shared answers', { exact: false }).check();
     const compare = process.env.IWB_E2E_COMPARISON === '1';
-    if (compare) await panel.getByLabel(/Allow model/).check();
+    if (compare || localDebrief) await panel.getByLabel(/Allow model/).check();
     await panel.getByRole('button', { name: 'Start online interview' }).click();
 
     const proposal = 'Allow 60 requests per account per minute. Both regions share that limit.';
@@ -309,6 +318,26 @@ test.describe('Online interviews across devices', () => {
         await expect(
           panel.getByText('Model observations about the two selected answers.'),
         ).toBeVisible({ timeout: 60000 });
+      }
+      if (localDebrief) {
+        // Reload both clients after expiry to verify the saved document.
+        await panel.getByRole('button', { name: 'Refresh interview', exact: true }).click();
+        await native.getByRole('button', { name: 'Refresh limits' }).click();
+        for (const client of [panel, native]) {
+          await expect(client.getByText('Free plan', { exact: true })).toBeVisible();
+          await client.getByRole('button', { name: 'Open interview debrief' }).click();
+          await expect(
+            client.getByRole('button', { name: 'Share these two answers for comparison' }),
+          ).toBeDisabled();
+        }
+        const target = testInfo.outputPath('desktop-debrief.json');
+        await desktop.evaluate(({ session }, path) => {
+          session.defaultSession.once('will-download', (_event, item) => item.setSavePath(path));
+        }, target);
+        await native.getByRole('button', { name: 'Export debrief' }).click();
+        await expect(async () => {
+          expect(JSON.parse(await readFile(target, 'utf8')).questionId).toBe(design);
+        }).toPass({ timeout: 5000 });
       }
       const download = page.waitForEvent('download');
       await panel.getByRole('button', { name: 'Export debrief' }).click();

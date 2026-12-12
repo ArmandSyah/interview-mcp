@@ -32,6 +32,29 @@ Omit `INTERVIEW_DESKTOP_EXECUTABLE` to test the built desktop source with Electr
 The script uses a temporary loopback port and a private PostgreSQL socket.
 It stops PostgreSQL and removes the temporary database after the check.
 
+## Check a saved report after Pro expires
+
+From `apps/desktop`, run the design test with the optional report check.
+
+```sh
+INTERVIEW_DESKTOP_EXECUTABLE="$PWD/release/linux-unpacked/interview-workbench" \
+  node scripts/check-local-interview.mjs --debrief
+```
+
+The script adds a simulated Pro subscription to its temporary database.
+The account starts **Design an API Rate Limiter** on the website and revises its answer on desktop.
+Both clients show Pro before the website creates the report.
+The script ends the subscription immediately after the database saves that report.
+
+Both clients must then show Free and disable new comparisons.
+Each client reopens and downloads the report. Each JSON file must match the saved document.
+The database must show one review for the report, no model requests and no code runs.
+The script removes the temporary files and database after the check.
+
+The subscription uses the `live` mode label because the plan query checks that label.
+The script uses a local PostgreSQL socket and ignores database connection settings from the shell.
+It never connects to Paddle or a hosted Supabase project.
+
 ## Run a coding interview
 
 Select **Maximum Sum of Consecutive Readings** with one language per test.
@@ -78,7 +101,7 @@ The worker checks the selected language, claims each job and records the grade.
 The database must clear the encrypted code after each run. Both clients must show 97 of 100 runs left.
 Each of the six interview commands must return its original reply on replay. Each command creates one event and one receipt.
 
-## What the design check verifies
+## What the default design check verifies
 
 The website starts **Design an API Rate Limiter** and submits a quota of 60 requests per minute.
 The coach identifies the required 100 requests per second.

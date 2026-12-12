@@ -6,19 +6,19 @@ import { once } from 'node:events';
 import { mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
-import { join, extname } from 'node:path';
+import { basename, join, extname } from 'node:path';
 import { parseArgs } from 'node:util';
 import { build } from 'esbuild';
 import { localGrading } from './check-local-grading.mjs';
 
 const {
-  values: { coding: language, runner },
+  values: { coding: language, runner, debrief },
 } = parseArgs({
-  options: { coding: { type: 'string' }, runner: { type: 'string' } },
+  options: { coding: { type: 'string' }, runner: { type: 'string' }, debrief: { type: 'boolean' } },
 });
 assert.ok(
-  (!language && !runner) || (language && ['qemu', 'piston'].includes(runner)),
-  'Use check-local-interview.mjs [--coding LANGUAGE --runner qemu|piston]',
+  (!language && !runner) || (!debrief && language && ['qemu', 'piston'].includes(runner)),
+  'Use check-local-interview.mjs [--debrief | --coding LANGUAGE --runner qemu|piston]',
 );
 let grading;
 const root = mkdtempSync(join(tmpdir(), 'iw-resume-'));
@@ -111,7 +111,30 @@ async function backend(origin) {
           ? { userId: user.id, email: user.email }
           : null,
     designContext: async (owner, id) => rpc('iwb_interview_design_context', owner, id),
-    call: async (owner, command) => rpc('iwb_interview_session', owner, JSON.stringify(command)),
+    call: async (owner, command) => {
+      if (!debrief || !['readDebrief', 'createDebrief'].includes(command.action))
+        return rpc('iwb_interview_session', owner, JSON.stringify(command));
+      const result = JSON.parse(
+        sql(
+          "set role service_role; select public.iwb_interview_debrief(:'owner', :'session', nullif(:'turns','')::integer[], 20, 1000);",
+          [
+            '-v',
+            'owner=' + owner,
+            '-v',
+            'session=' + command.sessionId,
+            '-v',
+            'turns=' + (command.turns ? '{' + command.turns.join(',') + '}' : ''),
+          ],
+        ),
+      );
+      if (command.action === 'createDebrief' && result.debrief) {
+        // Expire the simulated subscription when the report is ready.
+        sql(
+          "update iwb_private.billing_subscriptions set current_period_end=now()-interval '1 second' where subscription_id='test-sub'",
+        );
+      }
+      return result;
+    },
     dispatch: async () => false,
   });
   return { handle, codeRuns, rpc };
@@ -168,6 +191,15 @@ try {
     .filter((n) => n.endsWith('.sql'))
     .sort())
     sql(readFileSync(join(migrations, name)));
+  // The plan reads live-mode rows. This fixture exists only on the private test socket.
+  if (debrief)
+    sql(`
+    insert into iwb_private.billing_customers(mode,account_id,binding_id)
+      values('live','${user.id}','${user.id}');
+    insert into iwb_private.billing_subscriptions(mode,subscription_id,binding_id,customer_id,status,
+      price_id,price_matches,current_period_end,occurred_at)
+      values('live','test-sub','${user.id}','test-customer','active','fixture',true,now()+interval '1 day',now());
+  `);
   server.listen(0, '127.0.0.1');
   await once(server, 'listening');
   const origin = 'http://127.0.0.1:' + server.address().port;
@@ -346,7 +378,7 @@ try {
         IWB_E2E_EMAIL: user.email,
         IWB_E2E_PASSWORD: password,
         IWB_E2E_COMPARISON: '0',
-        IWB_E2E_DEBRIEF: '0',
+        IWB_E2E_DEBRIEF: debrief ? '1' : '0',
       },
     },
   );
@@ -386,7 +418,7 @@ try {
     assert.equal(available, false);
     assert.deepEqual(languages, []);
     assert.deepEqual(modes, []);
-    assert.equal(plan.tier, 'free');
+    assert.equal(plan.tier, debrief ? 'pro' : 'free');
     assert.equal(plan.runs.remaining, plan.runs.limit);
     assert.equal(plan.reviews.remaining, plan.reviews.limit);
   }
@@ -433,6 +465,28 @@ try {
     console.log(
       language,
       'Three starts, three finished grades and no stored code. Both clients show 97 runs left.',
+    );
+  } else if (debrief) {
+    for (const client of [0, 1]) {
+      const plan = limits.findLast((entry) => entry.client === client).data.plan;
+      assert.equal(plan.tier, 'free');
+      assert.equal(plan.debrief, false);
+    }
+    assert.equal(sql('select count(*) from iwb_private.interview_debriefs'), '1');
+    const saved = JSON.parse(sql('select document from iwb_private.interview_debriefs'));
+    const output = join(root, 'playwright');
+    for (const name of ['debrief.json', 'desktop-debrief.json']) {
+      const files = readdirSync(output, { recursive: true }).filter(
+        (path) => basename(path) === name,
+      );
+      assert.equal(files.length, 1, 'Expected one export named ' + name);
+      assert.deepEqual(JSON.parse(readFileSync(join(output, files[0]), 'utf8')), saved, name);
+    }
+    assert.equal(sql('select sum(requests) from iwb_private.coach_daily_total'), '1');
+    assert.equal(sql('select count(*) from iwb_private.interview_reviews'), '0');
+    assert.equal(sql('select count(*) from iwb_private.compute_starts'), '0');
+    console.log(
+      'Both exports matched the saved debrief after expiry. One review used. No model or judge ran.',
     );
   } else {
     checkUsage();
