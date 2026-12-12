@@ -34,8 +34,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v3
-        with:
-          python-version: '3.12'
       - run: uv sync --frozen --dev
       - run: uv run python -m tools.cloud_catalog --check
       - run: docker pull postgres:17-alpine

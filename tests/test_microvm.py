@@ -121,7 +121,9 @@ def test_guest_limits_and_no_network():
 
 
 @pytest.mark.parametrize(
-    "packet", [b"{}", b'{"language":"bad","program":""}\n', b"x" * launch.LIMIT + b"\n"]
+    "packet",
+    [b"{}", b'{"language":"bad","program":""}\n', b"x" * launch.LIMIT + b"\n"],
+    ids=["missing-newline", "unsupported-language", "packet-over-512-kib"],
 )
 def test_invalid_packets_never_launch(packet):
     with pytest.raises(ValueError):

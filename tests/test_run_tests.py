@@ -326,7 +326,11 @@ def test_custom_case_preserves_grades_and_wide_values(
         ).all()
 
 
-@pytest.mark.parametrize("text", ["not json", "{}", "[1]", "[null,NaN]", " " * 100_001])
+@pytest.mark.parametrize(
+    "text",
+    ["not json", "{}", "[1]", "[null,NaN]", " " * 100_001],
+    ids=["invalid-json", "object", "missing-argument", "nonfinite-number", "over-100000-bytes"],
+)
 def test_custom_case_rejects_invalid_arguments(
     attempt_id: str, text: str, monkeypatch: pytest.MonkeyPatch
 ) -> None:
