@@ -5,7 +5,7 @@ cd "$(dirname "$0")/.."
 : "${INTERVIEW_DESKTOP_EXECUTABLE:?Set an absolute path to the packaged Linux executable}"
 test -x "$INTERVIEW_DESKTOP_EXECUTABLE"
 
-suite=(tests/e2e/bundled-python.spec.ts)
+suite=(tests/e2e/bundled-python.spec.ts tests/e2e/editor-languages.spec.ts)
 if [[ "${1:-}" == --upgrade ]]; then
   shift
   : "${INTERVIEW_DESKTOP_PREVIOUS_EXECUTABLE:?Select the previous Linux package}"
@@ -31,4 +31,4 @@ exec "${namespace[@]}" bash -eu -c '
   ip -brief address
   exec "$@"
 ' -- "${test_user[@]}" xvfb-run -a -s '-screen 0 1600x1000x24 -nolisten tcp' \
-    node_modules/.bin/playwright test "${suite[@]}" "$@"
+    env INTERVIEW_OFFLINE_DISPLAY=1 node_modules/.bin/playwright test "${suite[@]}" "$@"
