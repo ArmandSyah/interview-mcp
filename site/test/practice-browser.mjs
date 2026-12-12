@@ -38,8 +38,9 @@ try {
     "def merge_delivery_holds(holds, grace_days):\n    return []\n";
   await editor.fill(answer);
   await context.setOffline(true);
-  await page.getByRole("button", { name: "Run examples" }).click();
-  await page.getByText("Reconnect to run examples. Your draft is still in the editor.").waitFor();
+  await page.getByText("Offline. Reconnect to run code. You can still edit and save.").waitFor();
+  assert.equal(await page.locator("#run").isDisabled(), true);
+  assert.equal(await page.locator("#download").isEnabled(), true);
   assert.equal(await editor.inputValue(), answer);
   await context.setOffline(false);
   await page.getByRole("button", { name: "Run examples" }).click();
@@ -86,8 +87,9 @@ try {
     "function merge_delivery_holds(holds: number[][], grace_days: number): number[][] { return []; }",
   );
   await context.setOffline(true);
-  await page.getByRole("button", { name: "Run examples" }).click();
-  await page.getByText("Reconnect to run examples. Your draft is still in the editor.").waitFor();
+  await page.getByText("Offline. Reconnect to run code. You can still edit and save.").waitFor();
+  assert.equal(await page.locator("#run").isDisabled(), true);
+  assert.equal(await page.locator("#download").isEnabled(), true);
   await context.setOffline(false);
   await page.getByRole("button", { name: "Run examples" }).click();
   await confirmExample(page);

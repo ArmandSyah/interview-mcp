@@ -3,6 +3,9 @@ import { mkdtemp, readFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { launch } from './desktop';
+import { createServer } from 'node:http';
+import type { AddressInfo } from 'node:net';
+import { LocalStore } from '../../src/main/storage';
 import { gateIpc } from './ipc-gate';
 
 async function paste(page: Page, text: string) {
@@ -20,7 +23,20 @@ async function paste(page: Page, text: string) {
 
 test('editor save and test shortcuts serialize requests and preserve drafts through file navigation', async () => {
   const data = await mkdtemp(join(tmpdir(), 'interview-editor-shortcuts-'));
-  const app = await launch(data);
+  // Run requests are gated below. Supply only the runtime list for the source build.
+  const server = createServer((req, res) => {
+    if (req.url !== '/api/v2/runtimes' || req.method !== 'GET') return res.writeHead(404).end();
+    res.end(JSON.stringify([{ language: 'python', version: '3.12.0' }]));
+  });
+  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const store = new LocalStore(data);
+  await store.load();
+  store.state.settings.pistonUrl = 'http://127.0.0.1:' + (server.address() as AddressInfo).port;
+  await store.persist();
+  const app = await launch(data).catch((error) => {
+    server.close();
+    throw error;
+  });
   let save: Awaited<ReturnType<typeof gateIpc>> | undefined;
   let run: Awaited<ReturnType<typeof gateIpc>> | undefined;
   try {
@@ -125,6 +141,7 @@ test('editor save and test shortcuts serialize requests and preserve drafts thro
   } finally {
     await save?.restore().catch(() => {});
     await run?.restore().catch(() => {});
+    server.close();
     await app.close();
   }
 });

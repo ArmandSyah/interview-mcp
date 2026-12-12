@@ -140,7 +140,15 @@ export type AppEvent =
   | { type: 'sandbox'; status: import('./sandbox').SandboxStatus }
   | { type: 'agent-done'; error?: string }
   | { type: 'flush-before-close' };
+export type RunnerInfo = {
+  message: string;
+  run: boolean;
+  submit: boolean;
+  custom: boolean;
+  setup?: boolean;
+};
 export type DesktopAPI = {
+  runnerInfo(): Promise<RunnerInfo>;
   onlineConfiguration(): Promise<{
     enabled: boolean;
     publicSignup: boolean;

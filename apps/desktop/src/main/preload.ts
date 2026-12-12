@@ -29,6 +29,7 @@ const api: DesktopAPI = {
   saveReflectionDraft: (id, draft) =>
     ipcRenderer.invoke('workbench:practice-draft-save', id, draft),
   recordPracticeReflection: (input) => ipcRenderer.invoke('workbench:practice-reflect', input),
+  runnerInfo: () => ipcRenderer.invoke('workbench:runner-info'),
   sandboxInfo: () => ipcRenderer.invoke('workbench:sandbox-info'),
   inspectSandbox: () => ipcRenderer.invoke('workbench:sandbox-inspect'),
   enableSandbox: () => ipcRenderer.invoke('workbench:sandbox-enable'),

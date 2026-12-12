@@ -1,5 +1,5 @@
 import { parseExactJSON, exactJSONString } from "./runner/exact-json.mjs";
-import { runSamples, runnerCapability } from "./runner/index.mjs";
+import { runSamples } from "./runner/index.mjs";
 
 // Custom runs never advance a score, prediction, or coaching turn.
 export function mountCustomCase(host, { problem, language, draft, persist, editor }) {
@@ -8,7 +8,7 @@ export function mountCustomCase(host, { problem, language, draft, persist, edito
   const status = host.querySelector('[role="status"]');
   const result = host.querySelector(".custom-result");
   const run = form.querySelector("button");
-  const ready = runnerCapability(language).mode === "microvm";
+  let ready = false;
   const sample = exactJSONString(problem.cases[0].input);
   let controller;
   let dialog;
@@ -20,10 +20,6 @@ export function mountCustomCase(host, { problem, language, draft, persist, edito
   };
   form.querySelector("label").textContent = "Arguments as a JSON array · " +
     problem.params.map(p => p.name).join(", ");
-  if (!ready) {
-    run.disabled = true;
-    status.textContent = "The isolated runner is unavailable. You can still save your draft.";
-  }
   function display() {
     const saved = draft.customRun;
     if (!saved) return;
@@ -88,6 +84,7 @@ export function mountCustomCase(host, { problem, language, draft, persist, edito
       status.textContent = pending.signal.aborted ? "Custom run canceled." : error.message;
     } finally {
       controller = undefined;
+      run.disabled = !ready;
       run.textContent = "Run custom input";
     }
   }
@@ -113,7 +110,7 @@ export function mountCustomCase(host, { problem, language, draft, persist, edito
     const {code, revision} = draft;
     const prompt = document.createElement("dialog");
     dialog = prompt;
-    prompt.className = "consent";
+    prompt.className = "consent run-consent";
     prompt.setAttribute("aria-labelledby", "custom-consent");
     prompt.innerHTML = '<form method="dialog"><h2 id="custom-consent">Run custom input?</h2>' +
       '<p>Interview Workbench runs the selected code and inputs in a temporary microVM on its server.</p>' +
@@ -126,13 +123,17 @@ export function mountCustomCase(host, { problem, language, draft, persist, edito
     prompt.onclose = () => {
       dialog = undefined;
       prompt.remove();
-      if (prompt.returnValue === "run" && host.isConnected) void execute(args, code, revision);
+      if (prompt.returnValue === "run" && ready && host.isConnected) void execute(args, code, revision);
     };
     prompt.showModal();
   };
   display();
   return {
     display,
+    setEnabled(enabled) {
+      ready = enabled;
+      run.disabled = !controller && !enabled;
+    },
     retry(row) {
       host.open = true;
       input.value = row.inputText ?? exactJSONString(row.input);

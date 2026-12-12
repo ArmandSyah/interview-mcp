@@ -26,7 +26,7 @@ try {
   page.setDefaultTimeout(10000);
   const queued = [];
   const requests = [], retries = [], errors = [], modules = new Set();
-  let status = 200, signIns = 0;
+  let status = 200, signIns = 0, examples = true;
   page.on("pageerror", error => errors.push(error.message));
   await context.route("**/*", async route => {
     const request = route.request();
@@ -36,6 +36,12 @@ try {
     if (url.origin === root.origin) {
       if (url.pathname.endsWith("/coach-config.json"))
         return json({project, publicKey: "sb_publishable_qa", interviewEnabled: true});
+      if (url.href === new URL("api/code-runs?status", root).href) {
+        assert.equal(request.method(), "GET");
+        assert.equal(request.postData(), null);
+        assert.equal(request.headers().authorization, undefined);
+        return json({examples, submissions:true});
+      }
       if (url.href === new URL("api/code-runs", root).href) {
         queued.push({authorization:request.headers().authorization, apiKey:request.headers().apikey, body:request.postDataJSON()});
         return route.fulfill({status:429, headers:{"Retry-After":"27"},json:{error:"network_limit"}});
@@ -85,18 +91,29 @@ try {
     await button("Run in isolated VM").click();
   }
   const signInError = page.getByText("Sign in from Online interview to run code.", {exact:true});
-  await runExamples();
-  await signInError.waitFor();
+  await button("Sign in to run").waitFor();
+  for (const id of ["#run", "#custom-case form button", "#submit-code"])
+    assert.equal(await page.locator(id).isEnabled(), false, id);
   assert.equal(requests.length, 0, "A signed-out run must not transmit the draft.");
   assert.equal(await editor.inputValue(), code);
 
-  await button("Online interview").click();
+  await button("Sign in to run").click();
   const account = page.getByRole("dialog", {name:"Online interview"});
   await account.getByLabel("Email").fill(user.email);
   await account.getByLabel("Password").fill("local-test-password");
   await account.getByRole("button", {name:"Sign in", exact:true}).click();
   await account.getByRole("button", {name:"Sign out"}).waitFor();
   await account.getByRole("button", {name:"Close"}).click();
+  await page.getByText(/Python · Hosted examples/).waitFor();
+  examples = false;
+  await page.reload();
+  await page.getByText(/Direct examples are unavailable/).waitFor();
+  for (const id of ["#run", "#custom-case form button"])
+    assert.equal(await page.locator(id).isEnabled(), false, id);
+  assert.equal(await button("Submit").isEnabled(), true);
+  assert.equal(await editor.inputValue(), code);
+  examples = true;
+  await button("Check again").click();
   assert.equal(signIns, 1);
   assert.equal(requests.length, 0);
 

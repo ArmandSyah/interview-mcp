@@ -92,6 +92,69 @@ async function fixture(
   return { service, store, mcp, events };
 }
 
+it('checks bundled Python in offline mode without contacting Piston or running a draft', async () => {
+  const { service, mcp } = await fixture();
+  const request = vi.fn();
+  try {
+    await service.setOfflineMode(true);
+    await service.startProblem(problem.id);
+    mcp.call.mockClear();
+    vi.stubGlobal('fetch', request);
+    expect(await service.runnerInfo()).toMatchObject({
+      run: false,
+      submit: false,
+      custom: false,
+      message: expect.stringContaining('Install the desktop download'),
+    });
+    Object.assign(mcp, { hasBundledPython: true });
+    expect(await service.runnerInfo()).toMatchObject({
+      run: false,
+      submit: true,
+      custom: false,
+      message: expect.stringContaining('Bundled Python'),
+    });
+    expect(request).not.toHaveBeenCalled();
+    expect(mcp.call).not.toHaveBeenCalled();
+  } finally {
+    vi.unstubAllGlobals();
+    await service.close();
+  }
+});
+
+it('distinguishes remote execution from a local run with an account report', async () => {
+  const { service, mcp } = await fixture();
+  const request = vi.fn(async () => Response.json([{ language: 'python', version: '3.12.0' }]));
+  try {
+    await service.updateSettings({
+      ...defaultSettings,
+      connection: 'remote',
+      mcpUrl: 'https://fixture.invalid/mcp',
+    });
+    await service.startProblem(problem.id);
+    mcp.call.mockClear();
+    vi.stubGlobal('fetch', request);
+    expect(await service.runnerInfo()).toMatchObject({
+      run: false,
+      submit: true,
+      custom: false,
+      message: expect.stringContaining('Remote server'),
+    });
+    expect(request).not.toHaveBeenCalled();
+    Object.assign(mcp, { usesLocalExecution: true });
+    expect(await service.runnerInfo()).toMatchObject({
+      run: false,
+      submit: true,
+      custom: false,
+      message: expect.stringMatching(/Local Piston.*account receives the test report/),
+    });
+    expect(request).toHaveBeenCalledTimes(1);
+    expect(mcp.call).not.toHaveBeenCalled();
+  } finally {
+    vi.unstubAllGlobals();
+    await service.close();
+  }
+});
+
 it('keeps the interview server connected when only the coach changes', async () => {
   const { service, store, mcp } = await fixture();
   try {

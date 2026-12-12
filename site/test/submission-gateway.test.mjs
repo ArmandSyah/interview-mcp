@@ -167,3 +167,35 @@ test("the gateway rejects oversized requests and never relays redirects", async 
   assert.equal(redirect.status, 503);
   assert.equal(redirect.headers.get("location"), null);
 });
+
+test("route status checks configuration without sending a draft or consuming a start", async (t) => {
+  const fetch = t.mock.method(globalThis, "fetch", async () => {
+    throw Error("unexpected");
+  });
+  const next = t.mock.fn();
+  const check = (config, site = "same-origin") =>
+    middleware({
+      request: new Request(origin + "/api/code-runs?status", {
+        headers: { "CF-Connecting-IP": source, "Sec-Fetch-Site": site },
+      }),
+      env: { ...env, ...config },
+      next,
+    });
+  const service = { fetch: t.mock.fn() };
+  for (const [config, examples] of [
+    [{ WORKBENCH_EXAMPLES: service }, true],
+    [{ WORKBENCH_EXAMPLES: {} }, false],
+    [{}, false],
+    [{ WORKBENCH_EXAMPLES: service, IWB_EXAMPLES_TOKEN: "" }, false],
+  ]) {
+    const response = await check(config);
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get("Cache-Control"), "no-store");
+    assert.deepEqual(await response.json(), { examples, submissions: true });
+  }
+  assert.equal(service.fetch.mock.callCount(), 0);
+  assert.equal((await check({}, "cross-site")).status, 403);
+  assert.equal((await check({ IWB_GATEWAY_TOKEN: "" })).status, 503);
+  assert.equal(fetch.mock.callCount(), 0);
+  assert.equal(next.mock.callCount(), 0);
+});

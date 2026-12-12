@@ -33,17 +33,26 @@ async function networkKey(address, secret) {
 export async function onRequest({ request, env, next, data }) {
   const url = new URL(request.url);
   const origin = request.headers.get("Origin");
-  if (request.method !== "POST") return error(405, "method_not_allowed");
+  // Read the two route settings without invoking Supabase or a guest.
+  const status =
+    request.method === "GET" &&
+    url.pathname === "/api/code-runs" &&
+    url.search === "?status";
+  if (!status && request.method !== "POST")
+    return error(405, "method_not_allowed");
   if (
     url.protocol !== "https:" ||
     url.origin !== env.WORKBENCH_ORIGIN ||
-    url.search ||
+    (!status && url.search) ||
     !["/api/examples", "/api/code-runs"].includes(url.pathname) ||
     (origin !== null && origin !== url.origin) ||
     request.headers.has("CF-Worker")
   )
     return error(403, "invalid_origin");
-  if (!/^Bearer [^,\s]+$/.test(request.headers.get("Authorization") ?? ""))
+  if (
+    !status &&
+    !/^Bearer [^,\s]+$/.test(request.headers.get("Authorization") ?? "")
+  )
     return error(401, "sign_in_required");
   const source = request.headers.get("CF-Connecting-IP");
   const {
@@ -60,12 +69,21 @@ export async function onRequest({ request, env, next, data }) {
   )
     return error(503, "gateway_unavailable");
   const direct = url.pathname === "/api/examples";
-  if (
-    direct &&
-    (!/^[a-f0-9]{64}$/.test(env.IWB_EXAMPLES_TOKEN ?? "") ||
-      env.IWB_EXAMPLES_TOKEN === secret)
-  )
-    return error(503, "gateway_unavailable");
+  const configured =
+    /^[a-f0-9]{64}$/.test(env.IWB_EXAMPLES_TOKEN ?? "") &&
+    env.IWB_EXAMPLES_TOKEN !== secret;
+  if (status) {
+    if (request.headers.get("Sec-Fetch-Site") !== "same-origin")
+      return error(403, "invalid_origin");
+    return Response.json(
+      {
+        examples: configured && typeof env.WORKBENCH_EXAMPLES?.fetch === "function",
+        submissions: true,
+      },
+      { headers: { "Cache-Control": "no-store" } },
+    );
+  }
+  if (direct && !configured) return error(503, "gateway_unavailable");
   const endpoint = project + "/functions/v1/code-runs";
   const headers = {
     "Content-Type": "application/json",

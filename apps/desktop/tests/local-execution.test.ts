@@ -1,5 +1,9 @@
 import { expect, it, vi } from 'vitest';
-import { executeLocalPlan, type ExecutionPlan } from '../src/main/local-execution';
+import {
+  installedRuntime,
+  executeLocalPlan,
+  type ExecutionPlan,
+} from '../src/main/local-execution';
 
 const plan: ExecutionPlan = {
   attempt_id: '11111111-1111-4111-8111-111111111111',
@@ -130,4 +134,26 @@ it('uses the pinned language driver and surfaces compiler diagnostics', async ()
     ),
   ).rejects.toThrow('missing language-specific tests');
   expect(request).toHaveBeenCalledTimes(1);
+});
+
+it('looks up local runtime versions and aliases without sending source or following redirects', async () => {
+  const request = vi.fn<typeof fetch>(async (url, init) => {
+    expect(url).toBe('http://127.0.0.1:2000/api/v2/runtimes');
+    expect(init?.body).toBeUndefined();
+    expect(init?.credentials).toBe('omit');
+    expect(init?.redirect).toBe('error');
+    return Response.json([
+      { language: 'node', aliases: ['javascript'], version: '18.15.0' },
+      { language: 'python', version: '3.10.0' },
+    ]);
+  });
+  await expect(installedRuntime('https://external.invalid', 'python', request)).rejects.toThrow(
+    /loopback/,
+  );
+  expect(request).not.toHaveBeenCalled();
+  expect(await installedRuntime('http://127.0.0.1:2000/', 'javascript', request)).toBe(true);
+  expect(await installedRuntime('http://127.0.0.1:2000/', 'python', request)).toBe(false);
+  await expect(
+    installedRuntime('http://127.0.0.1:2000', 'cpp', async () => Response.json({})),
+  ).rejects.toThrow(/Invalid runtime/);
 });

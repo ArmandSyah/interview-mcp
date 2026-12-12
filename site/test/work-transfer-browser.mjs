@@ -26,6 +26,8 @@ try {
       unexpected.push(url);
       return route.abort();
     }
+    // Static GitHub Pages has no execution gateway. Draft transfers must still work.
+    if (url === base + "api/code-runs?status") return route.fulfill({status:404});
     const path = url.slice(base.length).split(/[?#]/)[0];
     const file = resolve(root, path + (path.endsWith("/") ? "index.html" : ""));
     assert(file.startsWith(root + sep));
@@ -53,7 +55,10 @@ try {
     const status = page.locator("dialog [role=status]");
     await status.filter({ hasText: /Copied/ }).waitFor();
     const text = await status.textContent();
+    // An import that adds records reloads the page when the dialog closes.
+    const reload = /Copied [1-9]/.test(text) && page.waitForEvent("load");
     await page.getByRole("button", { name: "Close", exact: true }).click();
+    if (reload) await reload;
     return text;
   };
   const coding = "practice/#0002-peak-signal-window/python";

@@ -1,4 +1,6 @@
-import { sessionKey, solutionFile, type Language } from '../shared/languages';
+import { installedRuntime } from './local-execution';
+import { pistonPackages } from '../shared/piston-runtimes';
+import { languages, sessionKey, solutionFile, type Language } from '../shared/languages';
 import { createHash, randomUUID } from 'node:crypto';
 import { z } from 'zod';
 import { defaultSettings, LocalStore } from './storage';
@@ -38,6 +40,7 @@ import type {
   AppEvent,
   ChatItem,
   PracticeSession,
+  RunnerInfo,
   Problem,
   Settings,
   SettingsUpdate,
@@ -1231,6 +1234,77 @@ export class WorkbenchService {
         session.predictionHistory = target.predictionHistory;
       }),
     );
+  }
+
+  async runnerInfo(): Promise<RunnerInfo> {
+    const denied = { run: false, submit: false, custom: false };
+    const session = this.active();
+    if (!session || this.connection !== 'connected')
+      return { ...denied, message: 'Reconnect the workspace to run code.' };
+    const language = session.language ?? 'python';
+    const label = languages[language][0];
+    const local = this.connectionSettings.connection === 'local';
+    const available = {
+      run: this.mcp.tools.some((tool) => tool.name === 'run_tests'),
+      submit: this.mcp.tools.some((tool) => tool.name === 'submit_solution'),
+      custom: Boolean(this.customRunner()),
+    };
+    if (local && language === 'python' && this.mcp.hasBundledPython)
+      return { ...available, message: 'Bundled Python · Runs on this device, including offline.' };
+    if (this.offlineMode)
+      return {
+        ...denied,
+        message:
+          language === 'python'
+            ? 'Install the desktop download to run Python offline. You can still edit and save.'
+            : 'The desktop download runs Python tests offline. You can edit and save ' +
+              label +
+              ' here.',
+      };
+    if (!local && !this.mcp.usesLocalExecution) {
+      const actions = [available.run && 'tests', available.submit && 'submission'].filter(Boolean);
+      return {
+        ...available,
+        message: actions.length
+          ? 'Remote server · ' +
+            label +
+            ' code goes to the connected server for ' +
+            actions.join(' and ') +
+            '.'
+          : 'The connected server does not offer grading. Switch to a local workspace in Settings.',
+      };
+    }
+    const shared = local ? '' : ' Your account receives the test report.';
+    if (this.connectionSettings.managedSandbox)
+      return {
+        ...available,
+        message:
+          'Local Piston · Starts on demand. The first run may download ' + label + '.' + shared,
+      };
+    try {
+      if (await installedRuntime(this.connectionSettings.pistonUrl, language))
+        return {
+          ...available,
+          message:
+            'Local Piston · ' +
+            label +
+            ' ' +
+            pistonPackages[language].version +
+            ' installed.' +
+            shared,
+        };
+      return {
+        ...denied,
+        setup: true,
+        message: 'Local Piston needs ' + label + ' ' + pistonPackages[language].version + '.',
+      };
+    } catch {
+      return {
+        ...denied,
+        setup: true,
+        message: 'Local Piston unavailable. Start the sandbox to run ' + label + '.',
+      };
+    }
   }
 
   private customRunner(): Snapshot['customRunner'] {

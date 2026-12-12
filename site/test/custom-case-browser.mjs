@@ -27,6 +27,7 @@ await page.route("**/practice/", async route => {
   const html = (await response.text()).replace('id="online-interview" hidden', 'id="online-interview"');
   await route.fulfill({response, body:html});
 });
+await page.route("**/api/code-runs?status", route => route.fulfill({json:{examples:true,submissions:true}}));
 await page.route("**/hosted-coach.js", route => route.fulfill({
   contentType: "application/javascript",
   body: `

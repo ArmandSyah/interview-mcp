@@ -341,6 +341,7 @@ void app.whenReady().then(async () => {
       reflectionDraftSchema.extend({ item_id: z.string().uuid() }).parse(input),
     ),
   );
+  handler('runner-info', () => service.runnerInfo());
   handler('sandbox-info', () => service.sandboxInfo());
   handler('sandbox-inspect', () => service.inspectSandbox());
   handler('sandbox-stop', () => service.stopSandbox());

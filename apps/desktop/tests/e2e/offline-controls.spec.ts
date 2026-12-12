@@ -15,7 +15,13 @@ test('offline practice keeps drafts, hints, appearance, and backups available', 
     await expect(page.getByText('Practicing offline', { exact: true })).toBeVisible();
     await page.getByRole('button', { name: /Merge Nearby Delivery Holds/ }).click();
     const run = page.getByRole('button', { name: 'Run tests', exact: true });
-    await expect(run).toBeEnabled();
+    if (process.env.INTERVIEW_DESKTOP_EXECUTABLE) {
+      await expect(run).toHaveAccessibleDescription(/Bundled Python/);
+      await expect(run).toBeEnabled();
+    } else {
+      await expect(run).toHaveAccessibleDescription(/Install the desktop download/);
+      await expect(run).toBeDisabled();
+    }
     await page.getByLabel('Solution language').selectOption('cpp');
     const editor = page.getByRole('textbox', { name: 'C++ solution editor' });
     await expect(editor).toBeVisible();

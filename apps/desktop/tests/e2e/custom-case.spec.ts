@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { LocalStore } from '../../src/main/storage';
 import { languages } from '../../src/shared/languages';
+import { pistonPackages } from '../../src/shared/piston-runtimes';
 import { pasteAccountDraft } from './account-fixture';
 import { launch } from './desktop';
 
@@ -17,6 +18,18 @@ test('the desktop sidecar builds one isolated custom case per language without s
   const data = await mkdtemp(join(tmpdir(), 'iw-custom-'));
   const requests: { language: string; files: { content: string }[] }[] = [];
   const server = createServer(async (request, response) => {
+    if (request.method === 'GET' && request.url === '/api/v2/runtimes') {
+      response.setHeader('Content-Type', 'application/json');
+      response.end(
+        JSON.stringify(
+          Object.entries(pistonPackages).map(([language, pkg]) => ({
+            language,
+            version: pkg.version,
+          })),
+        ),
+      );
+      return;
+    }
     let body = '';
     for await (const chunk of request) body += chunk;
     const payload = JSON.parse(body);
@@ -48,6 +61,7 @@ test('the desktop sidecar builds one isolated custom case per language without s
       for (const [id, [label]] of Object.entries(languages)) {
         await page.getByRole('combobox', { name: 'Solution language' }).selectOption(id);
         await expect(page.getByRole('textbox', { name: label + ' solution editor' })).toBeVisible();
+        await expect(page.locator('#runner-note')).toContainText('Local Piston · ' + label + ' ');
         await page.getByLabel('Function arguments as a JSON array').fill('[[[123,456]],9]');
         await page.getByRole('button', { name: 'Run custom input' }).click();
         await expect(page.locator('.custom-case .test-detail')).toContainText(id + ' trace');

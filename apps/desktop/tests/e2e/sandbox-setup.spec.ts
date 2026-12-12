@@ -76,7 +76,7 @@ test.beforeEach(() => {
   test.skip(!!process.env.INTERVIEW_DESKTOP_EXECUTABLE, 'The fixture replaces source boundaries.');
 });
 
-test('an unavailable judge offers setup and preserves the draft without a score', async () => {
+test('an unavailable judge offers setup before a run and preserves the draft without a score', async () => {
   const data = await mkdtemp(join(tmpdir(), 'interview-unavailable-judge-'));
   // Use an unused loopback port even when CI runs a real Piston service on port 2000.
   const socket = createServer();
@@ -100,16 +100,20 @@ test('an unavailable judge offers setup and preserves the draft without a score'
         (await window.interview.snapshot()).sessions.find((item) => item.language === 'cpp')!.code,
     );
     expect(draft).toBeTruthy();
-    await page.getByRole('button', { name: 'Run tests', exact: true }).click();
-    const alert = page.getByRole('alert').filter({ hasText: 'Code runner unavailable.' });
-    await expect(alert).toContainText('No score was saved.');
+    const run = page.getByRole('button', { name: 'Run tests', exact: true });
+    await expect(run).toHaveAccessibleDescription(/Local Piston unavailable.*C\+\+/);
+    await expect(run).toBeDisabled();
+    await expect(page.getByRole('button', { name: 'Submit', exact: true })).toBeDisabled();
+    await expect(page.getByRole('button', { name: 'Export solution' })).toBeEnabled();
+    await page.getByRole('button', { name: 'Check again', exact: true }).click();
+    await expect(run).toHaveAccessibleDescription(/Local Piston unavailable/);
     const session = (await page.evaluate(() => window.interview.snapshot())).sessions.find(
       (item) => item.language === 'cpp',
     )!;
     expect(session.code).toBe(draft);
     expect(session.result).toBeFalsy();
     expect(session.submitted).toBe(false);
-    await alert.getByRole('button', { name: 'Set up code runner' }).click();
+    await page.getByRole('button', { name: 'Set up code runner' }).click();
     const dialog = page.getByRole('dialog', { name: 'Workbench settings' });
     await expect(dialog.getByText('Code runner', { exact: true })).toBeFocused();
     await expect(dialog.getByRole('button', { name: 'Enable local execution' })).toBeVisible();

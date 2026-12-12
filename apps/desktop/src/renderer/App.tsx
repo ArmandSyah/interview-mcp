@@ -359,9 +359,53 @@ function Workbench() {
     }
   }
   const offline = snapshot?.settings.offlineMode === true;
-  const canRunLanguage = !offline || activeLanguage === 'python';
+  const [check, setCheck] = useState(0);
+  const [availability, setAvailability] = useState<{
+    key: string;
+    info: Awaited<ReturnType<typeof window.interview.runnerInfo>>;
+  }>();
+  const runnerKey =
+    active && snapshot?.mode === 'coding' && snapshot.connection === 'connected' && !settingsOpen
+      ? JSON.stringify([
+          inputKey,
+          activeLanguage,
+          offline,
+          snapshot.settings.connection,
+          snapshot.settings.pistonUrl,
+          snapshot.settings.managedSandbox,
+          check,
+        ])
+      : undefined;
+  useEffect(() => {
+    let live = true;
+    if (!runnerKey) {
+      setAvailability(undefined);
+      return;
+    }
+    void window.interview
+      .runnerInfo()
+      .then((info) => {
+        if (live) setAvailability({ key: runnerKey, info });
+      })
+      .catch(() => {
+        if (live)
+          setAvailability({
+            key: runnerKey,
+            info: {
+              run: false,
+              submit: false,
+              custom: false,
+              message: 'Could not check the code runner.',
+            },
+          });
+      });
+    return () => {
+      live = false;
+    };
+  }, [runnerKey]);
+  const runner = availability && availability.key === runnerKey ? availability.info : undefined;
   const run = () => {
-    if (!canRunLanguage) return;
+    if (!runner?.run) return;
     void action(async () => {
       setBottomTab('tests');
       await window.interview.runTests(false);
@@ -933,8 +977,8 @@ function Workbench() {
                   <button
                     className="secondary small"
                     onClick={run}
-                    aria-describedby={!canRunLanguage ? 'offline-runner-note' : undefined}
-                    disabled={busy || !connected || !canRunLanguage}
+                    aria-describedby="runner-note"
+                    disabled={busy || !connected || !runner?.run}
                   >
                     <Play size={13} /> Run tests
                   </button>
@@ -946,19 +990,38 @@ function Workbench() {
                         await window.interview.runTests(true);
                       })
                     }
-                    aria-describedby={!canRunLanguage ? 'offline-runner-note' : undefined}
-                    disabled={busy || !connected || !canRunLanguage}
+                    aria-describedby="runner-note"
+                    disabled={busy || !connected || !runner?.submit}
                   >
                     <Check size={13} /> Submit
                   </button>
                 </div>
               </div>
-              {!canRunLanguage && (
-                <p className="offline-runner-note" id="offline-runner-note">
-                  This download runs Python tests offline. You can edit and save{' '}
-                  {languages[activeLanguage][0]} here.
-                </p>
-              )}
+              <div className="offline-runner-note">
+                <span id="runner-note" role="status">
+                  {!connected
+                    ? 'Reconnect the workspace to run code.'
+                    : (runner?.message ?? 'Checking the code runner…')}
+                </span>
+                {runner?.setup && (
+                  <button
+                    className="secondary small"
+                    disabled={busy}
+                    onClick={() => setSettingsOpen('runner')}
+                  >
+                    Set up code runner
+                  </button>
+                )}
+                {runner && !runner.run && !offline && (
+                  <button
+                    className="secondary small"
+                    disabled={busy}
+                    onClick={() => setCheck((value) => value + 1)}
+                  >
+                    Check again
+                  </button>
+                )}
+              </div>
               <div className="editor-area">
                 {tab === 'solution' ? (
                   <Suspense fallback={<p role="status">Opening code editor…</p>}>
@@ -1063,13 +1126,13 @@ function Workbench() {
                   edit={changeInput}
                   runner={snapshot.customRunner}
                   running={!!snapshot.customRunning}
-                  disabled={busy || !connected}
+                  disabled={busy || !connected || !runner?.custom}
                   run={() => void action(() => window.interview.runCustomCase(customInput))}
                 />
               ) : (
                 <TestResults
                   reveal={reveal}
-                  retry={snapshot.customRunner && connected ? retry : undefined}
+                  retry={runner?.custom && connected ? retry : undefined}
                   key={active?.attemptId}
                   session={active}
                   busy={busy}

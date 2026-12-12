@@ -29,6 +29,7 @@ export async function confirmExample(page) {
 
 // Inject a different test account for each independent example. No provider requests leave the test.
 export async function exampleAccount(context) {
+  await context.route("**/api/code-runs?status", route => route.fulfill({json:{examples:true,submissions:true}}));
   await context.route("**/hosted-coach.js", route => route.fulfill({
     contentType:"application/javascript",
     body:`export const hostedAccount = async feature => {

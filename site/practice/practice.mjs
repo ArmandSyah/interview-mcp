@@ -22,6 +22,7 @@ import {
 self.MonacoEnvironment = {
   getWorker: () => new Worker(new URL("./editor-worker.js", import.meta.url), { type: "module" }),
 };
+import { watchRunner } from "./runner/status.mjs";
 import { runSamples, runnerCapability } from "./runner/index.mjs";
 
 import { renderConversation, stopCoach } from "./conversation.mjs";
@@ -30,7 +31,8 @@ const main = document.querySelector("#main");
 const resume = document.querySelector("#resume-link");
 const library = document.querySelector("#library-link");
 const filters = { search: "", topic: "", status: "" };
-let editor, customCase, hasPreviewWork;
+let editor, customCase, hasPreviewWork, stopRunner;
+let examplesEnabled = false;
 let includeVariants = false;
 let catalog = [],
   active,
@@ -166,9 +168,10 @@ function practiceView(openSolution) {
     .join("")}</select></label>
   <button id="reset" class="linkbtn">Reset code</button></div>
   ${openSolution ? '<div id="editor" class="editor"></div>' : '<textarea id="editor" aria-label="Solution code" class="editor" wrap="off" spellcheck="false"></textarea>'}
-  <div class="editor-foot"><span class="storage"><span id="storage"></span><br>${openSolution ? "Ctrl+Space for suggestions · Esc then Tab to leave" : "Plain text mode · Reload to retry the code editor"}</span><div class="actions"><button id="download" class="btn">Save file</button><button class="btn primary" id="run">Run examples</button><button class="btn" id="submit-code">Submit</button></div></div>
+  <div class="editor-foot"><span class="storage"><span id="storage"></span><br>${openSolution ? "Ctrl+Space for suggestions · Esc then Tab to leave" : "Plain text mode · Reload to retry the code editor"}</span><div class="actions"><button id="download" class="btn">Save file</button><button class="btn primary" id="run" aria-describedby="runner-note" disabled>Run examples</button><button class="btn" id="submit-code" aria-describedby="runner-note" disabled>Submit</button></div></div>
+  <div class="runner-status"><span id="runner-note" role="status"></span> <button id="runner-action" class="linkbtn" hidden></button></div>
   <details id="custom-case" class="case custom-case"><summary>Custom input</summary>
-  <form><label for="custom-arguments"></label><textarea id="custom-arguments" rows="2" maxlength="100000" spellcheck="false"></textarea><button class="btn">Run custom input</button></form>
+  <form><label for="custom-arguments"></label><textarea id="custom-arguments" rows="2" maxlength="100000" spellcheck="false"></textarea><button class="btn" aria-describedby="runner-note" disabled>Run custom input</button></form>
   <p role="status"></p><div class="custom-result"></div></details></div>
   <section class="panel lower" aria-label="Practice feedback"><div class="lower-head"><button class="tab" id="results-tab">Test results</button><button class="tab" id="coach-tab">Practice coach</button></div>
   <div class="body" id="feedback"></div></section></section></div></div>`;
@@ -211,13 +214,24 @@ function practiceView(openSolution) {
   customCase = mountCustomCase(main.querySelector("#custom-case"), { problem: p, language, draft, persist, editor });
   const submit = main.querySelector("#submit-code");
   const online = document.getElementById("online-interview");
-  if (!online || online.hidden) {
-    submit.disabled = true;
-    submit.title = "Online grading is unavailable on this site.";
-    submit.textContent = "Submit unavailable";
-  } else {
-    submit.onclick = () => online.dispatchEvent(new CustomEvent("submit-code"));
-  }
+  submit.onclick = () => online.dispatchEvent(new CustomEvent("submit-code"));
+  const note = main.querySelector("#runner-note");
+  const action = main.querySelector("#runner-action");
+  stopRunner = watchRunner(online, languages[language][0],
+    catalog.find(item => item.id === p.id)?.tier === "pro",
+    ({ message, examples = false, submissions = false, label, onClick }) => {
+      note.textContent = message;
+      action.hidden = !label;
+      action.textContent = label ?? "";
+      action.onclick = onClick ?? null;
+      examplesEnabled = examples;
+      submit.disabled = !submissions;
+      main.querySelector("#run").disabled = !request && !examples;
+      const coachRun = main.querySelector("#coach-run");
+      if (coachRun) coachRun.disabled = !!request || !examples;
+      customCase.setEnabled(examples);
+      document.querySelector("dialog.run-consent")?.close("cancel");
+    });
   main.querySelector("#jump").onclick = (e) => {
     e.preventDefault();
     editor.focus();
@@ -336,6 +350,7 @@ function feedback() {
     .querySelector("#coach-tab")
     .setAttribute("aria-pressed", String(tab === "coach"));
   const runLabel = active.cases.length === 1 ? "Run example" : "Run examples";
+  main.querySelector("#run").disabled = !request && !examplesEnabled;
   main.querySelector("#run").textContent = request
     ? "Cancel run"
     : runLabel;
@@ -354,7 +369,7 @@ function feedback() {
     area.querySelector("#discuss")?.addEventListener("click", () => openPrediction(step));
     const rerun = area.querySelector("#coach-run");
     if (rerun) {
-      rerun.disabled = Boolean(request);
+      rerun.disabled = Boolean(request) || !examplesEnabled;
       rerun.onclick = startRun;
     }
     const prediction = area.querySelector("#prediction");
@@ -467,17 +482,19 @@ function feedback() {
 }
 
 async function startRun() {
+  if (!examplesEnabled) return;
   if (!navigator.onLine) {
     runError = "Reconnect to run examples. Your draft is still in the editor.";
     tab = "results";
     feedback();
     return;
   }
+  const p = active;
   const revision = draft.revision;
   const capability = runnerCapability(language);
   if (capability.requiresConsent) {
     const dialog = document.createElement("dialog");
-    dialog.className = "consent";
+    dialog.className = "consent run-consent";
     dialog.innerHTML = `<h2>Run in a temporary virtual machine?</h2><p>This sends your current solution and question ID to <strong>${esc(capability.destination)}</strong> for compilation and execution.</p><div class="actions"><button class="btn" value="cancel">Cancel</button><button class="btn primary" value="run">Run in isolated VM</button></div>`;
     document.body.append(dialog);
     for (const btn of dialog.querySelectorAll("button"))
@@ -487,7 +504,7 @@ async function startRun() {
       () => {
         const accepted = dialog.returnValue === "run";
         dialog.remove();
-        if (accepted && active && revision === draft.revision && !request) void execute(true);
+        if (accepted && examplesEnabled && active === p && revision === draft.revision && !request) void execute(true);
       },
       { once: true },
     );
@@ -543,6 +560,8 @@ const briefs = new Map();
 let navigation = 0;
 async function navigate() {
   const version = ++navigation;
+  stopRunner?.();
+  stopRunner = undefined;
   customCase?.dispose();
   customCase = undefined;
   editor?.dispose?.();
