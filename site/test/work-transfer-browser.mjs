@@ -51,7 +51,12 @@ try {
   const sendTo = async (url, file) => {
     await page.goto(url);
     await transfer();
-    await page.getByLabel("Import saved work").setInputFiles(file);
+    // A direct file assignment can bypass the disabled input while the catalogs load.
+    const [chooser] = await Promise.all([
+      page.waitForEvent("filechooser"),
+      page.getByLabel("Import saved work").click(),
+    ]);
+    await chooser.setFiles(file);
     const status = page.locator("dialog [role=status]");
     await status.filter({ hasText: /Copied/ }).waitFor();
     const text = await status.textContent();
