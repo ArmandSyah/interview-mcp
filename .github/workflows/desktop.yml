@@ -23,7 +23,13 @@ jobs:
   piston-languages:
     if: github.event_name == 'workflow_dispatch' && inputs.piston_languages
     runs-on: ubuntu-24.04
-    timeout-minutes: 120
+    name: Piston (${{ matrix.languages }})
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        # Pair the largest compiler download with Python, which every job needs for startup.
+        languages: ['cpp,python', 'rust,javascript', 'java,go', 'csharp,typescript']
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -37,17 +43,17 @@ jobs:
         working-directory: apps/desktop
         env:
           ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
-      - name: Run all public language entry points in one managed Piston container
+      - name: Check installation, execution, diagnostics and restart
         working-directory: apps/desktop
         run: npm test -- tests/managed-sandbox.integration.test.ts
         env:
           INTERVIEW_DESKTOP_TEST_MANAGED_SANDBOX: '1'
-          INTERVIEW_DESKTOP_TEST_SANDBOX_LANGUAGES: all
+          INTERVIEW_DESKTOP_TEST_SANDBOX_LANGUAGES: ${{ matrix.languages }}
           INTERVIEW_PISTON_EVIDENCE: ${{ runner.temp }}/piston-evidence
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: public-piston-language-results
+          name: public-piston-language-results-${{ strategy.job-index }}
           path: ${{ runner.temp }}/piston-evidence
           if-no-files-found: warn
 

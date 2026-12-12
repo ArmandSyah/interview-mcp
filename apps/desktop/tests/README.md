@@ -184,8 +184,10 @@ INTERVIEW_DESKTOP_TEST_MANAGED_SANDBOX=1 INTERVIEW_DESKTOP_TEST_SANDBOX_LANGUAGE
 ```
 
 To check all eight languages on GitHub, run the **Desktop** workflow with **Run only the eight-language Docker/Piston integration** selected.
-It installs each compiler once and compares each result with the expected return for the diagnostic draft.
-Download **public-piston-language-results** from the run for the installed runtime, inputs, outputs, and per-case errors.
+Four jobs each check two languages in a separate sandbox. Each job also installs Python for its startup check.
+A failure in one job does not cancel the other three.
+Each language runs the public exercise, the example and grading drivers, a compiler error and a runtime error.
+Download the four `public-piston-language-results-*` archives for the installed runtimes, inputs, outputs and errors from the public exercise.
 
 For the Piston execution test, first start the sandbox.
 Set `INTERVIEW_DESKTOP_TEST_PISTON=1`.

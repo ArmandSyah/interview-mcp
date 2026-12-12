@@ -67,6 +67,9 @@ it.skipIf(process.env.INTERVIEW_DESKTOP_TEST_MANAGED_SANDBOX !== '1')(
                 'pytest',
                 '-qs',
                 `tests/test_piston_languages.py::test_public_diagnostic[${language}]`,
+                `tests/test_piston_languages.py::test_workbench_runner_against_piston[${language}]`,
+                `tests/test_piston_languages.py::test_desktop_diagnostic_location[compile-${language}]`,
+                `tests/test_piston_languages.py::test_desktop_diagnostic_location[runtime-${language}]`,
               ],
               {
                 cwd: root,
