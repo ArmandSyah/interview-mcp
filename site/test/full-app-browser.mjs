@@ -1,0 +1,214 @@
+import { solutionEditor } from "./solution-editor.mjs";
+import assert from "node:assert/strict";
+import { chromium } from "playwright";
+import { mkdir, writeFile } from "node:fs/promises";
+import { join } from "node:path";
+
+const root = new URL(process.env.SITE_QA_URL || "http://127.0.0.1:4173/");
+const browser = await chromium.launch();
+const media = process.env.DEMO_CLIP_DIR;
+if (media) await mkdir(media, {recursive: true});
+const context = await browser.newContext({viewport: {width: 1024, height: 768},
+  ...(media ? {recordVideo: {dir: media, size: {width: 1024,height: 768}}} : {})});
+const errors = [], outside = [];
+context.on("request", req => {
+  const url = new URL(req.url());
+  if (url.protocol.startsWith("http") && (url.origin !== root.origin || !url.pathname.startsWith(root.pathname)))
+    outside.push(url.href);
+});
+const coding = "0002-peak-signal-window";
+const submissions = [];
+await context.route("**/api/examples", route => {
+  const {language, questionId, code} = route.request().postDataJSON();
+  submissions.push({language, questionId, code});
+  return route.fulfill({json: {language, questionId, cases: [
+    {actual: 7}, {actual: code.includes("return max(sums)") ? -6 : 0}, {actual: 10},
+  ]}});
+});
+const url = path => new URL(path, root).href;
+let captions, started;
+async function open(path = "", profile = context) {
+  const page = await profile.newPage();
+  page.setDefaultTimeout(10000);
+  page.on("pageerror", err => errors.push(err.message));
+  await page.goto(url(path));
+  captions = [];
+  started = Date.now();
+  return page;
+}
+async function caption(text) {
+  if (!media) return;
+  captions.push({time: Date.now() - started, text});
+  await new Promise(resolve => setTimeout(resolve, 30000));
+}
+function timestamp(ms) { return new Date(ms).toISOString().slice(11, 23); }
+async function close(page, name) {
+  const end = Date.now() - started;
+  const video = page.video();
+  await page.close();
+  if (!video) return;
+  await video.saveAs(join(media, name + ".webm"));
+  await video.delete();
+  const cues = captions.map((c, i) => timestamp(c.time) + " --> " + timestamp(captions[i+1]?.time ?? end) + "\n" + c.text);
+  await writeFile(join(media, name + ".vtt"), "WEBVTT\n\n" + cues.join("\n\n") + "\n");
+}
+try {
+  let page = await open();
+  await page.getByRole("link", {name: "Open the question library"}).click();
+  async function verifyCatalog(selector, source) {
+    const catalog = await (await page.request.get(url(source))).json();
+    await page.locator(selector).first().waitFor();
+    const ids = await page.locator(selector).evaluateAll(links => links.map(a => a.hash.slice(1).split("/")[0]));
+    assert.deepEqual(ids.sort(), catalog.map(item => item.id).sort());
+  }
+  await verifyCatalog(".question-name", "practice/catalog.json");
+  await page.getByRole("link", {name: "Maximum Sum of Consecutive Readings", exact:true}).click();
+  const editor = solutionEditor(page);
+  await editor.waitFor();
+  assert.deepEqual(await page.locator("#language option").evaluateAll(options => options.map(o=>o.value).sort()),
+    ["cpp","csharp","go","java","javascript","python","rust","typescript"]);
+  const implementation = "def peak_signal_window(signals, size):\n    sums = [sum(signals[i:i + size]) for i in range(len(signals) - size + 1)]\n    return max([0] + sums)";
+  await editor.fill(implementation);
+  await page.getByRole("button",{name:"Run examples",exact:true}).click();
+  await page.getByRole("button",{name:"Run in isolated VM"}).click();
+  await page.getByText("2 of 3 examples passed", {exact:true}).waitFor({timeout:90000});
+  await caption("The second worked example expects −6. This draft returns 0.");
+  await page.getByRole("button",{name:"Discuss failed example"}).click();
+  await page.getByLabel("Predict the largest sum you can get from exactly 2 consecutive readings.").fill("Zero can beat both negative sums. My draft can return a value outside the valid sums.");
+  await page.getByRole("button",{name:"Save prediction"}).click();
+  await page.getByText(/Check whether any window produced the zero in your run/).waitFor();
+  await caption("Save a prediction against the failed example.");
+  await editor.fill(implementation.replace("max([0] + sums)", "max(sums)"));
+  await page.getByRole("button",{name:"Run examples",exact:true}).click();
+  await page.getByRole("button",{name:"Run in isolated VM"}).click();
+  await page.getByText("3 of 3 examples passed", {exact:true}).waitFor();
+  await page.getByRole("link", {name: "Longest Event Run With a Limit per Category", exact: true}).waitFor();
+  await page.locator(".prediction-history summary").click();
+  assert.match(await page.locator(".prediction-history").innerText(), /Rerun.*Passed.*-6/);
+  await caption("The rerun returns −6. Both results and the prediction stay in the local history.");
+  await page.reload();
+  assert.match(await editor.inputValue(), /return max\(sums\)/);
+  assert.deepEqual(submissions, [implementation, implementation.replace("max([0] + sums)", "max(sums)")].map(
+    code => ({language:"python", questionId:coding, code})));
+  await page.getByRole("link",{name:"Library",exact:true}).click();
+  await page.getByRole("link",{name:"Resume Maximum Sum of Consecutive Readings"}).waitFor();
+  assert.equal(await page.locator("#topic option").count(),23);
+  await page.getByLabel("Search questions").fill("1d dp");
+  const ids = await page.locator(".question-name").allTextContents();
+  assert.ok(ids.length);
+  await page.getByLabel("Search questions").fill("one-dimensional dynamic programming");
+  await page.getByLabel("Topic",{exact:true}).selectOption("1D dynamic programming");
+  assert.deepEqual(await page.locator(".question-name").allTextContents(),ids);
+  await close(page,"coding-prediction");
+
+  page = await open("practice/");
+  await page.getByRole("link", {name:"browse system design questions"}).click();
+  await verifyCatalog(".brief-card", "practice/design/briefs.json");
+  await page.setViewportSize({width:390,height:844});
+  await page.locator('.brief-card[href="#design-link-aliases"]').click();
+  const answer = page.locator("#stage-answer");
+  assert.equal(await answer.inputValue(), "");
+  const position = await answer.boundingBox();
+  assert.ok(position.y < 844, "First design answer must start in the phone viewport: "+position.y);
+  await answer.fill("The owner creates a short link. On a scan, the redirect service reads its destination.");
+  await caption("Record one URL-shortener decision in the guided interview.");
+  await page.getByText("Question details",{exact:true}).click();
+  await page.getByText("Question details",{exact:true}).click();
+  await answer.fill("The redirect service caches popular destinations so a campaign spike does not overload the database.");
+  await page.getByRole("button",{name:"Check answer",exact:true}).click();
+  await caption("Revise the decision after considering a popular link. Check the answer and reopen it.");
+  await page.reload();
+  assert.match(await answer.inputValue(), /caches popular destinations/);
+  await page.getByRole("link",{name:"Coding practice",exact:true}).click();
+  await page.getByRole("link",{name:"Resume Design a URL Shortener"}).click();
+  assert.match(await answer.inputValue(), /caches popular destinations/);
+  await close(page,"design-revision");
+
+  const sample = await context.newPage();
+  await sample.goto(root.href);
+  await sample.getByText("Watch the sample sessions", {exact: true}).click();
+  assert.equal(await sample.locator("#sample-sessions video").count(), 2);
+  for (const src of await sample.locator("#sample-sessions [src]").evaluateAll(items => items.map(item => item.src))) {
+    assert.ok((await sample.request.get(src)).ok(), src);
+  }
+  await sample.getByRole("heading", {name: "Sample interview debrief"}).waitFor();
+  const bank = await (await sample.request.get(new URL("practice/questions/0002-peak-signal-window.json", root).href)).json();
+  const text = await sample.locator("#sample-debrief").innerText();
+  assert.ok(text.includes(bank.followups[0]));
+  assert.ok(text.includes("The bank expects " + bank.examples[1].output + "."));
+  await sample.close();
+
+  // Open old invitations with both versions of the same draft in this browser.
+  page = await open("previews/friends/?campaign=club");
+  await page.getByRole("heading", {name:"Question library"}).waitFor();
+  assert.equal(page.url(), url("practice/?campaign=club"));
+  const other = "0001-category-burst-window/typescript";
+  const design = "design-request-admission";
+  const originals = {
+    ["iw.friends.practice.v1:" + coding + "/python"]: JSON.stringify({code:"old preview code"}),
+    ["iw.friends.practice.v1:" + other]: JSON.stringify({code:"// saved TypeScript", hints:1}),
+    ["iw.friends.design.v1." + design]: JSON.stringify({nodes:[], edges:[], notes:{requirements:"Limit requests per account."}, hints:0}),
+    ["iw.friends.design.v1." + design + ".checkpoint.abc"]: JSON.stringify({id:"abc", label:"Preview", time:1, draft:{nodes:[], edges:[], notes:{}}}),
+  };
+  await page.evaluate(records => {
+    for (const [key, value] of Object.entries(records)) localStorage.setItem(key, value);
+  }, originals);
+  await page.goto(url("previews/friends/practice/"));
+  await page.getByRole("button", {name:"Not now"}).click();
+  await page.getByRole("heading", {name:"Question library"}).waitFor();
+  const saved = key => page.evaluate(key => localStorage.getItem(key), key);
+  assert.equal(await saved("interview-workbench:practice:v1:" + other), null);
+  await page.getByRole("button", {name:"Preview work",exact:true}).click();
+  await page.getByRole("button", {name:"Import preview work"}).click();
+  await page.getByText(/Copied 3 records.*Kept both versions of 1 record/).waitFor();
+  const download = page.waitForEvent("download");
+  await page.getByRole("link", {name:"Download preview work"}).click();
+  const backup = await (await download).createReadStream();
+  let data = "";
+  for await (const part of backup) data += part;
+  assert.deepEqual(JSON.parse(data), originals);
+  await page.getByRole("button", {name:"Continue"}).click();
+  for (const [key, value] of Object.entries(originals)) assert.equal(await saved(key), value);
+  assert.equal(await saved("iw.design.v1." + design + ".checkpoint.abc"), originals["iw.friends.design.v1." + design + ".checkpoint.abc"]);
+  await page.goto(url("previews/friends/practice/?campaign=invitation&lang=ts#" + other));
+  assert.equal(await solutionEditor(page).inputValue(), "// saved TypeScript");
+  assert.equal(page.url(), url("practice/?campaign=invitation&lang=ts#" + other));
+  await solutionEditor(page).fill("// changed TypeScript");
+  await page.close();
+  page = await open("practice/");
+  await page.getByRole("link", {name:/Resume Longest Event Run/}).click();
+  assert.equal(await solutionEditor(page).inputValue(), "// changed TypeScript");
+  await page.goto(url("previews/friends/practice/design/?campaign=guide#" + design));
+  assert.equal(await page.locator("#stage-answer").inputValue(), "Limit requests per account.");
+  assert.equal(page.url(), url("practice/design/?campaign=guide#" + design));
+  await page.locator("#stage-answer").fill("Apply a separate rate limit to each account.");
+  await page.close();
+  page = await open("practice/");
+  await page.locator('a[href="./design/#' + design + '"]').click();
+  assert.equal(await page.locator("#stage-answer").inputValue(), "Apply a separate rate limit to each account.");
+  await page.goto(url("previews/friends/practice/#" + coding + "/python"));
+  assert.match(await solutionEditor(page).inputValue(), /return max\(sums\)/);
+  await page.close();
+
+  // Restore storage in a fresh context, with no in-memory editor or session state.
+  const restored = await browser.newContext({storageState: await context.storageState()});
+  page = await open("practice/#" + other, restored);
+  assert.equal(await solutionEditor(page).inputValue(), "// changed TypeScript");
+  await page.goto(url("practice/design/#" + design));
+  assert.equal(await page.locator("#stage-answer").inputValue(), "Apply a separate rate limit to each account.");
+  await restored.close();
+
+  // A direct link must offer import before the editor saves a blank starter.
+  const firstVisit = await browser.newContext({storageState: {cookies: [], origins: [
+    {origin: root.origin, localStorage: [{name:"iw.friends.practice.v1:" + other,
+      value: originals["iw.friends.practice.v1:" + other]}]},
+  ]}});
+  page = await open("previews/friends/practice/#" + other, firstVisit);
+  await page.getByRole("button", {name:"Import preview work"}).click();
+  await page.getByRole("button", {name:"Continue"}).click();
+  assert.equal(await solutionEditor(page).inputValue(), "// saved TypeScript");
+  await firstVisit.close();
+  assert.deepEqual(errors, []);
+  assert.deepEqual(outside, []);
+  console.log("Verified both catalogs, mocked example runs, predictions, optional demos, old links, draft conflicts, imports and resume.");
+} finally { await context.close(); await browser.close(); }

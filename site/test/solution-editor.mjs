@@ -16,8 +16,7 @@ export function solutionEditor(page) {
     },
     async inputValue() {
       return input.evaluate(() => {
-        const prefix = document.documentElement.hasAttribute("data-friends-pilot")
-          ? "iw.friends.practice.v1:" : "interview-workbench:practice:v1:";
+        const prefix = "interview-workbench:practice:v1:";
         return JSON.parse(localStorage.getItem(prefix + localStorage.getItem(prefix + "last"))).code;
       });
     },

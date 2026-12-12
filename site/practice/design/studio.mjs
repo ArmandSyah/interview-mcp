@@ -1,3 +1,4 @@
+import { offerPreviewImport } from "../preview-import.mjs";
 import { rememberPractice } from "../state.mjs";
 import { mountProviderChat } from "../provider-chat.mjs";
 import { designRequirementFeedback, designStep, guidedStages } from "../../../shared/design/guided.mjs";
@@ -11,7 +12,7 @@ const esc = (value) =>
         c
       ],
   );
-const keyPrefix = document.documentElement.hasAttribute("data-friends-pilot") ? "iw.friends.design.v1." : "iw.design.v1.";
+const keyPrefix = "iw.design.v1.";
 const kinds = [
   "Client",
   "Service",
@@ -722,6 +723,7 @@ try {
   const response = await fetch("./briefs.json");
   if (!response.ok) throw new Error();
   briefs = await response.json();
+  await offerPreviewImport();
   loadRecords();
   route();
   addEventListener("hashchange", route);

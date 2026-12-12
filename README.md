@@ -2,7 +2,7 @@
 
 Practice a coding interview in your browser, or sketch a system design and explain a tradeoff. You can close the tab and return to your draft in the same browser profile.
 
-**[Try a coding question](https://armandsyah.github.io/interview-mcp/practice/#0015-delivery-hold-clusters/python)** · **[Try a system design](https://armandsyah.github.io/interview-mcp/practice/design/#design-link-aliases)** · [Download the desktop app](https://armandsyah.github.io/interview-mcp/)
+**[Open the question library](https://armandsyah.github.io/interview-mcp/practice/)** · [Download the desktop app](https://armandsyah.github.io/interview-mcp/#download)
 
 The public browser app includes 800 worked examples. On Windows, extract the ZIP, run the installer, and open a Python question. Select **Run tests** to grade your code offline on the first launch. [Windows preview and checksums](https://github.com/ArmandSyah/interview-mcp/releases/tag/desktop-v0.2.0-windows-preview.07fb0e3)
 
@@ -37,7 +37,7 @@ The table describes the browser and the desktop build with offline Python. The L
 | | Browser | Desktop |
 | --- | --- | --- |
 | Get started | Open a coding or system design question. Public practice works without an account. | Download the app for Windows x64, Linux x64, Apple silicon, or Intel Mac. |
-| Run code | Python, JavaScript, and TypeScript run on your device. C++, C#, Go, Java, and Rust ask permission to send your draft and example inputs to Wandbox. | Run graded Python tests offline after installation. Other languages use the local Docker sandbox. |
+| Run code | All eight languages require an isolated server. Each run asks permission to send your draft. You can still edit and save when the server is unavailable. | Run graded Python tests offline after installation. Other languages use the local Docker sandbox. |
 | Save practice | This browser profile keeps drafts, example results, design notes, and checkpoints. | The local workspace keeps attempts, drawings, checkpoints, and reflections across restarts. |
 | Get a hint | Use the built-in prompts. You can copy a selected excerpt to your own ChatGPT or Claude chat. | Use curated hints, an installed Ollama model, or your Claude API account. |
 

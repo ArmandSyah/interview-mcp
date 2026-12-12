@@ -4,10 +4,18 @@ Use one release for each group. Record the URL or installer commit and platform 
 
 ## Invitations
 
-- **Coding group.** Try [Maximum Sum of Consecutive Readings](https://armandsyah.github.io/interview-mcp/previews/friends/practice/?campaign=interview-club#0002-peak-signal-window/python). “The list `signals` contains readings in time order. Choose exactly `size` consecutive readings and add them together. Return the largest sum you can get. If every possible sum is negative, return the one closest to zero.”
-- **Design group.** Try [Design a URL Shortener](https://armandsyah.github.io/interview-mcp/previews/friends/practice/design/?campaign=design-group#design-link-aliases). “A publisher prints a short link on a campaign poster. Design a URL shortener that lets the publisher set the destination and lets a visitor open it. Trace one redirect, then explain what changes when thousands of visitors scan that poster at once.”
+Share the [question library](https://armandsyah.github.io/interview-mcp/practice/) or the [desktop download](https://armandsyah.github.io/interview-mcp/#download).
+Invite each volunteer to choose any coding or system design question. They can browse and save without an account.
+The [two captioned demonstrations](https://armandsyah.github.io/interview-mcp/#sample-sessions) are optional.
+For the guided tasks below, ask volunteers to find *Maximum Sum of Consecutive Readings* or *Design a URL Shortener*.
+Check that the isolated server is available before you ask anyone to run code in the browser.
+Use an isolated backend for cloud failure tests.
 
-These campaign links open the isolated friends preview. The preview uses separate browser storage. The [pilot home](https://armandsyah.github.io/interview-mcp/previews/friends/) includes two captioned demonstrations. When testing a candidate build, replace the origin and project path with its preview address. Preserve the query and question fragment. Check both links in a signed-out browser. Use an isolated backend for cloud failure tests. The hosted judge and paid review tests require the local test stack.
+Old invitations open the same app. Use the original site and browser profile to import work from the friends preview.
+Select **Import preview work** to copy drafts, notes, checkpoints, and progress.
+The app keeps existing work and leaves the originals in preview storage.
+Select **Preview work** in the coding library to retry or download a copy before you clear site data.
+The download can contain private notes and code.
 
 ## Moderator script
 
@@ -28,9 +36,9 @@ def peak_signal_window(signals, size):
     return best
 ```
 
-**Next-day coding task.** Open [Longest Event Run With a Limit per Category](https://armandsyah.github.io/interview-mcp/previews/friends/practice/#0001-category-burst-window/python). Use the second worked example. Ask the candidate to predict the return before running it. The bank call is `longest_category_burst(["a", "a", "a"], 1)`. It returns `1` because a second consecutive event would exceed the category limit. Record whether the candidate explained that boundary unaided.
+**Next-day coding task.** Open [Longest Event Run With a Limit per Category](https://armandsyah.github.io/interview-mcp/practice/#0001-category-burst-window/python). Use the second worked example. Ask the candidate to predict the return before running it. The bank call is `longest_category_burst(["a", "a", "a"], 1)`. It returns `1` because a second consecutive event would exceed the category limit. Record whether the candidate explained that boundary unaided.
 
-**Debrief and price.** After the unaided follow-up, open the [sample debrief](https://armandsyah.github.io/interview-mcp/previews/friends/#debrief-preview). Ask the volunteer to point to the run that supports the observation. Record the part they would use in their next interview. Then show the proposed $10 monthly price and the default of 20 shared coach requests per UTC day. One debrief uses one request. Ask whether they would pay that price and why. Record their answer separately from actual purchases.
+**Debrief and price.** After the unaided follow-up, open the [sample debrief](https://armandsyah.github.io/interview-mcp/#sample-debrief). Ask the volunteer to point to the run that supports the observation. Record the part they would use in their next interview. Then show the proposed $10 monthly price and the default of 20 shared coach requests per UTC day. One debrief uses one request. Ask whether they would pay that price and why. Record their answer separately from actual purchases.
 
 Ask permission for one optional check-in. Give each volunteer an anonymous code. Record one row per person using the fields below. Leave unobserved outcomes blank. A saved attempt requires an edit. A meaningful return requires a new edit, run, or design revision on a later day. Exclude staff. Report coding and design separately.
 

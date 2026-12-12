@@ -1,3 +1,4 @@
+import { offerPreviewImport } from "./preview-import.mjs";
 import { mountCustomCase } from "./custom-case.mjs";
 import { questionIndex, searchTerm } from "./topics.mjs";
 import { renderHostedExample, stopHostedExample } from "./hosted-example.mjs";
@@ -27,7 +28,7 @@ const main = document.querySelector("#main");
 const resume = document.querySelector("#resume-link");
 const library = document.querySelector("#library-link");
 const filters = { search: "", topic: "", status: "" };
-let editor, customCase;
+let editor, customCase, hasPreviewWork;
 let catalog = [],
   active,
   language,
@@ -53,22 +54,26 @@ function libraryView() {
   const previous = lastPractice();
   const lastProblem = catalog.find(p => p.id === last[0]);
   const isDesign = previous?.kind === "design" && /^design-[a-z0-9-]+$/.test(previous.id);
-  const starter = catalog.find(p => p.id === "0002-peak-signal-window");
   const resumeLocal = isDesign || (lastProblem && Object.hasOwn(languages, last[1]));
   const entry = resumeLocal
     ? `<a class="btn" href="${isDesign ? "./design/#" + encodeURIComponent(previous.id) : routeFor(lastProblem.id, last[1])}">Resume ${esc(isDesign ? previous.title : lastProblem.title)}</a>
       <span class="storage">${esc(isDesign ? previous.action : languages[last[1]][0] + " · " + (previous?.id === lastProblem.id ? previous.action : "Continue draft"))} · ${esc(currentStorageMessage())}</span>`
-    : `${starter ? `<a class="btn" href="${routeFor(starter.id, "python")}">Try ${esc(starter.title)}</a>` : ""}
-      <a class="btn" href="./design/#design-link-aliases">Try Design a URL Shortener</a>`;
+    : "";
   main.innerHTML = `<div class="library"><div class="library-head">
-    <div><h1 tabindex="-1">Question library</h1><p>Choose a question, write your solution, and run the examples.</p></div>
+    <div><h1 tabindex="-1">Question library</h1><p>Browse coding questions below or <a href="./design/">browse system design questions</a>.</p></div>
     <div class="meter">Examples passed on ${passed} of ${catalog.length} questions<progress value="${passed}" max="${catalog.length}" aria-label="Questions with passing examples"></progress></div></div>
-    <div class="practice-entry">${entry}</div>
+    <div class="practice-entry">${entry}<button id="preview-work" class="linkbtn" hidden>Preview work</button></div>
     <div class="filters"><label>Search questions<input id="search" type="search" placeholder="Title, topic, or question ID" value="${esc(filters.search)}"></label>
     <label><span id="topic-label">Topic</span><select id="topic" aria-labelledby="topic-label">${option("", "All topics")}${topics.map((t) => option(t, displayText(t), filters.topic)).join("")}</select></label>
     <label><span id="status-label">Practice status</span><select id="status" aria-labelledby="status-label">${option("", "Any status")}${["Not started", "In progress", "Examples passed"].map((t) => option(t, t, filters.status)).join("")}</select></label></div>
     <div class="count"><span id="count" role="status"></span><button class="linkbtn" id="clear" hidden>Clear filters</button></div>
     <div class="table-wrap" id="matches"></div></div>`;
+  const preview = main.querySelector("#preview-work");
+  preview.hidden = !hasPreviewWork;
+  preview.onclick = async () => {
+    await offerPreviewImport(true);
+    libraryView();
+  };
   const update = () => {
     const term = searchTerm(filters.search);
     const rows = catalog.filter(p =>
@@ -576,6 +581,7 @@ try {
   const response = await fetch("./catalog.json");
   if (!response.ok) throw new Error();
   catalog = await response.json();
+  hasPreviewWork = await offerPreviewImport();
   navigate();
   window.addEventListener("hashchange", navigate);
 } catch {

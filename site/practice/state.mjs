@@ -1,4 +1,3 @@
-const pilot = globalThis.document?.documentElement.hasAttribute("data-friends-pilot");
 const languages = {
   python: ["Python", "py"],
   cpp: ["C++", "cpp"],
@@ -9,10 +8,9 @@ const languages = {
   javascript: ["JavaScript", "js"],
   typescript: ["TypeScript", "ts"],
 };
-if (pilot) for (const id of ["cpp", "go", "java", "csharp", "rust"]) delete languages[id];
 export { languages };
 
-const prefix = pilot ? "iw.friends.practice.v1:" : "interview-workbench:practice:v1:";
+const prefix = "interview-workbench:practice:v1:";
 const memory = new Map();
 export let durable = true;
 
