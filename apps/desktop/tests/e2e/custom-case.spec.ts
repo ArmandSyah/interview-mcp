@@ -154,6 +154,25 @@ test('the installed Python sandbox links a runtime error, then reruns the same i
     expect(JSON.parse(saved.customRun!.output)).toEqual([[123, 456]]);
     expect(saved.result).toBeNull();
     expect(saved.submitted).toBe(false);
+
+    // A failed run on a new input must not relabel the last successful result.
+    await pasteAccountDraft(page, 'def merge_delivery_holds(holds, grace_days):\n    return 1 / 0');
+    await input.fill('[[[777,888]],2]');
+    await run.click();
+    const previous = page.getByText('Previous custom result', { exact: true });
+    await expect(previous).toBeVisible({ timeout: 20_000 });
+    await previous.click();
+    const savedRun = page.locator('.custom-case > details');
+    await expect(savedRun).toContainText('[[[123,456]],9]');
+    await expect(savedRun).toContainText('[[123,456]]');
+    await expect(savedRun).toContainText(corrected);
+    await expect(savedRun.getByRole('button')).toHaveCount(0);
+    await expect(page.locator('.custom-case > .test-detail')).toContainText('ZeroDivisionError');
+    await expect(input).toHaveValue('[[[777,888]],2]');
+    await pasteAccountDraft(page, corrected);
+    await run.click();
+    await expect(previous).toHaveCount(0, { timeout: 20_000 });
+    await expect(page.locator('.custom-case')).toContainText('[[777,888]]');
   } finally {
     await app.close();
   }
