@@ -47,6 +47,7 @@ def test_java_imports_can_move_without_changing_the_draft() -> None:
             'File "/usr/lib/python3.12/other.py", line 1, in helper',
         ),
         ("rust", "thread 'main' panicked at 'not yet implemented', file0.code:2:5"),
+        ("cpp", "a.out: file0.code.cpp:2: long long probe(): Assertion `x > 50' failed."),
         ("javascript", "/box/submission/file0.code:2\n    throw new Error()"),
         ("typescript", "    at fail (/tmp/solution.ts:2:11)"),
         ("csharp", "  at Solution.fail () [0x00002] in /tmp/solution.cs:2"),
@@ -148,6 +149,23 @@ def test_diagnostics_ignore_other_files(language, unrelated, location):
 )
 def test_exception_without_debug_information_has_no_line(language, message):
     draft = "throw error;"
+    assert source_line(language, draft, draft, message) is None
+
+
+@pytest.mark.parametrize(
+    ("language", "directive", "message"),
+    [
+        (
+            "cpp",
+            "#line 2",
+            "a.out: file0.code.cpp:2: long long probe(): Assertion `x > 50' failed.",
+        ),
+        ("cpp", '# 2 "file0.code.cpp"', "file0.code.cpp:2:12: error: unknown identifier"),
+        ("csharp", "  # line 2", "file0.code.cs(2,16): error CS0103: unknown identifier"),
+    ],
+)
+def test_remapped_location_does_not_link_an_unrelated_draft_line(language, directive, message):
+    draft = f"first\nsecond\n{directive}\nfailure"
     assert source_line(language, draft, draft, message) is None
 
 

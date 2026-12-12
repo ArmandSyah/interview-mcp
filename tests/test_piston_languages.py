@@ -157,8 +157,11 @@ _INVALID = {
     os.environ.get("INTERVIEW_TEST_REAL_PISTON_LANGUAGES") != "1",
     reason="Requires the local Piston container with all eight runtimes.",
 )
-@pytest.mark.parametrize("language", EXTENSIONS)
-@pytest.mark.parametrize("failure", ["compile", "runtime"])
+@pytest.mark.parametrize(
+    ("failure", "language"),
+    [(failure, language) for failure in ("compile", "runtime") for language in EXTENSIONS]
+    + [("assert", "cpp")],
+)
 def test_desktop_diagnostic_location(language, failure, monkeypatch, tmp_path):
     """Run fixed, failing drafts through the desktop custom input path."""
     from server.desktop import run_custom_case
@@ -178,11 +181,14 @@ def test_desktop_diagnostic_location(language, failure, monkeypatch, tmp_path):
     statement = token
     if failure == "compile":
         statement = _INVALID[language]
+    elif failure == "assert":
+        draft = "#include <cassert>\n" + draft
+        statement = "assert(max_per_category < 0); return 0;"
     elif language == "python":
         statement = 'raise ValueError("test error")'
     expected = draft[: draft.index(token)].count("\n") + 1
     draft = draft.replace(token, statement)
-    # GCC and Mono omit runtime locations.
+    # The default GCC and Mono packages omit locations for uncaught exceptions.
     if failure == "runtime" and language in {"cpp", "csharp"}:
         expected = None
     port = int(os.environ.get("INTERVIEW_TEST_PISTON_PORT", "2000"))

@@ -54,6 +54,10 @@ def source_line(language: str, code: str, wrapper: str, stderr: str) -> int | No
     """Return the one-based draft line. Ignore generated code and ambiguous locations."""
     if not stderr or not code.strip() or language not in _LOCATION:
         return None
+    # A #line directive can make a diagnostic name the right file but the wrong line.
+    # GCC also accepts numbered line markers without the "line" keyword.
+    if language in {"cpp", "csharp"} and re.search(r"(?m)^[ \t]*#[ \t]*(?:line\b|\d)", wrapper):
+        return None
     # The runner adds a preamble for several languages. It can also move Java imports
     # or the Go package declaration. Only link lines in a unique, unchanged source range.
     body = code.strip()
