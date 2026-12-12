@@ -62,7 +62,9 @@ export function GuidedDesign({
   const feedback =
     review?.brief === brief && review.key === key && review.answer === answer
       ? review.feedback
-      : undefined;
+      : compared
+        ? designStep(brief, stage, answer).feedback
+        : undefined;
   const move = (key: GuidedKey) => {
     if (locked) onReadOnlyStage?.(key);
     else onChange({ ...draft, guided: { ...progress, stage: key } });
