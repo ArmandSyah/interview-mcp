@@ -1,3 +1,5 @@
+import { exactJSONString } from "./runner/exact-json.mjs";
+
 const languages = {
   python: ["Python", "py"],
   cpp: ["C++", "cpp"],
@@ -49,10 +51,25 @@ export function remember(id, language) {
   write("last", id + "/" + language);
 }
 
-function staleReport(session, caseCount) {
+// The library can compare public examples without loading every question or rounding large integers.
+export function exampleValues({input, expected, inputText, expectedText}) {
+  return [inputText ?? exactJSONString(input), expectedText ?? exactJSONString(expected)];
+}
+
+export function matchesExamples(problem, report) {
+  const examples = problem.cases?.map(exampleValues) ?? problem.exampleValues;
+  if (!examples?.length || !Array.isArray(report)) return false;
+  return report.length === examples.length && report.every((row, i) => {
+    if (typeof row?.passed !== "boolean") return false;
+    const [input, expected] = exampleValues(row);
+    return input === examples[i][0] && expected === examples[i][1];
+  });
+}
+
+function staleReport(session, problem) {
   const { run, report } = session;
   return session.stale === true || (Array.isArray(report) && (
-    report.length !== caseCount ||
+    !matchesExamples(problem, report) ||
     (run?.revision !== undefined && run.revision !== session.revision) ||
     (run?.code !== undefined && run.code !== session.code)
   ));
@@ -102,7 +119,7 @@ export function loadSession(problem, language) {
           questionOwner: typeof found.questionOwner === "string" ? found.questionOwner : undefined,
           question: typeof found.question === "string" ? found.question : "",
           report: Array.isArray(found.report) ? found.report : null,
-          stale: staleReport(found, problem.cases.length),
+          stale: staleReport(found, problem),
           opened: true,
         };
       }
@@ -158,7 +175,7 @@ export function libraryProgress(problem, saved) {
       const session = JSON.parse(raw);
       if (typeof session?.code !== "string") continue;
       language ??= lang;
-      if (Array.isArray(session.report) && !staleReport(session, problem.caseCount) &&
+      if (Array.isArray(session.report) && !staleReport(session, problem) &&
           session.report.every(item => item?.passed)) {
         passed = true;
       }

@@ -1,3 +1,5 @@
+import { exampleValues } from "./practice/state.mjs";
+import { parseExactJSON } from "./practice/runner/exact-json.mjs";
 import { publishSamples } from "./publish-samples.mjs";
 import { publicDesignAssets, readCatalog } from "../shared/question-plans.mjs";
 import { build } from "esbuild";
@@ -61,18 +63,21 @@ for (const dir of ["figures", "questions"]) {
   await rm(join(output, dir), {recursive:true, force:true});
   await mkdir(join(output, dir));
 }
-await writeFile(join(output, "catalog.json"), JSON.stringify(catalog.coding));
 const figures = JSON.parse(await readFile("../problems/figures/index.json", "utf8"));
-for (const {id, tier} of catalog.coding) {
+for (const question of catalog.coding) {
+  const {id, tier} = question;
   if (tier !== "free") continue;
   const file = join("questions", id + ".json");
   const content = await readFile(join(source, file), "utf8");
-  if (JSON.parse(content).id !== id) throw Error("Question ID mismatch for " + id);
+  const problem = parseExactJSON(content);
+  if (problem.id !== id) throw Error("Question ID mismatch for " + id);
+  question.exampleValues = problem.cases.map(exampleValues);
   await writeFile(join(output, file), content);
   if (Object.hasOwn(figures, id)) {
     await cp(join("../problems/figures", id + ".svg"), join(output, "figures", id + ".svg"));
   }
 }
+await writeFile(join(output, "catalog.json"), JSON.stringify(catalog.coding));
 await mkdir(join(output, "design"), { recursive: true });
 await writeFile(join(output, "design", "briefs.json"), JSON.stringify(catalog.design));
 for (const file of ["index.html", "studio.css"]) {

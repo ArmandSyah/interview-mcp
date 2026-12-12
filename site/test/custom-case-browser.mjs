@@ -15,11 +15,11 @@ await page.route("**/runner/index.mjs", route => route.fulfill({
   body: `
     window.calls = [];
     export function runnerCapability() { return {mode:"microvm", requiresConsent:true}; }
-    export async function runSamples({ customInput, code, language, signal, allowRemote }) {
+    export async function runSamples({ problem, customInput, code, language, signal, allowRemote }) {
       window.calls.push([customInput, code, language, allowRemote]);
       if (!customInput) {
         if (code === "cancel") await new Promise(resolve => signal.onabort = resolve);
-        return Array(3).fill({input:[[],0], expected:0, passed:false, error:"New compiler error"});
+        return problem.cases.map(row => ({...row, passed:false, error:"New compiler error"}));
       }
       if (customInput[1] === 4) return new Promise((_, reject) => signal.onabort = () => reject(signal.reason));
       if (code.startsWith("code in ")) return [{error:"Fixture error in " + language, user_stdout:"debug", line:1}];
@@ -121,13 +121,14 @@ try {
   await custom.locator("summary").first().click();
   assert.equal(await args.inputValue(),"[[1,2,3,4],4]");
   await custom.getByText("This result belongs to an earlier draft.").waitFor();
-  await page.evaluate(id => {
+  const {cases} = await (await page.request.get(base + "questions/" + id + ".json")).json();
+  await page.evaluate(({id, cases}) => {
     const key = "interview-workbench:practice:v1:" + id + "/python";
     const draft = JSON.parse(localStorage.getItem(key));
     draft.run = {id:"saved", code:draft.code, revision:draft.revision};
-    draft.report = Array(3).fill({line:1, error:"Repeated compile error", user_stdout:"saved output", input:[[2,-1,4,3],2], expected:7, actual:3, passed:false});
+    draft.report = cases.map(row => ({...row, line:1, error:"Repeated compile error", user_stdout:"saved output", actual:3, passed:false}));
     localStorage.setItem(key, JSON.stringify(draft));
-  },id);
+  },{id, cases});
   await page.goto(base+"#"+id+"/python");
   await page.locator("#editor .squiggly-error").waitFor();
   await page.locator("#feedback [data-line]").first().click();

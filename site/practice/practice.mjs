@@ -14,6 +14,7 @@ import {
   lastPractice, rememberPractice,
   remember,
   loadSession,
+  matchesExamples,
   saveSession,
   catalogProgress,
   durable,
@@ -140,7 +141,7 @@ function currentStorageMessage() {
 function persist() {
   const saved = saveSession(active.id, language, draft);
   if (lastSession() !== active.id + "/" + language) remember(active.id, language);
-  const action = draft.stale ? "Run edited draft" : draft.prediction && !draft.prediction.answered
+  const action = draft.stale ? "Run examples again" : draft.prediction && !draft.prediction.answered
     ? "Finish prediction" : draft.report ? "Review example results" : "Continue draft";
   rememberPractice({kind: "coding", id: active.id, title: active.title, language, action});
   const status = main.querySelector("#storage");
@@ -464,7 +465,7 @@ function feedback() {
     area.innerHTML = `<p>${instruction}</p><small>Sign in to run code in a temporary virtual machine. Each run counts toward your account limit.</small>`;
     return;
   }
-  if (draft.report.length !== active.cases.length) {
+  if (!matchesExamples(active, draft.report)) {
     area.innerHTML = failure + '<p class="notice">This question now has different worked examples. Run the examples again.</p>';
     return;
   }

@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { catalogProgress, libraryProgress, loadSession, saveSession } from '../practice/state.mjs';
+import { catalogProgress, exampleValues, libraryProgress, loadSession, saveSession } from '../practice/state.mjs';
 
 const prefix = 'interview-workbench:practice:v1:';
-const catalog = ['first', 'second', 'third'].map(id => ({id, caseCount: 2}));
-const example = {code: 'draft', report: [{passed: true}, {passed: true}]};
+const cases = [{input: [1], expected: 4}, {input: [2], expected: 7}];
+const catalog = ['first', 'second', 'third'].map(id => ({id, caseCount: 2, exampleValues: cases.map(exampleValues)}));
+const example = {code: 'draft', report: cases.map(row => ({...row, passed: true}))};
 
 test('the library reads only saved drafts and keeps progress across languages', () => {
   const items = new Map([
@@ -131,7 +132,7 @@ test('due reviews keep their original identity and schedule even if a pattern mu
 });
 
 test('the library and editor agree when the last passing run used different code', () => {
-  const problem = {id: 'edited', hints: [], cases: [1, 2], caseCount: 2};
+  const problem = {id: 'edited', hints: [], cases, caseCount: 2};
   const saved = {...example, attemptId: 'a', revision: 'b'};
   for (const [run, stale] of [
     [{revision: 'b', code: 'earlier'}, true],
@@ -145,5 +146,42 @@ test('the library and editor agree when the last passing run used different code
     assert.equal(session.code, saved.code);
     assert.deepEqual(session.report, saved.report);
     assert.equal(libraryProgress(problem).status, stale ? 'In progress' : 'Examples passed');
+  }
+});
+
+test('changed or reordered examples require another run without losing saved work', () => {
+  const saved = {
+    ...example, attemptId: 'a', revision: 'b', run: {revision: 'b', code: 'draft'},
+    prediction: {text: 'four'}, history: [{text: 'previous prediction'}],
+  };
+  saveSession('changed', 'go', saved);
+  assert.equal(libraryProgress({id: 'changed', caseCount: 2}).status, 'In progress', 'count alone cannot confirm a pass');
+  for (const [label, current, stale] of [
+    ['unchanged', cases, false],
+    ['new input', [{input: [3], expected: 4}, cases[1]], true],
+    ['new expected value', [{input: [1], expected: 5}, cases[1]], true],
+    ['new order', cases.toReversed(), true],
+  ]) {
+    const problem = {id: 'changed', hints: [], cases: current};
+    const index = {id: problem.id, caseCount: current.length, exampleValues: current.map(exampleValues)};
+    const session = loadSession(problem, 'go');
+    assert.equal(session.stale, stale, label);
+    assert.equal(catalogProgress([index]).get(problem.id).status, stale ? 'In progress' : 'Examples passed', label);
+    for (const key of ['code', 'report', 'prediction', 'history']) {
+      assert.deepEqual(session[key], saved[key], label + ' ' + key);
+    }
+  }
+});
+
+test('the library and editor distinguish large integers in saved results', () => {
+  const id = 'large';
+  const value = 9007199254740993n;
+  const report = [{input: [String(value)], inputText: '[' + value + ']', expected: String(value), expectedText: String(value), passed: true}];
+  saveSession(id, 'python', {code: 'draft', report});
+  for (const [input, expected, stale] of [[value, value, false], [value - 1n, value, true], [value, value - 1n, true]]) {
+    const cases = [{input: [input], expected}];
+    const index = {id, caseCount: 1, exampleValues: cases.map(exampleValues)};
+    assert.equal(loadSession({id, cases, hints: []}, 'python').stale, stale);
+    assert.equal(libraryProgress(index).status, stale ? 'In progress' : 'Examples passed');
   }
 });

@@ -1,4 +1,5 @@
-import { exactJSONString, parseExactJSON } from "./runner/exact-json.mjs";
+import { matchesExamples } from "./state.mjs";
+import { parseExactJSON } from "./runner/exact-json.mjs";
 import { nextCoachStep } from "../../shared/coaching/harness.ts";
 export { previousTitles } from "../../shared/coaching/previous-titles.ts";
 export { mixedPractice, relatedQuestion, variants } from "../../shared/coaching/catalog.ts";
@@ -11,13 +12,9 @@ export function coachingStep(problem, language, session) {
   if (session.stale || !run?.id || run.questionId !== problem.id || run.language !== language ||
       run.attemptId !== session.attemptId || run.revision !== session.revision ||
       (run.code !== undefined && run.code !== session.code) ||
-      !Array.isArray(report) || report.length !== problem.cases.length) {
+      !matchesExamples(problem, report)) {
     return { kind: "run", reason: "stale" };
   }
-  const matches = report.every((row, i) => row && typeof row.passed === "boolean" &&
-    (row.inputText ?? exactJSONString(row.input)) === exactJSONString(problem.cases[i].input) &&
-    (row.expectedText ?? exactJSONString(row.expected)) === exactJSONString(problem.cases[i].expected));
-  if (!matches) return { kind: "run", reason: "stale" };
   return nextCoachStep(problem.id, run.id, report.map((row, index) => ({ ...row, index })), prediction, {count: session.passingRuns, followups: problem.followups, history: session.history}, row => {
     try {
       return {

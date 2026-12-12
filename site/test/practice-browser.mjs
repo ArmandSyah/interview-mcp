@@ -194,6 +194,19 @@ try {
     await confirmExample(page);
     await page.getByText(result, { exact: true }).waitFor();
   }
+  const savedCode = await editor.inputValue();
+  await page.reload();
+  await page.getByText("3 of 3 examples passed", {exact:true}).waitFor();
+  await page.evaluate(() => {
+    const key = "interview-workbench:practice:v1:0002-peak-signal-window/javascript";
+    const session = JSON.parse(localStorage.getItem(key));
+    session.report[1].expected = -99;
+    localStorage.setItem(key, JSON.stringify(session));
+  });
+  await page.reload();
+  await page.getByText("This question now has different worked examples. Run the examples again.").waitFor();
+  assert.equal(await editor.inputValue(), savedCode);
+  assert.equal(await page.getByText("3 of 3 examples passed", {exact:true}).count(), 0);
   assert.deepEqual(failures, []);
   console.log(
     "Browser practice passed simulated runner responses, failed-example coaching, hint persistence, stale results, language drafts, compiler consent cancellation, filters, and mobile navigation.",
