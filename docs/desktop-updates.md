@@ -55,6 +55,29 @@ The main process owns all update commands. Expose progress and restart actions t
 
 Release the desktop app, built-in interview server, catalog, and bundled Python judge together. A candidate can install an update while online, disconnect, and use everything the desktop installer includes. The browser website has its own deployment.
 
+## Test Linux profile compatibility offline
+
+Use two extracted Linux builds with different app versions. Select the previous release and a candidate built from this checkout.
+Both builds must include the Python runtime, question `0008-alert-leaderboard`, and the URL shortener design question.
+The test requires Linux user namespaces, `iproute2`, `xvfb-run`, and the desktop test dependencies.
+
+From the repository root, set both executable paths and run the test.
+
+```sh
+cd apps/desktop
+export INTERVIEW_DESKTOP_PREVIOUS_EXECUTABLE="/path/to/previous/opt/Interview Workbench/interview-workbench"
+export INTERVIEW_DESKTOP_EXECUTABLE="$PWD/release/linux-unpacked/interview-workbench"
+bash scripts/test-offline-linux.sh --upgrade
+```
+
+The script starts a temporary network namespace with only loopback. It uses a fresh profile for all three launches.
+The previous build submits Python code and saves a design checkpoint with notes and a diagram.
+The candidate checks the saved attempt, revisions, grade, and design data. It changes the code and submits again.
+The previous build then checks the updated submission and design data. The test saves a screenshot under `test-results-installer`.
+
+This check covers profile compatibility between the selected builds. Package signing, installer replacement, and backup recovery require separate tests.
+Use a disposable profile for a downgrade. Restore a compatible backup before reopening real data with an older release.
+
 ## Release test and recovery
 
 1. Install the public Windows preview on a disposable machine. Save a coding draft, a submission, and a system design checkpoint.
