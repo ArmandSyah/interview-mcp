@@ -1,6 +1,6 @@
 {
   "id": "0103-kth-latency-gap",
-  "title": "Kth Smallest Difference Between Latency Samples",
+  "title": "Kth Smallest Absolute Difference",
   "difficulty": "Medium",
   "topics": [
     "array",
@@ -10,23 +10,22 @@
     "pair-counting",
     "sorted-window"
   ],
-  "description": "Use the measurements in `samples` to compare latencies. Each position holds one measurement. Take the absolute difference for every pair of positions `i < j`. Equal measurements give a difference of zero.\n\nKeep every difference, even if several pairs give the same value. Rank the differences from smallest to largest, starting at rank 1. Return the difference at rank `k`.",
+  "description": "Given an integer array `samples` and an integer `k`, return the `k`th smallest value of `abs(samples[i] - samples[j])` over all pairs of indices `i < j`.",
   "constraints": [
-    "2 <= len(samples) <= 100000",
-    "-1000000000 <= samples[i] <= 1000000000",
-    "1 <= k <= len(samples) * (len(samples) - 1) // 2",
-    "Pairs are formed by distinct indices, so duplicate values can create zero gaps."
+    "2 ≤ n ≤ 100,000, where n is the length of samples",
+    "−10⁹ ≤ samples[i] ≤ 10⁹",
+    "1 ≤ k ≤ n(n − 1) / 2"
   ],
   "examples": [
     {
       "input": "samples=[12, 7, 12, 15], k=4",
       "output": "5",
-      "explanation": "The six gaps in order are 0, 3, 3, 5, 5, and 8. The fourth gap is 5."
+      "explanation": "The two occurrences of 12 each form a pair with 15, so 3 appears twice. The sorted differences are [0, 3, 3, 5, 5, 8], and the fourth is 5."
     },
     {
       "input": "samples=[5, 5, 5, 5], k=6",
       "output": "0",
-      "explanation": "Four equal samples make six distinct index pairs. Every difference is zero, including the sixth."
+      "explanation": "The four indices form six pairs. Each pair has a difference of 0, so the sixth difference is 0."
     }
   ],
   "entrypoint": "kth_latency_gap",

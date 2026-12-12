@@ -26,6 +26,7 @@ try {
   await page.getByLabel("Search questions").fill("0370-review-mentor-pairs");
   await page.getByRole("link", { name: "Maximum Number of Mentor–Trainee Pairs" }).click();
   await page.getByRole("heading", { name: "Worked examples" }).waitFor();
+  assert.deepEqual(await page.locator(".brief details[open] dt").allTextContents(), ["Input", "Output", "Explanation"]);
   assert.match(await solutionEditor(page).inputValue(), /maximum_mentor_pairs/);
   await page.getByRole("link", { name: "Library", exact: true }).click();
   await page.getByLabel("Search questions").fill("longest lesson run with a limit per category");

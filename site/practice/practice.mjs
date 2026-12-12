@@ -152,7 +152,11 @@ function practiceView(openSolution) {
     .map((t) => `<p>${inline(t)}</p>`)
     .join("")}
   ${p.diagram ? `<figure class="question-figure"><img src="./figures/${encodeURIComponent(p.id)}.svg" alt="${esc(p.diagram.alt)}"><figcaption>${esc(p.diagram.caption)}</figcaption></figure>` : ""}
-  <h2>Worked examples</h2>${p.examples.map((example, i) => `<details ${i === 0 ? "open" : ""}><summary>Example ${i + 1}</summary><pre>${esc(example.input)}</pre><p>Expected <code>${esc(example.output)}</code></p><p>${inline(example.explanation)}</p></details>`).join("")}
+  <h2>Worked examples</h2>${p.examples.map((example, i) => `<details ${i === 0 ? "open" : ""}><summary>Example ${i + 1}</summary><dl class="example-values">
+    <dt>Input</dt><dd><code>${esc(example.input)}</code></dd>
+    <dt>Output</dt><dd><code>${esc(example.output)}</code></dd>
+    <dt>Explanation</dt><dd>${inline(example.explanation)}</dd>
+  </dl></details>`).join("")}
   <h2>Constraints</h2><ul>${p.constraints.map((c) => `<li>${inline(c)}</li>`).join("")}</ul></article>
   <section aria-label="Solution workspace"><div class="panel"><div class="toolbar"><strong class="filename">solution.${languages[language][1]}</strong>
   <label class="lang"><span id="lang-label">Language</span> <select id="language" aria-labelledby="lang-label">${Object.entries(

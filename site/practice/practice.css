@@ -348,6 +348,25 @@ select {
   cursor: pointer;
   font-weight: 600;
 }
+.example-values {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.6rem 1rem;
+  margin: 0.9rem 0 0.3rem;
+}
+.example-values dt {
+  font-weight: 500;
+  color: var(--muted);
+}
+.example-values dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+@media (max-width: 480px) {
+  .example-values { grid-template-columns: 1fr; gap: 0.15rem; }
+  .example-values dd + dt { margin-top: 0.5rem; }
+}
 .brief code,
 .case code {
   overflow-wrap: anywhere;
