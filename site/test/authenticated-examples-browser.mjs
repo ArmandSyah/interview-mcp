@@ -1,0 +1,128 @@
+// Use the built app, SDK, runner, and submission guard. Only network responses are simulated.
+import assert from "node:assert/strict";
+import { chromium } from "playwright";
+import { solutionEditor } from "./solution-editor.mjs";
+
+const root = new URL((process.env.SITE_QA_URL || "http://127.0.0.1:4173").replace(/\/?$/, "/"));
+assert.ok(["127.0.0.1", "localhost", "[::1]"].includes(root.hostname), "Use a local build.");
+const project = "https://qa.supabase.co";
+const user = {
+  id: "11111111-1111-4111-8111-111111111111", role: "authenticated", is_anonymous: false,
+  email: "candidate@example.invalid", email_confirmed_at: "2026-01-01T00:00:00Z",
+  app_metadata: {}, user_metadata: {},
+};
+const encode = value => Buffer.from(JSON.stringify(value)).toString("base64url");
+const token = [
+  encode({alg: "HS256", typ: "JWT"}),
+  encode({sub: user.id, role: user.role, exp: Math.floor(Date.now()/1000) + 3600}),
+  "ZmFrZQ",
+].join(".");
+const questionId = "0002-peak-signal-window";
+const code = "def peak_signal_window(signals, size):\n    return sum(signals)  # keep my draft";
+const browser = await chromium.launch({executablePath: process.env.CHROMIUM_PATH || undefined});
+try {
+  const context = await browser.newContext({serviceWorkers: "block"});
+  const page = await context.newPage();
+  page.setDefaultTimeout(10000);
+  const requests = [], errors = [], modules = new Set();
+  let status = 200, signIns = 0;
+  page.on("pageerror", error => errors.push(error.message));
+  await context.route("**/*", async route => {
+    const request = route.request();
+    const url = new URL(request.url());
+    const json = (body, status = 200) =>
+      route.fulfill({status, json: body, headers: {"Access-Control-Allow-Origin": "*"}});
+    if (url.origin === root.origin) {
+      if (url.pathname.endsWith("/coach-config.json"))
+        return json({project, publicKey: "sb_publishable_qa", interviewEnabled: true});
+      if (url.href === new URL("api/examples", root).href) {
+        requests.push({
+          method: request.method(), authorization: request.headers().authorization,
+          body: request.postDataJSON(),
+        });
+        if (status !== 200) return json({error: "admission_denied"}, status);
+        return json({questionId, language:"python", cases:[{actual:8},{actual:-13},{actual:10}]});
+      }
+      if (request.method() === "GET") {
+        modules.add(url.pathname);
+        return route.continue();
+      }
+    }
+    if (url.origin === project) {
+      if (url.pathname === "/auth/v1/token" && url.searchParams.get("grant_type") === "password") {
+        signIns++;
+        return json({user, access_token:token, refresh_token:"local-test", expires_in:3600, token_type:"bearer"});
+      }
+      if (url.pathname === "/auth/v1/user") return json(user);
+      if (url.pathname === "/auth/v1/logout") return route.fulfill({status:204});
+      if (url.pathname.startsWith("/functions/v1/")) {
+        const payload = request.postDataJSON();
+        if (request.headers().authorization !== "Bearer " + token || "source" in payload)
+          errors.push("Opening the account panel must use the signed-in session without sharing code.");
+        if (url.pathname.endsWith("/interview-session") && payload.action === "list")
+          return json({sessions:[]});
+        if (url.pathname.endsWith("/code-runs") && payload.action === "latest") return json({run:null});
+        if (url.pathname.endsWith("/code-runs") && payload.action === "capabilities")
+          return json({languages:["python"], modes:["examples","tests","submit"]});
+      }
+    }
+    errors.push("Unexpected request " + request.method() + " " + url.origin + url.pathname);
+    await route.abort();
+  });
+
+  await page.goto(new URL("practice/#" + questionId + "/python", root).href);
+  const editor = solutionEditor(page);
+  await editor.fill(code);
+  const button = name => page.getByRole("button", {name, exact:true});
+  async function runExamples() {
+    await button("Run examples").click();
+    await button("Run in isolated VM").click();
+  }
+  const signInError = page.getByText("Sign in from Online interview to run code.", {exact:true});
+  await runExamples();
+  await signInError.waitFor();
+  assert.equal(requests.length, 0, "A signed-out run must not transmit the draft.");
+  assert.equal(await editor.inputValue(), code);
+
+  await button("Online interview").click();
+  const account = page.getByRole("dialog", {name:"Online interview"});
+  await account.getByLabel("Email").fill(user.email);
+  await account.getByLabel("Password").fill("local-test-password");
+  await account.getByRole("button", {name:"Sign in", exact:true}).click();
+  await account.getByRole("button", {name:"Sign out"}).waitFor();
+  await account.getByRole("button", {name:"Close"}).click();
+  assert.equal(signIns, 1);
+  assert.equal(requests.length, 0);
+
+  const expected = {method:"POST", authorization:"Bearer " + token, body:{language:"python",questionId,code}};
+  await runExamples();
+  await page.getByText("1 of 3 examples passed", {exact:true}).waitFor();
+  assert.deepEqual(requests, [expected]);
+  await runExamples();
+  await page.getByText(/^Wait [1-5] seconds? before another run\.$/).waitFor();
+  assert.equal(requests.length, 1, "The client must suppress a repeat before sending code.");
+  assert.equal(await editor.inputValue(), code);
+
+  // Wait out the real five-second guard. The same SDK session must be used for the next POST.
+  await page.waitForTimeout(5100);
+  status = 401;
+  await runExamples();
+  await signInError.waitFor();
+  assert.deepEqual(requests, [expected, expected]);
+  assert.equal(await editor.inputValue(), code);
+  await page.reload();
+  await editor.waitFor();
+  await page.locator("#editor .view-lines").getByText(/keep\s+my\s+draft/).waitFor();
+  assert.equal(await editor.inputValue(), code);
+  status = 403;
+  await runExamples();
+  await page.getByText("Use a confirmed account to run code.", {exact:true}).waitFor();
+  assert.deepEqual(requests, [expected, expected, expected]);
+  assert.equal(await editor.inputValue(), code);
+  for (const file of ["hosted-coach.js", "hosted-session.js", "runner/index.mjs", "submission.mjs"])
+    assert.ok(modules.has(new URL("practice/" + file, root).pathname), "Missing built module " + file);
+  assert.deepEqual(errors, []);
+  console.log("Signed-out denial, SDK sign-in, bearer token, repeat guard, 401/403 and saved draft passed.");
+} finally {
+  await browser.close();
+}
