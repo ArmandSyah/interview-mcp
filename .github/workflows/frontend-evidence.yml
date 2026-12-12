@@ -5,7 +5,13 @@ on:
     branches: [main]
     paths:
       - "apps/desktop/**"
-      - "shared/editor/**"
+      - "shared/**"
+      - "site/public/config.json"
+      - "site/src/config.js"
+      - "site/practice/catalog.json"
+      - "site/practice/design/briefs.json"
+      - "site/practice/provider-chat.*"
+      - "problems/access.json"
       - "!apps/desktop/**/README.md"
       - "!apps/desktop/README.md"
       - "src/**"
@@ -16,7 +22,13 @@ on:
     branches: [main]
     paths:
       - "apps/desktop/**"
-      - "shared/editor/**"
+      - "shared/**"
+      - "site/public/config.json"
+      - "site/src/config.js"
+      - "site/practice/catalog.json"
+      - "site/practice/design/briefs.json"
+      - "site/practice/provider-chat.*"
+      - "problems/access.json"
       - "src/**"
       - ".github/workflows/frontend-evidence.yml"
   workflow_dispatch:

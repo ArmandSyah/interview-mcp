@@ -6,6 +6,13 @@ import sys
 from pathlib import Path
 
 
+def inventory(suites):
+    for group in suites:
+        for spec in group.get("specs", []):
+            yield spec["id"], f"{spec['file']} - {spec['title']}"
+        yield from inventory(group.get("suites", []))
+
+
 def check(directory: Path, suite: str, total: int) -> bool:
     seen = set()
     passed = skipped = 0
@@ -25,6 +32,13 @@ def check(directory: Path, suite: str, total: int) -> bool:
         passed += score["passed"]
         skipped += score["skipped"]
         failures.extend(score["failures"])
+
+    listing = json.loads((directory / f"{suite}-inventory.json").read_text(encoding="utf-8"))
+    expected = dict(inventory(listing["suites"]))
+    missing = sorted(expected[test] for test in expected.keys() - seen)
+    extra = sorted(seen - expected.keys())
+    if missing or extra:
+        raise ValueError(f"{suite} tests differ from discovery. Missing {missing}. Extra {extra}.")
 
     executed = passed + len(failures)
     success = passed * 100 >= executed * 99

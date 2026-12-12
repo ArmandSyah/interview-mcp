@@ -50,6 +50,11 @@ jobs:
       - run: npm ci
       - run: npm run install:electron
       - run: npm run build
+      - name: List all source tests before sharding
+        if: matrix.shard == 1
+        run: npx playwright test --list --reporter=json > /dev/null
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_NAME: source-inventory.json
       - name: Run source tests
         run: npm run test:desktop:ci -- --shard=${{ matrix.shard }}/3 --output=test-results-source --reporter=dot,json,./scripts/desktop-pass-rate.ts
         env:
@@ -63,7 +68,9 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: desktop-score-${{ inputs.arch }}-source-${{ matrix.shard }}
-          path: apps/desktop/source-${{ matrix.shard }}.json
+          path: |
+            apps/desktop/source-${{ matrix.shard }}.json
+            apps/desktop/source-inventory.json
           if-no-files-found: error
 
   package:
@@ -131,6 +138,12 @@ jobs:
       - name: Verify Electron trace artifacts
         if: matrix.shard == 1
         run: uv run python scripts/check-desktop-traces.py
+      - name: List all installed tests before sharding
+        if: matrix.shard == 1
+        run: npx playwright test --list --reporter=json > /dev/null
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_NAME: installed-inventory.json
+          INTERVIEW_DESKTOP_EXECUTABLE: ${{ runner.temp }}/Interview Workbench.app/Contents/MacOS/Interview Workbench
       - name: Test the app installed from the disk image
         run: npm run test:desktop:ci -- --shard=${{ matrix.shard }}/2 --reporter=dot,json,./scripts/desktop-pass-rate.ts
         env:
@@ -159,7 +172,9 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: desktop-score-${{ inputs.arch }}-installed-${{ matrix.shard }}
-          path: apps/desktop/installed-${{ matrix.shard }}.json
+          path: |
+            apps/desktop/installed-${{ matrix.shard }}.json
+            apps/desktop/installed-inventory.json
           if-no-files-found: error
 
   gate:
