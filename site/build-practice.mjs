@@ -1,3 +1,4 @@
+import { publishSamples } from "./publish-samples.mjs";
 import { publicDesignAssets, readCatalog } from "../shared/question-plans.mjs";
 import { build } from "esbuild";
 import { validateConfig } from "./src/config.js";
@@ -96,7 +97,7 @@ await mkdir(runner, { recursive: true });
 for (const file of ["index.mjs", "exact-json.mjs", "status.mjs"]) {
   await cp(join(source, "runner", file), join(runner, file));
 }
-await cp("../docs/media/friends-pilot", resolve(root,"demos"), {recursive: true});
+await publishSamples(root, catalog);
 
 // Resolve from the old path so bookmarks also work under the GitHub Pages project prefix.
 for (const [path, target] of [

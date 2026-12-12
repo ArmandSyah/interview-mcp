@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { access, readFile } from "node:fs/promises";
+import { readCatalog } from "../../shared/question-plans.mjs";
 import { stagingConfig } from "./settings.mjs";
 
 const get = (path) => readFile("dist-staging/" + path, "utf8");
@@ -27,6 +28,19 @@ assert.deepEqual(releases(html), releases(await readFile("public/index.html", "u
 assert(releases(html).some((link) => link.endsWith("SHA256SUMS.txt")));
 assert(releases(html).some((link) => link.endsWith(".zip")));
 assert(releases(html).some((link) => link.endsWith(".deb")));
+const catalog = readCatalog();
+for (const [kind, id, recording] of [
+  ["coding", "0002-peak-signal-window", "coding-prediction"],
+  ["design", "design-link-aliases", "design-revision"],
+]) {
+  const enabled = catalog[kind].some(q => q.id === id && q.tier === "free");
+  for (const ext of ["webm", "vtt"]) {
+    const file = "demos/" + recording + "." + ext;
+    assert.equal(html.includes(file), enabled, file);
+    if (enabled) await access("dist-staging/" + file);
+    else await assert.rejects(access("dist-staging/" + file), {code:"ENOENT"});
+  }
+}
 for (const asset of [
   "auth-callback.html",
   "auth-callback.js",
@@ -35,8 +49,6 @@ for (const asset of [
   "practice/work-transfer.mjs",
   "practice/design/briefs.json",
   "practice/catalog.json",
-  "demos/coding-prediction.webm",
-  "demos/design-revision.webm",
 ])
   await access("dist-staging/" + asset);
 console.log("Verified staging settings, function routing, callbacks, demos, installers, and checksums.");

@@ -18,7 +18,7 @@ test('build excludes unlisted public files and removes stale output', async () =
     await writeFile(join(directory, 'public/fonts', 'unlisted.txt'), 'not for publishing');
     const result = spawnSync(process.execPath, [buildScript], { cwd: directory, encoding: 'utf8' });
     assert.equal(result.status, 0, result.stderr);
-    assert.deepEqual((await readdir(join(directory, 'dist'))).sort(), ['app.js', 'appearance.css', 'appearance.js', 'auth-callback.html', 'auth-callback.js', 'coding-workbench.png', 'config.json', 'design-workbench.png', 'fonts', 'index.html', 'styles.css']);
+    assert.deepEqual((await readdir(join(directory, 'dist'))).sort(), ['app.js', 'appearance.css', 'appearance.js', 'auth-callback.html', 'auth-callback.js', 'coding-workbench.png', 'config.json', 'demos', 'design-workbench.png', 'fonts', 'index.html', 'styles.css']);
     assert.deepEqual((await readdir(join(directory, 'dist/fonts'))).sort(), ['Roboto-LICENSE.txt', 'roboto-latin-wght-normal.woff2']);
   } finally { await rm(directory, { recursive: true, force: true }); }
 });
@@ -34,4 +34,29 @@ test('invalid configuration cannot replace a previously safe build', async () =>
     assert.notEqual(result.status, 0);
     assert.equal(await readFile(join(directory, 'dist', 'config.json'), 'utf8'), '{}');
   } finally { await rm(directory, { recursive: true, force: true }); }
+});
+
+test('retiring a question also removes the screenshot, debrief, recordings and captions', async () => {
+  const { publishSamples } = await import('../publish-samples.mjs');
+  const { readCatalog } = await import('../../shared/question-plans.mjs');
+  const output = await mkdtemp(join(tmpdir(), 'interview-sample-access-'));
+  try {
+    const catalog = readCatalog();
+    const coding = catalog.coding.find(q => q.id === '0002-peak-signal-window');
+    const design = catalog.design.find(q => q.id === 'design-link-aliases');
+    const screen = catalog.coding.find(q => q.id === '0001-category-burst-window');
+    coding.tier = design.tier = screen.tier = 'free';
+    await publishSamples(output, catalog);
+    assert.equal((await readdir(join(output, 'demos'))).length, 4);
+    screen.tier = coding.tier = 'pro';
+    await publishSamples(output, catalog);
+    const html = () => readFile(join(output, 'index.html'), 'utf8');
+    assert.doesNotMatch(await html(), /coding-workbench|sample-debrief|coding-prediction|show-coding/);
+    assert.deepEqual((await readdir(output)).sort(), ['demos', 'index.html']);
+    assert.deepEqual((await readdir(join(output, 'demos'))).sort(), ['design-revision.vtt', 'design-revision.webm']);
+    design.tier = 'pro';
+    await publishSamples(output, catalog);
+    assert.deepEqual(await readdir(output), ['index.html']);
+    assert.doesNotMatch(await html(), /sample-sessions|design-revision|workspace-image/);
+  } finally { await rm(output, { recursive: true, force: true }); }
 });
