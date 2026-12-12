@@ -10,6 +10,24 @@ These drafts support the [two-week launch plan](../launch-plan.md). Nothing has 
 | Day 7 | Technical author | Review the [DEV article](dev-url-shortener.md). Run its Python example and check the deadline assumptions. Leave the AI disclosure in place. |
 | Days 13–14 | Maker | Review the [Product Hunt page and assets](product-hunt.md) after each participant has had a full week to return. |
 
+## Export drafts for a new website
+
+Use Node.js 24 from the repository root. Set `IWB_PUBLIC_URL` to the HTTPS origin from the [production settings](../../site/production/README.md).
+Replace the example address below. Use an existing parent directory and a new name for each export.
+
+```sh
+export IWB_PUBLIC_URL=https://workbench.example.org/
+node site/scripts/export-launch-kit.mjs "$HOME/workbench-launch"
+```
+
+The command copies the three drafts and five images into `launch/` and `media/` under the new directory.
+It updates the library and both exercise links in the copies.
+Links to the pilot guide, launch plan and demo notes open the repository on `main` after merge.
+The export excludes observer worksheets. The [production workflow](../../.github/workflows/pages-production.yml) also creates these drafts during verification.
+
+The command rejects an invalid address or an existing directory. It leaves the source files unchanged and sends nothing.
+Before you share a draft, verify the new links while signed out. Personalize the invitation and remove internal instructions.
+
 ## Try both tasks
 
 - [Maximum Sum of Consecutive Readings](https://armandsyah.github.io/interview-mcp/practice/#0002-peak-signal-window/python) opens a Python draft. Add a comment about the two negative sums. Reopen the question in Python.

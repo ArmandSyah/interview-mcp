@@ -27,6 +27,21 @@ The branch has no new public release. The [runtime guide](../docs/runtime-stack.
 | Desktop updates, section 10 | [Recovery](../docs/desktop-updates.md) imports drafts into a new offline profile and preserves the damaged file. Grades and chat stay in the backup. The [release verifier](../apps/desktop/scripts/verify-release.ts) checks file sizes and checksums against a signed manifest. At `9c400c2`, all 15 updater tests passed. When both files exist, AppImage users receive the AppImage. Other Linux users receive the Debian package. | Verify signatures, checksums, installer replacement and recovery before enabling automatic updates. |
 | Pilot and feedback, section 10 | The [pilot report](../docs/friends-pilot.md#summarize-voluntary-results-offline) separates incomplete weeks and unknown outcomes. The [comparison tool](../shared/coaching/EVALUATION.md) supports blinded reviews. Tests used synthetic data. | Recruit ten volunteers and observe five sessions. Measure next-day performance and seven-day returns before choosing prices or allowances. |
 
+### Free website and desktop checks on December 12
+
+The [production workflow](../site/production/README.md) builds the anonymous site and prepares [launch drafts](../docs/launch/README.md) for the same address.
+The Cloudflare Pages emulator returned the expected contents and headers for 15 public paths and one missing page.
+The browser saved and restored code, custom inputs and design checkpoints. The live address still needs verification.
+
+Six Linux package checks passed with only loopback access. Two tests require the source build and ran separately with a simulated Piston service.
+The app restored unfinished input after restart. A retry used the earlier arguments without replacing the new input.
+Older workspaces use the previous result until the user edits the input.
+All eight languages returned separate output streams in local virtual machines. Graded submissions omit those streams.
+
+Two earlier GitHub runs reported failed checks after newer commits replaced queued platform tests.
+The workflow now checks the current pull request commit before it skips a cancelled suite.
+A cancellation on the current commit still fails the check.
+
 ### Linux test results on December 12
 
 The table shows the earlier split into two groups per suite.

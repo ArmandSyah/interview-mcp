@@ -16,6 +16,7 @@ npx playwright install chromium
 export CLOUDFLARE_PRODUCTION_PROJECT=interview-workbench
 export IWB_PUBLIC_URL=https://interview-workbench.pages.dev/
 npm test
+node --test test/production-smoke.test.mjs
 npm run build:production
 node production/deploy.mjs --verify
 node test/production-browser.mjs
@@ -52,10 +53,16 @@ No AWS credentials, database passwords, billing keys or model keys are necessary
 1. After merge, select **Actions → Cloudflare Pages production → Run workflow** on `main`. Leave **Publish** off.
 2. Check the browser, transfer and file results. Confirm the chosen address in the repository settings.
 3. Run the workflow again with **Publish** on. Review the commit and destination before approving the environment.
-4. Open the home page, both guides and `/demos/` signed out. Verify both videos and the question links.
-5. Save and reopen a code draft and a design checkpoint. Confirm that run and submit controls remain disabled.
-6. Check `/robots.txt`, `/sitemap.xml`, both download anchors and the response headers. Check that an unknown page returns HTTP 404.
-7. After these checks, update the [launch links](../../docs/launch/README.md) and submit the sitemap for the verified host.
+4. Check the [public verification result](#check-the-published-files). Stop if it fails.
+5. Open the home page, both guides and `/demos/` signed out. Verify both videos and the question links.
+6. Save and reopen a code draft and a design checkpoint. Confirm that run and submit controls remain disabled.
+7. Open both download links, `/#download` and `/#downloads`. Confirm that each shows the desktop downloads.
+8. Download `launch-drafts` from the successful run. Check the [invitation links](../../docs/launch/README.md) before sharing them.
+9. Submit the sitemap for the verified host.
+
+Each verification run saves three drafts and five images for seven days. The workflow sends no messages.
+After upload, the workflow checks the public files up to three times, with ten seconds between attempts.
+If verification fails, the new files can still be live. Check the responses before you retry or roll back.
 
 A new domain has separate browser storage. Leave GitHub Pages available for old invitations and saved work.
 Use **Transfer saved work** on the original site to download a copy. Import the file on the new site.
@@ -64,3 +71,25 @@ Verify the draft and checkpoint before deleting any copy. A transfer file can co
 If a check fails, stop invitations. Use [Pages rollback](https://developers.cloudflare.com/pages/platform/rollbacks/) to restore the previous production deployment.
 On the first release, direct visitors back to GitHub Pages. Preserve both sites for recovery.
 A rollback changes the served files. It does not move or erase local drafts.
+
+## Check the published files
+
+Use the same `dist-production` directory and public settings as the approved upload.
+From the repository root, run the following command after Cloudflare serves the release.
+
+```sh
+node site/production/smoke.mjs
+```
+
+The check uses `CLOUDFLARE_PRODUCTION_PROJECT` and `IWB_PUBLIC_URL`. It needs no token, account ID or sign-in.
+If you set `IWB_VERIFIED_DIGEST` to the approved SHA-256 digest, it verifies the local build before any request.
+
+The check sends anonymous GET requests to the configured HTTPS host. It follows no redirects.
+It compares the returned bytes with the local home page, practice pages, scripts, catalogs, configuration, robots file and sitemap.
+It also checks the gallery page and guides present in that build. Verify video playback in the browser.
+The missing page must return HTTP 404 and match `404.html`.
+
+The check verifies security headers on every response and the content type of each script.
+Both configuration files must specify `Cache-Control: no-store`.
+A mismatch or request timeout stops the check with a nonzero exit code.
+Success prints the host, response count and digest of the full local build. Only the selected public files receive a remote comparison.

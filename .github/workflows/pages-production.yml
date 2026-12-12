@@ -48,6 +48,14 @@ jobs:
         run: |
           digest=$(node production/deploy.mjs --verify)
           echo "digest=$digest" >> "$GITHUB_OUTPUT"
+      - name: Prepare launch drafts for the verified address
+        run: node scripts/export-launch-kit.mjs "$RUNNER_TEMP/launch-kit"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: launch-drafts
+          path: ${{ runner.temp }}/launch-kit
+          retention-days: 7
+          if-no-files-found: error
       - uses: actions/upload-artifact@v4
         id: assets
         if: inputs.publish
@@ -71,6 +79,7 @@ jobs:
           sparse-checkout: |
             /site/production/deploy.mjs
             /site/production/settings.mjs
+            /site/production/smoke.mjs
             /site/staging/package.json
             /site/staging/package-lock.json
       - uses: actions/setup-node@v4
@@ -88,3 +97,13 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_PRODUCTION_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_PRODUCTION_API_TOKEN }}
         run: node site/production/deploy.mjs --publish
+      - name: Compare published pages with the verified build
+        env:
+          IWB_VERIFIED_DIGEST: ${{ needs.verify.outputs.digest }}
+        run: |
+          for attempt in 1 2 3; do
+            if node site/production/smoke.mjs; then exit 0; fi
+            if [[ "$attempt" != 3 ]]; then sleep 10; fi
+          done
+          echo "::error::Upload finished but verification failed. Check the published site before sending invitations."
+          exit 1

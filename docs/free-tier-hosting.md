@@ -40,14 +40,14 @@ Moving now would require changing the two gateway handlers and retesting the sam
 
 ## Capacity and cost checks
 
-I measured the build locally on December 12. These figures describe the rollout source, not the live site.
+These measurements cover the local build on December 12. The public release still needs verification.
 
 | Check | Result |
 | --- | ---: |
-| Production files | 460 files, 15,800,413 bytes |
-| GitHub Pages build | 463 files, 16,278,984 bytes |
-| Staging files | 465 files, 16,274,310 bytes |
-| Largest file, the editor bundle | 3,401,809 bytes |
+| Production files | 460 files, 15,802,404 bytes |
+| GitHub Pages build | 463 files, 16,280,975 bytes |
+| Staging files | 465 files, 16,276,301 bytes |
+| Largest file, the editor bundle | 3,401,877 bytes |
 | Empty local PostgreSQL 16 database | 7,683,095 bytes |
 | Same database after 43 migrations and test authentication setup | 16,948,247 bytes |
 | Additional database space | 9,265,152 bytes |
