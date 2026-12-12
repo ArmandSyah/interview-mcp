@@ -79,3 +79,65 @@ def test_public_diagnostic(language: str, monkeypatch, tmp_path: Path) -> None:
         actual == case["expected"] for actual, case in zip(expected_actual, cases, strict=True)
     ], evidence
     assert 0 < report.tests_passed < len(cases), evidence
+
+
+@pytest.mark.skipif(
+    os.environ.get("INTERVIEW_TEST_REAL_PISTON_LANGUAGES") != "1",
+    reason="Requires the local Piston container. This checks the harness, not VM isolation.",
+)
+@pytest.mark.parametrize("language", EXTENSIONS)
+def test_workbench_runner_against_piston(language, monkeypatch):
+    """Run real public cases with the same drivers as the hosted judge and anonymous API."""
+    from starlette.testclient import TestClient
+
+    from server.sandbox.client import PistonClient
+    from server.sandbox.languages import build_program, signature_from_python
+    from server.sandbox.runner import parse_result
+    from services.code_judge import examples, worker
+
+    piston = PistonClient("http://127.0.0.1:2000", timeout_s=25)
+
+    def execute(lang, program):
+        result = piston.execute(
+            language=lang, version=PISTON_VERSIONS.get(lang, main.PYTHON_VERSION), code=program
+        )
+        assert not result.transport_error and not result.exit_code, (lang, result)
+        stdout, actual, error = parse_result(result.stdout)
+        assert error is None, (lang, result)
+        return {"actual": actual, "user_stdout": stdout}
+
+    try:
+        probe = signature_from_python("def probe(x: int) -> int: pass")
+        assert (
+            execute(language, build_program(probe, language, worker.PROBES[language], [42]))[
+                "actual"
+            ]
+            == 42
+        )
+        monkeypatch.setattr(examples, "run_program", execute)
+        monkeypatch.setattr(worker, "run_program", execute)
+        question = PROBLEM.stem
+        published = json.loads((examples.QUESTIONS / (question + ".json")).read_text())
+        code = published["starters"][language].replace(*RETURN_CAP[language])
+        assert code != published["starters"][language]
+        client = TestClient(examples.app)
+        body = {"questionId": question, "language": language, "code": code}
+        public = client.post("/api/examples", json=body)
+        assert public.status_code == 200, public.text
+        inputs = [case["input"] for case in published["cases"]]
+        actual = [case["actual"] for case in public.json()["cases"]]
+        assert actual == [args[1] for args in inputs], (language, inputs, actual)
+        custom = client.post("/api/examples", json={**body, "customInput": [inputs[0][0], 9]})
+        assert custom.json()["cases"][0]["actual"] == 9, custom.text
+        job = {
+            "language": language,
+            "starter": published["starters"]["python"],
+            "cases": json.loads(PROBLEM.read_text())["test_cases"]["python"],
+            "examples": published["cases"],
+        }
+        grade = worker.grade(job, code, lambda _: True)
+        assert grade and [item["actual"] for item in grade["cases"]] == actual
+        assert grade["total"] == len(job["cases"])
+        assert grade["passed"] == sum(case["input"][1] == case["expected"] for case in job["cases"])
+    finally:
+        piston.close()

@@ -1,0 +1,13 @@
+[Unit]
+Description=Local Workbench sandbox requests
+
+[Socket]
+ListenStream=/run/interview-workbench/firecracker.sock
+SocketMode=0660
+SocketUser=root
+SocketGroup=iw-judge
+Accept=yes
+MaxConnections=1
+
+[Install]
+WantedBy=sockets.target

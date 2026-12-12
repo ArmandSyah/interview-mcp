@@ -82,7 +82,7 @@ def main() -> None:
         }
         assert action({**request, "consent": False}, expected=(400,))["error"] == "invalid_request"
         assert (
-            action({**request, "language": "rust"}, expected=(422,))["error"]
+            action({**request, "language": "unknown"}, expected=(422,))["error"]
             == "unsupported_language"
         )
         assert (
@@ -122,7 +122,7 @@ def main() -> None:
         assert report["sourceDigest"] == hashlib.sha256(CORRECT.encode()).hexdigest()
         assert report["questionRevision"] == final["questionRevision"]
         assert report["draftRevision"] == final["draftRevision"]
-        assert report["wasmtimeVersion"] and report["runtime"] == "cpython-wasi"
+        assert report["runtime"] == "firecracker"
         for name in ("runtimeDigest", "driverDigest"):
             assert len(bytes.fromhex(report[name])) == 32
 

@@ -148,7 +148,7 @@ Start with the editing and run workflow for all eight languages. Then test debug
 
 Use the same test matrix for Python, C++, Go, Java, C#, Rust, JavaScript, and TypeScript. Test examples, grading, timeouts, cancellation, recovery, and failed installations for each runtime. Show each runtime’s availability before the candidate sends code. Keep saved work available when a runtime stops.
 
-Run browser examples inside an isolated worker with a separate origin and blocked network access. Treat all client results as unverified. Never give candidate code access to credentials, the application document, or a host process. Require consent before remote execution. Run hosted submissions in isolated runtimes with resource limits. Check each runtime before the worker accepts jobs for that language.
+Send browser examples to the Workbench server after confirmation. Run each case in a fresh microVM without network access. Never execute drafts in a browser. Keep Piston for local development and desktop practice. Treat all client results as unverified. Never give candidate code access to credentials, the application document, or a host process. Require consent before remote execution. Run hosted submissions in isolated runtimes with resource limits. Check each runtime before the worker accepts jobs for that language.
 
 ### Keyboard and indentation
 

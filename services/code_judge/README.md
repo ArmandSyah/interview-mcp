@@ -1,8 +1,10 @@
-# Supabase Python judge
+# Hosted code execution
 
-The website and desktop app send a draft to the `code-runs` Edge Function after the candidate enables online execution. A separate worker leases the run from Postgres. It starts a fresh CPython WebAssembly guest for each grading case. The worker compares the returned JSON value with the expected value outside the guest.
+The website sends examples to the same site's `/api/examples` route after confirmation. The example API loads the inputs for that question. It accepts custom inputs separately. It never records a grade. Serve this route from `uvicorn services.code_judge.examples:app` behind a reverse proxy with request and rate limits.
 
-All 370 coding questions support hosted Python. Other languages return HTTP 422. Desktop offline Python and the existing browser examples use their own runtimes.
+Authenticated submissions use the Supabase `code-runs` function. A worker leases each job from Postgres. Both paths use the [Firecracker case runner](firecracker/README.md). The worker compares results with expected values outside the guest. It advertises each of the eight languages only after its startup check passes. The browser has no local execution fallback.
+
+Docker Piston remains available for local development and desktop execution. Its integration tests verify the same language drivers, independently of Firecracker isolation.
 
 ## Install the worker
 
@@ -19,27 +21,17 @@ Set these values in the indicated trusted services. Use a secret store for crede
 | `SUPABASE_SERVICE_ROLE_KEY` | Edge and worker | Server credential for Postgres RPC calls. |
 | `SUPABASE_ANON_KEY` | Edge | Public project key for user token validation. |
 
-Build from the repository root. Build one image for each host architecture.
+Set `IWB_MICROVM_DIGEST` as described in the case runner guide. Build from the repository root. Supply the numeric `iw-judge` group ID as `JUDGE_GID`.
 
 ```sh
 docker build -t interview-judge:local -f services/code_judge/Dockerfile .
 docker run --read-only --cap-drop=ALL --security-opt no-new-privileges \
   --pids-limit=128 --cpus=1 --memory=768m \
+  --group-add "$JUDGE_GID" --mount type=bind,src=/run/interview-workbench,dst=/run/interview-workbench,readonly \
   --env-file /run/secrets/interview-judge.env interview-judge:local
 ```
 
-The image runs as user 65532. The worker needs outbound access to the Supabase project. It opens no listening socket. Deploy it on a Linux host that supports Wasmtime. Pin the built image digest for each release. A second instance can claim different jobs from the same queue.
-
-For local development, prepare the same guest on the host. Supply the worker variables above before starting it.
-
-```sh
-uv sync --frozen --group desktop
-uv run --group desktop python apps/desktop/scripts/prepare_python.py
-export IWB_JUDGE_RUNTIME_DIR="$PWD/apps/desktop/backend/python-runner"
-uv run --group desktop python -m services.code_judge.worker
-```
-
-The build checks the pinned CPython archive digest. Wasmtime compiles it for the deployment architecture. On startup, the worker executes a test program before it reports ready. The Edge Function removes Python from its capabilities after 60 seconds without a worker heartbeat.
+The image runs as user 65532. The worker needs outbound access to the Supabase project. Only the launcher needs KVM. The worker stops after an infrastructure error. Restart it under supervision to repeat its runtime checks. The service removes a language after 60 seconds without a heartbeat.
 
 ## Run lifecycle
 
@@ -47,15 +39,13 @@ Send authenticated JSON requests to `/functions/v1/code-runs`. The handler deriv
 
 Submit `create` with `requestId` (UUID), `problemId`, `draftRevision`, `language`, `mode`, `source` and `consent: true`. Include `sessionId` to attach a run to a coding interview. Include `attemptId` to reuse an existing attempt. Optional `questionRevision` checks the pinned question digest. Each new standalone run creates an attempt unless the request selects one. Linked runs reuse the most recent attempt for their session and language.
 
-`examples` grades the published examples. `tests` and `submit` grade the complete pinned suite. A successful `submit` marks the owner's attempt complete. Every run returns only its published case details, aggregate grade, draft digest and revisions. The report also records the installed runtime digest, driver digest and Wasmtime version.
+`examples` grades the published examples. `tests` and `submit` grade the complete pinned suite. A successful `submit` marks the owner's attempt complete. Every run returns only its published case details, aggregate grade, draft digest and revisions. The report also records the runtime digest, driver digest and isolation method.
 
 Use `read` or `cancel` with the returned `runId`. To resume, send `latest` with the question ID in `problemId`. Include `sessionId` for an interview. Without it, the response includes only a standalone run. A missing run returns `{"run":null}`. An unknown or unowned run returns HTTP 404. Reuse the same request ID and payload to recover from a lost response. A changed request with that ID returns HTTP 409. Canceling a running job takes effect at the next case boundary. Closing a session or revoking execution consent cancels its pending jobs. Deleting it removes the linked runs. Completed attempt progress has its own retention policy.
 
 The worker refreshes a 60-second lease before each case. A replacement worker can claim an expired lease once. The database rejects late results from the earlier worker. An infrastructure failure returns `unavailable`. A candidate error returns a finished report with the case outcome.
 
 ## Limits and retention
-
-The guest receives a read-only Python standard library and a 128 MiB WebAssembly memory limit. Each case has a three-second execution deadline. The worker also limits startup and shutdown. Each output stream has a 64 KiB limit. The worker supplies no network or host environment to the guest.
 
 The Edge Function accepts up to 100,000 source bytes. It computes SHA-256 on the original UTF-8 source. It encrypts the draft with AES-256-GCM and binds the request ID to the ciphertext. The worker verifies the digest after decryption. Postgres binds that digest and the pinned revisions to the terminal report.
 
@@ -68,7 +58,7 @@ Terminal cleanup clears source ciphertext. An active worker or a run request exp
 Create two confirmed test accounts. Set `JUDGE_TEST_EMAIL`, `JUDGE_TEST_PASSWORD`, `JUDGE_OTHER_EMAIL` and `JUDGE_OTHER_PASSWORD`. Set `SUPABASE_URL` and `SUPABASE_ANON_KEY`. Run the smoke test against a disposable project.
 
 ```sh
-uv run --group desktop python -m services.code_judge.smoke
+uv run python -m services.code_judge.smoke
 ```
 
 The test checks wrong and corrected answers, result provenance, retry conflicts, cancellation, ownership and source limits. It checks run recovery, repeat evidence attachment, revocation of consent and session deletion. The database contracts also test late worker results, source removal and linked-session consent.
@@ -76,7 +66,7 @@ The test checks wrong and corrected answers, result provenance, retry conflicts,
 With the prepared runtime available, run the catalog transport check.
 
 ```sh
-uv run --group desktop python -m services.code_judge.check_catalog --workers 4
+uv run python -m services.code_judge.check_catalog --workers 1
 ```
 
-On December 2, 2026, all 370 questions passed this check. It ran 3,004 grading cases and matched all 800 published examples. The check uses each catalog's expected values to test the driver, argument transport and exact JSON comparison. Independent solutions are outside this check.
+The earlier Python runtime passed 3,004 grading cases and matched 800 examples on December 2, 2026. Repeat this check on the new host. The check uses each catalog's expected values to test the driver, argument transport and exact JSON comparison. Independent solutions are outside this check.

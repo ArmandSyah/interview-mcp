@@ -647,13 +647,13 @@ def test_judge_lease_fencing_and_draft_binding(database: Database) -> None:
             database.sql(f"select public.iwb_judge_work('{action}', '{json.dumps(fields)}');")
         )
 
-    first = work("claim")
+    first = work("claim", languages=["python"])
     assert first["runId"] == run_id
     database.sql(
         "update iwb_private.code_runs set lease_until=now()-interval '1 second' "
         f"where id='{run_id}'"
     )
-    second = work("claim")
+    second = work("claim", languages=["python"])
     assert second["runId"] == run_id and second["lease"] != first["lease"]
     assert work("fail", runId=run_id, lease=first["lease"]) == {"status": "expired"}
     count = len(second["cases"])
@@ -679,6 +679,7 @@ def test_judge_lease_fencing_and_draft_binding(database: Database) -> None:
         "public.iwb_code_run(text,uuid,jsonb)",
         "public.iwb_judge_work(text,jsonb)",
         "public.iwb_judge_health(boolean)",
+        "public.iwb_microvm_languages(text[])",
         "public.iwb_latest_code_run(uuid,text,uuid)",
     ):
         assert (
@@ -712,7 +713,9 @@ def test_revoked_interview_execution_cancels_and_deletes_runs(database: Database
         database.sql(f"select public.iwb_code_run('create','{ALICE}','{json.dumps(args)}');")
     )
     assert "runId" in run, run
-    job = json.loads(database.sql("select public.iwb_judge_work('claim','{}');"))
+    job = json.loads(
+        database.sql("""select public.iwb_judge_work('claim','{"languages":["python"]}');""")
+    )
     assert job["runId"] == run["runId"]
     database.sql(
         f"update iwb_private.interview_sessions set consent='{{\"execution\":false}}' "
@@ -736,3 +739,37 @@ def test_judge_availability_requires_a_recent_worker(database: Database) -> None
         "update iwb_private.judge_runtime_health set last_seen=now()-interval '61 seconds'"
     )
     assert database.sql("select public.iwb_judge_health(false)") == "f"
+
+
+@pytest.mark.parametrize("language", list(EXTENSIONS))
+def test_microvm_worker_claims_only_its_language(database: Database, language: str) -> None:
+    heartbeat = f"select public.iwb_microvm_languages(array['{language}'])"
+    assert language in database.sql("set role service_role; " + heartbeat)
+    args = {
+        "requestId": str(uuid4()),
+        "problemId": "0002-peak-signal-window",
+        "language": language,
+        "mode": "examples",
+        "draftRevision": "v1",
+        "fingerprint": DIGEST,
+        "sourceDigest": DIGEST,
+        "ciphertext": "sealed",
+    }
+    create = f"select public.iwb_code_run('create','{ALICE}','{json.dumps(args)}');"
+    run = json.loads(database.sql(create))
+    assert run["language"] == language
+    assert json.loads(database.sql(create))["runId"] == run["runId"]
+    assert database.sql("select public.iwb_judge_work('claim','{}')") == "null"
+
+    def claim(lang):
+        data = json.dumps({"languages": [lang]})
+        return json.loads(database.sql(f"select public.iwb_judge_work('claim','{data}')"))
+
+    assert claim("go" if language != "go" else "java") is None
+    job = claim(language)
+    assert job["runId"] == run["runId"] and len(job["cases"]) == 3
+    lease = json.dumps({"lease": job["lease"], "runId": job["runId"]})
+    failed = json.loads(database.sql(f"select public.iwb_judge_work('fail','{lease}')"))
+    assert failed["status"] == "unavailable" and failed["allowance"] == "released"
+    database.sql("update iwb_private.microvm_health set last_seen=now()-interval '61 seconds'")
+    assert database.sql("select public.iwb_microvm_languages('{}')") == "{}"

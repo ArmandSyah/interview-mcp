@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import os
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -14,15 +13,15 @@ from tools.browser_catalog import public_question, source_paths
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--workers", type=int, default=2)
+    parser.add_argument("--workers", type=int, default=1)
     args = parser.parse_args()
-    runtime = Path(os.environ["IWB_JUDGE_RUNTIME_DIR"])
 
     def check(path: Path) -> tuple[int, int]:
         source = json.loads(path.read_text())
         public = public_question(source)
         cases = source["test_cases"]["python"]
         job = {
+            "language": "python",
             "starter": source["starter_code"]["python"],
             "cases": cases,
             "examples": public["cases"],
@@ -32,7 +31,7 @@ def main() -> None:
             f"    if args == {tuple(case['input'])!r}: return {case['expected']!r}\n"
             for case in cases
         )
-        report = grade(job, code, runtime, lambda _: True)
+        report = grade(job, code, lambda _: True)
         if (
             report is None
             or not report["allPassed"]

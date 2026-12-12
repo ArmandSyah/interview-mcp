@@ -1,0 +1,86 @@
+"""Anonymous example API. Publish only behind the site's rate-limited reverse proxy."""
+
+from __future__ import annotations
+
+import asyncio
+import json
+from pathlib import Path
+
+from starlette.applications import Starlette
+from starlette.requests import Request
+from starlette.responses import JSONResponse
+from starlette.routing import Route
+
+from server.sandbox.diagnostics import source_line
+from server.sandbox.languages import (
+    EXTENSIONS,
+    build_program,
+    signature_from_python,
+)
+from services.code_judge.microvm import run_program
+
+QUESTIONS = Path(__file__).resolve().parents[2] / "site/practice/questions"
+PUBLIC_PROBLEMS = frozenset(path.stem for path in QUESTIONS.glob("*.json"))
+capacity = asyncio.Semaphore(2)
+
+
+def reply(data: dict, status: int) -> JSONResponse:
+    return JSONResponse(data, status_code=status, headers={"Cache-Control": "no-store"})
+
+
+async def examples(request: Request) -> JSONResponse:
+    if request.headers.get("content-type", "").split(";")[0] != "application/json":
+        return reply({"error": "json_required"}, 415)
+    if request.headers.get("sec-fetch-site", "same-origin") != "same-origin":
+        return reply({"error": "invalid_origin"}, 403)
+    if capacity.locked():
+        return reply({"error": "busy"}, 429)
+    raw = bytearray()
+    async for chunk in request.stream():
+        if len(raw) + len(chunk) > 150000:
+            return reply({"error": "too_large"}, 413)
+        raw.extend(chunk)
+    try:
+        body = json.loads(raw)
+        language, question, code = body["language"], body["questionId"], body["code"]
+        if language not in EXTENSIONS or question not in PUBLIC_PROBLEMS:
+            return reply({"error": "unknown_question_or_language"}, 422)
+        if not isinstance(code, str) or len(code.encode()) > 100000:
+            return reply({"error": "invalid_source"}, 422)
+        problem = json.loads((QUESTIONS / (question + ".json")).read_bytes())
+        signature = signature_from_python(problem["starters"]["python"])
+        inputs = [case["input"] for case in problem["cases"]]
+        if "customInput" in body:
+            args = body["customInput"]
+            if not isinstance(args, list) or len(args) != len(signature.parameters):
+                return reply({"error": "invalid_arguments"}, 422)
+            inputs = [args]
+        programs = [build_program(signature, language, code, args) for args in inputs]
+    except (
+        KeyError,
+        TypeError,
+        ValueError,
+        AttributeError,
+        RecursionError,
+        IndexError,
+        OverflowError,
+    ):
+        return reply({"error": "invalid_request"}, 422)
+    if capacity.locked():
+        return reply({"error": "busy"}, 429)
+    cases = []
+    async with capacity:
+        try:
+            for program in programs:
+                if await request.is_disconnected():
+                    return reply({"error": "canceled"}, 499)
+                result = await asyncio.to_thread(run_program, language, program)
+                if "error" in result:
+                    result["line"] = source_line(language, code, program, result["error"])
+                cases.append(result)
+        except (ValueError, RuntimeError, OSError, RecursionError):
+            return reply({"error": "unavailable"}, 503)
+    return reply({"language": language, "questionId": question, "cases": cases}, 200)
+
+
+app = Starlette(routes=[Route("/api/examples", examples, methods=["POST"])])

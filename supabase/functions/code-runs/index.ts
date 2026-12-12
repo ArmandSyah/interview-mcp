@@ -5,6 +5,7 @@ import { createBillingAuth } from '../billing/store.ts';
 const encoder = new TextEncoder();
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const sha = /^[0-9a-f]{64}$/;
+const supported = ['python', 'cpp', 'go', 'java', 'csharp', 'rust', 'javascript', 'typescript'];
 const modes = ['examples', 'tests', 'submit'];
 const allowed = new Set(
   (Deno.env.get('COACH_ALLOWED_ORIGINS') ?? '').split(',').map((s) => s.trim()).filter(Boolean),
@@ -91,17 +92,20 @@ Deno.serve(async (req) => {
       if (error) throw new Error('database_unavailable');
       return reply(200, data);
     }
-    let available = false;
+    let languages: string[] = [];
     if (configured && (action === 'capabilities' || action === 'create')) {
-      const { data, error } = await db.rpc('iwb_judge_health', { heartbeat: false });
+      const { data, error } = await db.rpc('iwb_microvm_languages', { heartbeat: [] });
       if (error) throw new Error('database_unavailable');
-      available = data === true;
+      languages = supported.filter((lang) => Array.isArray(data) && data.includes(lang));
     }
+    const available = action === 'create'
+      ? languages.includes(body.language)
+      : languages.length > 0;
     if (action === 'capabilities') {
       return reply(200, {
-        languages: available ? ['python'] : [],
+        languages,
         modes: available ? modes : [],
-        runtime: 'CPython WASI',
+        runtime: 'Firecracker',
         available,
       });
     }
@@ -109,7 +113,7 @@ Deno.serve(async (req) => {
     if (action === 'read' || action === 'cancel') {
       args = { runId: string(body.runId, uuid) };
     } else if (action === 'create') {
-      if (body.language !== 'python') return reply(422, { error: 'unsupported_language' });
+      if (!supported.includes(body.language)) return reply(422, { error: 'unsupported_language' });
       if (!modes.includes(body.mode) || body.consent !== true || typeof body.source !== 'string') {
         throw new HttpError(400, 'invalid_request');
       }
@@ -120,7 +124,7 @@ Deno.serve(async (req) => {
       args = {
         requestId,
         problemId: string(body.problemId, /^[0-9]{4}-[a-z0-9-]{1,100}$/),
-        language: 'python',
+        language: body.language,
         mode: body.mode,
         draftRevision: string(body.draftRevision, /^[A-Za-z0-9:._-]{1,128}$/),
         sourceDigest: await digest(body.source),
