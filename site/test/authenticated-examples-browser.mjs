@@ -82,6 +82,7 @@ try {
     await route.abort();
   });
 
+  await page.clock.install();
   await page.goto(new URL("practice/#" + questionId + "/python", root).href);
   const editor = solutionEditor(page);
   await editor.fill(code);
@@ -118,19 +119,26 @@ try {
   assert.equal(requests.length, 0);
 
   const expected = {method:"POST", authorization:"Bearer " + token, body:{language:"python",questionId,code}};
+  // Keep the five-second guard independent of browser and runner speed.
+  await page.clock.pauseAt(new Date(await page.evaluate(() => Date.now() + 60_000)));
   await runExamples();
   await page.getByText("1 of 3 examples passed", {exact:true}).waitFor();
   assert.deepEqual(requests, [expected]);
   await runExamples();
-  await page.getByText(/^Wait [1-5] seconds? before another run\.$/).waitFor();
+  await page.getByText("Wait 5 seconds before another run.", {exact:true}).waitFor();
   assert.equal(requests.length, 1, "The client must suppress a repeat before sending code.");
   assert.equal(await editor.inputValue(), code);
 
-  // Wait out the real five-second guard. The same SDK session must be used for the next POST.
-  await page.waitForTimeout(5100);
+  await page.clock.fastForward(4999);
+  await runExamples();
+  await page.getByText("Wait 1 second before another run.", {exact:true}).waitFor();
+  assert.equal(requests.length, 1, "A repeat must still be blocked at 4,999 ms.");
+
+  await page.clock.fastForward(1);
   status = 401;
   await runExamples();
   await signInError.waitFor();
+  await page.clock.resume();
   assert.deepEqual(requests, [expected, expected]);
   assert.equal(await editor.inputValue(), code);
   await page.reload();
