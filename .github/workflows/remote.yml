@@ -20,9 +20,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v3
-        with:
-          python-version: '3.12'
-      - run: uv sync --frozen --dev
+      - run: uv sync --frozen --dev --python 3.12
       - name: Start real containers
         run: docker compose -f compose.remote.yml up -d --build --wait --wait-timeout 180
       - name: Install the sandbox Python runtime
