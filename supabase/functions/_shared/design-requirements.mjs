@@ -192,6 +192,22 @@ function changedRestatement(sentence, statements) {
   };
 }
 
+const capacityClaim =
+  /\b(?:capacity|total|limit|maximum|minimum|typical|average|at most|at least|allow|expect|support|use|keep|allocate|handle|assume|plan for|provision|we have|there are)\b/i;
+const aggregateScope = new RegExp(String.raw`\bacross (?:all|${number}) ([a-z]+)s\b`, 'i');
+
+function describesSubset(requirement, sentence) {
+  const collection = requirement.match(aggregateScope)?.[1];
+  if (!collection || /\b(?:total|combined|across all)\b/i.test(sentence)) return false;
+  const parts = sentence.toLowerCase().matchAll(
+    /\b(?:one|each|largest|busiest|per) ([a-z]+)(?: ([a-z]+))?\b/g,
+  );
+  for (const [, first, second] of parts) {
+    if (first === collection.toLowerCase() || second === collection.toLowerCase()) return true;
+  }
+  return false;
+}
+
 export function designRequirementFeedback(question, answer) {
   if (!question || !answer?.trim()) return null;
   const statements = [
@@ -215,6 +231,12 @@ export function designRequirementFeedback(question, answer) {
       /\b(?:per|on each|for each) (?:shard|worker|server|replica|node|partition|region)\b/i,
     );
     for (const offer of measures(sentence)) {
+      // Two parties accepting the same table is a race within a much larger waitlist.
+      // Require a capacity claim for counts unless the answer restates the original sentence.
+      if (
+        offer.key.startsWith('count ') && !capacityClaim.test(sentence) &&
+        sentence.replace(/[.!?]$/, '') !== offer.phrase
+      ) continue;
       const matches = expected.filter((item) => item.key === offer.key);
       if (localScope) {
         const shared = matches.find((fact) =>
@@ -242,6 +264,7 @@ export function designRequirementFeedback(question, answer) {
       // Several different values for the same measure need more context.
       if (!matches.every((item) => item.value === matches[0].value)) continue;
       const fact = matches[0];
+      if (offer.key.startsWith('rate ') && describesSubset(fact.statement, sentence)) continue;
       return {
         observation: fact.statement,
         question: 'You used ' + offer.phrase + '. How would your design work with ' +
@@ -272,6 +295,11 @@ export function designRequirementFeedback(question, answer) {
     if (
       !/\b(?:out of scope|outside (?:our |the )?scope|will not support|won't support|leave out|defer|ignore|omit)\b/i
         .test(sentence)
+    ) continue;
+    // Waiting until a prerequisite holds specifies execution order.
+    if (
+      /\bdefer\b.+\buntil\b/i.test(sentence) &&
+      !/\b(?:omit|ignore|out of scope|will not support)\b/i.test(sentence)
     ) continue;
     const candidate = terms(sentence);
     const ranked = (question.requirements || []).map((requirement) => ({

@@ -152,3 +152,22 @@ test('a cache, a video chart and price alerts retain their own rates and failure
     }
   }
 });
+
+test('local examples and sequencing decisions do not change the stated capacity or scope', () => {
+  for (const q of questions) {
+    const references = guidedStages(q).flatMap(s => [s.reference, s.context, s.check, s.prompt, s.prediction?.explanation]);
+    for (const example of [...q.hints, ...q.scenarios, ...(q.worked_design ?? []), ...references]) {
+      if (example) assert.equal(compare(q, example), null, q.id + ' compared to ' + example);
+    }
+  }
+  const byId = new Map(questions.map(q => [q.id, q]));
+  const workers = byId.get('design-test-scheduling');
+  assert.equal(compare(workers, 'Two workers finish at the same time.'), null);
+  assert.match(compare(workers, 'We have capacity for 250 workers.').observation, /400 workers/);
+  const chat = byId.get('design-chat');
+  assert.equal(compare(chat, 'One busy group sends 500 messages per second.'), null);
+  assert.match(compare(chat, 'Expect a total of 500 messages per second.').observation, /50,000 messages/);
+  const disks = byId.get('design-volume-snapshots');
+  assert.equal(compare(disks, 'Defer reclaiming blocks until the last snapshot releases them.'), null);
+  assert.match(compare(disks, 'Omit reclaiming blocks from this design.').observation, /Reclaim blocks/);
+});
