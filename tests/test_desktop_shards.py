@@ -324,7 +324,10 @@ def test_platforms_queue_independently_without_canceling_active_suites():
     for platform in ("linux", "windows", "macos-arm64", "macos-x64"):
         suite = jobs[f"{platform}-tests"]
         assert suite["needs"] == "desktop-scope"
-        assert suite["if"] == "needs.desktop-scope.outputs.mode != 'docs'"
+        condition = "needs.desktop-scope.outputs.mode != 'docs'"
+        if platform == "windows":
+            condition += " || needs.desktop-scope.outputs.preview_only == 'true'"
+        assert suite["if"] == condition
         assert_queue(suite["concurrency"])
         groups.add(suite["concurrency"]["group"])
         name = "desktop-" + platform.split("-")[0]

@@ -58,6 +58,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       mode: ${{ steps.select.outputs.mode }}
+      preview_only: ${{ steps.select.outputs.preview_only }}
     steps:
       - if: github.event_name == 'pull_request'
         uses: actions/checkout@v4
@@ -75,7 +76,13 @@ jobs:
           fi
           echo "mode=$mode" >> "$GITHUB_OUTPUT"
           if [[ "$mode" == docs ]]; then
-            echo "Documentation only. Skipping desktop builds and UI tests on all platforms." >> "$GITHUB_STEP_SUMMARY"
+            changed=$(git diff --name-only --no-renames HEAD^1 HEAD)
+            if grep -Eq '^(docs/windows-install[.]md|apps/desktop/)' <<< "$changed"; then
+              echo "preview_only=true" >> "$GITHUB_OUTPUT"
+              echo "Check the Windows installer and the included guide only." >> "$GITHUB_STEP_SUMMARY"
+            else
+              echo "Documentation only. Skipping desktop builds and UI tests on all platforms." >> "$GITHUB_STEP_SUMMARY"
+            fi
           else
             echo "Full Linux and Windows checks. Mac coverage is $mode." >> "$GITHUB_STEP_SUMMARY"
           fi
@@ -93,11 +100,13 @@ jobs:
   windows-tests:
     name: Windows
     needs: desktop-scope
-    if: needs.desktop-scope.outputs.mode != 'docs'
+    if: needs.desktop-scope.outputs.mode != 'docs' || needs.desktop-scope.outputs.preview_only == 'true'
     concurrency:
       group: ${{ github.workflow }}-windows-${{ github.event.pull_request.number || github.run_id }}
       cancel-in-progress: false
     uses: ./.github/workflows/desktop-windows.yml
+    with:
+      preview_only: ${{ needs.desktop-scope.outputs.preview_only == 'true' }}
 
   # A new commit replaces queued suites. Skip a required check only when the PR head
   # has changed. A current cancellation or a failed lookup must still fail the check.
@@ -162,7 +171,7 @@ jobs:
       - name: Require the Windows checks
         env:
           SCOPE_RESULT: ${{ needs.desktop-scope.result }}
-          MODE: ${{ needs.desktop-scope.outputs.mode }}
+          MODE: ${{ needs.desktop-scope.outputs.preview_only == 'true' && 'preview' || needs.desktop-scope.outputs.mode }}
           TEST_RESULT: ${{ needs.windows-tests.result }}
         run: *require-platform
 

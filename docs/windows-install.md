@@ -82,14 +82,17 @@ The [continuous integration workflow](https://github.com/ArmandSyah/interview-mc
 
 ### Optional workflow artifact for developers
 
-To test a specific CI build, sign in to GitHub and open the Windows installer preview workflow.
+To test a specific build, sign in to GitHub and open the [Desktop workflow](https://github.com/ArmandSyah/interview-mcp/actions/workflows/desktop.yml).
 Choose a successful run for your commit and download `interview-workbench-windows-preview` under **Artifacts**.
 The workflow retains these artifacts for 30 days. Compare the extracted `build-info.json` with the run's commit.
-Check the **Desktop** workflow result for that commit before installing. [Windows installer preview workflow](https://github.com/ArmandSyah/interview-mcp/actions/workflows/windows-installer.yml) · [GitHub artifact guide](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/download-workflow-artifacts?tool=webui)
+For a manual build, use [Windows installer preview](https://github.com/ArmandSyah/interview-mcp/actions/workflows/windows-installer.yml).
+Manual previews and changes to the installation guide alone skip the full desktop test suite.
 
 ### Installer checks and local builds
 
-The preview workflow builds the Windows installer and tests it on a temporary GitHub runner.
+The Desktop workflow builds one Windows installer for the preview and all three groups of installed app tests.
+Each group checks the installer against the SHA-256 checksum from the build.
+The preview job checks it again after the installation test, before it uploads the download.
 The test installs the app into a directory with spaces in its name.
 It saves code and design work, removes the app, and compares the saved files.
 It also examines default application-data markers after removal.

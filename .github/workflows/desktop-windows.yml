@@ -2,12 +2,17 @@ name: Desktop Windows
 
 on:
   workflow_call:
+    inputs:
+      preview_only:
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
 jobs:
   windows-source:
+    if: "!inputs.preview_only"
     name: Windows source tests (${{ matrix.shard }}/2)
     runs-on: windows-latest
     timeout-minutes: 45
@@ -84,6 +89,8 @@ jobs:
           --exclude tests/bundled-python.test.ts --exclude tests/packaged-mcp.test.ts
 
   windows-build:
+    outputs:
+      sha256: ${{ steps.installer.outputs.sha256 }}
     name: Windows build and services
     runs-on: windows-latest
     timeout-minutes: 60
@@ -119,9 +126,11 @@ jobs:
       - run: npm run build
       - name: Test the bundled backend
         run: npm test -- --maxWorkers=1 tests/bundled-python.test.ts tests/packaged-mcp.test.ts
-      - run: npx electron-builder --win --publish never
+      - run: npx electron-builder --win nsis --x64 --publish never
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      - id: installer
+        run: node scripts/windows-artifacts.mjs
       - name: Check packaged Electron failure traces
         run: npx playwright test --config playwright.diagnostics.config.ts
         env:
@@ -144,6 +153,7 @@ jobs:
           compression-level: 0
 
   windows-packaged:
+    if: "!inputs.preview_only"
     needs: windows-build
     name: Windows packaged tests (${{ matrix.shard }}/3)
     runs-on: windows-latest
@@ -157,7 +167,8 @@ jobs:
         working-directory: apps/desktop
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - &node
+        uses: actions/setup-node@v4
         with:
           node-version: '24'
           cache: npm
@@ -165,21 +176,34 @@ jobs:
       - uses: astral-sh/setup-uv@v3
       - run: uv sync --frozen --dev --python 3.12 --compile-bytecode
         working-directory: .
-      - run: npm ci
+      - &deps
+        run: npm ci
         env:
           ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
-      - uses: actions/download-artifact@v4
+      - &download
+        uses: actions/download-artifact@v4
         with:
           name: interview-workbench-windows
           path: ${{ runner.temp }}/interview-nsis-shard
-      - name: Install the shared Windows package
+      - &verify
+        name: Verify the shared installer
+        env: &digest
+          EXPECTED_INSTALLER_SHA256: ${{ needs.windows-build.outputs.sha256 }}
         shell: pwsh
         run: |
           $root = Join-Path $env:RUNNER_TEMP 'interview-nsis-shard'
           $setup = @(Get-ChildItem -LiteralPath $root -Recurse -File -Filter '*.exe')
           if ($setup.Count -ne 1) { throw "Expected one installer, found $($setup.Count)" }
+          $installer = $setup[0].FullName
+          $actual = (Get-FileHash -LiteralPath $installer -Algorithm SHA256).Hash
+          if ($actual -ne $env:EXPECTED_INSTALLER_SHA256) { throw 'Windows installer checksum mismatch' }
+          "INTERVIEW_DESKTOP_INSTALLER=$installer" >> $env:GITHUB_ENV
+      - name: Install the shared Windows package
+        shell: pwsh
+        run: |
+          $root = Join-Path $env:RUNNER_TEMP 'interview-nsis-shard'
           $destination = Join-Path $root 'Installed Workbench'
-          ./scripts/windows-installer-action.ps1 -Action install -Executable $setup[0].FullName -Destination $destination -TestRoot $root
+          ./scripts/windows-installer-action.ps1 -Action install -Executable $env:INTERVIEW_DESKTOP_INSTALLER -Destination $destination -TestRoot $root
           $app = Join-Path $destination 'Interview Workbench.exe'
           if (!(Test-Path -LiteralPath $app -PathType Leaf)) { throw "Installer did not create $app" }
           "INTERVIEW_DESKTOP_EXECUTABLE=$app" >> $env:GITHUB_ENV
@@ -216,19 +240,70 @@ jobs:
           name: desktop-ui-results-windows-shard-${{ matrix.shard }}
           path: apps/desktop/test-results
 
+  windows-installer:
+    needs: windows-build
+    runs-on: windows-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: apps/desktop
+    steps:
+      - *checkout
+      - *node
+      - *deps
+      - *download
+      - *verify
+      - name: Test installation and saved-data retention
+        run: npx playwright test --config playwright.installer.config.ts
+      - name: Copy the tested installer into the preview
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Path release -Force | Out-Null
+          Copy-Item -LiteralPath $env:INTERVIEW_DESKTOP_INSTALLER -Destination release
+      - name: Verify the installer again before uploading the preview
+        env: *digest
+        run: node scripts/windows-artifacts.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: interview-workbench-windows-preview
+          path: |
+            apps/desktop/release/*.exe
+            apps/desktop/release/SHA256SUMS.txt
+            apps/desktop/release/build-info.json
+            apps/desktop/release/INSTALL-WINDOWS.md
+          if-no-files-found: error
+          retention-days: 30
+          compression-level: 0
+      - name: Upload installer test evidence
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: windows-installer-test-results
+          path: apps/desktop/test-results-installer
+          if-no-files-found: warn
+
   windows:
-    needs: [windows-source, windows-build, windows-packaged]
+    needs: [windows-source, windows-build, windows-packaged, windows-installer]
     if: "!cancelled()"
     runs-on: ubuntu-latest
     steps:
       - name: Require the build and all Windows test shards
-        run: test "${{ needs.windows-source.result }}" = success && test "${{ needs.windows-build.result }}" = success && test "${{ needs.windows-packaged.result }}" = success
+        env:
+          EXPECTED_SUITE: ${{ inputs.preview_only && 'skipped' || 'success' }}
+        run: |
+          test "${{ needs.windows-build.result }}" = success
+          test "${{ needs.windows-installer.result }}" = success
+          test "${{ needs.windows-source.result }}" = "$EXPECTED_SUITE"
+          test "${{ needs.windows-packaged.result }}" = "$EXPECTED_SUITE"
 
-      - *checkout
-      - uses: actions/download-artifact@v4
+      - if: "!inputs.preview_only"
+        uses: actions/checkout@v4
+      - if: "!inputs.preview_only"
+        uses: actions/download-artifact@v4
         with:
           pattern: desktop-score-windows-*
           merge-multiple: true
           path: scores
       - name: Verify discovery and apply the 99% gate separately to each suite
+        if: "!inputs.preview_only"
         run: python3 .github/scripts/check-desktop-shards.py scores --source 2 --installed 3
