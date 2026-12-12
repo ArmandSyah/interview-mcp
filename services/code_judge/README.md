@@ -19,9 +19,10 @@ Set these values in the indicated trusted services. Use a secret store for crede
 | `CODE_RUNS_ENABLED` | Edge and example service | Set to `true` after the worker passes its self-test. |
 | `COACH_ALLOWED_ORIGINS` | Edge | Comma-separated website origins, including the scheme and port. |
 | `CODE_RUNS_ENCRYPTION_KEY` | Edge and worker | The same 32 random bytes encoded as standard base64. Generate once with `openssl rand -base64 32`. |
-| `SUPABASE_URL` | Edge and worker | Project URL. Use HTTPS in production. |
-| `SUPABASE_SERVICE_ROLE_KEY` | Edge and worker | Server credential for Postgres RPC calls. |
-| `SUPABASE_ANON_KEY` | Edge | Public project key for user token validation. |
+| `EXAMPLE_RECEIPT_KEY` | All example API instances | Generate a separate key once with `openssl rand -base64 32`. Keep it out of guests and clients. |
+| `SUPABASE_URL` | Edge, worker and example API | Project URL. Use HTTPS in production. |
+| `SUPABASE_SERVICE_ROLE_KEY` | Edge, worker and example API | Server credential for Postgres RPC calls. |
+| `SUPABASE_ANON_KEY` | Edge and example API | Public project key for user token validation. |
 
 Set `IWB_MICROVM_DIGEST` as described in the case runner guide. Build from the repository root. Supply the numeric `iw-judge` group ID as `JUDGE_GID`.
 
@@ -34,6 +35,24 @@ docker run --read-only --cap-drop=ALL --security-opt no-new-privileges \
 ```
 
 The image runs as user 65532. The worker needs outbound access to the Supabase project. Only the launcher needs KVM. The worker stops after an infrastructure error. Restart it under supervision to repeat its runtime checks. The service removes a language after 60 seconds without a heartbeat.
+
+## Recover a direct example result
+
+Keep execution disabled while you apply the [migration](../../supabase/migrations/20261212141925_example_receipts.sql).
+Configure the shared key first. Update all private API instances, then the gateway, then the website.
+Older clients can still run without a request ID. Each accepted request from these clients counts as a new start.
+
+The website sends a UUID in `Idempotency-Key`. Postgres reserves capacity and records the ID in one transaction.
+Each record belongs to one verified account. Its digest covers the question file and the exact request bytes.
+The same ID with changed input returns HTTP 409. A duplicate returns HTTP 202 during execution.
+A retry with `X-Example-Retry: 1` can only retrieve an existing result. A missing or expired result returns HTTP 410.
+No retry starts another guest. Cancellation retains the start. An abandoned reservation expires after 120 seconds.
+
+The service encrypts results with AES-256-GCM. It binds each result to the account, request ID and digest.
+Results up to 749,972 bytes remain available for ten minutes from admission.
+Larger results reach the original caller only. The database retains the request ID and digest for 24 hours.
+The next request with an ID removes expired data. Account deletion removes these records immediately.
+Rotating the key makes earlier results unreadable. Allow the ten-minute window to end before rotation.
 
 ## Run lifecycle
 

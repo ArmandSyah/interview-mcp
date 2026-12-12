@@ -1,16 +1,31 @@
 """Validate the account and reserve capacity before any example reaches a guest."""
 
 import asyncio
+import base64
 import os
 from contextlib import asynccontextmanager, suppress
+from dataclasses import dataclass
 from uuid import UUID
 
 import httpx
+from cryptography.exceptions import InvalidTag
+from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from starlette.exceptions import HTTPException
+
+# The database caps a base64 receipt at 1 MB. Reserve 12 nonce bytes and 16 tag bytes.
+MAX_REPLAY_BYTES = 1_000_000 * 3 // 4 - 12 - 16
+
+
+@dataclass
+class ExampleReceipt:
+    request_id: str
+    fingerprint: str
+    retry_only: bool
+    body: bytes | None = None
 
 
 @asynccontextmanager
-async def admission(authorization: str):
+async def admission(authorization: str, receipt: ExampleReceipt | None = None):
     if not authorization.startswith("Bearer ") or not authorization[7:].strip():
         raise HTTPException(401)
     if os.environ.get("CODE_RUNS_ENABLED") != "true":
@@ -37,29 +52,75 @@ async def admission(authorization: str):
         ):
             raise HTTPException(403)
         headers = {"apikey": key, "Authorization": "Bearer " + key}
-        reserve = await client.post(
-            "/rest/v1/rpc/iwb_reserve_examples",
-            headers=headers,
-            json={"user_id": str(UUID(str(identity.get("id"))))},
-        )
-        reserve.raise_for_status()
-        reservation = reserve.json()
-        if reservation is None:
-            raise HTTPException(429)
-        reservation = str(UUID(str(reservation)))
-        release = True
+        owner = str(UUID(str(identity.get("id"))))
+
+        async def rpc(name: str, **payload):
+            response = await client.post("/rest/v1/rpc/" + name, headers=headers, json=payload)
+            response.raise_for_status()
+            return response.json()
+
+        if receipt is None:
+            # Earlier website builds have no stable request ID.
+            slot = await rpc("iwb_reserve_examples", user_id=owner)
+            if slot is None:
+                raise HTTPException(429)
+        else:
+            secret = base64.b64decode(os.getenv("EXAMPLE_RECEIPT_KEY", ""), validate=True)
+            if len(secret) != 32:
+                raise HTTPException(503)
+            cipher = AESGCM(secret)
+            binding = f"{owner}:{receipt.request_id}:{receipt.fingerprint}".encode()
+            claim = await rpc(
+                "iwb_claim_example",
+                candidate=owner,
+                request_key=receipt.request_id,
+                digest=receipt.fingerprint,
+                retry_only=receipt.retry_only,
+            )
+            if not isinstance(claim, dict) or not isinstance(claim.get("state"), str):
+                raise HTTPException(503)
+            state = claim.get("state")
+            if state == "ready":
+                try:
+                    sealed = base64.b64decode(claim.get("sealed", ""), validate=True)
+                    receipt.body = cipher.decrypt(sealed[:12], sealed[12:], binding)
+                except (InvalidTag, ValueError, TypeError) as error:
+                    raise HTTPException(503) from error
+                yield receipt
+                return
+            if state != "accepted":
+                errors = {"pending": 202, "expired": 410, "conflict": 409, "capacity": 429}
+                raise HTTPException(errors.get(state, 503))
+            if receipt.retry_only:
+                raise HTTPException(503)
+            slot = claim.get("reservation")
+        reservation = str(UUID(str(slot)))
         try:
-            yield
+            yield receipt
         except asyncio.CancelledError:
-            # A canceled request can leave the guest thread running. Keep its slot until expiry.
-            release = False
+            # The guest thread may still be running. Keep its slot until expiry.
             raise
-        finally:
-            # Never refund starts. Abandoned slots expire even if the network fails here.
-            if release:
-                with suppress(httpx.HTTPError):
-                    await client.post(
-                        "/rest/v1/rpc/iwb_finish_examples",
-                        headers=headers,
-                        json={"reservation_id": reservation},
+        except Exception:
+            with suppress(httpx.HTTPError, ValueError):
+                if receipt is None:
+                    await rpc("iwb_finish_examples", reservation_id=reservation)
+                else:
+                    await rpc(
+                        "iwb_complete_example", candidate=owner, slot=reservation, sealed=None
                     )
+            raise
+        else:
+            if receipt is None:
+                with suppress(httpx.HTTPError, ValueError):
+                    await rpc("iwb_finish_examples", reservation_id=reservation)
+                return
+            sealed_text = None
+            if receipt.body is not None and len(receipt.body) <= MAX_REPLAY_BYTES:
+                nonce = os.urandom(12)
+                encrypted = nonce + cipher.encrypt(nonce, receipt.body, binding)
+                sealed_text = base64.b64encode(encrypted).decode("ascii")
+            done = await rpc(
+                "iwb_complete_example", candidate=owner, slot=reservation, sealed=sealed_text
+            )
+            if done is not True:
+                raise HTTPException(503)

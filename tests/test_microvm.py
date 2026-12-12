@@ -14,7 +14,7 @@ from services.code_judge.firecracker import guest, launch
 
 @pytest.mark.parametrize("language", EXTENSIONS)
 def test_grade_and_custom_example_use_same_harness(language, monkeypatch):
-    monkeypatch.setattr(examples, "admission", lambda _: nullcontext())
+    monkeypatch.setattr(examples, "admission", lambda *_: nullcontext())
     seen = []
 
     def run(lang, program):
@@ -71,7 +71,7 @@ def test_validation_and_unavailable_vm(monkeypatch):
         raise FileNotFoundError
 
     assert TestClient(examples.app).post("/api/examples", json=body).status_code == 401
-    monkeypatch.setattr(examples, "admission", lambda _: nullcontext())
+    monkeypatch.setattr(examples, "admission", lambda *_: nullcontext())
     monkeypatch.setattr(examples, "run_program", missing)
     assert client.post("/api/examples", json=body).status_code == 503
 
@@ -279,8 +279,10 @@ def test_qemu_guest(language):
     assert error is None and value == 42, evidence
 
 
-def test_cancelled_request_keeps_active_slot_until_expiry(monkeypatch):
+@pytest.mark.parametrize("keyed", [False, True])
+def test_cancelled_request_keeps_active_slot_until_expiry(monkeypatch, keyed):
     import asyncio
+    import base64
     from uuid import uuid4
 
     import httpx
@@ -300,6 +302,8 @@ def test_cancelled_request_keeps_active_slot_until_expiry(monkeypatch):
                     "email_confirmed_at": "2026-01-01",
                 },
             )
+        if keyed:
+            return httpx.Response(200, json={"state": "accepted", "reservation": str(uuid4())})
         return httpx.Response(200, json=str(uuid4()))
 
     original = httpx.AsyncClient
@@ -314,10 +318,145 @@ def test_cancelled_request_keeps_active_slot_until_expiry(monkeypatch):
     }.items():
         monkeypatch.setenv(name, value)
 
+    monkeypatch.setenv("EXAMPLE_RECEIPT_KEY", base64.b64encode(bytes(32)).decode())
+    receipt = examples.ExampleReceipt(str(uuid4()), "a" * 64, False) if keyed else None
+
     async def cancel():
         with pytest.raises(asyncio.CancelledError):
-            async with examples.admission("Bearer session"):
+            async with examples.admission("Bearer session", receipt):
                 raise asyncio.CancelledError
 
     asyncio.run(cancel())
-    assert calls == ["/auth/v1/user", "/rest/v1/rpc/iwb_reserve_examples"]
+    rpc = "iwb_claim_example" if keyed else "iwb_reserve_examples"
+    assert calls == ["/auth/v1/user", "/rest/v1/rpc/" + rpc]
+
+
+def test_example_replay_checks_identity_revision_and_exact_payload(monkeypatch, tmp_path):
+    import base64
+    from uuid import uuid4
+
+    import httpx
+
+    owner, slot, key = [str(uuid4()) for _ in range(3)]
+    claims, completions, executions = [], [], []
+    state = "accepted"
+
+    def handler(request):
+        if request.url.path == "/auth/v1/user":
+            assert request.headers["authorization"] == "Bearer user-session"
+            return httpx.Response(
+                200,
+                json={
+                    "id": owner,
+                    "role": "authenticated",
+                    "is_anonymous": False,
+                    "email": "candidate@example.invalid",
+                    "email_confirmed_at": "2026-01-01",
+                },
+            )
+        assert request.headers["authorization"] == "Bearer server"
+        data = json.loads(request.content)
+        assert data["candidate"] == owner
+        for private in (b"private draft", b"private stdout", b"900719925474099", b"user-session"):
+            assert private not in request.content
+        if request.url.path.endswith("/iwb_claim_example"):
+            claims.append(data)
+            assert set(data) == {"candidate", "request_key", "digest", "retry_only"}
+            reply = {"state": state}
+            if state == "accepted":
+                reply["reservation"] = slot
+            elif state == "ready":
+                reply["sealed"] = completions[0]["sealed"]
+            return httpx.Response(200, json=reply)
+        assert request.url.path.endswith("/iwb_complete_example")
+        assert data["slot"] == slot
+        completions.append(data)
+        return httpx.Response(200, json=True)
+
+    def run(*args):
+        executions.append(args)
+        return {"actual": 9007199254740993, "user_stdout": "private stdout"}
+
+    original = httpx.AsyncClient
+    monkeypatch.setattr(
+        httpx, "AsyncClient", lambda **kw: original(transport=httpx.MockTransport(handler), **kw)
+    )
+    monkeypatch.setenv("CODE_RUNS_ENABLED", "true")
+    monkeypatch.setenv("SUPABASE_URL", "https://test.invalid")
+    monkeypatch.setenv("SUPABASE_ANON_KEY", "public")
+    monkeypatch.setenv("SUPABASE_SERVICE_ROLE_KEY", "server")
+    monkeypatch.delenv("EXAMPLE_RECEIPT_KEY", raising=False)
+    monkeypatch.setattr(examples, "run_program", run)
+    question = "0002-peak-signal-window"
+    filename = question + ".json"
+    revision = (examples.QUESTIONS / filename).read_bytes()
+    (tmp_path / filename).write_bytes(revision)
+    monkeypatch.setattr(examples, "QUESTIONS", tmp_path)
+
+    body = {
+        "questionId": question,
+        "language": "python",
+        "code": "pass  # private draft",
+        "customInput": [[9007199254740993], 1],
+        "user_id": str(uuid4()),
+    }
+    headers = {"Idempotency-Key": key}
+
+    def send(**changes):
+        return TestClient(examples.app).post(
+            "/api/examples",
+            headers={"Authorization": "Bearer user-session", **headers},
+            json=body | changes,
+        )
+
+    assert send().status_code == 503
+    monkeypatch.setenv("EXAMPLE_RECEIPT_KEY", base64.b64encode(bytes(32)).decode())
+    for headers in (
+        {"Idempotency-Key": "bad"},
+        {"X-Example-Retry": "1"},
+        {"X-Example-Retry": "0", "Idempotency-Key": key},
+    ):
+        assert send().status_code == 422, headers
+    assert not claims and not executions
+    headers = {"Idempotency-Key": key}
+    first = send()
+    assert first.status_code == 200
+    assert first.json()["cases"][0]["actual"] == 9007199254740993
+    assert claims[0]["request_key"] == key and claims[0]["retry_only"] is False
+    assert len(base64.b64decode(completions[0]["sealed"])) == len(first.content) + 28
+    headers["X-Example-Retry"] = "1"
+    state = "ready"
+    second = send()
+    assert second.headers["cache-control"] == "no-store"
+    assert first.content == second.content
+    assert claims[-1] == {**claims[0], "retry_only": True}
+
+    # Even a valid ciphertext cannot move to another account, key, or payload.
+    owner = str(uuid4())
+    assert send().status_code == 503
+    owner = claims[0]["candidate"]
+    headers["Idempotency-Key"] = str(uuid4())
+    assert send().status_code == 503
+    headers["Idempotency-Key"] = key
+    assert send(code="changed").status_code == 503
+
+    state = "conflict"
+    for change in (
+        {"language": "go"},
+        {"code": "changed"},
+        {"customInput": [[9007199254740992], 1]},
+    ):
+        assert send(**change).status_code == 409
+    (tmp_path / filename).write_bytes(revision + b"\n")
+    assert send().status_code == 409
+    assert len({claim["digest"] for claim in claims}) == 5
+    (tmp_path / filename).write_bytes(revision)
+    for state, expected in (
+        ("pending", 202),
+        ("capacity", 429),
+        ("expired", 410),
+        ("unknown", 503),
+        ("accepted", 503),
+    ):
+        assert send().status_code == expected, state
+    assert len(executions) == len(completions) == 1

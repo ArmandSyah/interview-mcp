@@ -108,7 +108,7 @@ def test_workbench_runner_against_piston(language, monkeypatch):
             ]
             == 42
         )
-        monkeypatch.setattr(examples, "admission", lambda _: nullcontext())
+        monkeypatch.setattr(examples, "admission", lambda *_: nullcontext())
         monkeypatch.setattr(examples, "run_program", execute)
         monkeypatch.setattr(worker, "run_program", execute)
         question = PROBLEM.stem

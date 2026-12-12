@@ -1485,3 +1485,104 @@ def test_network_counter_shared_between_gateways(database):
         )
         == "0"
     )
+
+
+def _claim_example(database: Database, request, *, owner=ALICE, digest="a" * 64, retry=False):
+    return json.loads(
+        database.sql(
+            f"set role service_role; select public.iwb_claim_example("
+            f"'{owner}','{request}','{digest}',{retry})"
+        )
+    )
+
+
+def test_direct_request_retries_across_instances(database: Database):
+    request = uuid4()
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        replies = list(pool.map(lambda _: _claim_example(database, request), range(8)))
+    assert [r["state"] for r in replies].count("pending") == 7, replies
+    [slot] = [r["reservation"] for r in replies if r["state"] == "accepted"]
+    assert _claim_example(database, request, digest="b" * 64) == {"state": "conflict"}
+    assert _claim_example(database, uuid4()) == {"state": "capacity"}
+    assert database.sql("select count(*) from iwb_private.compute_starts") == "1"
+    assert database.sql("select count(*) from iwb_private.example_receipts") == "1"
+
+    def complete(owner, result):
+        return database.sql(
+            "set role service_role; "
+            f"select public.iwb_complete_example('{owner}','{slot}','{result}')"
+        )
+
+    assert complete(BOB, "wrong") == "f"
+    assert _claim_example(database, request, retry=True) == {"state": "pending"}
+    assert complete(ALICE, "ciphertext") == "t"
+    assert complete(ALICE, "overwrite") == "f"
+    for retry in (True, False):
+        assert _claim_example(database, request, retry=retry) == {
+            "state": "ready",
+            "sealed": "ciphertext",
+        }
+    assert _claim_example(database, request, retry=True, owner=BOB) == {"state": "expired"}
+    assert _claim_example(database, request, owner=BOB)["state"] == "accepted"
+    assert database.sql("select count(*) from iwb_private.compute_starts") == "2"
+    assert database.sql(f"select public.iwb_plan('{ALICE}')#>>'{{runs,remaining}}'") == "99"
+    database.sql(f"delete from auth.users where id='{ALICE}'")
+    assert database.sql("select owner_id from iwb_private.example_receipts") == BOB
+
+
+def test_direct_receipt_expiry_and_lost_response(database: Database):
+    request = uuid4()
+    slot = _claim_example(database, request)["reservation"]
+    assert (
+        database.sql(
+            "set role service_role; "
+            f"select public.iwb_complete_example('{ALICE}','{slot}','sealed')"
+        )
+        == "t"
+    )
+    database.sql("update iwb_private.example_receipts set started_at=now()-interval '10 minutes'")
+    assert _claim_example(database, request) == {"state": "expired"}
+    assert database.sql("select sealed_result is null from iwb_private.example_receipts") == "t"
+    assert _claim_example(database, request, digest="c" * 64) == {"state": "conflict"}
+    database.sql("update iwb_private.example_receipts set started_at=now()-interval '24 hours'")
+    assert _claim_example(database, request, retry=True) == {"state": "expired"}
+    assert database.sql("select count(*) from iwb_private.example_receipts") == "0"
+    assert database.sql("select count(*) from iwb_private.compute_starts") == "1"
+
+
+def test_direct_abandoned_or_failed_run_never_restarts(database: Database):
+    request = uuid4()
+    slot = _claim_example(database, request)["reservation"]
+    database.sql("""
+        update iwb_private.example_receipts set started_at=now()-interval '120 seconds';
+        update iwb_private.compute_starts set started_at=now()-interval '120 seconds';
+    """)
+    assert _claim_example(database, request) == {"state": "expired"}
+    assert (
+        database.sql(
+            f"set role service_role; select public.iwb_complete_example('{ALICE}','{slot}','late')"
+        )
+        == "f"
+    )
+    other = uuid4()
+    slot = _claim_example(database, other)["reservation"]
+    assert (
+        database.sql(
+            f"set role service_role; select public.iwb_complete_example('{ALICE}','{slot}',null)"
+        )
+        == "t"
+    )
+    assert _claim_example(database, other) == {"state": "expired"}
+    assert database.sql("select count(*) from iwb_private.compute_starts") == "2"
+
+
+def test_only_judge_can_claim_or_complete_an_example(database: Database):
+    request = uuid4()
+    for role in ("anon", "authenticated"):
+        for sql in (
+            "select * from iwb_private.example_receipts",
+            f"select public.iwb_claim_example('{ALICE}','{request}','{'a' * 64}',false)",
+            f"select public.iwb_complete_example('{ALICE}','{request}','sealed')",
+        ):
+            assert "permission denied" in database.sql(f"set role {role}; {sql}", success=False)
+    assert database.sql("select count(*) from iwb_private.compute_starts") == "0"

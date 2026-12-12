@@ -33,6 +33,28 @@ function equal(a, b) {
 
 const unavailable = "The isolated runner is unavailable. Your draft is still in the editor.";
 
+// A tab keeps only pending IDs and hashes. The server checks the account and exact input again.
+const pending = new Map();
+
+function exampleRequest(hash) {
+  const name = "iwb:pending-example:" + hash;
+  let previous = pending.get(name);
+  try { previous ??= sessionStorage.getItem(name); } catch { /* Storage is optional. */ }
+  const key = previous || crypto.randomUUID();
+  pending.set(name, key);
+  try { sessionStorage.setItem(name, key); } catch { /* Retry in memory. */ }
+  return {
+    key,
+    retry: Boolean(previous),
+    clear() {
+      if (pending.get(name) === key) pending.delete(name);
+      try {
+        if (sessionStorage.getItem(name) === key) sessionStorage.removeItem(name);
+      } catch { /* Storage is optional. */ }
+    },
+  };
+}
+
 async function authorizeExamples() {
   const { hostedAccount } = await import("../hosted-coach.js");
   const account = await hostedAccount("interviewEnabled");
@@ -57,6 +79,13 @@ export async function runSamples({ problem, language, code, signal, allowRemote 
   const {token, owner, account} = await authorize();
   signal?.throwIfAborted();
   if (!token) throw new Error("Sign in from Online interview to run code.");
+  const body = exactJSONString({ language, questionId: problem.id, code, customInput });
+  const bytes = new TextEncoder().encode(JSON.stringify(owner) + ":" + body);
+  const hash = await crypto.subtle.digest("SHA-256", bytes);
+  if (await account.identity() !== owner)
+    throw new Error("The account changed. Run the examples again.");
+  signal?.throwIfAborted();
+  const request = exampleRequest(btoa(String.fromCharCode(...new Uint8Array(hash))));
   const deadline = AbortSignal.timeout(120000);
   let response;
   try {
@@ -64,16 +93,32 @@ export async function runSamples({ problem, language, code, signal, allowRemote 
       method: "POST", credentials: "omit", redirect: "error", mode: "same-origin",
       referrerPolicy: "no-referrer", cache: "no-store",
       signal: signal ? AbortSignal.any([signal, deadline]) : deadline,
-      headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
-      body: exactJSONString({ language, questionId: problem.id, code, customInput }),
+      headers: {
+        "Content-Type": "application/json", Authorization: "Bearer " + token,
+        "Idempotency-Key": request.key,
+        ...(request.retry && { "X-Example-Retry": "1" }),
+      },
+      body,
     });
   } catch {
     signal?.throwIfAborted();
     throw new Error(deadline.aborted ? "The runner timed out. Try again." : unavailable);
   }
+  if (response.status === 202)
+    throw new Error("Your run is still in progress. Try again to get its result.");
+  if (response.status === 409 || response.status === 410) {
+    request.clear();
+    throw new Error("The previous result is unavailable. Run again to start a new request.");
+  }
+  if (!request.retry && [401, 403, 413, 415, 422, 429].includes(response.status))
+    request.clear();
   if (response.status === 401) throw new Error("Sign in from Online interview to run code.");
   if (response.status === 403) throw new Error("Use a confirmed account to run code.");
-  if (response.status === 429) throw new Error("Run limit reached or runner busy. Wait at least five seconds before trying again.");
+  if (response.status === 429) {
+    const seconds = Number(response.headers.get("Retry-After"));
+    const delay = Number.isSafeInteger(seconds) && seconds > 0 ? seconds : 5;
+    throw new Error(`Run limit reached or runner busy. Wait at least ${delay} second${delay === 1 ? "" : "s"} before trying again.`);
+  }
   if (response.status === 422) throw new Error("Check the input arguments for this question.");
   if (!response.ok || !response.headers.get("content-type")?.includes("application/json"))
     throw new Error(unavailable);
@@ -83,7 +128,7 @@ export async function runSamples({ problem, language, code, signal, allowRemote 
   if (result?.language !== language || result?.questionId !== problem.id ||
       !Array.isArray(result.cases) || result.cases.length !== cases.length)
     throw new Error("The runner returned a different question or an incomplete result.");
-  return cases.map(({ input, expected }, i) => {
+  const rows = cases.map(({ input, expected }, i) => {
     const output = result.cases[i];
     if (!output || (typeof output.error !== "string" && !Object.hasOwn(output, "actual")))
       throw new Error("The runner returned an invalid result.");
@@ -114,4 +159,7 @@ export async function runSamples({ problem, language, code, signal, allowRemote 
     }
     return row;
   });
+  signal?.throwIfAborted();
+  request.clear();
+  return rows;
 }

@@ -25,7 +25,7 @@ try {
   const page = await context.newPage();
   page.setDefaultTimeout(10000);
   const queued = [];
-  const requests = [], errors = [], modules = new Set();
+  const requests = [], retries = [], errors = [], modules = new Set();
   let status = 200, signIns = 0;
   page.on("pageerror", error => errors.push(error.message));
   await context.route("**/*", async route => {
@@ -41,6 +41,7 @@ try {
         return route.fulfill({status:429, headers:{"Retry-After":"27"},json:{error:"network_limit"}});
       }
       if (url.href === new URL("api/examples", root).href) {
+        retries.push({id:request.headers()["idempotency-key"], retry:request.headers()["x-example-retry"]});
         requests.push({
           method: request.method(), authorization: request.headers().authorization,
           body: request.postDataJSON(),
@@ -136,10 +137,30 @@ try {
   assert.match(wait,/27 seconds/);
   assert.deepEqual(queued,[{authorization:"Bearer "+token,apiKey:undefined,body:{action:"create",source:code}}]);
   assert.equal(await editor.inputValue(),code);
+  assert.equal(new Set(retries.map(item => item.id)).size, 3);
+  for (const {id, retry} of retries) {
+    assert.match(id, /^[0-9a-f-]{36}$/);
+    assert.equal(retry, undefined);
+  }
+  await page.reload();
+  await editor.waitFor();
+  status = 503;
+  await runExamples();
+  await page.getByText(/isolated runner is unavailable/).waitFor();
+  await page.reload();
+  await editor.waitFor();
+  status = 200;
+  await Promise.all([
+    page.waitForResponse(new URL("api/examples", root).href),
+    runExamples(),
+  ]);
+  await page.getByText("1 of 3 examples passed", {exact:true}).waitFor();
+  assert.deepEqual(requests.slice(3), [expected, expected]);
+  assert.deepEqual(retries[4], {id:retries[3].id, retry:"1"});
   for (const file of ["hosted-coach.js", "hosted-session.js", "runner/index.mjs", "submission.mjs"])
     assert.ok(modules.has(new URL("practice/" + file, root).pathname), "Missing built module " + file);
   assert.deepEqual(errors, []);
-  console.log("Signed-out denial, SDK sign-in, bearer token, repeat guard, 401/403 and saved draft passed.");
+  console.log("Signed-out denial, SDK sign-in, bearer token, repeat guard, 401/403, retry across reload and saved draft passed.");
 } finally {
   await browser.close();
 }

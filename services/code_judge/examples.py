@@ -3,15 +3,17 @@
 from __future__ import annotations
 
 import asyncio
+import hashlib
 import json
 import re
 from pathlib import Path
+from uuid import UUID
 
 import httpx
 from starlette.applications import Starlette
 from starlette.exceptions import HTTPException
 from starlette.requests import Request
-from starlette.responses import JSONResponse
+from starlette.responses import JSONResponse, Response
 from starlette.routing import Route
 
 from server.sandbox.diagnostics import source_line
@@ -20,7 +22,7 @@ from server.sandbox.languages import (
     build_program,
     signature_from_python,
 )
-from services.code_judge.admission import admission
+from services.code_judge.admission import ExampleReceipt, admission
 from services.code_judge.microvm import run_program
 
 QUESTIONS = Path(__file__).resolve().parents[2] / "site/practice/questions"
@@ -38,7 +40,7 @@ def reply(data: dict, status: int) -> JSONResponse:
     return JSONResponse(data, status_code=status, headers=headers)
 
 
-async def examples(request: Request) -> JSONResponse:
+async def examples(request: Request) -> Response:
     if request.headers.get("content-type", "").split(";")[0] != "application/json":
         return reply({"error": "json_required"}, 415)
     if request.headers.get("sec-fetch-site", "same-origin") != "same-origin":
@@ -48,6 +50,10 @@ async def examples(request: Request) -> JSONResponse:
     authorization = request.headers.get("authorization", "")
     if not re.fullmatch(r"Bearer [^,\s]+", authorization):
         return reply({"error": "sign_in_required"}, 401)
+    key = request.headers.get("idempotency-key")
+    retry = request.headers.get("x-example-retry")
+    if retry is not None and (retry != "1" or key is None):
+        return reply({"error": "invalid_retry"}, 422)
     raw = bytearray()
     async for chunk in request.stream():
         if len(raw) + len(chunk) > 150000:
@@ -60,7 +66,15 @@ async def examples(request: Request) -> JSONResponse:
             return reply({"error": "unknown_question_or_language"}, 422)
         if not isinstance(code, str) or len(code.encode()) > 100000:
             return reply({"error": "invalid_source"}, 422)
-        problem = json.loads((QUESTIONS / (question + ".json")).read_bytes())
+        revision = (QUESTIONS / (question + ".json")).read_bytes()
+        problem = json.loads(revision)
+        receipt = None
+        if key is not None:
+            if str(UUID(key)) != key:
+                return reply({"error": "invalid_request_id"}, 422)
+            # Hash exact bytes to preserve large inputs and bind the full published revision.
+            fingerprint = hashlib.sha256(hashlib.sha256(revision).digest() + raw).hexdigest()
+            receipt = ExampleReceipt(key, fingerprint, retry is not None)
         signature = signature_from_python(problem["starters"]["python"])
         inputs = [case["input"] for case in problem["cases"]]
         if "customInput" in body:
@@ -82,13 +96,24 @@ async def examples(request: Request) -> JSONResponse:
         return reply({"error": "busy"}, 429)
     async with capacity:
         try:
-            async with admission(authorization):
+            async with admission(authorization, receipt):
+                if receipt is not None and receipt.body is not None:
+                    return Response(
+                        receipt.body,
+                        media_type="application/json",
+                        headers={"Cache-Control": "no-store"},
+                    )
                 try:
                     programs = [build_program(signature, language, code, args) for args in inputs]
                 except (ValueError, TypeError, KeyError, RecursionError, IndexError, OverflowError):
                     return reply({"error": "invalid_arguments"}, 422)
-                return await execute_cases(request, programs, language, code, question)
+                result = await execute_cases(request, programs, language, code, question)
+                if receipt is not None and result.status_code == 200:
+                    receipt.body = bytes(result.body)
+                return result
         except HTTPException as error:
+            if error.status_code == 202:
+                return reply({"state": "pending"}, 202)
             return reply({"error": "admission_denied"}, error.status_code)
         except (httpx.HTTPError, ValueError, RuntimeError, OSError, RecursionError):
             return reply({"error": "unavailable"}, 503)

@@ -106,3 +106,31 @@ test("bad gateway responses never send redirects, secrets or private errors to t
     assert(!String(await response.text()).includes("private"));
   }
 });
+
+test("the examples gateway validates retry headers and returns only public status details", async () => {
+  const id = crypto.randomUUID();
+  const keyed = {...headers, "Idempotency-Key":id, "X-Example-Retry":"1"};
+  let calls = 0, status;
+  const binding = {fetch(url, init) {
+    calls++;
+    assert.deepEqual(init.headers, {
+      "Content-Type":"application/json", Authorization:"Bearer fake",
+      "Idempotency-Key":id, "X-Example-Retry":"1",
+    });
+    assert.equal(new TextDecoder().decode(init.body), body);
+    return new Response("private", {status});
+  }};
+  for (const invalid of [
+    {...headers, "X-Example-Retry":"1"}, {...keyed, "X-Example-Retry":"0"},
+    {...keyed, "Idempotency-Key":id + ", " + id}, {...keyed, "Idempotency-Key":"invalid"},
+  ]) assert.equal((await send(binding, {headers:invalid})).status, 422);
+  assert.equal(calls, 0);
+  for (status of [202,409,410]) {
+    const result = await send(binding, {headers:{...keyed, Cookie:"a=b", "X-Owner":"fake"}});
+    assert.equal(result.status, status);
+    assert.equal(result.headers.get("Cache-Control"), "no-store");
+    if (status === 202) assert.deepEqual(await result.json(), {state:"pending"});
+    else assert.doesNotMatch(await result.text(), /private/);
+  }
+  assert.equal(calls, 3);
+});

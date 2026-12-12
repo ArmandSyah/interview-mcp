@@ -1,7 +1,7 @@
 import { languages } from "../../practice/state.mjs";
 
 // This binding must point to the Workbench gateway for services/code_judge/examples.py.
-// The binding fixes the destination. Only the access token goes to the trusted gateway.
+// The binding fixes the destination. Forward only the token and validated retry headers.
 const limit = 150000;
 const headers = { "Content-Type": "application/json", "Cache-Control": "no-store" };
 const failure = (status) => Response.json({ error: "examples_unavailable" }, {
@@ -24,6 +24,11 @@ export async function onRequest({ request, env }) {
     return failure(415);
   const authorization = request.headers.get("Authorization") ?? "";
   if (!/^Bearer [^,\s]+$/.test(authorization)) return failure(401);
+  const key = request.headers.get("Idempotency-Key");
+  const retry = request.headers.get("X-Example-Retry");
+  if (key !== null && !/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/.test(key))
+    return failure(422);
+  if (retry !== null && (retry !== "1" || !key)) return failure(422);
   if (!env.WORKBENCH_EXAMPLES) return failure(503);
   if (Number(request.headers.get("Content-Length")) > limit) return failure(413);
   const buffer = new Uint8Array(limit);
@@ -66,12 +71,18 @@ export async function onRequest({ request, env }) {
     const response = await env.WORKBENCH_EXAMPLES.fetch("https://workbench.internal/api/examples", {
       method: "POST",
       redirect: "manual",
-      headers: { "Content-Type": "application/json", Authorization: authorization },
+      headers: {
+        "Content-Type": "application/json", Authorization: authorization,
+        ...(key && { "Idempotency-Key": key }),
+        ...(retry && { "X-Example-Retry": retry }),
+      },
       body: buffer.subarray(0, size),
       signal: request.signal,
     });
+    if (response.status === 202)
+      return Response.json({ state: "pending" }, { status: 202, headers });
     if (!response.ok)
-      return failure([401, 403, 413, 415, 422, 429].includes(response.status) ? response.status : 503);
+      return failure([401, 403, 409, 410, 413, 415, 422, 429].includes(response.status) ? response.status : 503);
     if (
       response.status !== 200 ||
       response.headers.get("Content-Type")?.split(";")[0] !== "application/json"

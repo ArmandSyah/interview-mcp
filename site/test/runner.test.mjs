@@ -37,7 +37,9 @@ test("missing service and incorrect reports never count as a grade", async t => 
   const send = t.mock.method(globalThis, "fetch", async () => new Response(null, {status:503}));
   await assert.rejects(runSamples(args), /unavailable/);
   send.mock.mockImplementation(async () => new Response(null,{status:429}));
-  await assert.rejects(runSamples(args), /busy/);
+  await assert.rejects(runSamples(args), /busy.*5 seconds/);
+  send.mock.mockImplementation(async () => new Response(null,{status:429,headers:{"Retry-After":"60"}}));
+  await assert.rejects(runSamples(args), /busy.*60 seconds/);
   send.mock.mockImplementation(async () => response("go", [{actual:6},{actual:4}]));
   await assert.rejects(runSamples(args), /different question/);
   send.mock.mockImplementation(async () => response("cpp", [{actual:6}]));
@@ -81,4 +83,80 @@ test("both clients limit fast repeats without blocking another account", async t
 test("discard a result after an account switch", async t => {
   t.mock.method(globalThis, "fetch", async () => response("cpp", [{actual:6},{actual:4}]));
   await assert.rejects(sendSamples(args, async () => ({...access,owner:"bob"})), /account changed/);
+});
+
+test("after a lost response the same tab retries only the same owner's exact request", async t => {
+  const stored = new Map();
+  Object.defineProperty(globalThis, "sessionStorage", {configurable: true, value: {
+    getItem: name => stored.get(name),
+    setItem: (name, value) => stored.set(name, value),
+    removeItem: name => stored.delete(name),
+  }});
+  t.after(() => { delete globalThis.sessionStorage; });
+  const sent = [];
+  let status = 503;
+  t.mock.method(globalThis, "fetch", async (_, init) => {
+    sent.push(init.headers);
+    if (status === 503) throw new Error("response lost");
+    if (status !== 200) return new Response(null, {status});
+    return response("cpp", [{actual: 8}]);
+  });
+  const exact = {...args, code:"private draft", customInput:[9007199254740993n]};
+  await assert.rejects(runSamples(exact), /unavailable/);
+  const key = sent[0]["Idempotency-Key"];
+  assert.match(key, /^[0-9a-f-]{36}$/);
+  assert.equal(sent[0]["X-Example-Retry"], undefined);
+  assert.deepEqual([...stored.values()], [key]);
+  assert.doesNotMatch(JSON.stringify([...stored]), /private draft|fixture|alice|9007199254740993/);
+
+  const {runSamples: reloaded} = await import("../practice/runner/index.mjs?reload");
+  const reload = () => reloaded(exact, async () => access);
+  status = 202;
+  await assert.rejects(reload(), /in progress/);
+  assert.equal(sent[1]["Idempotency-Key"], key);
+  assert.equal(sent[1]["X-Example-Retry"], "1");
+  status = 429;
+  await assert.rejects(reload(), /busy/);
+  const bob = {...access, owner:"bob", account:{identity:async () => "bob"}};
+  await assert.rejects(sendSamples(exact, async () => bob), /busy/);
+  for (const change of [{code:"edited"}, {language:"go"}, {customInput:[9007199254740992n]}])
+    await assert.rejects(runSamples({...exact, ...change}), /busy/);
+  for (const headers of sent.slice(3)) {
+    assert.notEqual(headers["Idempotency-Key"], key);
+    assert.equal(headers["X-Example-Retry"], undefined);
+  }
+  status = 200;
+  assert.equal((await reload())[0].actual, 8);
+  assert.equal(sent.at(-1)["Idempotency-Key"], key);
+  assert.equal(stored.size, 0);
+  await reload();
+  assert.notEqual(sent.at(-1)["Idempotency-Key"], key);
+});
+
+test("an expired or changed request needs an explicit new run, even after cancellation", async t => {
+  const sent = [];
+  const controller = new AbortController();
+  let status;
+  t.mock.method(globalThis, "fetch", async (_, init) => {
+    sent.push(init.headers);
+    if (!status) {
+      controller.abort();
+      init.signal.throwIfAborted();
+    }
+    if (status !== 200) return new Response(null, {status});
+    return response("go", [{actual:6}, {actual:4}]);
+  });
+  const options = {...args, language:"go", code:"another draft"};
+  await assert.rejects(runSamples({...options, signal:controller.signal}), {name:"AbortError"});
+  status = 410;
+  await assert.rejects(runSamples(options), /new request/);
+  assert.equal(sent.length, 2);
+  assert.equal(sent[1]["Idempotency-Key"], sent[0]["Idempotency-Key"]);
+  status = 409;
+  await assert.rejects(runSamples(options), /new request/);
+  assert.equal(sent.length, 3);
+  assert.notEqual(sent[2]["Idempotency-Key"], sent[1]["Idempotency-Key"]);
+  status = 200;
+  await runSamples(options);
+  assert.notEqual(sent[3]["Idempotency-Key"], sent[2]["Idempotency-Key"]);
 });
